@@ -88,3 +88,5 @@ backend/api/updates/volume_owner_routes.py | set_volume_owner | str(refused) | C
 # invalid, duplicate, name, busy, cloned), never a library message; it goes
 # into the audit entry's details.
 backend/api/passkeys.py | register_verify | exc.reason | PasskeyError carries only our fixed reason codes, never library text
+backend/api/backups_tenant_key.py | _refused | missing_engine_detail('backup_engine', str(refused)) | TenantKeyRefused: translated sentences only (backup_tenant_key.py), incl. wrapped SealedCopyRefused / BreakGlassRefused / BreakGlassError, which carry translated sentences too
+backend/api/backups_tenant_key.py | _refused | str(refused) | TenantKeyRefused: translated sentences only (backup_tenant_key.py), incl. wrapped SealedCopyRefused / BreakGlassRefused / BreakGlassError, which carry translated sentences too

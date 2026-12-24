@@ -1,0 +1,437 @@
+# Wave 1: Bryan's hand steps (ROADMAP 28.5 / 28.14)
+
+Internal, for Bryan.  2026-12-24.  One ordered list of every hand step still open in
+ROADMAP 28.5 and 28.14, as the ROADMAP lists them.  Each step has the commands and a
+check.  Background: `key-inventory.md`, `engine-signing.md`, `build-boxes.md`,
+`distribution-incident-runbook.md`.
+
+Ground rules for all of it: never paste a token or key into a terminal that logs to
+a file, a chat or an issue; create every new token with the narrowest scope and an
+expiry where Cloudflare or GitHub offers one; write the date in section H as you go.
+
+Order: A (engines out), B (license server adoption), C (GitHub settings), D (the
+bucket and Cloudflare), E (token split and staging), F (signing machine), G (other
+keys), H (rotation record), I (backups, when the NAS is back).  Each step leaves
+publishing working.
+
+---
+
+## A. Engines waiting for a bump and publish (28.5)
+
+### A1. alerting_engine and advisor_engine (and the other engines 28.5 names)
+
+28.5 lists version bumps + publish for alerting_engine (OpenBAO-down rule, plugin
+rebuild) and advisor_engine (unseal-escrow posture check); also automation_engine,
+container_engine, observability_engine and the four-eyes engines.  You bumped and
+built alerting, advisor and the four-eyes engines on 2026-12-23; this step is to
+confirm they reached R2 and the license server.
+
+Check, from the Pro+ checkout on any box with an R2 key (`R=r2proplus-ro` once D2
+exists):
+```
+for e in alerting_engine advisor_engine automation_engine container_engine observability_engine; do
+  v=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["version"])' module-source/$e/metadata.json)
+  n=$(rclone cat ${R:-r2proplus}:sysmanage-proplus-artifacts/modules/INDEX.json | grep -c "^$e/$v/")
+  echo "$e $v: $n objects on R2"
+done
+```
+Every engine should show its current version with a non-zero count (bundles for each
+platform, plus `<engine>-plugin.iife.js` for those with a plugin).  On the license
+server the admin UI's module list (or `sudo -u postgres psql sysmanage_pro -c
+"select code, max(version) from compiled_module group by code"`) shows the same
+versions within about 10 minutes of the publish.  A zero means: `make release-<x>`
+(or the CI tag build) and publish.
+
+---
+
+## B. License server adoption (28.14 retention, the license server itself)
+
+### B1. The prune key and the first prune dry run
+
+`make update` installs the weekly prune units and enables the timer only when root
+has the `r2proplus-prune` remote.
+
+1. Cloudflare > R2 > Manage R2 API Tokens > Create: name `license-prune`, Object
+   Read & Write, **only** bucket `sysmanage-proplus-artifacts`, client IP filter = the
+   license server's address, no expiry or one year.
+2. On license.sysmanage.org:
+   ```
+   sudo rclone config          # n) new remote: r2proplus-prune, s3, Cloudflare, the token, endpoint https://<account>.r2.cloudflarestorage.com
+   sudo chmod 600 /root/.config/rclone/rclone.conf
+   cd ~/<your checkout> && git pull && sudo make update
+   ```
+3. Before the first real prune, run the read-only bucket check with the server's view
+   (it simulates the prune and flags any version servers still need):
+   ```
+   sudo make -C /opt/sysmanage-professional-plus check-r2-bucket R2_CHECK_REMOTE=r2proplus \
+       ALSO_KEEP_DIR=/opt/sysmanage-professional-plus/storage/modules
+   sudo make -C /opt/sysmanage-professional-plus prune-modules-scheduled DRY_RUN=1
+   ```
+   A `prune-drops-python-slot` FAIL means the shared keep rule
+   (`scripts/module_retention.py`, newest per platform/arch) would delete the newest
+   build for some Python version (a BSD leg that moved from 3.11 to 3.12): do not
+   enable the prune until that is decided (report from the coding session).
+
+**Check:** `systemctl list-timers 'sysmanage-pro-*'` lists
+`sysmanage-pro-module-prune.timer`, `-module-sync.timer` and
+`-integrity-check.timer`; the dry run ends with "Dry run: nothing deleted." and its
+"to delete" list contains no version the check flagged.
+
+### B2. Prove the first weekly prune and a sync-timer prune
+
+After the next Sunday 03:00 (+ up to 6 h):
+```
+journalctl -u sysmanage-pro-module-prune.service --since -7d | tail -40
+journalctl -u sysmanage-pro-module-sync.service --since -2d | grep -i -E 'prune|superseded' | tail
+sudo make -C /opt/sysmanage-professional-plus check-module-integrity
+```
+**Check:** the prune log ends "[OK] Prune finished, 0 failure(s)." (a failure on a
+locked object is expected if D3's lock rules exist, and retries next week); the
+integrity check exits 0 (no `registered-object-gone-from-r2`).  Paste the two summary
+lines into ROADMAP 28.14 "License server module retention".
+
+### B3. TOTP MFA on the admin UI (after the wave 1 change lands)
+
+`git pull && sudo make update` on the license server once the MFA change is merged;
+sign in, enroll each admin in an authenticator app, keep the recovery codes offline.
+**Check:** a sign-in without the code is refused.
+
+---
+
+## C. GitHub settings (28.14 inventory "release jobs' missing environment gate"; build boxes and CI)
+
+Every release job already names `environment: release` (and Pro+ `notify-docs` since
+2026-12-24); a test in each repository keeps it so.  The protection only applies to
+secrets stored in the environment, so:
+
+### C1. The `release` environment in all four repositories
+
+For sysmanage, sysmanage-agent, sysmanage-professional-plus, sysmanage-docs:
+Settings > Environments > `release` (create if missing):
+* Deployment branches and tags: **Selected branches and tags**: `main` and tag `v*`.
+* Required reviewers: yourself, for sysmanage, sysmanage-agent and Pro+ (one
+  approval per release run; GitHub lets you approve all waiting jobs at once).  Not
+  for sysmanage-docs (`prune-r2` runs per release and weekly).
+* "Prevent self-review" off (you are the only reviewer).
+
+**Check:** a dispatch of `build-and-release.yml` from a non-main branch shows its
+release jobs as "waiting" or failing with "branch is not allowed to deploy".
+
+### C2. Move the publish secrets into the environment
+
+In each repository, Settings > Secrets and variables > Actions: for every secret a
+`release` job reads, add it under Environments > release > secrets with the same
+name and value, then delete the repository-level copy.  The lists (from the
+workflows): sysmanage and agent: `APT_SIGNING_KEY`, `APT_SIGNING_KEY_ID`,
+`APT_SIGNING_PASSPHRASE`, `ALPINE_SIGNING_KEY`, `OPENBSD_SIGNIFY_KEY`,
+`FREEBSD_PKG_SIGNING_KEY`, `R2_*`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ZONE_ID`,
+`DOCS_REPO_TOKEN`, `APPLE_*`, `LAUNCHPAD_*`, `OBS_*` (keep a repository copy of OBS
+until C5), `COPR_*`, `SNAP_STORE_TOKEN` / `SNAPCRAFT_STORE_CREDENTIALS`,
+`HOMEBREW_TAP_DEPLOY_KEY`, `WINGET_PKGS_TOKEN`, `AUR_SSH_KEY`, `DOCKERHUB_*`.
+Pro+: `MODULE_SIGNING_KEY*` (until F4 deletes them), `DOCS_REPO_TOKEN`; the
+production R2 key once E2 gives the build legs their own.  Docs: `APT_SIGNING_*`,
+`R2_*`.
+
+**Check:** the next tagged release succeeds; Settings > Secrets > Repository secrets
+no longer lists any of them.
+
+### C3. Pro+ `staging` environment for the build legs (optional, with E2)
+
+Environment `staging`, branches `main` + tag `v*`, no reviewers, holding the
+staging-only R2 token; then a coding session adds `environment: staging` to the
+`build-*` and `cleanup-r2-staging` jobs.  Result: a dispatch from a feature branch
+gets no R2 key at all.
+
+### C4. Branch and tag protection, CODEOWNERS
+
+In all four: Settings > Branches > `main`: require a pull request or at least block
+force pushes and deletion; Settings > Tags (rulesets): protect `v*` from deletion and
+from creation by anyone but you.  Add `.github/CODEOWNERS` with
+`/.github/ @bceverly` and `/scripts/ @bceverly` and turn on "require review from
+Code Owners" if you use pull requests.  Pro+: Settings > Actions > General > "Fork
+pull request workflows": leave disabled (private repo default).  Public repos:
+"Require approval for all outside collaborators".
+
+**Check:** the repository's branch list shows `main` with the protected badge, and
+Settings > Rules lists the `v*` tag ruleset as Active.
+
+### C5. Token scopes
+
+* `AUTO_MERGE_TOKEN` (sysmanage, agent): make it a fine-grained token on that one
+  repository with Contents + Pull requests write only, 1-year expiry.
+* `DOCS_REPO_TOKEN`: fine-grained, repository sysmanage-docs only, Contents: write
+  (what `repository_dispatch` needs) and nothing else.
+* The automation app (`SYSMANAGE_APP_*`): Settings > GitHub Apps > the app >
+  Permissions: only what `pinned-python.yml` (contents, pull requests, issues write)
+  and `rerun-runner-failures.yml` (actions write) use; installed on the three repos
+  only.
+* `CLOUDFLARE_API_TOKEN`: Cloudflare > My Profile > API Tokens: confirm it is
+  "Zone: Cache Purge" on the one zone and nothing else.
+* sysmanage `os-freshness.yml` reads `OBS_USERNAME` / `OBS_PASSWORD` on a schedule
+  outside the environment (the test allows it by name): create a separate OBS account
+  with read access only, use it there, and keep the publishing OBS account in
+  `release`.
+
+**Check:** each token's page shows the narrowed scope and an expiry.
+
+---
+
+## D. The bucket and the Cloudflare account (28.14 "The bucket")
+
+### D1. Who has access, MFA, tokens, audit log
+
+Cloudflare dashboard:
+1. Manage Account > Members: only the people who must have access; roles no broader
+   than needed.  Remove anyone else.
+2. My Profile > Authentication: two-factor on (a security key preferred);
+   Manage Account > Members > "Enforce two-factor authentication" for the account.
+3. My Profile > API Tokens and Manage Account > Account API Tokens, and R2 > Manage
+   R2 API Tokens: list every token, its permissions and "last used".  Delete unused
+   ones (the gdr-t14 `[r2]` remote's token is one, G1), and the Global API Key if
+   nothing uses it (View > Roll).  Set client IP filtering on tokens used from fixed
+   addresses (license server).
+4. Manage Account > Audit Log: review the last 90 days for token creation or edits,
+   R2 bucket setting changes and member changes you do not recognize.
+
+**Check:** write the token list (names, scopes, holders) into
+`key-inventory.md` section 3 and the review date into section H.
+
+### D2. A read-only checker token and the first check
+
+1. R2 > Manage R2 API Tokens > Create: `proplus-readonly-check`, Object Read only,
+   bucket `sysmanage-proplus-artifacts`.  On the box that will run the check (gdr-t14
+   or the license server): `rclone config` -> remote `r2proplus-ro`.
+2. My Profile > API Tokens > Create custom token: `r2-settings-read`, Account >
+   "Workers R2 Storage Read" (try "Workers R2 Storage Metadata Read" first: if the
+   lock and lifecycle lines say SKIP with it, use Storage Read).  Save it:
+   ```
+   install -d -m 700 ~/.config/sysmanage
+   (umask 077; cat > ~/.config/sysmanage/cloudflare-r2-read.token)   # paste, Enter, Ctrl-D
+   ```
+3. Run (read-only: one listing, GETs on the bucket's settings, unauthenticated GETs
+   that must be refused):
+   ```
+   cd ~/dev/sysmanage-professional-plus
+   make check-r2-bucket R2_CHECK_REMOTE=r2proplus-ro R2_ACCOUNT_ID=<account id>
+   ```
+**Check:** no `[FAIL]` lines.  Expected today: `[WARN] lock-none` (until D3),
+`[INFO] versioning-unsupported`.  A FAIL on `public-*` or `anon-readable` means the
+bucket is public: turn off R2 > bucket > Settings > Public access (r2.dev) and remove
+custom domains at once.
+
+### D3. Versioning, object lock, lifecycle: what to turn on and what it changes
+
+* **Versioning:** R2 has no S3 object versioning (Cloudflare's S3 compatibility
+  table, December 2026).  Nothing to enable.
+* **Bucket lock rules** (R2 > bucket > Settings > Bucket lock rules) are R2's object
+  lock: within the period, nobody (not the publish key, not the prune key, not you)
+  can overwrite or delete a covered object.  Add **one rule per engine**, prefix
+  `modules/<engine>/`, condition Age, e.g. 30 or 90 days.  Not a rule on `modules/`
+  itself: every publish and prune rewrites `modules/INDEX.json`, and the lock folder
+  (`locks/`) and CI staging (`ci-staging/`, `ci-unsigned/`) must stay deletable; the
+  checker FAILs a rule that covers them.  Not "Indefinite": `make prune-modules` could
+  then never delete there.
+  What changes: a published version cannot be replaced or deleted for the period,
+  even with a stolen write key; the prune reports objects younger than the period as
+  failures and the next weekly run retries; a stray or bad object under an engine
+  prefix cannot be deleted until it ages out (servers and the license server refuse
+  unsigned ones anyway, and `ACCEPT=` silences the integrity alert meanwhile).  A new
+  engine needs a new rule (the checker lists unlocked engines).
+* **Lifecycle** (R2 > bucket > Settings > Object lifecycle rules): add "delete objects
+  after 7 days" on prefix `ci-staging/` and "abort incomplete multipart uploads after
+  1 day" on the whole bucket.  Never a delete or Infrequent Access rule on `modules/`
+  (the checker FAILs it): it would remove engines whatever the keep rule says.
+* **Public access:** r2.dev off, no custom domain, no CORS rules.
+
+**Check:** `make check-r2-bucket ...` again: `lock-engines-covered`, no FAIL.
+
+---
+
+## E. R2 token split and the staging bucket (28.14 inventory, signing key)
+
+### E1. Staging bucket and tokens
+
+Cloudflare > R2:
+1. Create bucket `sysmanage-proplus-staging` (private, no public access).
+2. Tokens: `proplus-staging-rw` (Object Read & Write, staging bucket only) and
+   `proplus-publish-rw` (Object Read & Write, `sysmanage-proplus-artifacts` only).
+3. On each build box (beast's runner user, macbookair, x13s): `rclone config` ->
+   remote `r2proplus-staging` with the staging token; remove the read-write
+   `r2proplus` remote there (or point it at a read-only token if the box pulls).
+4. On the signing machine (F1): remote `r2proplus` with `proplus-publish-rw`, and
+   `r2proplus-staging` with a read token for staging.
+
+### E2. CI
+
+Pro+ Settings > Secrets: replace `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` with
+the staging token, `R2_BUCKET` = `sysmanage-proplus-staging` (or put them in the C3
+`staging` environment).  Without `MODULE_SIGNING_KEY` (F4) the publish job stages
+unsigned output and stops.
+
+**Check:** `rclone lsd r2proplus-staging:sysmanage-proplus-staging` works on a build
+box; `rclone lsd r2proplus:sysmanage-proplus-artifacts` fails there (no remote or
+access denied); the next CI run stages and does not publish.
+
+---
+
+## F. Signing off the publishing machines (28.14 "The signing key is not on the machines that publish")
+
+Details and why: `engine-signing.md` "Bryan's steps".  Short form:
+
+### F1. Choose the signing machine
+
+One box, not a CI runner and ideally not your daily laptop.  Write its name in
+`key-inventory.md`.
+
+### F2. Move the keys, encrypted
+
+On gdr-t14:
+```
+install -d -m 700 ~/.sysmanage-signing
+openssl pkey -in ~/.sysmanage/module-signing-key.pem -aes256 -out ~/.sysmanage-signing/ed25519.pem
+openssl pkey -in ~/.sysmanage/module-signing-key-mldsa.pem -provparam ml-dsa.output_formats=seed-only \
+    -aes256 -out ~/.sysmanage-signing/mldsa.pem
+scp ~/.sysmanage-signing/*.pem <signer>:.sysmanage/    # then on the signer: chmod 600 ~/.sysmanage/*.pem
+```
+Keep one encrypted copy offline (with the backup escrow).  On the signer, in its
+shell profile: `export SYSMANAGE_MODULE_SIGNING_KEY=~/.sysmanage/ed25519.pem
+SYSMANAGE_MODULE_SIGNING_KEY_MLDSA=~/.sysmanage/mldsa.pem` (and
+`SYSMANAGE_MODULE_SIGNING_PASSPHRASE_FILE=<mode-600 file>` if you do not want the
+prompt).
+
+**Check:** on the signer, `make verify-signed-modules` (no key), then
+`make pull-staged-modules sign-modules` on a tree with one unsigned build: it signs
+and `make verify-signed-modules` passes.
+
+### F3. `SIGN_ON_BUILD=0` on the build boxes
+
+Add `SIGN_ON_BUILD=0` to each build box's environment (beast: the runner's `.env`,
+then `sudo systemctl restart actions.runner.*`; macbookair and x13s likewise; any
+box where you run `make build-modules` by hand: your shell profile).  Their loop is
+`make build-modules stage-modules`; the signer's is `make pull-staged-modules
+sign-modules publish-modules`.
+
+**Check:** on each build box `grep -x SIGN_ON_BUILD=0` finds the line in the runner's
+`.env` (or `echo $SIGN_ON_BUILD` prints 0 in your shell there); the next build's log
+shows `package_bundles.py` lines ending "(UNSIGNED)", and `make
+verify-signed-modules` on that box lists its new bundles as unsigned.  (Do not use
+`make -n` for this: recipe lines that call `$(MAKE)` still run under `-n`.)
+
+### F4. Delete the `MODULE_SIGNING_KEY*` secrets
+
+Pro+ Settings > Secrets and variables > Actions (and the `release` environment):
+delete `MODULE_SIGNING_KEY` and `MODULE_SIGNING_KEY_MLDSA`.
+
+**Check:** the next tag run's publish job prints "No MODULE_SIGNING_KEY: packaging
+unsigned and staging for the signing machine".
+
+### F5. Remove every other copy
+
+On gdr-t14 (unless it is the signer), beast (your user and the runner user),
+macbookair, x13s and any box that ever ran `make publish-modules`:
+```
+shred -u ~/.sysmanage/module-signing-key.pem ~/.sysmanage/module-signing-key-mldsa.pem
+```
+**Check:** `ls ~/.sysmanage` shows no `module-signing-key*` (dev keys
+`module-signing-dev-key*` may stay).
+
+---
+
+## G. Other keys (28.14 inventory)
+
+### G1. gdr-t14 rclone.conf mode and the unused remote
+
+```
+chmod 600 ~/.config/rclone/rclone.conf
+rclone config            # d) delete remote "r2"
+```
+Then delete the `[r2]` remote's token in Cloudflare (D1 step 3).
+
+**Check:** `stat -c '%a' ~/.config/rclone/rclone.conf` prints `600`;
+`rclone listremotes` shows no `r2:`.
+
+### G2. The GPG primary out of `LAUNCHPAD_GPG_KEY` and off gdr-t14
+
+The package key's primary (`896EED43...0AE3`) is in the `LAUNCHPAD_GPG_KEY` secret
+(both repositories' `deploy-launchpad` job, which signs with whatever primary that
+secret holds, `-k"$GPG_KEY_ID!"`) and in gdr-t14's keyring.  Launchpad only needs a
+key registered on the Launchpad account, so give it its own:
+1. `gpg --quick-generate-key "SysManage Launchpad uploads <packages@sysmanage.org>" ed25519 sign 2y`
+2. `gpg --send-keys --keyserver keyserver.ubuntu.com <new fpr>`; Launchpad > your
+   profile > OpenPGP keys: import the fingerprint and confirm the emailed token.
+3. `gpg --armor --export-secret-keys <new fpr>` into `LAUNCHPAD_GPG_KEY` (both
+   repositories, `release` environment), its passphrase into
+   `LAUNCHPAD_GPG_PASSPHRASE`.  No workflow change: the job reads the key id from
+   the imported secret.
+4. Move the package primary offline: `gpg --armor --export-secret-keys
+   896EED439F5E9BB1FCA669A5E033E691377F0AE3 > primary.asc` onto two encrypted
+   offline media, then on gdr-t14 keep only the subkeys:
+   `gpg --armor --export-secret-subkeys 896EED439F5E9BB1FCA669A5E033E691377F0AE3 > subs.asc;
+   gpg --delete-secret-keys 896EED439F5E9BB1FCA669A5E033E691377F0AE3; gpg --import subs.asc; shred -u subs.asc primary.asc`.
+
+**Check:** `gpg -K 896EED439F5E9BB1FCA669A5E033E691377F0AE3` shows `sec#` (primary
+absent); the next tagged release's Launchpad upload is accepted.
+
+### G3. The license key's passphrase on the same host (decision needed)
+
+`SMPP_KEY_PASSPHRASE` sits in `/etc/sysmanage-pro/environment` next to the encrypted
+key, so a copy of the disk is a copy of the key.  Options (choose one; the server reads
+the passphrase only from the environment today):
+* a: enter it at start (`systemd-ask-password` in an `ExecStartPre` drop-in that
+  exports it): real separation, but every restart (including `sudo make update`)
+  needs you at a terminal;
+* b: a systemd encrypted credential (`systemd-creds encrypt`): needs a TPM to be
+  more than obfuscation, and a droplet has none;
+* c: accept it, and keep the license server's disk and backups as sensitive as the
+  key (licenses cannot run code on a customer's server).
+Tell the next coding session which; a and b need a small change for the service to
+read the credential.
+
+### G4. The docs `prune-r2` delete rights and `DOCS_REPO_TOKEN`
+
+1. Cloudflare: token `docs-repo-prune`, Object Read & Write, bucket
+   `sysmanage-repo` only; put it in sysmanage-docs' `release` environment as
+   `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` (replacing a shared one).
+2. `DOCS_REPO_TOKEN`: C5 (fine-grained, sysmanage-docs only).
+3. Docs `main` protection (C4), so a holder of `DOCS_REPO_TOKEN` cannot change
+   what the prune runs (`repository_dispatch` runs `main`'s workflow).
+
+**Check:** the token list shows `docs-repo-prune` scoped to one bucket; the next
+release's prune run succeeds.
+
+---
+
+## H. Rotation record (28.14 inventory: "when each was last rotated is not recorded")
+
+Fill in `key-inventory.md` section 6 (dates from Cloudflare's token pages, GitHub's
+secret "Updated" dates, `gpg -k` creation dates, the certificates' validity) and set a
+reminder for each "next due":
+
+| Key | Last rotated | Next due |
+|---|---|---|
+| Engine signing pair (Ed25519 + ML-DSA-87) | | on exposure only (rotation = server release) |
+| License signing key | | on exposure only |
+| Package GPG signing subkey | | subkey expiry |
+| R2 tokens (each) | | 1 year |
+| GitHub tokens (`AUTO_MERGE_TOKEN`, `DOCS_REPO_TOKEN`, store tokens) | | their expiry |
+| Apple Developer ID certificates, notary key | | certificate expiry |
+| License server TLS | automatic (Let's Encrypt) | |
+
+---
+
+## I. License server backups (28.14 "The license server itself"; when the NAS is back)
+
+Believed covered by restate through SysManage; unverifiable while the NAS is down.
+When it is back:
+1. In SysManage, open license.sysmanage.org's host > Backups: the newest backup's time
+   and size, and the paths it covers: `/etc/sysmanage-pro` (key, environment),
+   `/opt/sysmanage-professional-plus/storage`, `/var/lib/sysmanage-pro`, and a
+   database dump (a file-level copy of a running PostgreSQL is not a backup: confirm
+   a `pg_dump` runs before the capture, or add one as a pre-backup script).
+2. Restore drill: restore the newest backup to a lab VM on beast (not prod), start
+   PostgreSQL from the dump, `SELECT count(*) FROM license;` matches production, and
+   the license key decrypts with the passphrase (start the service on the VM and
+   validate one license against it).
+
+**Check:** the drill's counts match; note the date in ROADMAP 28.14 "The license
+server itself".

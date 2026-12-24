@@ -1,7 +1,10 @@
 # Engine signing off the publishing machines
 
 Internal, for Bryan.  2026-12-20 (ROADMAP 28.14 "Signing key not on publishing
-machines").  Companion to `key-inventory.md`.
+machines").  Companion to `key-inventory.md`.  When something leaks or a machine is
+compromised: `distribution-incident-runbook.md`.  What each build box and workflow
+can reach, provenance and reproducible builds: `build-boxes.md`.  Every open hand
+step, in order: `wave1-bryan-steps.md`.
 
 ## Why
 
@@ -195,11 +198,14 @@ Do them in this order; each step leaves publishing working.
    `/etc/sysmanage-pro/environment` into a systemd credential
    (`LoadCredentialEncrypted=`), so a copy of the disk is not a copy of the key.
 
-10. **Later:** after every server in the field runs a release that checks ML-DSA,
-    set `REQUIRE_PQ_SIGNATURE = True` in `backend/licensing/module_signature.py`, so a
-    stolen Ed25519 key alone is not enough.
+10. **Done:** `REQUIRE_PQ_SIGNATURE = True` in `backend/licensing/module_signature.py`
+    (checked 2026-12-24): a stolen Ed25519 key alone is not enough.  The two private
+    keys still live side by side, so this protects against a partial leak only.
 
 ## Rotation (if a signing key is ever exposed)
+
+Full procedure, including who loaded what and what to tell customers:
+`distribution-incident-runbook.md` section 2.
 
 Generate the new pair on the signing machine, add the new public keys to
 `module_signature._TRUSTED_KEYS` and `scripts/module_signing_trust.json` next to the
@@ -250,3 +256,33 @@ with the license server's own scripts, 2026-12-23).  Now:
 
 Thresholds: `--max-downloads` (2000 a day) and `--max-addresses` (10 a day) in the
 `check-module-integrity` target.
+
+## The bucket (2026-12-24, ROADMAP 28.14)
+
+`make check-r2-bucket` (Pro+ `scripts/check_r2_bucket.py` + `r2_bucket_lib.py`) is a
+read-only check of the bucket's own settings: one `rclone lsf` listing and GETs on the
+Cloudflare API, never a write.  It reports:
+
+* versioning: R2 has none over S3 (Cloudflare's S3 compatibility table, December
+  2026), so the **bucket lock rules** are read instead: each `modules/<engine>/`
+  prefix should be locked (Age, not Indefinite, or the prune can never delete), and
+  a rule may not cover `modules/INDEX.json`, `locks/` or CI staging (FAIL: a publish
+  or prune would break);
+* lifecycle rules (FAIL if one deletes or demotes anything under `modules/`);
+* public access: the r2.dev URL, custom domains, CORS rules, and unauthenticated
+  GETs of `modules/INDEX.json` that must be refused;
+* what `make prune-modules KEEP=5` would delete today, checked against: the newest
+  build per (engine, platform, arch, **Python**) (the shared keep rule looks at
+  platform/arch only), a `NEEDED=<json>` list (versions servers downloaded
+  recently), and with `ALSO_KEEP_DIR` what the license server holds on disk (a
+  hand-run prune from a build box does not see it); objects still under a lock
+  rule are counted.
+
+Inputs: `R2_CHECK_REMOTE` (an rclone remote with a READ-ONLY key), `R2_ACCOUNT_ID`,
+and a Cloudflare API token with "Workers R2 Storage Read" in
+`CLOUDFLARE_R2_READ_TOKEN_FILE` (default `~/.config/sysmanage/cloudflare-r2-read.token`,
+mode 600; without it the settings lines are SKIP).  Exit 0 = no FAIL, 2 = a FAIL,
+1 = could not list.  Tests: Pro+ `tests/test_check_r2_bucket.py` (stubbed rclone and
+API).  The Cloudflare account checklist (members, MFA, tokens, audit log, enabling
+lock rules and lifecycle, and what that changes for the prune) is
+`wave1-bryan-steps.md` section D.

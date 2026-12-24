@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SysManage\n"
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-23 14:59-0500\n"
+"POT-Creation-Date: 2026-12-24 12:56-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,6 +16,10 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=CHARSET\n"
 "Content-Transfer-Encoding: 8bit\n"
+
+#: backend/security/manage_tenants_guard.py:48
+msgid "Only a user who holds the Manage Tenants role can grant or remove it."
+msgstr ""
 
 #: backend/security/command_keys.py:334
 msgid "Rotate or replace this server's command-signing keys."
@@ -221,7 +225,7 @@ msgstr ""
 #: backend/api/config_mgmt_jobs.py:579 backend/api/first_boot_snippets.py:127
 #: backend/api/malware_policies.py:71 backend/api/posture.py:375
 #: backend/api/package_manager_repair.py:79
-#: backend/api/updates/volume_owner_routes.py:50 backend/api/backups.py:146
+#: backend/api/updates/volume_owner_routes.py:50 backend/api/backups.py:147
 #: backend/api/config_mgmt_profiles.py:143 backend/api/backups_gone.py:289
 #: backend/api/secrets/permissions.py:50 backend/api/asset_discovery.py:98
 #: backend/api/content_lifecycle_roles.py:34 backend/api/machines.py:149
@@ -386,8 +390,8 @@ msgstr ""
 #: backend/api/updates/query_routes.py:162
 #: backend/api/updates/execution_routes.py:365
 #: backend/api/updates/release_upgrade_routes.py:99
-#: backend/api/updates/release_upgrade_routes.py:154 backend/api/backups.py:158
-#: backend/api/backups.py:161 backend/api/auto_updates.py:243
+#: backend/api/updates/release_upgrade_routes.py:154 backend/api/backups.py:159
+#: backend/api/backups.py:162 backend/api/auto_updates.py:243
 #: backend/api/auto_updates.py:322 backend/api/diagnostics.py:111
 #: backend/api/diagnostics.py:244 backend/api/error_constants.py:33
 #: backend/api/antivirus_status.py:258 backend/api/child_host_utils.py:110
@@ -401,8 +405,8 @@ msgstr ""
 msgid "Host not found"
 msgstr ""
 
-#: backend/api/certificates.py:171 backend/api/security_roles.py:161
-#: backend/api/security_roles.py:204 backend/api/auth_mfa.py:186
+#: backend/api/certificates.py:171 backend/api/security_roles.py:162
+#: backend/api/security_roles.py:205 backend/api/auth_mfa.py:186
 #: backend/api/airgap_collection_schedule.py:144
 #: backend/api/graylog_integration.py:166 backend/api/broadcast.py:134
 #: backend/api/queue.py:153 backend/api/airgap_collector_runs.py:95
@@ -471,18 +475,18 @@ msgstr ""
 msgid "Cloud backup account not found"
 msgstr ""
 
-#: backend/api/cloud_backup.py:145 backend/api/backups.py:182
+#: backend/api/cloud_backup.py:145 backend/api/backups.py:183
 #, python-format
 msgid "%s is out of range"
 msgstr ""
 
 #: backend/api/cloud_backup.py:150 backend/api/cloud_backup_kinds.py:107
-#: backend/api/backups.py:186
+#: backend/api/backups.py:187
 msgid "Interval (hours)"
 msgstr ""
 
 #: backend/api/cloud_backup.py:151 backend/api/cloud_backup_kinds.py:110
-#: backend/api/backups.py:187
+#: backend/api/backups.py:188
 msgid "Window start hour"
 msgstr ""
 
@@ -555,20 +559,20 @@ msgstr ""
 msgid "Snap capture dispatched"
 msgstr ""
 
-#: backend/api/security_roles.py:94 backend/api/security_roles.py:155
+#: backend/api/security_roles.py:95 backend/api/security_roles.py:156
 msgid "You do not have permission to view user security roles"
 msgstr ""
 
-#: backend/api/security_roles.py:198
+#: backend/api/security_roles.py:199
 msgid "You do not have permission to edit user security roles"
 msgstr ""
 
-#: backend/api/security_roles.py:216
+#: backend/api/security_roles.py:217
 #, python-format
 msgid "Invalid UUID format: %s"
 msgstr ""
 
-#: backend/api/security_roles.py:230
+#: backend/api/security_roles.py:231
 #, python-format
 msgid "Role with ID %s does not exist"
 msgstr ""
@@ -852,7 +856,7 @@ msgid "Report template not found"
 msgstr ""
 
 #: backend/api/report_templates.py:208 backend/api/package_compliance.py:140
-#: backend/api/external_idp.py:79 backend/api/dynamic_secrets.py:109
+#: backend/api/external_idp.py:80 backend/api/dynamic_secrets.py:109
 #: backend/api/upgrade_profiles.py:189
 #: backend/api/repository_mirroring_helpers.py:164
 #, python-format
@@ -1683,7 +1687,7 @@ msgstr ""
 msgid "Permission denied: EDIT_USER role required"
 msgstr ""
 
-#: backend/api/user.py:645
+#: backend/api/user.py:645 backend/api/invitations.py:168
 msgid ""
 "Permission denied: only an administrator can grant or remove administrator "
 "rights"
@@ -1777,44 +1781,44 @@ msgstr ""
 msgid "The single sign-on session has expired. Sign in again."
 msgstr ""
 
-#: backend/api/invitations.py:126
+#: backend/api/invitations.py:127
 msgid "Permission denied: Add User role required"
 msgstr ""
 
-#: backend/api/invitations.py:217 backend/api/invitations.py:235
+#: backend/api/invitations.py:235 backend/api/invitations.py:253
 msgid "No pending invitation found"
 msgstr ""
 
-#: backend/api/invitations.py:220
+#: backend/api/invitations.py:238
 msgid "Invitation revoked"
 msgstr ""
 
-#: backend/api/invitations.py:247
+#: backend/api/invitations.py:265
 msgid "Failed to send invitation email. Please check email configuration."
 msgstr ""
 
-#: backend/api/invitations.py:251
+#: backend/api/invitations.py:269
 #, python-brace-format
 msgid "Invitation re-sent to {email}"
 msgstr ""
 
-#: backend/api/invitations.py:268 backend/api/password_reset.py:119
+#: backend/api/invitations.py:286 backend/api/password_reset.py:119
 msgid "Too many requests. Please try again later."
 msgstr ""
 
-#: backend/api/invitations.py:284 backend/services/invitation_service.py:169
+#: backend/api/invitations.py:302 backend/services/invitation_service.py:169
 msgid "Invalid or expired invitation"
 msgstr ""
 
-#: backend/api/invitations.py:297 backend/api/password_reset.py:273
+#: backend/api/invitations.py:315 backend/api/password_reset.py:273
 msgid "Passwords do not match"
 msgstr ""
 
-#: backend/api/invitations.py:301 backend/api/password_reset.py:278
+#: backend/api/invitations.py:319 backend/api/password_reset.py:278
 msgid "Password must be at least 8 characters long"
 msgstr ""
 
-#: backend/api/invitations.py:318
+#: backend/api/invitations.py:336
 msgid "Your account is ready. You can now log in."
 msgstr ""
 
@@ -2372,7 +2376,7 @@ msgstr ""
 msgid "A drill can have at most 20 checks"
 msgstr ""
 
-#: backend/api/backups_drills.py:75 backend/api/backups_clone.py:78
+#: backend/api/backups_drills.py:75 backend/api/backups_clone.py:81
 msgid "That host cannot take a KVM virtual machine now"
 msgstr ""
 
@@ -2510,28 +2514,28 @@ msgstr ""
 msgid "Registration key deleted"
 msgstr ""
 
-#: backend/api/external_idp.py:64
+#: backend/api/external_idp.py:65
 msgid ""
 "External Identity Provider integration requires a SysManage Professional+ "
 "license. Please upgrade to access this feature."
 msgstr ""
 
-#: backend/api/external_idp.py:92
+#: backend/api/external_idp.py:93
 msgid "IdP provider not found"
 msgstr ""
 
-#: backend/api/external_idp.py:296
+#: backend/api/external_idp.py:297
 msgid ""
 "The OIDC issuer URL must start with https://. SysManage checks the identity "
 "provider's signed tokens against keys it publishes over HTTPS, so a plain "
 "http:// issuer is refused."
 msgstr ""
 
-#: backend/api/external_idp.py:305
+#: backend/api/external_idp.py:306
 msgid "The OIDC discovery URL must start with https://."
 msgstr ""
 
-#: backend/api/external_idp.py:368
+#: backend/api/external_idp.py:369
 msgid "IdP provider deleted"
 msgstr ""
 
@@ -2539,77 +2543,77 @@ msgstr ""
 msgid "A default-for-unmapped mapping already exists for this provider."
 msgstr ""
 
-#: backend/api/external_idp.py:454
+#: backend/api/external_idp.py:459
 msgid "Role mapping not found"
 msgstr ""
 
-#: backend/api/external_idp.py:457
+#: backend/api/external_idp.py:463
 msgid "Role mapping deleted"
 msgstr ""
 
-#: backend/api/external_idp.py:513
+#: backend/api/external_idp.py:519
 msgid "Provider is not an OIDC provider."
 msgstr ""
 
-#: backend/api/external_idp.py:516
+#: backend/api/external_idp.py:522
 msgid "OIDC provider is disabled."
 msgstr ""
 
-#: backend/api/external_idp.py:544
+#: backend/api/external_idp.py:550
 #, python-format
 msgid "SAML sign-in failed: %s"
 msgstr ""
 
-#: backend/api/external_idp.py:546
+#: backend/api/external_idp.py:552
 #, python-format
 msgid "OIDC sign-in failed: %s"
 msgstr ""
 
-#: backend/api/external_idp.py:600
+#: backend/api/external_idp.py:606
 msgid "Missing code or state in callback."
 msgstr ""
 
-#: backend/api/external_idp.py:604
+#: backend/api/external_idp.py:610
 msgid "Invalid OIDC state."
 msgstr ""
 
-#: backend/api/external_idp.py:613
+#: backend/api/external_idp.py:619
 msgid "OIDC client secret could not be resolved."
 msgstr ""
 
-#: backend/api/external_idp.py:637 backend/api/external_idp.py:897
+#: backend/api/external_idp.py:643 backend/api/external_idp.py:903
 msgid ""
 "No sysmanage account is linked to this IdP identity. Ask an administrator to "
 "provision your account first."
 msgstr ""
 
-#: backend/api/external_idp.py:642 backend/api/external_idp.py:902
+#: backend/api/external_idp.py:648 backend/api/external_idp.py:908
 msgid "Account is inactive."
 msgstr ""
 
-#: backend/api/external_idp.py:785 backend/api/external_idp.py:807
+#: backend/api/external_idp.py:791 backend/api/external_idp.py:813
 msgid "Provider is not a SAML provider."
 msgstr ""
 
-#: backend/api/external_idp.py:791
+#: backend/api/external_idp.py:797
 #, python-format
 msgid "Could not build SP metadata: %s"
 msgstr ""
 
-#: backend/api/external_idp.py:810
+#: backend/api/external_idp.py:816
 msgid "SAML provider is disabled."
 msgstr ""
 
-#: backend/api/external_idp.py:816
+#: backend/api/external_idp.py:822
 #, python-format
 msgid "Could not start SAML sign-in: %s"
 msgstr ""
 
-#: backend/api/external_idp.py:868
+#: backend/api/external_idp.py:874
 msgid "Missing SAMLResponse or RelayState."
 msgstr ""
 
-#: backend/api/external_idp.py:873
+#: backend/api/external_idp.py:879
 msgid "Invalid or expired SAML RelayState."
 msgstr ""
 
@@ -3741,48 +3745,54 @@ msgstr ""
 
 #: backend/api/backups_clone.py:70
 msgid ""
+"This host's backups are encrypted to your organization's own backup key, "
+"which SysManage never holds: it cannot read them to clone"
+msgstr ""
+
+#: backend/api/backups_clone.py:73
+msgid ""
 "The host's backup target must serve restate-proxy: the new VM's installer "
 "reads the snapshot through it"
 msgstr ""
 
-#: backend/api/backups_clone.py:72
+#: backend/api/backups_clone.py:75
 msgid ""
 "The storage host's restate cannot make a virtual machine from a snapshot; "
 "upgrade restate to 3.5.0.2 or later"
 msgstr ""
 
-#: backend/api/backups_clone.py:74
+#: backend/api/backups_clone.py:77
 msgid "That snapshot is not one this host's repository holds"
 msgstr ""
 
-#: backend/api/backups_clone.py:75
+#: backend/api/backups_clone.py:78
 msgid ""
 "That snapshot is sealed to a post-quantum key, which the installer a clone "
 "boots cannot read yet: clone a snapshot taken before the host's key became a "
 "post-quantum one"
 msgstr ""
 
-#: backend/api/backups_clone.py:79
+#: backend/api/backups_clone.py:82
 msgid "A host or virtual machine of that name already exists"
 msgstr ""
 
-#: backend/api/backups_clone.py:80
+#: backend/api/backups_clone.py:83
 msgid "This snapshot is not signed; confirm to clone it anyway"
 msgstr ""
 
-#: backend/api/backups_clone.py:195
+#: backend/api/backups_clone.py:198
 msgid "This clone request has expired; ask for the clone again"
 msgstr ""
 
-#: backend/api/backups_clone.py:196
+#: backend/api/backups_clone.py:199
 msgid "This clone request has already been decided"
 msgstr ""
 
-#: backend/api/backups_clone.py:197
+#: backend/api/backups_clone.py:200
 msgid "A clone you asked for must be approved by someone else"
 msgstr ""
 
-#: backend/api/backups_clone.py:198
+#: backend/api/backups_clone.py:201
 msgid "Only the person who asked for this clone can withdraw it"
 msgstr ""
 
@@ -5053,124 +5063,124 @@ msgstr ""
 msgid "KVM network list requested. Results will be returned shortly."
 msgstr ""
 
-#: backend/api/backups.py:177
+#: backend/api/backups.py:178
 #, python-format
 msgid "%s must be an absolute path without '..'"
 msgstr ""
 
-#: backend/api/backups.py:188
+#: backend/api/backups.py:189
 msgid "Snapshots to keep"
 msgstr ""
 
-#: backend/api/backups.py:189
+#: backend/api/backups.py:190
 msgid "Check interval (days)"
 msgstr ""
 
-#: backend/api/backups.py:193
+#: backend/api/backups.py:194
 msgid "Quiesce hooks must be up to 10 short lowercase names"
 msgstr ""
 
-#: backend/api/backups.py:206
+#: backend/api/backups.py:207
 msgid "At most 50 path rules can be set"
 msgstr ""
 
-#: backend/api/backups.py:217
+#: backend/api/backups.py:218
 msgid ""
 "Each path rule is one line of up to 512 characters, without leading or "
 "trailing spaces or a leading #"
 msgstr ""
 
-#: backend/api/backups.py:225 backend/api/backups_drift.py:103
+#: backend/api/backups.py:226 backend/api/backups_drift.py:98
 #: backend/api/backups_browse.py:96
 msgid "The snapshot name is not valid"
 msgstr ""
 
-#: backend/api/backups.py:227
+#: backend/api/backups.py:228
 msgid "At most 50 paths can be restored at once"
 msgstr ""
 
-#: backend/api/backups.py:230
+#: backend/api/backups.py:231
 msgid "A restore path is empty or too long"
 msgstr ""
 
-#: backend/api/backups.py:232
+#: backend/api/backups.py:233
 msgid "A restore path must not contain '..'"
 msgstr ""
 
-#: backend/api/backups.py:238
+#: backend/api/backups.py:239
 msgid "A restore path must be absolute, such as /home/alice/notes.txt"
 msgstr ""
 
-#: backend/api/backups.py:252
+#: backend/api/backups.py:253
 msgid "Name the paths to put back; a whole host is not restored in place"
 msgstr ""
 
-#: backend/api/backups.py:258
+#: backend/api/backups.py:259
 msgid "Each path restored in place must be specific, such as /etc/nginx"
 msgstr ""
 
-#: backend/api/backups.py:263
+#: backend/api/backups.py:264
 msgid "Confirm that the host's files at these paths will be replaced"
 msgstr ""
 
-#: backend/api/backups.py:436
+#: backend/api/backups.py:437
 msgid "No backup policy"
 msgstr ""
 
-#: backend/api/backups.py:455
+#: backend/api/backups.py:456
 msgid ""
 "This host's backup target still uses NFS, which SysManage no longer supports "
 "for backups. Switch the target to restate-proxy."
 msgstr ""
 
-#: backend/api/backups.py:469
+#: backend/api/backups.py:470
 #, python-format
 msgid "This host cannot run backups yet (%s)"
 msgstr ""
 
-#: backend/api/backups.py:477
+#: backend/api/backups.py:478
 msgid ""
 "This host's backup target is on restate-proxy, which is not set up yet: "
 "choose the storage host that runs restate-proxy"
 msgstr ""
 
-#: backend/api/backups.py:483
+#: backend/api/backups.py:484
 msgid "This host's backup is not configured yet"
 msgstr ""
 
-#: backend/api/backups.py:500
+#: backend/api/backups.py:501
 msgid "The backup storage host is not ready"
 msgstr ""
 
-#: backend/api/backups.py:541
+#: backend/api/backups.py:542
 msgid "Unknown backup action"
 msgstr ""
 
-#: backend/api/backups.py:559
+#: backend/api/backups.py:560
 msgid "An encrypted repository cannot be repacked on the storage host"
 msgstr ""
 
-#: backend/api/backups.py:563
+#: backend/api/backups.py:564
 msgid "That backup job is already queued or running"
 msgstr ""
 
-#: backend/api/backups.py:665
+#: backend/api/backups.py:666
 msgid ""
 "This backup is encrypted to your break-glass escrow key, which SysManage "
 "never holds. Restore it by hand with restate and that key, as the server "
 "recovery runbook describes."
 msgstr ""
 
-#: backend/api/backups.py:684 backend/api/backups_drift.py:114
+#: backend/api/backups.py:685 backend/api/backups_drift.py:109
 #: backend/api/backups_browse.py:66
 msgid "This host's restate cannot do this yet; upgrade restate"
 msgstr ""
 
-#: backend/api/backups.py:696
+#: backend/api/backups.py:697
 msgid "This snapshot's repository is no longer kept"
 msgstr ""
 
-#: backend/api/backups.py:779 backend/api/backups.py:782
+#: backend/api/backups.py:780 backend/api/backups.py:783
 msgid "Backup run not found"
 msgstr ""
 
@@ -5857,15 +5867,15 @@ msgstr ""
 msgid "Invalid setting value."
 msgstr ""
 
-#: backend/api/backups_drift.py:63
+#: backend/api/backups_drift.py:58
 msgid "The drift timeline needs the Professional+ backup engine"
 msgstr ""
 
-#: backend/api/backups_drift.py:83 backend/api/backups_browse.py:98
+#: backend/api/backups_drift.py:78 backend/api/backups_browse.py:98
 msgid "The path must be absolute"
 msgstr ""
 
-#: backend/api/backups_drift.py:118
+#: backend/api/backups_drift.py:113
 msgid "A comparison of snapshots is already running"
 msgstr ""
 
@@ -6987,6 +6997,26 @@ msgstr ""
 msgid "This exclusion was already revoked"
 msgstr ""
 
+#: backend/services/backup_sealed_copy.py:61
+#: backend/services/backup_breakglass.py:213
+msgid "gpg is not installed on the SysManage server; install GnuPG"
+msgstr ""
+
+#: backend/services/backup_sealed_copy.py:109
+msgid ""
+"That is your secret key itself, not a sealed copy: encrypt it to the "
+"operator's escrow key first"
+msgstr ""
+
+#: backend/services/backup_sealed_copy.py:115
+msgid "Paste one armored OpenPGP message (gpg --armor --encrypt)"
+msgstr ""
+
+#: backend/services/backup_sealed_copy.py:126
+#: backend/services/backup_sealed_copy.py:129
+msgid "That message is not encrypted to a public key"
+msgstr ""
+
 #: backend/services/observability_support.py:92
 #, python-format
 msgid "OpenTelemetry deployment is not supported on %s yet."
@@ -7269,22 +7299,22 @@ msgid ""
 "This target is the operator's backup storage pool; the operator removes it"
 msgstr ""
 
-#: backend/services/backup_quota.py:294
+#: backend/services/backup_quota.py:302
 msgid "Backup storage nearly full"
 msgstr ""
 
-#: backend/services/backup_quota.py:295
+#: backend/services/backup_quota.py:303
 #, python-format
 msgid ""
 "Backups on the storage pool use %(used)s of the %(quota)s quota. Lower "
 "Snapshots to keep, leave more out, or ask for a larger quota."
 msgstr ""
 
-#: backend/services/backup_quota.py:299
+#: backend/services/backup_quota.py:307
 msgid "Backup storage over quota"
 msgstr ""
 
-#: backend/services/backup_quota.py:300
+#: backend/services/backup_quota.py:308
 #, python-format
 msgid ""
 "Backups on the storage pool use %(used)s, over the %(quota)s quota. New "
@@ -7292,11 +7322,11 @@ msgid ""
 "existing snapshots are not affected."
 msgstr ""
 
-#: backend/services/backup_quota.py:305
+#: backend/services/backup_quota.py:313
 msgid "New backups blocked: backup storage over quota"
 msgstr ""
 
-#: backend/services/backup_quota.py:306
+#: backend/services/backup_quota.py:314
 #, python-format
 msgid ""
 "Backups on the storage pool use %(used)s, over the %(quota)s quota, and the "
@@ -7304,11 +7334,11 @@ msgid ""
 "export and existing snapshots still work."
 msgstr ""
 
-#: backend/services/backup_quota.py:311
+#: backend/services/backup_quota.py:319
 msgid "Backup storage back within quota"
 msgstr ""
 
-#: backend/services/backup_quota.py:312
+#: backend/services/backup_quota.py:320
 #, python-format
 msgid ""
 "Backups on the storage pool use %(used)s of the %(quota)s quota again; new "
@@ -7391,28 +7421,28 @@ msgstr ""
 msgid "At most 500 hosts can be scanned in one request"
 msgstr ""
 
-#: backend/services/backup_clone.py:489
+#: backend/services/backup_clone.py:492
 #, python-format
 msgid "Installing from the snapshot of %s"
 msgstr ""
 
-#: backend/services/backup_clone.py:620
+#: backend/services/backup_clone.py:623
 msgid ""
 "The installer seed has no restore step that the network choice can be "
 "applied to; nothing was installed"
 msgstr ""
 
-#: backend/services/backup_clone.py:711
+#: backend/services/backup_clone.py:714
 #, python-format
 msgid "Seed written; %(name)s is being installed on %(hypervisor)s"
 msgstr ""
 
-#: backend/services/backup_clone.py:782
+#: backend/services/backup_clone.py:785
 #, python-format
 msgid "Enrolled as a new host: %s"
 msgstr ""
 
-#: backend/services/backup_clone.py:786
+#: backend/services/backup_clone.py:789
 msgid "Installed and started; waiting for the new host to enroll"
 msgstr ""
 
@@ -7816,12 +7846,78 @@ msgstr ""
 msgid "Backups of hosts that are gone"
 msgstr ""
 
-#: backend/services/backup_breakglass.py:195
-msgid "gpg failed; see the server log for details"
+#: backend/services/backup_tenant_key.py:59
+msgid ""
+"This backup is encrypted to your organization's own backup key, which "
+"SysManage never holds. Restore it by hand with restate and that key, as the "
+"tenant restore runbook describes."
 msgstr ""
 
-#: backend/services/backup_breakglass.py:213
-msgid "gpg is not installed on the SysManage server; install GnuPG"
+#: backend/services/backup_tenant_key.py:136
+#: backend/services/backup_tenant_key.py:148
+msgid "Paste one public key"
+msgstr ""
+
+#: backend/services/backup_tenant_key.py:140
+msgid ""
+"That is a SECRET key. Paste only the PUBLIC key: SysManage must never hold "
+"the secret one"
+msgstr ""
+
+#: backend/services/backup_tenant_key.py:233
+msgid ""
+"Confirm that you understand: if this key is lost, nobody, not even the "
+"operator, can restore these backups"
+msgstr ""
+
+#: backend/services/backup_tenant_key.py:270
+msgid "Set your backup key first"
+msgstr ""
+
+#: backend/services/backup_tenant_key.py:275
+msgid "Your own backup keys are for tenants of a multi-tenant server"
+msgstr ""
+
+#: backend/services/backup_tenant_key.py:276
+msgid "Your own backup keys need the Professional+ backup engine"
+msgstr ""
+
+#: backend/services/backup_tenant_key.py:318
+msgid "The operator has not set up an escrow key"
+msgstr ""
+
+#: backend/services/backup_tenant_key.py:325
+msgid "That copy is not sealed to the operator's escrow key"
+msgstr ""
+
+#: backend/services/backup_tenant_key.py:420
+msgid "Your organization's backup key was removed"
+msgstr ""
+
+#: backend/services/backup_tenant_key.py:421
+#, python-format
+msgid ""
+"%(who)s stopped using your organization's own backup key (%(fingerprint)s) "
+"for new backups. New hosts' backups are now encrypted with keys the service "
+"holds. Backups already encrypted to your key still need its secret key to "
+"restore. If you did not expect this, check the audit log at once."
+msgstr ""
+
+#: backend/services/backup_tenant_key.py:427
+msgid "Your organization's backup key was changed"
+msgstr ""
+
+#: backend/services/backup_tenant_key.py:428
+#, python-format
+msgid ""
+"%(who)s set a new backup key for your organization (%(fingerprint)s). New "
+"backups are encrypted to it, and only its secret key can restore them. If "
+"you did not expect this, check the audit log and set your own key again at "
+"once."
+msgstr ""
+
+#: backend/services/backup_breakglass.py:195
+msgid "gpg failed; see the server log for details"
 msgstr ""
 
 #: backend/services/backup_breakglass.py:223
@@ -7888,11 +7984,11 @@ msgstr ""
 msgid "Invalid federation role %(role)s; must be one of: %(allowed)s"
 msgstr ""
 
-#: backend/services/backup_escrow.py:279
+#: backend/services/backup_escrow.py:282
 msgid "Backup keys rotated: make a new break-glass export"
 msgstr ""
 
-#: backend/services/backup_escrow.py:281
+#: backend/services/backup_escrow.py:284
 #, python-format
 msgid ""
 "SysManage rotated %(count)d backup encryption key(s) on schedule. A break-"

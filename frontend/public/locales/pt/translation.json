@@ -7183,6 +7183,33 @@
       "protectedNote": "O restate protect protege este repositório; o host de armazenamento remove a proteção definida pelo SysManage antes de removê-lo.",
       "safeHelpCopies": "As cópias em outros destinos não são afetadas. Somente a cópia neste host de armazenamento é removida.",
       "cloudCaveat": "Restaurar a partir da cópia na nuvem é lento: o restate lê um disco, não o bucket, então a cópia arquivada precisa primeiro ser recuperada por inteiro (de uma classe de armazenamento de arquivamento isso leva horas) e recebida em um host de armazenamento. Depois disso, são necessários apenas essa cópia, a chave secreta se os backups forem criptografados e a chave pública do signatário para verificá-los."
+    },
+    "tenantKey": {
+      "change": "Alterar chave",
+      "command": "Comando para executar na sua própria máquina",
+      "current": "Chave {{fingerprint}} ({{kind}}), definida em {{when}} por {{who}}; {{hosts}} host(s) a usam.",
+      "escrowButton": "Deixar uma cópia selada com o operador",
+      "escrowHelp": "Na sua própria máquina, criptografe sua chave secreta com a chave de custódia do operador abaixo e cole o resultado. O SysManage não consegue abri-la; só a chave de custódia offline do operador consegue, se um dia você perder a sua. O SysManage verifica que ela está selada com essa chave, não o que há dentro.",
+      "escrowKept": "O operador tem uma cópia selada (deixada em {{when}} por {{who}}).",
+      "escrowRemove": "Remover cópia selada",
+      "escrowSave": "Salvar cópia selada",
+      "escrowTitle": "Deixar uma cópia selada com o operador",
+      "failed": "Não foi possível alterar a chave de backup.",
+      "intro": "Forneça ao SysManage a metade PÚBLICA de uma chave que só a sua organização possui. Os novos repositórios passam a ser criptografados com ela, e o operador deste serviço não consegue lê-los. Restaurar, navegar e a verificação completa exigem sua chave secreta, manualmente, como descreve o runbook de restauração para locatários. Os hosts que já têm backups mantêm sua chave até serem movidos para um novo destino.",
+      "kindPq": "pós-quântica",
+      "lostWarning": "O SysManage guarda apenas a chave pública. Se sua chave secreta for perdida, ninguém, nem mesmo o operador, conseguirá restaurar os backups criptografados com ela.",
+      "noEscrow": "O operador não tem nenhuma cópia selada: se sua chave secreta for perdida, ninguém, nem mesmo o operador, conseguirá restaurar os backups criptografados com ela.",
+      "noOperatorKey": "O operador não configurou uma chave de custódia, portanto nenhuma cópia selada pode ser deixada.",
+      "none": "Nenhuma chave definida: os novos repositórios são criptografados com chaves que o serviço guarda.",
+      "operatorKey": "Chave de custódia do operador {{fingerprint}}",
+      "publicKey": "Sua chave PÚBLICA (OpenPGP, ou um .pub pós-quântico do restate)",
+      "retire": "Deixar de usá-la para novos repositórios",
+      "save": "Salvar chave",
+      "sealed": "A cópia selada (-----BEGIN PGP MESSAGE-----)",
+      "set": "Definir uma chave de backup",
+      "setTitle": "Definir sua chave de backup",
+      "title": "A chave de backup da sua organização",
+      "understand": "Entendo que uma chave perdida significa backups que ninguém consegue restaurar"
     }
   },
   "cloudBackup": {

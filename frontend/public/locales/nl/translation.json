@@ -7183,6 +7183,33 @@
       "protectedNote": "restate protect beschermt deze repository; de opslaghost heft de bescherming die SysManage instelde op voordat hij hem verwijdert.",
       "safeHelpCopies": "De kopieën op andere doelen blijven onaangeroerd. Alleen de kopie op deze opslaghost wordt verwijderd.",
       "cloudCaveat": "Herstellen uit de cloudkopie is traag: restate leest een schijf, niet de bucket, dus de gearchiveerde kopie moet eerst volledig worden opgehaald (uit een archiefopslagklasse duurt dat uren) en op een opslaghost worden ontvangen. Daarna zijn alleen die kopie, de geheime sleutel als de back-ups versleuteld zijn, en de openbare sleutel van de ondertekenaar nodig om ze te verifiëren."
+    },
+    "tenantKey": {
+      "change": "Sleutel wijzigen",
+      "command": "Opdracht om op uw eigen machine uit te voeren",
+      "current": "Sleutel {{fingerprint}} ({{kind}}), ingesteld op {{when}} door {{who}}; {{hosts}} host(s) gebruiken hem.",
+      "escrowButton": "Een verzegelde kopie bij de beheerder achterlaten",
+      "escrowHelp": "Versleutel op uw eigen machine uw geheime sleutel met de escrowsleutel van de beheerder hieronder en plak het resultaat. SysManage kan hem niet openen; alleen de offline escrowsleutel van de beheerder kan dat, als u de uwe ooit kwijtraakt. SysManage controleert dat hij met die sleutel is verzegeld, niet wat erin staat.",
+      "escrowKept": "De beheerder heeft een verzegelde kopie (achtergelaten op {{when}} door {{who}}).",
+      "escrowRemove": "Verzegelde kopie verwijderen",
+      "escrowSave": "Verzegelde kopie opslaan",
+      "escrowTitle": "Een verzegelde kopie bij de beheerder achterlaten",
+      "failed": "De back-upsleutel kon niet worden gewijzigd.",
+      "intro": "Geef SysManage de OPENBARE helft van een sleutel die alleen uw organisatie bezit. Nieuwe repositories worden daarmee versleuteld, en de beheerder van deze dienst kan ze niet lezen. Herstellen, bladeren en volledige verificatie vereisen uw geheime sleutel, met de hand, zoals het herstelrunbook voor tenants beschrijft. Hosts waarvan al back-ups bestaan houden hun sleutel tot ze naar een nieuw doel verhuizen.",
+      "kindPq": "post-kwantum",
+      "lostWarning": "SysManage bewaart alleen de openbare sleutel. Als uw geheime sleutel verloren gaat, kan niemand, zelfs de beheerder niet, back-ups herstellen die ermee zijn versleuteld.",
+      "noEscrow": "De beheerder heeft geen verzegelde kopie: als uw geheime sleutel verloren gaat, kan niemand, zelfs de beheerder niet, back-ups herstellen die ermee zijn versleuteld.",
+      "noOperatorKey": "De beheerder heeft geen escrowsleutel ingesteld, dus er kan geen verzegelde kopie worden achtergelaten.",
+      "none": "Er is geen sleutel ingesteld: nieuwe repositories worden versleuteld met sleutels die de dienst bewaart.",
+      "operatorKey": "Escrowsleutel van de beheerder {{fingerprint}}",
+      "publicKey": "Uw OPENBARE sleutel (OpenPGP, of een post-kwantum .pub van restate)",
+      "retire": "Niet meer gebruiken voor nieuwe repositories",
+      "save": "Sleutel opslaan",
+      "sealed": "De verzegelde kopie (-----BEGIN PGP MESSAGE-----)",
+      "set": "Een back-upsleutel instellen",
+      "setTitle": "Uw back-upsleutel instellen",
+      "title": "De back-upsleutel van uw organisatie",
+      "understand": "Ik begrijp dat een verloren sleutel back-ups betekent die niemand kan herstellen"
     }
   },
   "cloudBackup": {

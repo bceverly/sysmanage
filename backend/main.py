@@ -194,7 +194,9 @@ app.add_middleware(RequestLanguageMiddleware)
 # middleware in reverse order of registration) and tags every response,
 # including error responses.
 startup_logger.info("Adding CORS middleware to FastAPI app")
-app.add_middleware(
+# NOSONAR below: ProxyAuthMiddleware is deliberately outside CORS (see its
+# comment); it never answers a request, so CORS still tags every response.
+app.add_middleware(  # NOSONAR
     CORSMiddleware,
     allow_origins=origins,
     allow_credentials=True,

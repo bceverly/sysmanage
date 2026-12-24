@@ -7183,6 +7183,33 @@
       "protectedNote": "restate protect protegge questo repository; l'host di archiviazione rimuove la protezione impostata da SysManage prima di eliminarlo.",
       "safeHelpCopies": "Le copie su altre destinazioni non vengono toccate. Viene rimossa solo la copia su questo host di archiviazione.",
       "cloudCaveat": "Il ripristino dalla copia cloud è lento: restate legge un disco, non il bucket, quindi la copia archiviata deve prima essere recuperata per intero (da una classe di archiviazione di tipo archivio richiede ore) e ricevuta su un host di archiviazione. Poi servono solo quella copia, la chiave segreta se i backup sono cifrati e la chiave pubblica del firmatario per verificarli."
+    },
+    "tenantKey": {
+      "change": "Cambia chiave",
+      "command": "Comando da eseguire sul tuo computer",
+      "current": "Chiave {{fingerprint}} ({{kind}}), impostata il {{when}} da {{who}}; {{hosts}} host la usano.",
+      "escrowButton": "Lascia una copia sigillata all'operatore",
+      "escrowHelp": "Sul tuo computer, cifra la tua chiave segreta con la chiave di deposito dell'operatore qui sotto e incolla il risultato. SysManage non può aprirla; solo la chiave di deposito offline dell'operatore può farlo, se mai perdessi la tua. SysManage verifica che sia sigillata con quella chiave, non cosa contiene.",
+      "escrowKept": "L'operatore custodisce una copia sigillata (lasciata il {{when}} da {{who}}).",
+      "escrowRemove": "Rimuovi copia sigillata",
+      "escrowSave": "Salva copia sigillata",
+      "escrowTitle": "Lascia una copia sigillata all'operatore",
+      "failed": "Impossibile modificare la chiave di backup.",
+      "intro": "Fornisci a SysManage la metà PUBBLICA di una chiave che solo la tua organizzazione possiede. I nuovi repository vengono poi cifrati con essa, e l'operatore di questo servizio non può leggerli. Ripristino, consultazione e verifica completa richiedono la tua chiave segreta, a mano, come descrive il runbook di ripristino per i tenant. Gli host già sottoposti a backup mantengono la loro chiave finché non passano a una nuova destinazione.",
+      "kindPq": "post-quantistica",
+      "lostWarning": "SysManage conserva solo la chiave pubblica. Se la tua chiave segreta va persa, nessuno, nemmeno l'operatore, potrà ripristinare i backup cifrati con essa.",
+      "noEscrow": "L'operatore non custodisce alcuna copia sigillata: se la tua chiave segreta va persa, nessuno, nemmeno l'operatore, potrà ripristinare i backup cifrati con essa.",
+      "noOperatorKey": "L'operatore non ha configurato una chiave di deposito, quindi non è possibile lasciare una copia sigillata.",
+      "none": "Nessuna chiave impostata: i nuovi repository sono cifrati con chiavi custodite dal servizio.",
+      "operatorKey": "Chiave di deposito dell'operatore {{fingerprint}}",
+      "publicKey": "La tua chiave PUBBLICA (OpenPGP, o un .pub post-quantistico di restate)",
+      "retire": "Non usarla più per i nuovi repository",
+      "save": "Salva chiave",
+      "sealed": "La copia sigillata (-----BEGIN PGP MESSAGE-----)",
+      "set": "Imposta una chiave di backup",
+      "setTitle": "Imposta la tua chiave di backup",
+      "title": "La chiave di backup della tua organizzazione",
+      "understand": "Capisco che una chiave persa significa backup che nessuno può ripristinare"
     }
   },
   "cloudBackup": {

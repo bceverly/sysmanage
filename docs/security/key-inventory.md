@@ -12,8 +12,8 @@ is on Bryan's list in `engine-signing.md` ("Bryan's steps").
 
 | Key | Where it lives | Who can use it | If stolen | Narrowing |
 |---|---|---|---|---|
-| **Engine/plugin signing, Ed25519** (public SHA-256 of raw key `fbc41e40...6e52`, b64 `CZrf8CRZPtwC...`) | gdr-t14 `~/.sysmanage/module-signing-key.pem`, bceverly 0600, **unencrypted**; Pro+ GitHub secret `MODULE_SIGNING_KEY` (job `publish-modules-r2`, self-hosted runner on beast, tag or dispatch from main, no environment); any other box that has ever run `make publish-modules` (they signed on publish until today) | bceverly on gdr-t14; anyone who can run a workflow on main in the Pro+ repo; anyone with a shell on beast while that job runs | While `REQUIRE_PQ_SIGNATURE` is False (the dual-accept window) the server accepts an Ed25519 signature alone, so a thief can sign an engine every Pro+ server loads, as root-equivalent code inside the server.  Highest-value key | **[done]** publish no longer signs; publish gate needs public keys only; build boxes can package unsigned (`SIGN_ON_BUILD=0`); encrypted PEM supported.  Open: move to one signing machine, encrypt, delete the GitHub secret and every other copy |
-| **Engine/plugin signing, ML-DSA-87** (public SHA-256 `4aad0f07...4fb7`, b64 `D1Qv6XLbzm+M...`) | gdr-t14 `~/.sysmanage/module-signing-key-mldsa.pem`, bceverly 0600, unencrypted (seed form); Pro+ secret `MODULE_SIGNING_KEY_MLDSA`, same job | as above | Only useful together with the Ed25519 key today; on its own after `REQUIRE_PQ_SIGNATURE` turns True it is half of what is needed | as above |
+| **Engine/plugin signing, Ed25519** (public SHA-256 of raw key `fbc41e40...6e52`, b64 `CZrf8CRZPtwC...`) | gdr-t14 `~/.sysmanage/module-signing-key.pem`, bceverly 0600, **unencrypted**; Pro+ GitHub secret `MODULE_SIGNING_KEY` (job `publish-modules-r2`, self-hosted runner on beast, tag or dispatch from main, no environment); any other box that has ever run `make publish-modules` (they signed on publish until today) | bceverly on gdr-t14; anyone who can run a workflow on main in the Pro+ repo; anyone with a shell on beast while that job runs | With the ML-DSA-87 key (both are in the same places), sign an engine every Pro+ server loads, as root-equivalent code inside the server.  Highest-value key.  (2026-12-24: `REQUIRE_PQ_SIGNATURE = True` in `module_signature.py`, so a server needs both signatures; the two keys still sit side by side, so one theft yields both) | **[done]** publish no longer signs; publish gate needs public keys only; build boxes can package unsigned (`SIGN_ON_BUILD=0`); encrypted PEM supported.  Open: move to one signing machine, encrypt, delete the GitHub secret and every other copy |
+| **Engine/plugin signing, ML-DSA-87** (public SHA-256 `4aad0f07...4fb7`, b64 `D1Qv6XLbzm+M...`) | gdr-t14 `~/.sysmanage/module-signing-key-mldsa.pem`, bceverly 0600, unencrypted (seed form); Pro+ secret `MODULE_SIGNING_KEY_MLDSA`, same job | as above | Half of what a server needs (`REQUIRE_PQ_SIGNATURE = True`): useless without the Ed25519 key, but stored beside it | as above |
 | **Engine/plugin signing, DEVELOPMENT pair** (Ed25519 + ML-DSA-87, 2026-12-20; not generated yet: Bryan's step in `engine-signing.md`) | the developer's box: `~/.sysmanage/module-signing-dev-key.pem` and `module-signing-dev-key-mldsa.pem`, 0600; public halves in `~/.sysmanage/module-signing-dev-trust.json` and, on a dev server, `/etc/sysmanage/module-signing-dev-trust.json` (root, 644) | local `make build-modules` / `sign-plugins` without `SYSMANAGE_MODULE_SIGNING_RELEASE=1` | Sign an engine that loads only on servers whose sysmanage.yaml sets `license.dev_module_trust_file` to that public key file: no production or customer server.  The publish gate refuses its signatures | **[done]** never in the compiled anchors or `module_signing_trust.json`; the signer refuses a production key without the release flag and a non-production key with it |
 | **License signing, ES512 / P-521** (public DER SHA-256 `c5d939ec452981afbb01c47ac4acee33c36aaa2f6bd055277e24bca1f9c93015`) | license.sysmanage.org `/etc/sysmanage-pro/license-signing-key.enc` (AES-256-GCM), passphrase `SMPP_KEY_PASSPHRASE` in `/etc/sysmanage-pro/environment` **on the same host**; `setup-production.sh` leaves both `640 root:www-data` (not verified live: needs sudo) | root and www-data on the license server, i.e. the license service itself and anything that compromises it | Forge any license: unlocks every Pro+ / Enterprise feature on any server, and identifies a customer falsely.  Does not let anyone run code (engines are signed separately) | **[done]** servers now pin this key (`backend/licensing/public_key.py` `_PINNED_KEYS`): before, the key was trusted on first use from `phone_home_url/v1/public-key`, so whoever answered that URL chose the key.  Open: passphrase off the host (systemd credential or entered at start) |
 | **License server TLS** | license.sysmanage.org `/etc/letsencrypt/live/license.sysmanage.org/privkey.pem` (Let's Encrypt) | root there | Impersonate the license server: serve bundles (still need the signing keys), see license phone-home traffic | Normal Let's Encrypt rotation; nothing new |
@@ -51,3 +51,22 @@ is on Bryan's list in `engine-signing.md` ("Bryan's steps").
 * Get an unsigned or wrongly signed engine **published** (`scripts/verify_signed_artifacts.py` gate on every publish path).
 * Swap the **license key** a server trusts by answering the phone-home URL.
 * Install an unchecked engine from **air-gap media** (`python -m backend.licensing.engine_install`).
+
+## 6. Rotation record (2026-12-24)
+
+Not recorded anywhere before this date.  Bryan fills it in from Cloudflare's token
+pages, GitHub's secret "Updated" dates, `gpg -k` and the certificates
+(`wave1-bryan-steps.md` section H).
+
+| Key | Last rotated | Next due |
+|---|---|---|
+| Engine signing pair (Ed25519 + ML-DSA-87) | unknown | on exposure only (rotation = server release) |
+| License signing key (ES512) | unknown | on exposure only (rotation = server release + new licenses) |
+| Package GPG signing subkey `4B12D2FD5A46E21E` | unknown | subkey expiry |
+| Pro+ R2 tokens (CI, gdr-t14, license server read, prune) | unknown | 1 year |
+| Repo-bucket R2 tokens (sysmanage, agent, docs) | unknown | 1 year |
+| GitHub tokens (`AUTO_MERGE_TOKEN`, `DOCS_REPO_TOKEN`, store tokens) | unknown | their expiry |
+| Apple Developer ID certificates, notary API key | unknown | certificate expiry |
+| License server TLS | automatic (Let's Encrypt) | automatic |
+
+What to do when one leaks: `distribution-incident-runbook.md`.

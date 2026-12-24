@@ -30,6 +30,12 @@ vi.mock("../../Services/externalIdp", () => ({
   updateIdpSettings: vi.fn(),
 }));
 
+vi.mock("../../Services/permissions", async (orig) => {
+  const actual = await orig<typeof import("../../Services/permissions")>();
+  return { ...actual, hasPermission: vi.fn() };
+});
+
+import { hasPermission } from "../../Services/permissions";
 import {
   listProviders,
   getIdpSettings,
@@ -57,6 +63,7 @@ const settings = { local_account_fallback: true, max_failed_attempts: 5 };
 
 beforeEach(() => {
   vi.clearAllMocks();
+  m(hasPermission).mockResolvedValue(true);
   m(listProviders).mockResolvedValue([provider]);
   m(getIdpSettings).mockResolvedValue(settings);
   m(createProvider).mockResolvedValue(provider);
@@ -512,4 +519,20 @@ test("a role mapping delete failure is reported", async () => {
   expect(
     await screen.findByText("Could not delete mapping."),
   ).toBeInTheDocument();
+});
+
+test("without Edit User Security Roles it fetches nothing and renders nothing", async () => {
+  m(hasPermission).mockResolvedValue(false);
+  const { container } = render(<AuthenticationProvidersSettings />);
+  await waitFor(() => expect(container).toBeEmptyDOMElement());
+  expect(hasPermission).toHaveBeenCalledWith("Edit User Security Roles");
+  expect(listProviders).not.toHaveBeenCalled();
+  expect(getIdpSettings).not.toHaveBeenCalled();
+});
+
+test("a failed permission check fails closed", async () => {
+  m(hasPermission).mockRejectedValue(new Error("network"));
+  const { container } = render(<AuthenticationProvidersSettings />);
+  await waitFor(() => expect(container).toBeEmptyDOMElement());
+  expect(listProviders).not.toHaveBeenCalled();
 });

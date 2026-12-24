@@ -7183,6 +7183,33 @@
       "protectedNote": "restate protect schützt dieses Repository; der Speicher-Host hebt den von SysManage gesetzten Schutz auf, bevor er es entfernt.",
       "safeHelpCopies": "Die Kopien auf anderen Zielen bleiben unberührt. Nur die Kopie auf diesem Speicher-Host wird entfernt.",
       "cloudCaveat": "Die Wiederherstellung aus der Cloud-Kopie ist langsam: restate liest von einer Festplatte, nicht aus dem Bucket, daher muss die archivierte Kopie zuerst vollständig abgerufen (bei einer Archiv-Speicherklasse dauert das Stunden) und auf einem Speicher-Host empfangen werden. Danach braucht es nur diese Kopie, den geheimen Schlüssel, falls die Backups verschlüsselt sind, und den öffentlichen Schlüssel des Signierers, um sie zu überprüfen."
+    },
+    "tenantKey": {
+      "change": "Schlüssel ändern",
+      "command": "Befehl zur Ausführung auf Ihrem eigenen Rechner",
+      "current": "Schlüssel {{fingerprint}} ({{kind}}), gesetzt am {{when}} von {{who}}; {{hosts}} Host(s) verwenden ihn.",
+      "escrowButton": "Eine versiegelte Kopie beim Betreiber hinterlegen",
+      "escrowHelp": "Verschlüsseln Sie auf Ihrem eigenen Rechner Ihren geheimen Schlüssel mit dem unten stehenden Treuhandschlüssel des Betreibers und fügen Sie das Ergebnis ein. SysManage kann sie nicht öffnen; nur der Offline-Treuhandschlüssel des Betreibers kann das, falls Sie Ihren je verlieren. SysManage prüft, dass sie mit diesem Schlüssel versiegelt ist, nicht, was darin steht.",
+      "escrowKept": "Eine versiegelte Kopie liegt beim Betreiber (hinterlegt am {{when}} von {{who}}).",
+      "escrowRemove": "Versiegelte Kopie entfernen",
+      "escrowSave": "Versiegelte Kopie speichern",
+      "escrowTitle": "Eine versiegelte Kopie beim Betreiber hinterlegen",
+      "failed": "Der Backup-Schlüssel konnte nicht geändert werden.",
+      "intro": "Geben Sie SysManage die ÖFFENTLICHE Hälfte eines Schlüssels, den nur Ihre Organisation besitzt. Neue Repositories werden dann damit verschlüsselt, und der Betreiber dieses Dienstes kann sie nicht lesen. Wiederherstellen, Durchsuchen und vollständige Überprüfung erfordern Ihren geheimen Schlüssel, von Hand, wie es das Wiederherstellungs-Runbook für Mandanten beschreibt. Bereits gesicherte Hosts behalten ihren Schlüssel, bis sie auf ein neues Ziel umziehen.",
+      "kindPq": "Post-Quanten",
+      "lostWarning": "SysManage speichert nur den öffentlichen Schlüssel. Geht Ihr geheimer Schlüssel verloren, kann niemand, nicht einmal der Betreiber, damit verschlüsselte Backups wiederherstellen.",
+      "noEscrow": "Beim Betreiber liegt keine versiegelte Kopie: Geht Ihr geheimer Schlüssel verloren, kann niemand, nicht einmal der Betreiber, damit verschlüsselte Backups wiederherstellen.",
+      "noOperatorKey": "Der Betreiber hat keinen Treuhandschlüssel eingerichtet, daher kann keine versiegelte Kopie hinterlegt werden.",
+      "none": "Kein Schlüssel gesetzt: Neue Repositories werden mit Schlüsseln verschlüsselt, die der Dienst verwahrt.",
+      "operatorKey": "Treuhandschlüssel des Betreibers {{fingerprint}}",
+      "publicKey": "Ihr ÖFFENTLICHER Schlüssel (OpenPGP oder eine restate-Post-Quanten-.pub)",
+      "retire": "Für neue Repositories nicht mehr verwenden",
+      "save": "Schlüssel speichern",
+      "sealed": "Die versiegelte Kopie (-----BEGIN PGP MESSAGE-----)",
+      "set": "Backup-Schlüssel festlegen",
+      "setTitle": "Ihren Backup-Schlüssel festlegen",
+      "title": "Der Backup-Schlüssel Ihrer Organisation",
+      "understand": "Ich verstehe, dass ein verlorener Schlüssel Backups bedeutet, die niemand wiederherstellen kann"
     }
   },
   "cloudBackup": {

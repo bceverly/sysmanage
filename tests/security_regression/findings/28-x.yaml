@@ -141,3 +141,64 @@
   tests:
     - tests/test_jwt_secret_guard.py::test_loader_refuses_the_example_outside_dev_mode
     - tests/test_jwt_secret_guard.py::test_loader_uses_the_example_only_in_dev_mode
+
+- id: r28x-control-plane-routes-without-a-role
+  date: 2026-12-24
+  found_in: 28.5 authorization review (multi-tenancy control plane)
+  finding: >-
+    Seventeen multi-tenancy control-plane routes required only a valid
+    login: any signed-in user of any tenant could list and create global
+    identities, create, list and revoke grants (granting themselves another
+    tenant), change a tenant's email-domain allowlist and database
+    placement, provision it, list and create tenants, and read the
+    migration banner and backup views.  Every route now requires the
+    provisioning role (Manage Tenants); status answers everyone but shows no
+    tenant facts without it, and a walk of the engine's router fails on any
+    route that serves a caller without the role.
+  tests:
+    - tests/test_control_plane_authz.py::test_a_signed_in_user_without_the_role_is_refused
+    - tests/test_control_plane_authz.py::test_a_user_cannot_grant_themselves_another_tenant
+    - tests/test_control_plane_authz.py::test_status_shows_a_user_without_the_role_no_tenant_facts
+    - tests/test_control_plane_authz.py::test_every_route_requires_the_role_before_touching_the_registry
+    - tests/test_control_plane_authz.py::test_the_real_role_check_refuses_a_user_and_serves_the_operator
+
+- id: r28x-manage-tenants-granted-by-a-non-holder
+  date: 2026-12-24
+  found_in: 28.5 authorization review (security role assignment)
+  finding: >-
+    Security roles are server-wide, and Edit User Security Roles alone let
+    a user give anyone, themselves included, Manage Tenants (a platform
+    operator on a multi-tenant server) or take it away; Add User alone let
+    an invitation carry it, or administrator rights; and an identity
+    provider group mapping to it could be created by any Edit User Security
+    Roles holder and granted it at sign-in.  Only a holder of Manage
+    Tenants can now add or remove it on the roles editor, put it on an
+    invitation, or create or delete a mapping to it; only an administrator
+    can invite an administrator; and a sign-in that grants it through a
+    mapping is written to the audit log.
+  tests:
+    - tests/test_manage_tenants_grant_guard.py::TestRolesEditor::test_a_non_holder_cannot_grant_manage_tenants
+    - tests/test_manage_tenants_grant_guard.py::TestRolesEditor::test_a_non_holder_cannot_grant_it_to_themselves
+    - tests/test_manage_tenants_grant_guard.py::TestRolesEditor::test_a_non_holder_cannot_remove_manage_tenants
+    - tests/test_manage_tenants_grant_guard.py::TestRolesEditor::test_a_holder_grants_and_removes_it
+    - tests/test_manage_tenants_grant_guard.py::TestInvitations::test_a_non_holder_cannot_invite_with_manage_tenants
+    - tests/test_manage_tenants_grant_guard.py::TestInvitations::test_a_non_administrator_cannot_invite_an_administrator
+    - tests/test_manage_tenants_grant_guard.py::TestIdpMappings::test_a_non_holder_cannot_map_a_group_to_manage_tenants
+    - tests/test_manage_tenants_grant_guard.py::TestIdpMappings::test_a_non_holder_cannot_delete_a_manage_tenants_mapping
+    - tests/test_manage_tenants_grant_guard.py::TestSignInGrantIsAudited::test_a_sign_in_that_grants_manage_tenants_is_audited
+    - backend/tests/test_manage_tenants_guard_unit.py::test_adding_or_removing_it_needs_the_role
+
+- id: r28x-idp-settings-readable-by-any-user
+  date: 2026-12-24
+  found_in: 28.5 authorization review (identity provider settings)
+  finding: >-
+    The identity provider reads (provider list and detail, group-to-role
+    mappings, sign-in settings) needed only a login, so on a multi-tenant
+    server any user saw every tenant's issuer URLs, client ids, bind DNs and
+    group mappings.  They now require Edit User Security Roles, the role
+    that changes them; the login page keeps its anonymous provider list
+    (id, name, type and start URL only).
+  tests:
+    - tests/test_manage_tenants_grant_guard.py::test_idp_reads_refuse_a_user_without_the_role
+    - tests/test_manage_tenants_grant_guard.py::test_idp_reads_serve_a_user_with_the_role
+    - tests/test_manage_tenants_grant_guard.py::test_the_login_page_provider_list_stays_anonymous

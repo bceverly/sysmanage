@@ -29,12 +29,13 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from backend.api import sso_session, sso_state
-from backend.api.role_required import role_required
-from backend.auth.auth_bearer import JWTBearer
+from backend.api.role_required import IDP_SETTINGS_ROLE, role_required
+from backend.auth.auth_bearer import JWTBearer, require_authenticated_user
 from backend.i18n import _
 from backend.licensing.module_loader import module_loader
 from backend.persistence import models
 from backend.persistence.db import get_db
+from backend.security import manage_tenants_guard
 from backend.security.roles import SecurityRoles
 from backend.utils.verbosity_logger import sanitize_log
 
@@ -248,7 +249,9 @@ class IdpSettingsRequest(BaseModel):
 # ---------------------------------------------------------------------
 
 
-@mgmt_router.get("/idp-providers", dependencies=[Depends(JWTBearer())])
+@mgmt_router.get(
+    "/idp-providers", dependencies=[Depends(JWTBearer()), IDP_SETTINGS_ROLE]
+)
 def list_providers(db: Session = Depends(get_db)):
     _check_idp_module()
     rows = (
@@ -324,7 +327,10 @@ def create_provider(request: ProviderCreateRequest, db: Session = Depends(get_db
     return row.to_dict()
 
 
-@mgmt_router.get("/idp-providers/{provider_id}", dependencies=[Depends(JWTBearer())])
+@mgmt_router.get(
+    "/idp-providers/{provider_id}",
+    dependencies=[Depends(JWTBearer()), IDP_SETTINGS_ROLE],
+)
 def get_provider(provider_id: str, db: Session = Depends(get_db)):
     _check_idp_module()
     return _get_provider_or_404(db, provider_id).to_dict()
@@ -375,7 +381,7 @@ def delete_provider(provider_id: str, db: Session = Depends(get_db)):
 
 @router.get(
     "/api/idp-providers/{provider_id}/role-mappings",
-    dependencies=[Depends(JWTBearer())],
+    dependencies=[Depends(JWTBearer()), IDP_SETTINGS_ROLE],
 )
 def list_mappings(provider_id: str, db: Session = Depends(get_db)):
     _check_idp_module()
@@ -400,8 +406,10 @@ def create_mapping(
     provider_id: str,
     request: RoleMappingCreateRequest,
     db: Session = Depends(get_db),
+    caller=Depends(require_authenticated_user),
 ):
     _check_idp_module()
+    manage_tenants_guard.refuse_mapping(caller, request.role_name)
     provider = _get_provider_or_404(db, provider_id)
     if request.default_for_unmapped:
         existing_default = (
@@ -438,7 +446,12 @@ def create_mapping(
         role_required(SecurityRoles.EDIT_USER_SECURITY_ROLES),
     ],
 )
-def delete_mapping(provider_id: str, mapping_id: str, db: Session = Depends(get_db)):
+def delete_mapping(
+    provider_id: str,
+    mapping_id: str,
+    db: Session = Depends(get_db),
+    caller=Depends(require_authenticated_user),
+):
     _check_idp_module()
     pid = _parse_uuid(provider_id, "provider_id")
     mid = _parse_uuid(mapping_id, "mapping_id")
@@ -452,6 +465,7 @@ def delete_mapping(provider_id: str, mapping_id: str, db: Session = Depends(get_
     )
     if not row:
         raise HTTPException(status_code=404, detail=_("Role mapping not found"))
+    manage_tenants_guard.refuse_mapping(caller, row.role_name)
     db.delete(row)
     db.commit()
     return {"message": _("Role mapping deleted"), "id": mapping_id}
@@ -462,7 +476,9 @@ def delete_mapping(provider_id: str, mapping_id: str, db: Session = Depends(get_
 # ---------------------------------------------------------------------
 
 
-@mgmt_router.get("/settings/idp", dependencies=[Depends(JWTBearer())])
+@mgmt_router.get(
+    "/settings/idp", dependencies=[Depends(JWTBearer()), IDP_SETTINGS_ROLE]
+)
 def get_idp_settings(db: Session = Depends(get_db)):
     _check_idp_module()
     return _get_settings(db).to_dict()
@@ -649,7 +665,7 @@ def _oidc_sign_in(provider_id: str, request: Request, db: Session):
         .all()
     ]
     role_names = engine.map_external_groups_to_roles(result["groups"], mappings)
-    _apply_role_mappings(db, user, role_names)
+    _apply_role_mappings(db, user, role_names, provider.id)
     db.commit()
 
     from backend.api.auth import _default_tenant_id_for_user  # noqa: PLC0415
@@ -908,7 +924,7 @@ def _saml_verify(provider_id: str, saml_response, relay_state, db: Session):
         .all()
     ]
     role_names = engine.map_external_groups_to_roles(result["groups"], mappings)
-    _apply_role_mappings(db, user, role_names)
+    _apply_role_mappings(db, user, role_names, provider.id)
     db.commit()
 
     from backend.api.auth import _default_tenant_id_for_user  # noqa: PLC0415
@@ -916,7 +932,7 @@ def _saml_verify(provider_id: str, saml_response, relay_state, db: Session):
     return user.userid, _default_tenant_id_for_user(user.userid)
 
 
-def _apply_role_mappings(db: Session, user: models.User, role_names: List[str]) -> None:
+def _apply_role_mappings(db: Session, user, role_names: List[str], provider_id=None):
     """Replace the user's external-IdP-derived roles with ``role_names``.
 
     We delete every UserSecurityRole row for this user that has a
@@ -947,3 +963,4 @@ def _apply_role_mappings(db: Session, user: models.User, role_names: List[str]) 
     for _rolename, rid in role_ids.items():
         if rid not in have:
             db.add(models.UserSecurityRole(user_id=user.id, role_id=rid))
+    manage_tenants_guard.audit_sign_in_grant(db, user, role_ids, have, provider_id)

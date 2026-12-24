@@ -24,6 +24,7 @@ import BackupRecentJobs from '../Components/Backups/BackupRecentJobs';
 import BackupTagPolicies from '../Components/Backups/BackupTagPolicies';
 import BackupEscrowBanner from '../Components/Backups/BackupEscrowBanner';
 import BackupKeyExportCard from '../Components/Backups/BackupKeyExportCard';
+import BackupTenantKeyCard from '../Components/Backups/BackupTenantKeyCard';
 import BackupServerCard from '../Components/Backups/BackupServerCard';
 import OpenBAOEscrowAlert from '../Components/OpenBAOEscrowAlert';
 import CloudBackupSection from '../Components/CloudBackup/CloudBackupSection';
@@ -202,6 +203,7 @@ const Backups: React.FC = () => {
                 <BackupCloudCopy canManage={canManage} canRestore={canRestore} refreshKey={refreshKey} />
                 <BackupGoneHosts canManage={canManage} refreshKey={refreshKey} />
                 {canManage && <BackupKeyExportCard refreshKey={refreshKey} />}
+                <BackupTenantKeyCard canManage={canManage} refreshKey={refreshKey} />
             </TabPanel>
             <TabPanel tab="restores" shown={tab}>
                 <BackupReadinessCard canManage={canManage} refreshKey={refreshKey} />

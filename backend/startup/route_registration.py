@@ -66,6 +66,7 @@ from backend.api import (
     backups_setup,
     backups_tag_policies,
     backups_targets,
+    backups_tenant_key,
     backups_transport,
     broadcast,
     certificates,
@@ -551,6 +552,7 @@ def register_routes(app: FastAPI):
     _include_versioned(app, backups_targets.router, tags=["backups"])  # 27.3
     _include_versioned(app, backups_setup.router, tags=["backups"])
     _include_versioned(app, backups_server.router, tags=["backups"])  # 25.9
+    _include_versioned(app, backups_tenant_key.router, tags=["backups"])  # 28.5
     _include_versioned(app, cloud_backup.router, tags=["backups"])  # 24.12
     _include_versioned(app, cloud_backup_kinds.router, tags=["backups"])  # 27.5
     _include_versioned(app, asset_tags.router, tags=["machines"])

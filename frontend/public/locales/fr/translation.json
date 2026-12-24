@@ -7183,6 +7183,33 @@
       "protectedNote": "restate protect protège ce dépôt ; l'hôte de stockage lève la protection posée par SysManage avant de le supprimer.",
       "safeHelpCopies": "Les copies sur d'autres cibles ne sont pas modifiées. Seule la copie sur cet hôte de stockage est supprimée.",
       "cloudCaveat": "La restauration depuis la copie dans le cloud est lente : restate lit un disque, pas le bucket, donc la copie archivée doit d'abord être récupérée en entier (depuis une classe de stockage d'archivage, cela prend des heures) et reçue sur un hôte de stockage. Il ne faut ensuite que cette copie, la clé secrète si les sauvegardes sont chiffrées, et la clé publique du signataire pour les vérifier."
+    },
+    "tenantKey": {
+      "change": "Changer de clé",
+      "command": "Commande à exécuter sur votre propre machine",
+      "current": "Clé {{fingerprint}} ({{kind}}), définie le {{when}} par {{who}} ; {{hosts}} hôte(s) l'utilisent.",
+      "escrowButton": "Laisser une copie scellée à l'opérateur",
+      "escrowHelp": "Sur votre propre machine, chiffrez votre clé secrète avec la clé de séquestre de l'opérateur ci-dessous et collez le résultat. SysManage ne peut pas l'ouvrir ; seule la clé de séquestre hors ligne de l'opérateur le peut, si vous perdez un jour la vôtre. SysManage vérifie qu'elle est scellée avec cette clé, pas ce qu'elle contient.",
+      "escrowKept": "L'opérateur détient une copie scellée (déposée le {{when}} par {{who}}).",
+      "escrowRemove": "Supprimer la copie scellée",
+      "escrowSave": "Enregistrer la copie scellée",
+      "escrowTitle": "Laisser une copie scellée à l'opérateur",
+      "failed": "La clé de sauvegarde n'a pas pu être modifiée.",
+      "intro": "Donnez à SysManage la moitié PUBLIQUE d'une clé que seule votre organisation détient. Les nouveaux dépôts sont alors chiffrés avec elle, et l'opérateur de ce service ne peut pas les lire. La restauration, la navigation et la vérification complète demandent votre clé secrète, à la main, comme le décrit le runbook de restauration des locataires. Les hôtes déjà sauvegardés gardent leur clé jusqu'à ce qu'ils passent sur une nouvelle cible.",
+      "kindPq": "post-quantique",
+      "lostWarning": "SysManage ne conserve que la clé publique. Si votre clé secrète est perdue, personne, pas même l'opérateur, ne pourra restaurer les sauvegardes chiffrées avec elle.",
+      "noEscrow": "L'opérateur ne détient aucune copie scellée : si votre clé secrète est perdue, personne, pas même l'opérateur, ne pourra restaurer les sauvegardes chiffrées avec elle.",
+      "noOperatorKey": "L'opérateur n'a pas configuré de clé de séquestre, aucune copie scellée ne peut donc être déposée.",
+      "none": "Aucune clé n'est définie : les nouveaux dépôts sont chiffrés avec des clés que le service détient.",
+      "operatorKey": "Clé de séquestre de l'opérateur {{fingerprint}}",
+      "publicKey": "Votre clé PUBLIQUE (OpenPGP, ou un .pub post-quantique de restate)",
+      "retire": "Ne plus l'utiliser pour les nouveaux dépôts",
+      "save": "Enregistrer la clé",
+      "sealed": "La copie scellée (-----BEGIN PGP MESSAGE-----)",
+      "set": "Définir une clé de sauvegarde",
+      "setTitle": "Définir votre clé de sauvegarde",
+      "title": "La clé de sauvegarde de votre organisation",
+      "understand": "Je comprends qu'une clé perdue signifie des sauvegardes que personne ne peut restaurer"
     }
   },
   "cloudBackup": {

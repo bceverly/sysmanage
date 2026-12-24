@@ -20,13 +20,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from backend.api.backups import (
-    ESCROW_ONLY,
-    _audit,
-    _host_or_404,
-    _ready_policy,
-    _require,
-)
+from backend.api.backups import _audit, _host_or_404, _ready_policy, _require
 from backend.auth.auth_bearer import JWTBearer, require_authenticated_user
 from backend.i18n import _
 from backend.licensing.migration_compat import missing_engine_detail
@@ -35,6 +29,7 @@ from backend.security.roles import SecurityRoles
 from backend.services import backup_drift as drift
 from backend.services import backup_jobs as jobs
 from backend.services import backup_reach as reach
+from backend.services import backup_tenant_key as tenant_key
 from backend.services import backup_views as views
 from backend.services.audit_service import EntityType
 
@@ -106,8 +101,8 @@ def drift_compute(
     policy = _ready_policy(db, host)
     reach.refuse_if_blocked(db, host)  # the host reads its repository
     if jobs.escrow_keyed(policy):
-        # Both indexes are sealed to a key only the operator holds (25.9).
-        raise HTTPException(status_code=409, detail=_(ESCROW_ONLY))
+        # Both indexes are sealed to a key SysManage never holds (25.9, 28.5).
+        raise HTTPException(status_code=409, detail=tenant_key.refusal_text(policy))
     if "diff" not in jobs.abilities(policy):
         raise HTTPException(
             status_code=409,

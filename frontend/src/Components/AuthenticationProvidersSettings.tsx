@@ -63,6 +63,7 @@ import {
   updateIdpSettings,
   updateProvider,
 } from '../Services/externalIdp';
+import { hasPermission, SecurityRoles } from '../Services/permissions';
 import IdpMfaFields from './IdpMfaFields';
 import IdpEndpointField from './IdpEndpointField';
 
@@ -91,6 +92,7 @@ const AuthenticationProvidersSettings: React.FC = () => {
   const [providers, setProviders] = useState<IdpProvider[]>([]);
   const [settings, setSettings] = useState<IdpSettings | null>(null);
   const [loading, setLoading] = useState(true);
+  const [allowed, setAllowed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -118,8 +120,20 @@ const AuthenticationProvidersSettings: React.FC = () => {
     }
   };
 
+  // Identity-provider settings are readable only with the role that changes
+  // them (the server answers 403 otherwise): without it the card is hidden
+  // and nothing is fetched.  Fails closed.
   useEffect(() => {
-    void refresh();
+    void hasPermission(SecurityRoles.EDIT_USER_SECURITY_ROLES)
+      .catch(() => false)
+      .then((ok) => {
+        setAllowed(ok);
+        if (ok) {
+          void refresh();
+        } else {
+          setLoading(false);
+        }
+      });
     // refresh is stable; mount-only fetch is intentional.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -244,6 +258,10 @@ const AuthenticationProvidersSettings: React.FC = () => {
       setError(t('idp.mapDeleteError', 'Could not delete mapping.'));
     }
   };
+
+  if (!allowed && !loading) {
+    return null;
+  }
 
   if (loading) {
     return (

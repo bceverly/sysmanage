@@ -23,6 +23,7 @@ from backend.persistence.models import (
     User,
     UserSecurityRole,
 )
+from backend.security import manage_tenants_guard
 from backend.security.roles import SecurityRoles, check_user_has_role
 from backend.services.audit_service import ActionType, AuditService, EntityType
 
@@ -229,6 +230,14 @@ def update_user_roles(
                     status_code=400,
                     detail=_("Role with ID %s does not exist") % role_uuid,
                 )
+
+    # Only a holder of Manage Tenants may add or remove it (ROADMAP 28.5).
+    before = db.query(UserSecurityRole.role_id).filter(
+        UserSecurityRole.user_id == user_id
+    )
+    manage_tenants_guard.refuse_change(
+        db, current_user_uuid, [row[0] for row in before.all()], role_uuids
+    )
 
     # Delete existing user roles
     db.query(UserSecurityRole).filter(UserSecurityRole.user_id == user_id).delete()

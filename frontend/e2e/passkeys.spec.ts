@@ -112,10 +112,21 @@ const signedIn = async (page: Page) => {
 };
 
 const signOut = async (page: Page) => {
-  await page.evaluate(() => {
-    localStorage.clear();
-    sessionStorage.clear();
-  });
+  // Right after a sign-in the console may still be moving on from /login,
+  // and a navigation destroys the page's context under page.evaluate (a
+  // flake seen 2026-12-24): wait for the page, and try again after one.
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await page.waitForLoadState('domcontentloaded');
+      await page.evaluate(() => {
+        localStorage.clear();
+        sessionStorage.clear();
+      });
+      break;
+    } catch (error) {
+      if (attempt >= 3 || !String(error).includes('Execution context was destroyed')) throw error;
+    }
+  }
   await page.context().clearCookies();
 };
 

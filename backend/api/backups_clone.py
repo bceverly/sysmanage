@@ -67,6 +67,9 @@ def _messages() -> Dict[str, str]:
                         "machine for now"),
         "escrow_keyed": _("This host's backups are encrypted to the escrow key, which "
                           "SysManage never holds: it cannot read them to clone"),
+        "tenant_keyed": _("This host's backups are encrypted to your organization's "
+                          "own backup key, which SysManage never holds: it cannot read "
+                          "them to clone"),
         "no_proxy": _("The host's backup target must serve restate-proxy: the new "
                       "VM's installer reads the snapshot through it"),
         "storage_restate": _("The storage host's restate cannot make a virtual machine "

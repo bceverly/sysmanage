@@ -25,12 +25,13 @@ from sqlalchemy.orm import sessionmaker
 
 from backend.api.error_constants import error_user_not_found
 from backend.api.password_reset import get_dynamic_hostname
+from backend.api.user import _is_administrator
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.config import config
 from backend.config.public_url import build_public_base_url
 from backend.i18n import _, request_language
 from backend.persistence import db, models
-from backend.security import link_tokens
+from backend.security import link_tokens, manage_tenants_guard
 from backend.security.client_address import request_client_address
 from backend.security.roles import SecurityRoles
 from backend.services import account_emails, invitation_service
@@ -155,6 +156,22 @@ def send_invitation_email(
     )
 
 
+def _refuse_privileges_the_inviter_cannot_grant(session, inviter, body) -> None:
+    """403 when the invitation carries a privilege the inviter could not
+    grant directly (ROADMAP 28.5): administrator rights need an
+    administrator (as ``PUT /user/{id}/admin`` does), and Manage Tenants
+    needs a holder of Manage Tenants.  Add User alone was enough for both."""
+    if body.is_admin and not _is_administrator(session, inviter.userid):
+        raise HTTPException(
+            status_code=403,
+            detail=_(
+                "Permission denied: only an administrator can grant or remove "
+                "administrator rights"
+            ),
+        )
+    manage_tenants_guard.refuse_change(session, inviter.id, [], body.role_ids)
+
+
 def _sessionmaker():
     return sessionmaker(autocommit=False, autoflush=False, bind=db.get_engine())
 
@@ -170,7 +187,8 @@ def create_invitation(
 ) -> InvitationResponse:
     """Create an invitation and email the recipient a one-time accept link."""
     with _sessionmaker()() as session:
-        _require_add_user(session, current_user)
+        inviter = _require_add_user(session, current_user)
+        _refuse_privileges_the_inviter_cannot_grant(session, inviter, body)
         try:
             inv = invitation_service.create_invitation(
                 session,

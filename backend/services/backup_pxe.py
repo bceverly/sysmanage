@@ -47,6 +47,7 @@ from backend.services import backup_clone as clones
 from backend.services import backup_jobs as jobs
 from backend.services import backup_proxy as proxy
 from backend.services import backup_recovery as recovery
+from backend.services import backup_tenant_key as tenant_key
 from backend.services import backup_transfer as transfer
 from backend.services import config_mgmt_dispatch
 
@@ -255,7 +256,7 @@ def rebuild_check(db: Session, host: models.Host, body: Dict[str, Any]):
     refusal = eng[0].rebuild_refusal(rebuild_facts(
         db, host, policy, target, body, (found or {}).get("disk_bytes")))  # fmt: skip
     if refusal:
-        raise PxeRefused(refusal)
+        raise PxeRefused(tenant_key.refusal_code(refusal, policy))
     if body.get(
         "identity", "keep"
     ) == "new" and not clones._name_free(  # pylint: disable=protected-access

@@ -138,15 +138,13 @@ def encrypted(policy: models.BackupPolicy) -> bool:
 
 
 def escrow_keyed(policy: models.BackupPolicy) -> bool:
-    """The CURRENT repository is encrypted to the operator's escrow PUBLIC
-    key, whose secret half never touches the server (the SysManage server's
-    own backup, 25.9): nothing in OpenBAO can read it, so SysManage cannot
-    restore, browse or verify it -- the recovery runbook does, by hand."""
-    return (
-        encrypted(policy)
-        and bool(getattr(policy, "server_preset", False))
-        and not getattr(policy, "encrypt_key_ref", None)
-    )
+    """The CURRENT repository is encrypted to a PUBLIC key whose secret half
+    never touches the server -- the operator's escrow key (the server's own
+    backup, 25.9) or a tenant's own key (28.5) -- so SysManage cannot
+    restore, browse or verify it: a runbook does, by hand."""
+    marks = ("server_preset", "tenant_keyed")
+    held = any(getattr(policy, mark, False) for mark in marks)
+    return encrypted(policy) and held and not getattr(policy, "encrypt_key_ref", None)
 
 
 def _previous(policy: models.BackupPolicy) -> Dict[str, Any]:

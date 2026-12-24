@@ -63,6 +63,7 @@ from backend.services import backup_gone
 from backend.services import backup_proxy
 from backend.services import backup_reach as reach
 from backend.services import backup_targets as targets
+from backend.services import backup_tenant_key as tenant_key
 from backend.services import backup_tick
 from backend.services import backup_views as views
 from backend.services.audit_service import ActionType, AuditService, EntityType
@@ -677,7 +678,7 @@ def key_needed(where: str, policy: models.BackupPolicy) -> bool:
     if not jobs.needs_secret_key(where, policy):
         return False
     if jobs.escrow_keyed(policy):
-        raise HTTPException(status_code=409, detail=_(ESCROW_ONLY))
+        raise HTTPException(status_code=409, detail=tenant_key.refusal_text(policy))
     if "decrypt" not in jobs.abilities(policy):
         raise HTTPException(
             status_code=409,

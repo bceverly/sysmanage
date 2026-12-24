@@ -43,6 +43,7 @@ from backend.services import backup_proxy as proxy
 from backend.services import backup_clone_teardown as teardown
 from backend.services import backup_recovery as recovery
 from backend.services import backup_seed_network as seed_network
+from backend.services import backup_tenant_key as tenant_key
 
 logger = logging.getLogger(__name__)
 
@@ -252,7 +253,9 @@ def options(db: Session, host: models.Host) -> Dict[str, Any]:
         _refuse_post_quantum(db, policy, host, None)
     except CloneRefused as refused:
         return {"available": False, "refusal": refused.code}
-    refusal = eng[0].clone_refusal(facts(db, host, policy, target, None, None, None))
+    refusal = tenant_key.refusal_code(
+        eng[0].clone_refusal(facts(db, host, policy, target, None, None, None)), policy
+    )
     short = re.sub(r"[^a-z0-9-]+", "-", (host.fqdn or "").split(".")[0].lower())
     short = short.strip("-")[:50] or "host"
     return {
@@ -283,7 +286,7 @@ def check(db: Session, host: models.Host, body: Dict[str, Any]):
         )
     )
     if refusal:
-        raise CloneRefused(refusal)
+        raise CloneRefused(tenant_key.refusal_code(refusal, policy))
     return policy, target, storage, hypervisor
 
 

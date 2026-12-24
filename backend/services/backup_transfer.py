@@ -40,6 +40,7 @@ from backend.services import backup_clone as clones
 from backend.services import backup_jobs as jobs
 from backend.services import backup_proxy as proxy
 from backend.services import backup_recovery as recovery
+from backend.services import backup_tenant_key as tenant_key
 from backend.services import config_mgmt_dispatch
 from backend.websocket.messages import CommandType
 
@@ -83,7 +84,7 @@ def _source(db: Session, host: models.Host):
     except clones.CloneRefused as refused:
         raise TransferRefused(refused.code) from refused
     if jobs.escrow_keyed(policy):
-        raise TransferRefused("escrow_keyed")
+        raise TransferRefused(tenant_key.refusal_code("escrow_keyed", policy))
     if not proxy.uses_proxy(target):
         raise TransferRefused("no_proxy")
     if clones.ABILITY not in jobs.storage_abilities(policy):

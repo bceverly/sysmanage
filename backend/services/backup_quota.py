@@ -251,7 +251,15 @@ def encrypt_first(db: Session, policy, host) -> bool:
     turned on now (the new job files go first), or the engine could not make
     the key (OpenBAO down: retried every pass, logged -- a first backup written
     in the clear could never be encrypted afterwards).  Without the engine
-    (unlicensed) the backup goes ahead: a lapse never stops a backup."""
+    (unlicensed) the backup goes ahead: a lapse never stops a backup.  A
+    tenant with its own backup key (28.5) gets that key instead, on any
+    target."""
+    # pylint: disable=import-outside-toplevel
+    from backend.services import backup_tenant_key  # noqa: PLC0415
+
+    keyed = backup_tenant_key.encrypt_first(db, policy, host)
+    if keyed is not None:
+        return keyed
     if (
         jobs.encrypted(policy)
         or getattr(policy, "server_preset", False)

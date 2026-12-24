@@ -7183,6 +7183,33 @@
       "protectedNote": "restate protect protege este repositorio; el host de almacenamiento retira la protección que puso SysManage antes de eliminarlo.",
       "safeHelpCopies": "Las copias en otros destinos no se tocan. Solo se elimina la copia de este host de almacenamiento.",
       "cloudCaveat": "Restaurar desde la copia en la nube es lento: restate lee un disco, no el bucket, así que la copia archivada debe recuperarse primero completa (desde una clase de almacenamiento de archivo esto tarda horas) y recibirse en un host de almacenamiento. Después solo necesita esa copia, la clave secreta si las copias de seguridad están cifradas y la clave pública del firmante para verificarlas."
+    },
+    "tenantKey": {
+      "change": "Cambiar clave",
+      "command": "Comando para ejecutar en su propio equipo",
+      "current": "Clave {{fingerprint}} ({{kind}}), establecida el {{when}} por {{who}}; {{hosts}} host(s) la usan.",
+      "escrowButton": "Dejar una copia sellada al operador",
+      "escrowHelp": "En su propio equipo, cifre su clave secreta con la clave de custodia del operador que aparece abajo y pegue el resultado. SysManage no puede abrirla; solo la clave de custodia sin conexión del operador puede, si alguna vez pierde la suya. SysManage comprueba que está sellada con esa clave, no lo que contiene.",
+      "escrowKept": "El operador tiene una copia sellada (dejada el {{when}} por {{who}}).",
+      "escrowRemove": "Eliminar copia sellada",
+      "escrowSave": "Guardar copia sellada",
+      "escrowTitle": "Dejar una copia sellada al operador",
+      "failed": "No se pudo cambiar la clave de copia de seguridad.",
+      "intro": "Entregue a SysManage la mitad PÚBLICA de una clave que solo su organización posee. Los nuevos repositorios se cifran entonces con ella, y el operador de este servicio no puede leerlos. Restaurar, explorar y la verificación completa requieren su clave secreta, a mano, como describe el runbook de restauración para inquilinos. Los hosts que ya tienen copias conservan su clave hasta que se trasladan a un nuevo destino.",
+      "kindPq": "poscuántica",
+      "lostWarning": "SysManage solo guarda la clave pública. Si pierde su clave secreta, nadie, ni siquiera el operador, podrá restaurar las copias cifradas con ella.",
+      "noEscrow": "El operador no tiene ninguna copia sellada: si pierde su clave secreta, nadie, ni siquiera el operador, podrá restaurar las copias cifradas con ella.",
+      "noOperatorKey": "El operador no ha configurado una clave de custodia, así que no se puede dejar ninguna copia sellada.",
+      "none": "No hay ninguna clave: los nuevos repositorios se cifran con claves que guarda el servicio.",
+      "operatorKey": "Clave de custodia del operador {{fingerprint}}",
+      "publicKey": "Su clave PÚBLICA (OpenPGP, o un .pub poscuántico de restate)",
+      "retire": "Dejar de usarla para nuevos repositorios",
+      "save": "Guardar clave",
+      "sealed": "La copia sellada (-----BEGIN PGP MESSAGE-----)",
+      "set": "Establecer una clave de copia de seguridad",
+      "setTitle": "Establecer su clave de copia de seguridad",
+      "title": "La clave de copia de seguridad de su organización",
+      "understand": "Entiendo que una clave perdida significa copias de seguridad que nadie puede restaurar"
     }
   },
   "cloudBackup": {

@@ -52,3 +52,9 @@ EDIT_HOST = [Depends(JWTBearer()), role_required(SecurityRoles.EDIT_HOST_HOSTNAM
 # mirror per platform): Manage Repository Mirrors.
 MANAGE_MIRRORS_ROLE = role_required(SecurityRoles.MANAGE_REPOSITORY_MIRRORS)
 MANAGE_MIRRORS = [Depends(JWTBearer()), MANAGE_MIRRORS_ROLE]
+
+# Reading identity-provider settings (providers, their group mappings, the
+# sign-in settings) needs the role that changes them, Edit User Security Roles
+# (ROADMAP 28.5): they showed every user issuer URLs, client ids, bind DNs and
+# group mappings.  The login page reads /api/auth/sso/providers instead.
+IDP_SETTINGS_ROLE = role_required(SecurityRoles.EDIT_USER_SECURITY_ROLES)

@@ -274,6 +274,9 @@ def _backup_managers(db: Session) -> List[str]:
     return sorted(found)
 
 
+backup_managers = _backup_managers  # the tenant-key notice (28.5) mails them too
+
+
 def _rotation_reminder(rotated: int):
     """``(subject, body)`` of the rotation reminder, in the current language."""
     subject = _("Backup keys rotated: make a new break-glass export")

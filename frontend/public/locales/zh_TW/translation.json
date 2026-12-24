@@ -7183,6 +7183,33 @@
       "protectedNote": "restate protect 保護著此儲存庫；儲存主機會在移除前解除 SysManage 設定的保護。",
       "safeHelpCopies": "其他目標上的副本不受影響。只會移除此儲存主機上的副本。",
       "cloudCaveat": "從雲端副本還原很慢：restate 讀取的是磁碟而不是儲存貯體，因此必須先完整取回封存副本（從封存儲存類別取回需要數小時），並接收到儲存主機上。之後只需要該副本、備份加密時的私密金鑰，以及用於驗證的簽署者公開金鑰。"
+    },
+    "tenantKey": {
+      "change": "更換金鑰",
+      "command": "在您自己的電腦上執行的命令",
+      "current": "金鑰 {{fingerprint}}（{{kind}}），由 {{who}} 於 {{when}} 設定；使用它的主機數：{{hosts}}。",
+      "escrowButton": "將密封副本交給營運方",
+      "escrowHelp": "請在您自己的電腦上，以下方營運方的託管金鑰加密您的私密金鑰，然後貼上結果。SysManage 無法開啟它；只有營運方的離線託管金鑰可以開啟，以防您遺失自己的金鑰。SysManage 只檢查它是否以該金鑰密封，而不檢查其內容。",
+      "escrowKept": "營運方保存有一份密封副本（由 {{who}} 於 {{when}} 留存）。",
+      "escrowRemove": "移除密封副本",
+      "escrowSave": "儲存密封副本",
+      "escrowTitle": "將密封副本交給營運方",
+      "failed": "無法變更備份金鑰。",
+      "intro": "請向 SysManage 提供只有貴組織持有之金鑰的公開金鑰（PUBLIC）部分。此後新的儲存庫將以它加密，本服務的營運方無法讀取。還原、瀏覽與完整驗證需要您的私密金鑰，並依租戶還原操作手冊手動進行。已有備份的主機會保留原金鑰，直到移轉到新的目標。",
+      "kindPq": "後量子",
+      "lostWarning": "SysManage 只保存公開金鑰。如果您的私密金鑰遺失，任何人（包括營運方）都無法還原以它加密的備份。",
+      "noEscrow": "營運方沒有密封副本：如果您的私密金鑰遺失，任何人（包括營運方）都無法還原以它加密的備份。",
+      "noOperatorKey": "營運方尚未設定託管金鑰，因此無法留存密封副本。",
+      "none": "未設定金鑰：新的儲存庫以服務保管的金鑰加密。",
+      "operatorKey": "營運方託管金鑰 {{fingerprint}}",
+      "publicKey": "您的公開金鑰（OpenPGP，或 restate 後量子 .pub）",
+      "retire": "不再用於新的儲存庫",
+      "save": "儲存金鑰",
+      "sealed": "密封副本（-----BEGIN PGP MESSAGE-----）",
+      "set": "設定備份金鑰",
+      "setTitle": "設定您的備份金鑰",
+      "title": "貴組織的備份金鑰",
+      "understand": "我了解金鑰遺失代表備份無人能夠還原"
     }
   },
   "cloudBackup": {

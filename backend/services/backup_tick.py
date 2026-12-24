@@ -679,7 +679,12 @@ def rotate_keys(db: Session, target, now: datetime) -> int:
     engine = _encryption_engine()
     if engine is None:
         return 0
-    policies = [p for p in _target_policies(db, target) if p.encrypt_public_key]
+    # A key SysManage never holds (25.9 escrow, 28.5 tenant) is its owner's.
+    policies = [
+        p
+        for p in _target_policies(db, target)
+        if p.encrypt_public_key and not jobs.escrow_keyed(p)
+    ]
     if not policies:
         return 0
     try:

@@ -332,9 +332,13 @@ class TestGetUserRoles:
 class TestUpdateUserRoles:
     """Tests for update_user_roles endpoint."""
 
+    # The Manage Tenants guard has its own tests
+    # (tests/test_manage_tenants_grant_guard.py); its queries would consume
+    # this test's mocked lookups.
+    @patch("backend.api.security_roles.manage_tenants_guard")
     @patch("backend.api.security_roles.AuditService")
     @patch("backend.api.security_roles.check_user_has_role")
-    def test_update_user_roles_success(self, mock_check_role, mock_audit):
+    def test_update_user_roles_success(self, mock_check_role, mock_audit, _guard):
         """Test successful role update."""
         from backend.api.security_roles import router
         from backend.auth.auth_bearer import get_current_user

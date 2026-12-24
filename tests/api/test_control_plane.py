@@ -21,6 +21,7 @@ tests therefore come in two flavours:
 
 from unittest.mock import patch
 
+import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -28,6 +29,20 @@ from backend.api import control_plane
 from backend.auth.auth_handler import sign_jwt
 from backend.persistence.models import TENANT_STATUS_ACTIVE, RegistryTenant
 from backend.persistence.partitions import get_registry_db
+
+
+@pytest.fixture(autouse=True)
+def _signed_in_as_the_provisioning_admin(request):
+    """The behavioral tests below act as the operator: every control-plane
+    route requires the provisioning role (found 2026-12-24), so the role
+    check is passed here.  Who is refused is tests/test_control_plane_authz.py's
+    business.  Stub-contract tests (no engine) are left alone."""
+    if "real_engine" not in request.fixturenames:
+        yield
+        return
+    engine_mod = request.getfixturevalue("real_engine")
+    with patch.object(engine_mod, "_require_provision_admin"):
+        yield
 
 
 def _engine_client(db_session, engine_mod):

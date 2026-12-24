@@ -47,6 +47,7 @@ from .backup_offsite import *
 from .backup_recovery import *
 from .backup_quota import *
 from .backup_gone import *
+from .backup_tenant_key import *
 from .host_certificate import *
 from .host_role import *
 from .logging_config import *

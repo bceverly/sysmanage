@@ -7183,6 +7183,33 @@
       "protectedNote": "restate protect guards this repository; the storage host clears the protection SysManage set before removing it.",
       "safeHelpCopies": "The copies on other targets are not touched. Only the copy on this storage host is removed.",
       "cloudCaveat": "Restoring from the cloud copy is slow: restate reads a disk, not the bucket, so the archived copy must first be retrieved whole (from an archive storage class this takes hours) and received onto a storage host. It then needs only that copy, the secret key if the backups are encrypted, and the signer's public key to verify them."
+    },
+    "tenantKey": {
+      "change": "Change key",
+      "command": "Command to run on your own machine",
+      "current": "Key {{fingerprint}} ({{kind}}), set {{when}} by {{who}}; {{hosts}} host(s) use it.",
+      "escrowButton": "Leave a sealed copy with the operator",
+      "escrowHelp": "On your own machine, encrypt your secret key to the operator's escrow key below and paste the result. SysManage cannot open it; only the operator's offline escrow key can, if you ever lose yours. SysManage checks that it is sealed to that key, not what is inside.",
+      "escrowKept": "A sealed copy is with the operator (left {{when}} by {{who}}).",
+      "escrowRemove": "Remove sealed copy",
+      "escrowSave": "Save sealed copy",
+      "escrowTitle": "Leave a sealed copy with the operator",
+      "failed": "The backup key could not be changed.",
+      "intro": "Give SysManage the PUBLIC half of a key only your organization holds. New repositories are then encrypted to it, and the operator running this service cannot read them. Restoring, browsing and full verification take your secret key, by hand, as the tenant restore runbook describes. Hosts already backed up keep their key until they move to a new target.",
+      "kindPq": "post-quantum",
+      "lostWarning": "SysManage keeps only the public key. If your secret key is lost, nobody, not even the operator, can restore backups encrypted to it.",
+      "noEscrow": "No sealed copy is with the operator: if your secret key is lost, nobody, not even the operator, can restore backups encrypted to it.",
+      "noOperatorKey": "The operator has not set up an escrow key, so no sealed copy can be left.",
+      "none": "No key is set: new repositories are encrypted with keys the service holds.",
+      "operatorKey": "Operator escrow key {{fingerprint}}",
+      "publicKey": "Your PUBLIC key (OpenPGP, or a restate post-quantum .pub)",
+      "retire": "Stop using it for new repositories",
+      "save": "Save key",
+      "sealed": "The sealed copy (-----BEGIN PGP MESSAGE-----)",
+      "set": "Set a backup key",
+      "setTitle": "Set your backup key",
+      "title": "Your organization's backup key",
+      "understand": "I understand that a lost key means backups nobody can restore"
     }
   },
   "cloudBackup": {

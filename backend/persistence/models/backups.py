@@ -249,6 +249,10 @@ class BackupPolicy(Base):
     # 25.9): the databases are always paused for the capture, and OpenBAO's
     # init material and token are always left out (services/backup_server_paths).
     server_preset = Column(Boolean, nullable=False, default=False)
+    # The CURRENT repository is encrypted to the tenant's own public key
+    # (q179, 28.5, MULTITENANT_SAAS): its secret half never touches the
+    # server, so SysManage cannot read it (services/backup_tenant_key).
+    tenant_keyed = Column(Boolean, nullable=False, default=False)
     # Restore readiness (27.1, Enterprise backup_ops_engine): the recovery
     # point objective -- the oldest the last good backup may be -- in hours;
     # NULL = twice the interval (one missed backup is a breach).

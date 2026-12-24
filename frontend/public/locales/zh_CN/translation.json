@@ -7183,6 +7183,33 @@
       "protectedNote": "restate protect 保护着此存储库；存储主机会在删除前解除 SysManage 设置的保护。",
       "safeHelpCopies": "其他目标上的副本不受影响。只会移除此存储主机上的副本。",
       "cloudCaveat": "从云副本恢复很慢：restate 读取的是磁盘而不是存储桶，因此必须先完整取回归档副本（从归档存储类别取回需要数小时），并接收到存储主机上。之后只需要该副本、备份加密时的私钥，以及用于验证的签名者公钥。"
+    },
+    "tenantKey": {
+      "change": "更换密钥",
+      "command": "在您自己的计算机上运行的命令",
+      "current": "密钥 {{fingerprint}}（{{kind}}），由 {{who}} 于 {{when}} 设置；使用它的主机数：{{hosts}}。",
+      "escrowButton": "将密封副本交给运营方",
+      "escrowHelp": "请在您自己的计算机上，用下方运营方的托管密钥加密您的私钥，然后粘贴结果。SysManage 无法打开它；只有运营方的离线托管密钥可以打开，以防您丢失自己的密钥。SysManage 只检查它是否用该密钥密封，而不检查其内容。",
+      "escrowKept": "运营方保存有一份密封副本（由 {{who}} 于 {{when}} 留存）。",
+      "escrowRemove": "删除密封副本",
+      "escrowSave": "保存密封副本",
+      "escrowTitle": "将密封副本交给运营方",
+      "failed": "无法更改备份密钥。",
+      "intro": "请向 SysManage 提供只有贵组织持有的密钥的公钥（PUBLIC）部分。此后新的存储库将用它加密，本服务的运营方无法读取。恢复、浏览和完整验证需要您的私钥，并按租户恢复操作手册手动进行。已有备份的主机会保留原密钥，直到迁移到新的目标。",
+      "kindPq": "后量子",
+      "lostWarning": "SysManage 只保存公钥。如果您的私钥丢失，任何人（包括运营方）都无法恢复用它加密的备份。",
+      "noEscrow": "运营方没有密封副本：如果您的私钥丢失，任何人（包括运营方）都无法恢复用它加密的备份。",
+      "noOperatorKey": "运营方尚未设置托管密钥，因此无法留存密封副本。",
+      "none": "未设置密钥：新的存储库使用服务保管的密钥加密。",
+      "operatorKey": "运营方托管密钥 {{fingerprint}}",
+      "publicKey": "您的公钥（OpenPGP，或 restate 后量子 .pub）",
+      "retire": "不再用于新的存储库",
+      "save": "保存密钥",
+      "sealed": "密封副本（-----BEGIN PGP MESSAGE-----）",
+      "set": "设置备份密钥",
+      "setTitle": "设置您的备份密钥",
+      "title": "贵组织的备份密钥",
+      "understand": "我明白密钥丢失意味着备份无人能够恢复"
     }
   },
   "cloudBackup": {
