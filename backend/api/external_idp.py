@@ -465,7 +465,7 @@ def delete_mapping(
     )
     if not row:
         raise HTTPException(status_code=404, detail=_("Role mapping not found"))
-    manage_tenants_guard.refuse_mapping(caller, row.role_name)
+    manage_tenants_guard.refuse_mapping(caller, str(row.role_name or ""))
     db.delete(row)
     db.commit()
     return {"message": _("Role mapping deleted"), "id": mapping_id}

@@ -35,7 +35,7 @@ Decided by Bryan, 2026-12-23:
 import logging
 import os
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple, overload
 
 from sqlalchemy.orm import Session
 
@@ -116,6 +116,14 @@ def refusal_text(policy) -> str:
     from backend.api.backups import ESCROW_ONLY  # noqa: PLC0415
 
     return _(ESCROW_ONLY)
+
+
+@overload
+def refusal_code(code: str, policy) -> str: ...
+
+
+@overload
+def refusal_code(code: None, policy) -> None: ...
 
 
 def refusal_code(code: Optional[str], policy) -> Optional[str]:

@@ -6,7 +6,7 @@
 API endpoints for managing security roles and user permissions.
 """
 
-from typing import List
+from typing import Any, Dict, List
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -162,7 +162,7 @@ def get_user_roles(
         raise HTTPException(status_code=404, detail=_("User not found"))
 
     # Get user's role IDs
-    user_roles = (
+    user_roles: List[Any] = (
         db.query(UserSecurityRole.role_id)
         .filter(UserSecurityRole.user_id == user_id)
         .all()
@@ -232,12 +232,13 @@ def update_user_roles(
                 )
 
     # Only a holder of Manage Tenants may add or remove it (ROADMAP 28.5).
-    before = db.query(UserSecurityRole.role_id).filter(
-        UserSecurityRole.user_id == user_id
-    )
-    manage_tenants_guard.refuse_change(
-        db, current_user_uuid, [row[0] for row in before.all()], role_uuids
-    )
+    before_ids: List[Any] = [
+        row[0]
+        for row in db.query(UserSecurityRole.role_id)
+        .filter(UserSecurityRole.user_id == user_id)
+        .all()
+    ]
+    manage_tenants_guard.refuse_change(db, current_user_uuid, before_ids, role_uuids)
 
     # Delete existing user roles
     db.query(UserSecurityRole).filter(UserSecurityRole.user_id == user_id).delete()
@@ -254,10 +255,12 @@ def update_user_roles(
     db.commit()
 
     # Audit log role assignment
-    role_names = [
-        db.query(SecurityRole).filter(SecurityRole.id == role_uuid).first().name
-        for role_uuid in role_uuids
-    ]
+    # One query (the ids were all checked to exist above).
+    names_by_id: Dict[Any, str] = {
+        row.id: row.name
+        for row in db.query(SecurityRole).filter(SecurityRole.id.in_(role_uuids))
+    }
+    role_names = [names_by_id.get(role_uuid) for role_uuid in role_uuids]
     AuditService.log(
         db=db,
         user_id=current_user_uuid,
