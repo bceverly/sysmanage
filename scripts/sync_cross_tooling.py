@@ -88,6 +88,12 @@ SHARED = [
     # postinstalls run (2026-12-23).
     "scripts/airgap_wheels.py",
     "tests/test_macos_wheels.py",
+    # A macOS runner shortage never holds back a release (2026-12-24): the
+    # release's bounded wait, attach-macos-late and ci.yml's reuse job.
+    "scripts/release_macos.py",
+    "tests/test_release_not_blocked_by_macos.py",
+    "tests/test_macos_runner_retries.py",
+    "tests/test_release_gate_calls_ci.py",
 ]
 IGNORED_SUFFIXES = (".pyc", ".pyo", ".swp", "~")
 
