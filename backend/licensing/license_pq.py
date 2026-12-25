@@ -66,7 +66,57 @@ _MLDSA87_SIGNATURE_BYTES = 4627
 # on the license server by the Pro+ repo's scripts/generate_pq_keypair.py,
 # which prints the line to paste here.  Empty until that key exists: keys
 # with the layer are then accepted on ECDSA alone, with a note.
-_TRUSTED_PQ_KEYS: List[str] = []
+_TRUSTED_PQ_KEYS: List[str] = [
+    # license.sysmanage.org, generated 2026-12-25.
+    (
+        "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"
+        "PPBArZ+tN2RNcWs4/JqUcYFLrDDeIeN80oiv"
+    ),
+]
 
 _NOTED: set = set()
 
