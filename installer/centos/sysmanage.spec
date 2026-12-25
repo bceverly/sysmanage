@@ -1,5 +1,5 @@
 Name:           sysmanage
-Version:        3.16.1.46
+Version:        3.16.1.47
 Release:        1%{?dist}
 Summary:        Centralized system management server with web-based interface
 
