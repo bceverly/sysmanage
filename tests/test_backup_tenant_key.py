@@ -113,6 +113,7 @@ async def test_saving_needs_manage_backups_and_the_lost_key_warning(session, saa
 
 def test_a_secret_key_is_refused_before_anything_reads_it():
     for secret in (
+        # nosemgrep: generic.secrets.security.detected-pgp-private-key-block.detected-pgp-private-key-block -- a fake armor header with no key in it, to prove secret keys are refused
         "-----BEGIN PGP PRIVATE KEY BLOCK-----\nx\n",
         "restate-secret-key 1\nkem ML-KEM-1024+X448\nid 0123456789ABCDEF\nseed x\n",
     ):

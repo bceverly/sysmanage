@@ -44,6 +44,7 @@ def _keypair(home, uid):
 def keys():
     # mkdtemp, not tmp_path: gpg-agent's socket path must stay short.
     home = tempfile.mkdtemp(prefix="sm-sealed-")
+    # nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions -- 0700 is owner-only, what gpg requires of its home
     os.chmod(home, 0o700)
     try:
         operator = _keypair(home, "Operator Escrow <op@example.lab>")

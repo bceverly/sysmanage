@@ -50,6 +50,7 @@ def test_refusals_name_the_tenant_key_only_for_a_tenant_keyed_policy():
 @pytest.mark.parametrize(
     "text",
     [
+        # nosemgrep: generic.secrets.security.detected-pgp-private-key-block.detected-pgp-private-key-block -- a fake armor header with no key in it, to prove secret keys are refused
         "-----BEGIN PGP PRIVATE KEY BLOCK-----\nx\n",
         "restate-secret-key 1\nid 0123456789ABCDEF\nseed x\n",
         42,
@@ -65,6 +66,7 @@ def test_only_a_public_key_is_ever_taken(text):
 @pytest.mark.parametrize(
     "text",
     [
+        # nosemgrep: generic.secrets.security.detected-pgp-private-key-block.detected-pgp-private-key-block -- a fake armor header with no key in it, to prove secret keys are refused
         "-----BEGIN PGP PRIVATE KEY BLOCK-----\nx\n",
         "restate-secret-key 1\nseed x\n",
         "-----BEGIN PGP PUBLIC KEY BLOCK-----\nx\n",
