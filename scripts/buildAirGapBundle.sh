@@ -829,19 +829,24 @@ _openbao_missing() {
 }
 
 # The SHA-256 installer/openbao/bao-sha256.txt pins for an OpenBAO release
-# file (empty when the pinned file has no line for it, e.g. a custom
-# OPENBAO_VERSION).  A download is refused when it does not match.
+# file, and our own SHA-512 of the same bytes in bao-sha512.txt (ROADMAP
+# 28.28; upstream publishes SHA-256 only).  Empty when the file has no line
+# for it, e.g. a custom OPENBAO_VERSION.  A download is refused when it does
+# not match either.
 _BAO_PINS="${SCRIPT_DIR}/../installer/openbao/bao-sha256.txt"
+_BAO_PINS_512="${SCRIPT_DIR}/../installer/openbao/bao-sha512.txt"
 _bao_pinned_sha() {
-  awk -v f="$1" '$2 == f { print $1; exit }' "$_BAO_PINS" 2>/dev/null
+  awk -v f="$1" '$2 == f { print $1; exit }' "${2:-$_BAO_PINS}" 2>/dev/null
 }
 
-# Download an OpenBAO release file to $2 and hold it to its pinned SHA-256.
+# Download an OpenBAO release file to $2 and hold it to its pinned SHA-256
+# and SHA-512.
 _bao_download() {
-  local url="$1" dest="$2" name want got
+  local url="$1" dest="$2" name want want512 got
   name="$(basename "$url")"
   curl -fsSL -o "$dest" "$url" || return 1
   want="$(_bao_pinned_sha "$name")"
+  want512="$(_bao_pinned_sha "$name" "$_BAO_PINS_512")"
   if [ -z "$want" ]; then
     warn "[openbao] $name has no pinned SHA-256 (installer/openbao/bao-sha256.txt); not checked"
     return 0
@@ -849,6 +854,11 @@ _bao_download() {
   got="$(sha256sum "$dest" | cut -d' ' -f1)"
   if [ "$got" != "$want" ]; then
     warn "[openbao] $name does not match its pinned SHA-256 -- refused"
+    rm -f "$dest"
+    return 1
+  fi
+  if [ -z "$want512" ] || [ "$(sha512sum "$dest" | cut -d' ' -f1)" != "$want512" ]; then
+    warn "[openbao] $name does not match its pinned SHA-512 (installer/openbao/bao-sha512.txt) -- refused"
     rm -f "$dest"
     return 1
   fi
@@ -2052,29 +2062,72 @@ EOF
   chmod +x "$outdir/install.sh"
 }
 
+# The URL of the release asset named $2 in the release JSON $1, or "".
+_release_asset_url() {
+  jq -r --arg n "$2" '.assets[] | select(.name == $n) | .browser_download_url' <<<"$1" | head -1
+}
+
+# 0 when the file $2 (asset $3) matches every checksum sidecar the release
+# JSON $1 publishes for it: .sha512 (ROADMAP 28.28) and the transition's
+# .sha256.  A sidecar that cannot be read counts as a mismatch.
+_release_asset_digests_match() {
+  local release="$1" file="$2" name="$3" bits sum want got
+  for bits in 512 256; do
+    sum=$(_release_asset_url "$release" "$name.sha$bits")
+    [[ -n "$sum" ]] || continue
+    want=$(curl -fsSL "$sum" | awk '{print $1; exit}') || want=""
+    got=$("sha${bits}sum" "$file" | cut -d' ' -f1)
+    if [[ "$want" != "$got" ]]; then
+      warn "$name does not match its .sha$bits in the release -- left out"
+      return 1
+    fi
+  done
+  return 0
+}
+
+# The release's signed checksum list (ROADMAP 28.18): once a public key is
+# pinned beside scripts/release-pq-sign.sh, a release whose SHA512SUMS.txt
+# carries a bad ML-DSA-87 signature is refused whole; no signature (an older
+# release) is accepted on the per-file sidecars, as before.
+_release_pq_ok() {
+  local release="$1" pinned="$SCRIPT_DIR/release-pq-public-key.pem"
+  [[ -f "$pinned" ]] || return 0
+  local sums sig work rc=0
+  sums=$(_release_asset_url "$release" SHA512SUMS.txt)
+  sig=$(_release_asset_url "$release" SHA512SUMS.txt.pq.sig)
+  [[ -n "$sums" && -n "$sig" ]] || return 0
+  work=$(mktemp -d)
+  if curl -fsSL -o "$work/SHA512SUMS.txt" "$sums" && curl -fsSL -o "$work/SHA512SUMS.txt.pq.sig" "$sig"; then
+    bash "$SCRIPT_DIR/release-pq-sign.sh" verify "$work/SHA512SUMS.txt" "$pinned" >&2 || rc=1
+  else
+    warn "could not download the release's signed checksum list"
+    rc=1
+  fi
+  rm -rf "$work"
+  return "$rc"
+}
+
 # Every asset of the product's latest release whose name matches $1 (and
-# not $2, "" for none) into directory $3.  An asset with a .sha256 sidecar
-# in the release is kept only when it matches it.  Prints the names kept;
-# returns 1 when none was.
+# not $2, "" for none) into directory $3.  An asset with a .sha512 or .sha256
+# sidecar in the release is kept only when it matches every one.  Prints the
+# names kept; returns 1 when none was.
 _fetch_release_assets() {
   local include="$1" exclude="$2" dir="$3"
   local repo; repo=$(_gh_owner_repo)
   local release
   release=$(_gh_api "https://api.github.com/repos/${repo}/releases/latest") || return 1
+  if ! _release_pq_ok "$release"; then
+    warn "the latest ${repo} release's checksum list has a BAD ML-DSA-87 signature -- nothing taken from it"
+    return 1
+  fi
   mkdir -p "$dir"
-  local name url sum want got kept=0
+  local name url kept=0
   while IFS=$'\t' read -r name url; do
     [[ -n "$name" ]] || continue
     curl -fsSL -o "$dir/$name" "$url" || { warn "$name did not download"; rm -f "$dir/$name"; continue; }
-    sum=$(jq -r --arg n "$name.sha256" '.assets[] | select(.name == $n) | .browser_download_url' <<<"$release" | head -1)
-    if [[ -n "$sum" ]]; then
-      want=$(curl -fsSL "$sum" | awk '{print $1; exit}')
-      got=$(sha256sum "$dir/$name" | cut -d' ' -f1)
-      if [[ "$want" != "$got" ]]; then
-        warn "$name does not match its .sha256 in the release -- left out"
-        rm -f "$dir/$name"
-        continue
-      fi
+    if ! _release_asset_digests_match "$release" "$dir/$name" "$name"; then
+      rm -f "$dir/$name"
+      continue
     fi
     printf '%s\n' "$name"
     kept=$((kept + 1))

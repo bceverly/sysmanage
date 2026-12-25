@@ -202,8 +202,12 @@ def _salt_apt_install_plan() -> Dict[str, Any]:
                 # like a hostile mirror rather than a network blip. Plan
                 # commands stop on the first nonzero exit, and curl -f exits
                 # nonzero on an HTTP error, so this is already the behavior --
-                # do not add ignore_errors here.
-                "argv": ["curl", "-fsSL", "-o", _SALT_APT_KEYRING, _SALT_APT_KEY_URL],
+                # do not add ignore_errors here.  HTTPS only, redirects too
+                # (28.6): the key decides which packages apt trusts.
+                "argv": [
+                    "curl", "-fsSL", "--proto", "=https", "--proto-redir", "=https",
+                    "-o", _SALT_APT_KEYRING, _SALT_APT_KEY_URL,
+                ],  # fmt: skip
                 "sudo": True,
                 "timeout": 120,
                 "description": "fetch the Salt Project signing key",

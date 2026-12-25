@@ -255,9 +255,10 @@ def _sign_manifest_or_raw(engine, manifest: dict) -> dict:
         )
         return manifest
     try:
-        from backend.services.airgap_signing_service import (
+        from backend.services.airgap_signing_service import (  # pylint: disable=import-outside-toplevel
+            add_pq_signature,
             get_collector_private_key_pem,
-        )  # pylint: disable=import-outside-toplevel
+        )
 
         private_pem = get_collector_private_key_pem()
         if not private_pem:
@@ -266,7 +267,8 @@ def _sign_manifest_or_raw(engine, manifest: dict) -> dict:
                 "generate it); embedding UNSIGNED manifest"
             )
             return manifest
-        return signer(manifest, private_pem)
+        # The ML-DSA-87 signature beside the engine's Ed25519 one (28.18).
+        return add_pq_signature(signer(manifest, private_pem))
     except Exception:  # pylint: disable=broad-exception-caught
         logger.warning(
             "manifest signing failed; embedding UNSIGNED manifest", exc_info=True

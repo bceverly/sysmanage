@@ -292,6 +292,7 @@ def verify_coordinator_identity_proof(
     *,
     coordinator_tls_cert_pem: str,
     identity_proof_b64: Optional[str],
+    identity_proof_pq_b64: Optional[str] = None,
 ) -> bool:
     """Strictly verify the coordinator's enrollment identity proof.
 
@@ -309,6 +310,8 @@ def verify_coordinator_identity_proof(
         tls_cert_pem=coordinator_tls_cert_pem,
         signature_b64=identity_proof_b64 or "",
         peer_identity_public_pem=row.coordinator_identity_public_key_pem,
+        # The ML-DSA-87 proof beside it (28.18); absent from older coordinators.
+        pq_signature_b64=identity_proof_pq_b64,
     )
 
 

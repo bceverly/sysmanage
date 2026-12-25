@@ -415,16 +415,36 @@ def verify_envelope_against_keyring(engine, envelope, keyring_dir, strict) -> di
     last_err = None
     for _path, pem in ordered:
         try:
-            return engine.verify_signed_envelope(envelope, pem, strict)
+            manifest = engine.verify_signed_envelope(envelope, pem, strict)
         except Exception as exc:  # pylint: disable=broad-exception-caught
             if stale_err is not None and isinstance(exc, stale_err):
                 raise
             last_err = exc
             continue
+        # This key's Ed25519 half verified: its ML-DSA-87 half (28.18) judges
+        # the post-quantum signature.  A bad one refuses the media outright;
+        # no other key may outvote it.
+        _check_pq_or_refuse(envelope, pem, mv_err)
+        return manifest
     raise mv_err(
         "no trusted collector key verified the manifest signature "
         f"(tried {len(ordered)} key(s)): {last_err}"
     )
+
+
+def _check_pq_or_refuse(envelope, pem, mv_err) -> None:
+    """Raise ``mv_err`` when the envelope's ML-DSA-87 signature is bad."""
+    from backend.security.pq_cosign import (  # pylint: disable=import-outside-toplevel
+        PQSignatureError,
+    )
+    from backend.services.airgap_signing_service import (  # pylint: disable=import-outside-toplevel
+        check_pq_signature,
+    )
+
+    try:
+        check_pq_signature(envelope, pem)
+    except PQSignatureError as exc:
+        raise mv_err(str(exc)) from exc
 
 
 def _manifest_from_mount_outcome(outcome: dict, run_id=None):

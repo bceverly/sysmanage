@@ -149,7 +149,8 @@ def test_the_fetch_never_fails_the_mirror_run_and_is_checked():
     folder = "/var/lib/sysmanage/airgap-staging/r1/sysmanage-tools/ubuntu/noble"
     assert all(c["ignore_errors"] for c in plan["commands"])
     argvs = [c["argv"] for c in plan["commands"]]
-    assert ["sudo", "curl", "-fsSL", "--max-time", "1800", "-o", f"{folder}/restate_1.0_amd64.deb",
+    assert ["sudo", "curl", "-fsSL", "--proto", "=https", "--proto-redir", "=https",
+            "--max-time", "1800", "-o", f"{folder}/restate_1.0_amd64.deb",
             "https://x/r.deb"] in argvs  # fmt: skip
     # The disc keeps bare names; the check reads absolute paths from a list
     # beside the staging tree (the agent does not run in the folder).
@@ -390,7 +391,8 @@ def test_a_multidisc_run_puts_the_tools_on_disc_1(monkeypatch):
     ]
     assert (
         fetches
-        and "/airgap-staging/r1/disc-1/sysmanage-tools/ubuntu/noble/" in fetches[0][6]
+        and "/airgap-staging/r1/disc-1/sysmanage-tools/ubuntu/noble/"
+        in fetches[0][fetches[0].index("-o") + 1]
     )
     assert (
         seen["manifest_envelope"]["manifest"]["tools"][0]["files"][0]["sha256"] == SHA

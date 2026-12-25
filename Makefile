@@ -5239,8 +5239,8 @@ SUPPLY_SEMGREP_DEP :=
 else
 SUPPLY_SEMGREP_DEP := $(SEMGREP)
 endif
-SUPPLY_DEPTRY_ARGS := backend --known-first-party backend \
-	--requirements-files requirements-prod.txt --extend-exclude backend/tests
+SUPPLY_DEPTRY_ARGS := backend --known-first-party backend --config deptry.toml \
+	--requirements-files requirements-prod.txt --extend-exclude "backend/tests|backend/benchmarks"
 # vulture's false positives, by name (each is used, just not where vulture
 # looks): dependencies = the FastAPI JWTBearer() auth dependency, kept for
 # its side effect; container_id = path parameters of the unlicensed container
@@ -5251,7 +5251,9 @@ SUPPLY_VULTURE_ARGS := backend --min-confidence 80 \
 	--exclude backend/tests,backend/security/pqnative/vendor \
 	--ignore-names "dependencies,container_id,parent_names,repository_mirroring_*"
 SUPPLY_MYPY_ARGS := backend --python-executable $(PYTHON) --python-version 3.11 --ignore-missing-imports
-SUPPLY_GATING := vulture
+# At zero, so a new finding fails: vulture (2026-12-23), osv and deptry
+# (2026-12-25; deptry's reviewed exceptions are in deptry.toml).
+SUPPLY_GATING := vulture osv deptry
 # What this repository ships, locked: lint-osv-shipped (gating) scans these.
 SUPPLY_OSV_LOCKFILES := requirements-lock.txt frontend/package-lock.json \
 	installer/alpine/requirements-lock-alpine.txt \

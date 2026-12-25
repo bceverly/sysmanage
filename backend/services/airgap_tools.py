@@ -435,8 +435,10 @@ def fetch_plan(staging_dir: str, tools: List[Dict[str, Any]]) -> Dict[str, List]
         )
         for item in items:
             commands.append(_cmd(
+                # HTTPS only, redirects too (28.6); the SHA-256 is checked after.
                 # nosemgrep: sysmanage-direct-sudo -- name/url/hash checked by safe_items
-                ["sudo", "curl", "-fsSL", "--max-time", "1800", "-o", f"{folder}/{item['name']}", item["url"]],
+                ["sudo", "curl", "-fsSL", "--proto", "=https", "--proto-redir", "=https",
+                 "--max-time", "1800", "-o", f"{folder}/{item['name']}", item["url"]],
                 1900, f"fetch {item['name']}",
             ))  # fmt: skip
         sums = "".join(f"{i['sha256']}  {i['name']}\n" for i in items)

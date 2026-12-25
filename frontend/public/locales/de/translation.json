@@ -5355,6 +5355,10 @@
       "source": "Eine Quell-, Test- oder Protokolldatei von SysManage, erkannt vom SysManage-Regelfeed",
       "hostRemoved": "Der Host wurde gelöscht, daher kann kein Scan diesen Befund erneut prüfen"
     },
+    "defaultScan": {
+      "title": "Standardmäßig gescannt",
+      "body": "Ein Host, den kein Scan-Zeitplan nennt, wird trotzdem einmal pro Woche in seinen üblichen Ordnern gescannt, nachts in der Zeitzone des Hosts, oder sofort, wenn er noch nie gescannt wurde oder zwei Wochen überfällig ist. Um festzulegen, wann Hosts gescannt werden, fügen Sie einen Zeitplan hinzu. Um diese Scans für einige Hosts zu beenden, fügen Sie für sie einen Zeitplan hinzu und schalten Sie ihn aus."
+    },
     "alwaysSkipped": {
       "title": "Immer übersprungen",
       "agent": "Die eigenen Dateien des Agenten: sein Zustands- und Datenbankverzeichnis, seine Protokolle samt Rotationen und seine Quarantäne.",

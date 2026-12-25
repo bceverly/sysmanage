@@ -5355,6 +5355,10 @@
       "source": "Un file sorgente, di test o di log di SysManage, rilevato dal feed di regole di SysManage",
       "hostRemoved": "L'host è stato eliminato, quindi nessuna scansione può ricontrollare questo rilevamento"
     },
+    "defaultScan": {
+      "title": "Scansionato per impostazione predefinita",
+      "body": "Un host che nessun programma di scansione indica viene comunque scansionato una volta alla settimana nelle sue cartelle abituali, di notte nel fuso orario dell'host, oppure subito se non è mai stato scansionato o è in ritardo di due settimane. Per scegliere quando scansionare gli host, aggiungi un programma. Per interrompere queste scansioni su alcuni host, aggiungi un programma per loro e disattivalo."
+    },
     "alwaysSkipped": {
       "title": "Sempre saltato",
       "agent": "I file dell'agente stesso: la sua directory di stato e del database, i suoi log con le relative rotazioni e la sua quarantena.",

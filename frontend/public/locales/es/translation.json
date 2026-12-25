@@ -5355,6 +5355,10 @@
       "source": "Un archivo de código fuente, de prueba o de registro de SysManage, detectado por el feed de reglas de SysManage",
       "hostRemoved": "El host se eliminó, por lo que ningún análisis puede volver a comprobar este hallazgo"
     },
+    "defaultScan": {
+      "title": "Escaneado de forma predeterminada",
+      "body": "Un host que no figura en ningún horario de escaneo se escanea igualmente una vez por semana en sus carpetas habituales, de noche en la zona horaria del propio host, o de inmediato si nunca se ha escaneado o lleva dos semanas de retraso. Para elegir cuándo se escanean los hosts, añada un horario. Para detener estos escaneos en algunos hosts, añada un horario para ellos y desactívelo."
+    },
     "alwaysSkipped": {
       "title": "Siempre omitido",
       "agent": "Los archivos propios del agente: su directorio de estado y de base de datos, sus registros y sus rotaciones, y su cuarentena.",

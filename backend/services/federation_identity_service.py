@@ -20,6 +20,14 @@ collector/repository key exchange.
 
 The key material is exactly what the air-gap signing service uses; this is
 a deliberate copy so the two role exchanges feel identical to the operator.
+
+Post-quantum layer (ROADMAP 28.18, Bryan 2026-12-25): each server also has an
+ML-DSA-87 identity key (``<identity key>-mldsa.key`` beside the Ed25519 one).
+Its public half is the second PEM block of the identity key text the operator
+copies, and every enrollment proof is signed with it too
+(``build_enrollment_pq_proof``).  ``verify_enrollment_proof`` checks it against
+the ML-DSA block of the peer key the operator registered; the rules are
+backend/security/pq_cosign.py's.
 """
 
 from __future__ import annotations
@@ -44,6 +52,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 from cryptography.x509.oid import NameOID
 
 from backend.config import config as config_module
+from backend.security import pq_cosign
 from backend.utils.verbosity_logger import sanitize_log
 
 # Federation TLS cert validity.  Long-lived (10y) -- it's a pinned, self-
@@ -104,6 +113,7 @@ def ensure_federation_identity_keypair() -> Tuple[str, str]:
     if os.path.isfile(private_path):
         if not os.path.isfile(public_path):
             _write_public_from_private(private_path, public_path)
+        _ensure_pq_half(private_path, public_path)
         return private_path, public_path
 
     logger.info("Generating federation identity ed25519 keypair at %s", private_path)
@@ -119,7 +129,24 @@ def ensure_federation_identity_keypair() -> Tuple[str, str]:
     )
     _atomic_write(private_path, private_pem, 0o600)
     _atomic_write(public_path, public_pem, 0o644)
+    _ensure_pq_half(private_path, public_path)
     return private_path, public_path
+
+
+def _ensure_pq_half(private_path: str, public_path: str) -> None:
+    """Create the ML-DSA-87 identity key if absent and put its public half in
+    the ``.pub`` text.  Never fails the caller: without ML-DSA, enrollment
+    proofs are Ed25519 only, as before."""
+    try:
+        if (
+            pq_cosign.ensure_key_beside(private_path, public_path, _atomic_write)
+            is None
+        ):
+            logger.warning(
+                "No ML-DSA on this host: federation enrollment proofs are Ed25519 only"
+            )
+    except (OSError, ValueError):
+        logger.warning("Could not set up the ML-DSA-87 identity key", exc_info=True)
 
 
 def get_federation_identity_public_key_pem() -> Optional[str]:
@@ -288,6 +315,7 @@ def _canonical_public_pem(pem: str | bytes) -> bytes:
     """Re-serialize an Ed25519 public PEM to canonical bytes (so pasted
     whitespace doesn't change the fingerprint).  Raises ``ValueError`` if
     it isn't a valid Ed25519 public key."""
+    pem = pq_cosign.classical_pem_from_text(pem)
     raw = pem.encode("utf-8") if isinstance(pem, str) else pem
     pub = serialization.load_pem_public_key(raw)
     if not isinstance(pub, Ed25519PublicKey):
@@ -368,6 +396,9 @@ def import_federation_peer(name: str, public_key_pem: str) -> dict:
     """
     canonical = _canonical_public_pem(public_key_pem)  # raises on bad key
     fingerprint = hashlib.sha256(canonical).hexdigest()
+    pq_raw = pq_cosign.pq_public_from_text(public_key_pem)
+    if pq_raw:
+        canonical = pq_cosign.key_text(canonical, pq_raw).encode("utf-8")
     keyring_dir = config_module.get_federation_peer_public_key_dir()
     os.makedirs(keyring_dir, exist_ok=True)
     path = _keyring_key_path(keyring_dir, name)  # contained + traversal-safe
@@ -420,6 +451,11 @@ def remove_federation_peer(name: str) -> bool:
 # ---------------------------------------------------------------------------
 
 ENROLLMENT_PROOF_CONTEXT = "sysmanage-federation-enroll-v1"
+# Before the same message, for the ML-DSA-87 proof (its own domain).
+PQ_ENROLLMENT_PROOF_CONTEXT = b"sysmanage-federation-enroll-pq-v1\n"
+# Flip once every federation peer has exchanged a two-block identity key: from
+# then on enrollment without a valid ML-DSA-87 proof is refused.
+REQUIRE_PQ_ENROLLMENT_PROOF = False
 
 
 def _load_identity_private_key() -> Ed25519PrivateKey:
@@ -457,6 +493,18 @@ def sign_with_identity_key(message: bytes) -> Optional[str]:
         return None
 
 
+def get_federation_identity_pq_fingerprint() -> Optional[str]:
+    """SHA-256 of THIS server's raw ML-DSA-87 identity public key, or None."""
+    raw = pq_cosign.pq_public_from_text(get_federation_identity_public_key_pem() or "")
+    return pq_cosign.fingerprint(raw) if raw else None
+
+
+def fingerprint_of_pq_public_text(text) -> Optional[str]:
+    """SHA-256 of the ML-DSA-87 block of a peer's key text, or None."""
+    raw = pq_cosign.pq_public_from_text(text or "")
+    return pq_cosign.fingerprint(raw) if raw else None
+
+
 def verify_with_peer_identity_key(
     message: bytes, signature_b64: str, peer_public_pem: str | bytes
 ) -> bool:
@@ -468,6 +516,7 @@ def verify_with_peer_identity_key(
     if not signature_b64 or not peer_public_pem:
         return False
     try:
+        peer_public_pem = pq_cosign.classical_pem_from_text(peer_public_pem)
         raw = (
             peer_public_pem.encode("utf-8")
             if isinstance(peer_public_pem, str)
@@ -511,25 +560,62 @@ def build_enrollment_proof(*, role: str, tls_cert_pem: str | bytes) -> Optional[
     return sign_with_identity_key(message)
 
 
+def build_enrollment_pq_proof(*, role: str, tls_cert_pem: str | bytes) -> Optional[str]:
+    """The ML-DSA-87 enrollment proof for our own TLS cert (base64), or None
+    when this host has no ML-DSA key or the cert is unparseable."""
+    try:
+        message = enrollment_proof_message(role=role, tls_cert_pem=tls_cert_pem)
+        ensure_federation_identity_keypair()
+        key = pq_cosign.load_key(
+            pq_cosign.key_path_beside(config_module.get_federation_identity_key_file())
+        )
+    except (OSError, ValueError):
+        logger.warning("Could not sign the ML-DSA-87 enrollment proof", exc_info=True)
+        return None
+    if key is None:
+        return None
+    return pq_cosign.sign(key, PQ_ENROLLMENT_PROOF_CONTEXT, message)
+
+
 def verify_enrollment_proof(
     *,
     role: str,
     tls_cert_pem: str | bytes,
     signature_b64: str,
     peer_identity_public_pem: str | bytes,
+    pq_signature_b64: Optional[str] = None,
 ) -> bool:
     """Strictly verify a peer's enrollment proof.
 
     Confirms the pre-loaded (out-of-band) ``peer_identity_public_pem`` signed
     EXACTLY ``tls_cert_pem`` for the given ``role``.  Any missing input, a bad
     cert, or a signature mismatch → ``False``.  This is the gate that turns
-    TOFU into authenticated pinning."""
+    TOFU into authenticated pinning.
+
+    Then the ML-DSA-87 proof (28.18): when ``pq_signature_b64`` is present it
+    must verify against the ML-DSA block of the registered key; a missing one,
+    or a key registered before that layer, is accepted on Ed25519 while
+    ``REQUIRE_PQ_ENROLLMENT_PROOF`` is False (pq_cosign.check)."""
     if not (tls_cert_pem and signature_b64 and peer_identity_public_pem):
         return False
     try:
         message = enrollment_proof_message(role=role, tls_cert_pem=tls_cert_pem)
     except ValueError:
         return False
-    return verify_with_peer_identity_key(
+    if not verify_with_peer_identity_key(
         message, signature_b64, peer_identity_public_pem
-    )
+    ):
+        return False
+    try:
+        pq_cosign.check(
+            pq_cosign.pq_public_from_text(peer_identity_public_pem),
+            pq_signature_b64,
+            PQ_ENROLLMENT_PROOF_CONTEXT,
+            message,
+            what=f"federation {role} enrollment proof",
+            required=REQUIRE_PQ_ENROLLMENT_PROOF,
+        )
+    except pq_cosign.PQSignatureError as exc:
+        logger.warning("Refused the enrollment proof: %s", exc)
+        return False
+    return True

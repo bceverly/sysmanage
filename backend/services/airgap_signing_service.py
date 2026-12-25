@@ -18,11 +18,20 @@ signing key:
 The actual ed25519 sign happens in the Pro+ collector engine's
 ``sign_manifest(manifest_dict, private_key_pem)``; this service only
 manages where the key lives and hands the PEM to the engine.
+
+Post-quantum layer (ROADMAP 28.18, Bryan 2026-12-25): the collector also has
+an ML-DSA-87 key (``collector-ed25519-mldsa.key`` beside the Ed25519 one), its
+public half is the second PEM block of ``collector-ed25519.pub`` (so the key
+the operator copies, and the one the air-gap bundle embeds, carry both), and
+``add_pq_signature`` signs every manifest envelope with it beside the engine's
+Ed25519 signature.  ``check_pq_signature`` is the repository side; the rules
+are backend/security/pq_cosign.py's.
 """
 
 from __future__ import annotations
 
 import hashlib
+import json
 import logging
 import os
 import re
@@ -35,6 +44,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 )
 
 from backend.config import config as config_module
+from backend.security import pq_cosign
 from backend.utils.verbosity_logger import sanitize_log
 
 logger = logging.getLogger(__name__)
@@ -43,6 +53,13 @@ logger = logging.getLogger(__name__)
 # filesystem path with no traversal.  Operator-supplied "name" is
 # slugified to this charset before becoming ``<name>.pub``.
 _NAME_RE = re.compile(r"[^A-Za-z0-9._-]+")
+
+# What the ML-DSA-87 manifest signature covers, before the canonical manifest
+# JSON (the same bytes the engine's Ed25519 signature covers).
+PQ_MANIFEST_CONTEXT = b"sysmanage-airgap-manifest-v1\n"
+# Flip once every collector a repository trusts has a two-block key: from then
+# on a manifest without a valid ML-DSA-87 signature is refused.
+REQUIRE_PQ_MANIFEST_SIGNATURE = False
 
 
 def _public_key_path(private_key_path: str) -> str:
@@ -72,6 +89,7 @@ def ensure_collector_keypair() -> Tuple[str, str]:
         # the public sibling exists (re-derive if someone deleted it).
         if not os.path.isfile(public_path):
             _write_public_from_private(private_path, public_path)
+        _ensure_pq_half(private_path, public_path)
         return private_path, public_path
 
     logger.info("Generating collector ed25519 signing keypair at %s", private_path)
@@ -88,6 +106,7 @@ def ensure_collector_keypair() -> Tuple[str, str]:
     # Write private with a tight umask-independent 0600 via opener.
     _atomic_write(private_path, private_pem, 0o600)
     _atomic_write(public_path, public_pem, 0o644)
+    _ensure_pq_half(private_path, public_path)
     return private_path, public_path
 
 
@@ -99,6 +118,79 @@ def _write_public_from_private(private_path: str, public_path: str) -> None:
         format=serialization.PublicFormat.SubjectPublicKeyInfo,
     )
     _atomic_write(public_path, public_pem, 0o644)
+
+
+def _ensure_pq_half(private_path: str, public_path: str) -> None:
+    """Create the collector's ML-DSA-87 key if absent and make sure the
+    ``.pub`` carries its public half as a second PEM block.
+
+    Never fails the caller: a host with no ML-DSA, or an unreadable key,
+    keeps signing with Ed25519 alone and says so."""
+    try:
+        if (
+            pq_cosign.ensure_key_beside(private_path, public_path, _atomic_write)
+            is None
+        ):
+            logger.warning(
+                "No ML-DSA on this host: air-gap manifests are signed with Ed25519 only"
+            )
+    except (OSError, ValueError):
+        logger.warning("Could not set up the collector's ML-DSA-87 key", exc_info=True)
+
+
+def _pq_private_key():
+    """The collector's ML-DSA-87 private key, or None."""
+    try:
+        return pq_cosign.load_key(
+            pq_cosign.key_path_beside(config_module.get_airgap_signing_key_file())
+        )
+    except (OSError, ValueError):
+        logger.warning("Could not read the collector's ML-DSA-87 key", exc_info=True)
+        return None
+
+
+def _manifest_bytes(manifest: dict) -> bytes:
+    """The canonical manifest JSON both signatures cover (the engine's
+    ``sign_manifest`` serializes exactly so)."""
+    return json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+
+def add_pq_signature(envelope):
+    """Add the ML-DSA-87 signature to a signed manifest envelope (in place,
+    and returned).  An unsigned manifest (no ``manifest`` key), or a collector
+    with no ML-DSA key, is returned unchanged."""
+    if not isinstance(envelope, dict) or not isinstance(envelope.get("manifest"), dict):
+        return envelope
+    key = _pq_private_key()
+    if key is None:
+        return envelope
+    raw = pq_cosign.public_raw(key)
+    envelope["pq_signature_algorithm"] = pq_cosign.ALGORITHM
+    envelope["pq_signature"] = pq_cosign.sign(
+        key, PQ_MANIFEST_CONTEXT, _manifest_bytes(envelope["manifest"])
+    )
+    envelope["pq_signer_fingerprint"] = pq_cosign.fingerprint(raw)
+    return envelope
+
+
+def check_pq_signature(envelope: dict, trusted_key_text) -> str:
+    """Judge the envelope's ML-DSA-87 signature against the trusted key whose
+    Ed25519 half just verified it.  Returns pq_cosign's status; raises
+    ``pq_cosign.PQSignatureError`` for a bad one (or a missing one once
+    ``REQUIRE_PQ_MANIFEST_SIGNATURE`` is True)."""
+    algorithm = envelope.get("pq_signature_algorithm")
+    if envelope.get("pq_signature") and algorithm != pq_cosign.ALGORITHM:
+        raise pq_cosign.PQSignatureError(
+            "air-gap manifest: unsupported post-quantum signature algorithm"
+        )
+    return pq_cosign.check(
+        pq_cosign.pq_public_from_text(trusted_key_text),
+        envelope.get("pq_signature"),
+        PQ_MANIFEST_CONTEXT,
+        _manifest_bytes(envelope.get("manifest") or {}),
+        what="air-gap manifest",
+        required=REQUIRE_PQ_MANIFEST_SIGNATURE,
+    )
 
 
 def _atomic_write(path: str, data: bytes, mode: int) -> None:
@@ -154,6 +246,7 @@ def _canonical_public_pem(pem: str | bytes) -> bytes:
     can paste a key with odd whitespace and still get the same
     fingerprint the collector computed.
     """
+    pem = pq_cosign.classical_pem_from_text(pem)
     raw = pem.encode("utf-8") if isinstance(pem, str) else pem
     pub = serialization.load_pem_public_key(raw)
     if not isinstance(pub, Ed25519PublicKey):
@@ -242,6 +335,11 @@ def import_trusted_collector(name: str, public_key_pem: str) -> dict:
     """
     canonical = _canonical_public_pem(public_key_pem)  # raises on bad key
     fingerprint = hashlib.sha256(canonical).hexdigest()
+    # The ML-DSA-87 block, when the collector's key text carries one, is kept
+    # beside the Ed25519 key (check_pq_signature reads it from the file).
+    pq_raw = pq_cosign.pq_public_from_text(public_key_pem)
+    if pq_raw:
+        canonical = pq_cosign.key_text(canonical, pq_raw).encode("utf-8")
     keyring_dir = config_module.get_airgap_collector_public_key_dir()
     os.makedirs(keyring_dir, exist_ok=True)
     path = _keyring_key_path(keyring_dir, name)  # contained + traversal-safe

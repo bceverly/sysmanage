@@ -21,6 +21,7 @@ backend/data/oui.tsv.gz binary IEEE MA-L/MA-M/MA-S registry (gzip of a plain TSV
 
 # Public keys (public by design: they verify, they cannot sign)
 backend/licensing/module_signature.py entropy embedded engine-signing PUBLIC keys (Ed25519/RSA and ML-DSA-87, base64)
+backend/licensing/license_pq.py entropy pinned license-signing PUBLIC key (ML-DSA-87, base64, 2592 bytes) from license.sysmanage.org, generated 2026-12-25 by the Pro+ scripts/generate_pq_keypair.py
 
 # Images, icons, the logo
 docs/diagrams/*.jpg binary architecture diagrams (JPEG)

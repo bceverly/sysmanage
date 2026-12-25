@@ -1140,6 +1140,7 @@ ar	2501aeaa839e5f0e	model
 ar	250c08cf1384aa5e	model
 ar	250c5fe896fe4cf0	model
 ar	2510a2dff27b7d4b	model
+ar	251239d4b717a152	model
 ar	251376c92ff875a1	model
 ar	25194d9ff10d4e2e	model
 ar	2525f9cf93f5ef11	model
@@ -1772,6 +1773,7 @@ ar	38befd267c713234	human hand-translation 2026-12-15 (fixed server error messag
 ar	38c771996509b9b0	human Hand-translated (MFA re-enrollment password prompt), reviewed; terms match the existing mfa.* strings
 ar	38c7c3e05d3b0f2f	model
 ar	38c9d4d68ed6bcc9	model
+ar	38cdd70fdbf24d42	model
 ar	38d8775c459b371d	model
 ar	38dc83f931a0636b	model
 ar	38e49c14e2a7b07f	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
@@ -9417,6 +9419,7 @@ de	329ddccd925c3369	model
 de	32a4088f99093287	model
 de	32afa39d6920dbeb	model
 de	32b448d0b32dd12a	model
+de	32bb451e9ea64100	model
 de	32d112c4236740ef	model
 de	32d43b7f06684395	model
 de	32d9b141c60af8ab	model
@@ -9896,6 +9899,7 @@ de	432cb2eee8639f19	model
 de	43336566914afb2e	model
 de	433784159d51efe2	model
 de	433e096ea514e701	model
+de	434336fa4f4c8ab7	model
 de	43612c8972c51f32	model
 de	43656ce6978ad900	model
 de	43718c5b29accaf2	model
@@ -17316,6 +17320,7 @@ es	37f08b6f73849184	model
 es	37fb12328af3c57d	model
 es	37fe39d759921dcd	model
 es	3800bbbc1d63d56e	human Hand-translated 2026-12-18 (28.4/28.5 decisions: re-enroll code, OTLP TLS, unknown site count, pending cap, legacy federation signatures); reviewed for meaning, placeholders and existing catalog terms
+es	3811e5fb9457dab5	model
 es	3813fdbbab480c71	model
 es	382478c5873e4859	model
 es	3826c9a1cac0c292	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
@@ -17659,6 +17664,7 @@ es	44824cea8cda1dcc	model
 es	44868c0f76b9b0e5	model
 es	4487c407f581f78a	model
 es	448c23d3b73d1027	model
+es	448c9e6f7de7c5d2	model
 es	448f4c5ecdee668a	model
 es	44bf4b7f54485bac	model
 es	44bf9e88b9e83687	model
@@ -24496,6 +24502,7 @@ fr	248413e1f209b43d	model
 fr	249fa49f42250a61	model
 fr	24a2f2d2bfec8b11	model
 fr	24b04969cd870f7a	model
+fr	24c2c133dab01a72	model
 fr	24c9eed80e74ce8a	model
 fr	24d41b88ce998a7b	model
 fr	24d43cbf85be1bd6	model
@@ -24908,6 +24915,7 @@ fr	316a5e5de9a2acae	model
 fr	316b3a6d5ae0973a	model
 fr	318e009c638fad29	model
 fr	318f73f6a05517f6	model
+fr	31a85c41108406c4	model
 fr	31b14fdfca2a5119	model
 fr	31b338a2d737b213	model
 fr	31b9cc42b7e5965a	human hand-translated 2026-12-21 (OpenBAO banner)
@@ -34623,6 +34631,7 @@ hi	71c28774c0702a04	human hand-translated (28.16 release upgrades); placeholders
 hi	71c2b8ea6adddbc4	human human: hand-corrected 2026-11-27
 hi	71d01a8ac47aeb63	model
 hi	71e1f48f3c6c8a41	model
+hi	71e978c80bc55286	model
 hi	71ebc4fa84b758dd	model
 hi	71ed25a9f4ecdb9e	model
 hi	71f07c3057ea29b4	model
@@ -35785,6 +35794,7 @@ hi	97fa25435da69890	model
 hi	97faacf3e48e214c	model
 hi	98027c6fab242377	model
 hi	9802c765658e3a40	human Hand-translated 2026-12-18 (28.4/28.5 decisions: re-enroll code, OTLP TLS, unknown site count, pending cap, legacy federation signatures); reviewed for meaning, placeholders and existing catalog terms
+hi	980db6a65bbc1a59	model
 hi	9814a49f0f2911f7	model
 hi	98169632f44c6fb4	model
 hi	983bca67d9336b2c	model
@@ -42131,6 +42141,7 @@ it	66ef6fdfee5bf2c9	model
 it	66feccdfdd2ad528	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
 it	67028eab0379c5e9	model
 it	6716bfd2a49c28fd	model
+it	671a51d9b19f3ae6	model
 it	67223ca5b0a1c9a0	model
 it	6724730a88e1b652	model
 it	673b0e81f7b83c86	model
@@ -43189,6 +43200,7 @@ it	8a9eb0b545b1d1e7	model
 it	8aa3f4ac694f6f26	model
 it	8aa726adbf165482	model
 it	8aaed27fee95cd03	model
+it	8ab4fc6dc09cced3	model
 it	8ac047f20a793ecb	model
 it	8ad669748acfa712	model
 it	8ae23f6fcd5d575d	model
@@ -47253,6 +47265,7 @@ ja	0f3b4b105f0130e2	model
 ja	0f51c614dd9432a6	model
 ja	0f55794407043bc6	model
 ja	0f57a4ff6e42979f	model
+ja	0f581227cd20bd0c	model
 ja	0f6ea8d1c6f6ee16	model
 ja	0f6f1dbef9ec657c	model
 ja	0f84cd2123e019a1	model
@@ -50666,6 +50679,7 @@ ja	8242f76d108de30c	model
 ja	8245055c61af8c40	model
 ja	825239d2fb1dd0a4	model
 ja	8269fbb2e26215a2	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
+ja	82848db99b55bb37	model
 ja	828693379f1a51eb	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 ja	828fc4c400831786	model
 ja	82971b7827fd9f1a	model
@@ -55413,6 +55427,7 @@ ko	1af2d45b00c68995	model
 ko	1afb18fe05d619f3	model
 ko	1afe6e6b15dbe72f	model
 ko	1afe91192965ea5e	model
+ko	1b06e928617ebb64	model
 ko	1b0cdfed6f9f4d2e	model
 ko	1b12391a3677009f	model
 ko	1b443d0a10854e20	model
@@ -55619,6 +55634,7 @@ ko	21a1ec63030901eb	model
 ko	21a8a68bc08b9985	model
 ko	21a8acbdace79948	model
 ko	21b2cdd9f5fd558d	model
+ko	21c64f7c8013fe80	model
 ko	21d6a8183e6abf81	human deliberate: a scoped bound that replaces the default; 'exception'/'custom setting'/재정의 is the natural UI term (Phase 23.3 hand translation)
 ko	21d96d60111977c2	model
 ko	21ddeed307b6dd92	model
@@ -69014,6 +69030,7 @@ nl	dd0f1b8227924e86	model
 nl	dd1319a10a064ddc	model
 nl	dd288e7872d11145	model
 nl	dd2e5cf73be6ed71	model
+nl	dd4ae255e6009937	model
 nl	dd4d53ea32a093be	model
 nl	dd57864c81d72d82	model
 nl	dd5a646d53d834ff	model
@@ -69344,6 +69361,7 @@ nl	e6a1ec8c120ee41d	model
 nl	e6ab29d97debe139	human Hand-translated; placeholder kept
 nl	e6b571b45b831438	model
 nl	e6c7727bea00e683	model
+nl	e6c89095b7c7a7d2	model
 nl	e6cc87de15b50f83	model
 nl	e6d34fe800269702	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 nl	e6df9e634011116b	model
@@ -72079,6 +72097,7 @@ pt	45817775198aaf6f	model
 pt	4581e9e3e5ec1c1e	model
 pt	458b29b03c5db124	model
 pt	45a6dc2473f68ffe	model
+pt	45ab3fc9de809948	model
 pt	45abf718ba0eef46	model
 pt	45b2140b77396a22	human hand translation, reviewed (reboot deferral + interrupted retry, 2026-12-20)
 pt	45bb1e473066e307	model
@@ -72675,6 +72694,7 @@ pt	599276c1b91627b8	model
 pt	5999587e19920c5a	model
 pt	59a5bc977b350d31	model
 pt	59ae9bbba6aee30e	model
+pt	59b003e390998131	model
 pt	59c6e1d8d6f72512	model
 pt	59cab124ac3220a0	model
 pt	59d7bb308749c641	model
@@ -81807,6 +81827,7 @@ ru	8331327dbf39ef7d	model
 ru	833a59c574cc0e35	model
 ru	833e5bb0b9ea2f1e	model
 ru	8340f778a39ef3e8	model
+ru	834305c0be6385e4	model
 ru	834a9df5a0bc8ba6	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
 ru	834b10259fa836fa	model
 ru	835cac0769f568b0	model
@@ -83275,6 +83296,7 @@ ru	b32557400738a56f	model
 ru	b33284d779e7a08d	model
 ru	b33b555eafcabcbb	model
 ru	b33c9ddfa1d2d3e1	model
+ru	b35bd89a5f3bdbf7	model
 ru	b36df85ae498f081	model
 ru	b3766351bc104abf	model
 ru	b37df0d15c8f6758	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
@@ -85858,6 +85880,7 @@ zh_CN	062f98b5f6604690	model
 zh_CN	0635db05b51a9686	model
 zh_CN	06449197bb63d52d	model
 zh_CN	06477f7611a1a884	model
+zh_CN	064d9a8837aaf94d	model
 zh_CN	064dd90713a372b1	model
 zh_CN	0653c45a747d7bdf	model
 zh_CN	065830ee438956d4	model
@@ -88948,6 +88971,7 @@ zh_CN	6c9ae02db968ed3f	model
 zh_CN	6c9b4ad59bafccd7	model
 zh_CN	6c9e6f3f5e07d9c2	model
 zh_CN	6ca65cd7e599bcf6	model
+zh_CN	6caa4a89fac72b8e	model
 zh_CN	6cb7405fde4436fe	model
 zh_CN	6cc37a504a4a3497	model
 zh_CN	6cc569f32ba3a88d	model
@@ -96989,6 +97013,7 @@ zh_TW	747c53941cf4b30e	model
 zh_TW	747d8f17c9b5a99a	model
 zh_TW	747dbc13b9183ede	model
 zh_TW	74851bd43200de61	model
+zh_TW	748872682e34c688	model
 zh_TW	74918ebe57c2bb65	model
 zh_TW	74936a9977c79ad8	model
 zh_TW	74b3208f59efe0a1	model
@@ -101066,6 +101091,7 @@ zh_TW	fb05cc87043b6732	model
 zh_TW	fb09a86b9f63956a	model
 zh_TW	fb1093ae1e309e23	model
 zh_TW	fb1d5a14855a3d73	model
+zh_TW	fb1fefd4e00211a9	model
 zh_TW	fb230728f9a3dd7b	model
 zh_TW	fb284aa73599efe7	model
 zh_TW	fb2877362dd25868	model

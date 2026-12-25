@@ -122,7 +122,47 @@ def test_digest_matches_accepts_only_the_pinned_bytes(tmp_path):
     archive = tmp_path / "bao.tgz"
     archive.write_bytes(b"pinned bytes")
     good = {"bao.tgz": hashlib.sha256(b"pinned bytes").hexdigest()}
-    assert module.digest_matches(str(archive), "bao.tgz", pins=good)
+    good512 = {"bao.tgz": hashlib.sha512(b"pinned bytes").hexdigest()}
+    assert module.digest_matches(str(archive), "bao.tgz", pins=good, pins512=good512)
     bad = {"bao.tgz": hashlib.sha256(b"other bytes").hexdigest()}
-    assert not module.digest_matches(str(archive), "bao.tgz", pins=bad)
-    assert not module.digest_matches(str(archive), "unpinned.tgz", pins=good)
+    assert not module.digest_matches(str(archive), "bao.tgz", pins=bad, pins512=good512)
+    assert not module.digest_matches(
+        str(archive), "unpinned.tgz", pins=good, pins512=good512
+    )
+
+
+# --- 28.28: our own SHA-512 beside upstream's SHA-256 ------------------------
+
+PINS_512 = ROOT / "installer" / "openbao" / "bao-sha512.txt"
+HEX128 = re.compile(r"[0-9a-f]{128}")
+
+
+def test_the_sha512_file_names_the_same_archives():
+    module = _pins()
+    pins256 = module.load_pins()
+    pins512 = module.load_pins(str(PINS_512))
+    assert set(pins512) == set(pins256)
+    for name, digest in pins512.items():
+        assert HEX128.fullmatch(digest), name
+
+
+def test_digest_matches_needs_both_digests(tmp_path):
+    module = _pins()
+    archive = tmp_path / "bao.tgz"
+    archive.write_bytes(b"pinned bytes")
+    p256 = {"bao.tgz": hashlib.sha256(b"pinned bytes").hexdigest()}
+    p512 = {"bao.tgz": hashlib.sha512(b"pinned bytes").hexdigest()}
+    assert module.digest_matches(str(archive), "bao.tgz", pins=p256, pins512=p512)
+    wrong512 = {"bao.tgz": hashlib.sha512(b"other").hexdigest()}
+    assert not module.digest_matches(
+        str(archive), "bao.tgz", pins=p256, pins512=wrong512
+    )
+    assert not module.digest_matches(str(archive), "bao.tgz", pins=p256, pins512={})
+
+
+def test_the_bundle_builder_checks_both_digests():
+    text = (ROOT / "scripts" / "buildAirGapBundle.sh").read_text(encoding="utf-8")
+    body = text[text.index("_bao_download() {") :]
+    body = body[: body.index("\n}\n")]
+    assert 'sha256sum "$dest"' in body and 'sha512sum "$dest"' in body
+    assert "bao-sha512.txt" in text

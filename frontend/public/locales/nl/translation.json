@@ -5355,6 +5355,10 @@
       "source": "Een bron-, test- of logbestand van SysManage, gevonden door de SysManage-regelfeed",
       "hostRemoved": "De host is verwijderd, dus geen enkele scan kan deze bevinding opnieuw controleren"
     },
+    "defaultScan": {
+      "title": "Standaard gescand",
+      "body": "Een host die door geen enkel scanschema wordt genoemd, wordt toch eenmaal per week in zijn gebruikelijke mappen gescand, 's nachts in de eigen tijdzone van de host, of meteen als hij nog nooit is gescand of twee weken achterloopt. Voeg een schema toe om te kiezen wanneer hosts worden gescand. Voeg een schema voor bepaalde hosts toe en schakel het uit om deze scans voor die hosts te stoppen."
+    },
     "alwaysSkipped": {
       "title": "Altijd overgeslagen",
       "agent": "De eigen bestanden van de agent: zijn status- en databasemap, zijn logboeken met hun rotaties, en zijn quarantaine.",

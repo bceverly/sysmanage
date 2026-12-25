@@ -222,6 +222,14 @@ class TestSaltAptRepositoryBootstrap:
         assert len(curl) == 1
         assert curl[0]["argv"][-1].startswith("https://packages.broadcom.com/")
 
+    def test_key_fetch_never_leaves_https(self):
+        # 28.6: curl -L follows a redirect to plain http unless told not to,
+        # and this key decides which packages apt trusts.
+        (curl,) = [c for c in self._plan()["commands"] if c["argv"][0] == "curl"]
+        argv = curl["argv"]
+        assert argv[argv.index("--proto") + 1] == "=https"
+        assert argv[argv.index("--proto-redir") + 1] == "=https"
+
     def test_key_fetch_must_not_ignore_errors(self):
         # A truncated keyring surfaces later as a signature failure, which
         # reads like a hostile mirror rather than a network blip.
@@ -230,7 +238,8 @@ class TestSaltAptRepositoryBootstrap:
 
     def test_sources_line_is_signed_by_the_keyring_it_fetches(self):
         plan = self._plan()
-        keyring = [c for c in plan["commands"] if c["argv"][0] == "curl"][0]["argv"][3]
+        argv = [c for c in plan["commands"] if c["argv"][0] == "curl"][0]["argv"]
+        keyring = argv[argv.index("-o") + 1]
         assert f"signed-by={keyring}" in plan["files"][0]["content"]
         # apt reads armored keyrings, which is what lets us skip gpg entirely.
         assert keyring.endswith(".asc")

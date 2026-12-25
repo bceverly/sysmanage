@@ -5355,6 +5355,10 @@
       "source": "A SysManage source, test or log file, matched by the SysManage rule feed",
       "hostRemoved": "The host was deleted, so no scan can recheck this finding"
     },
+    "defaultScan": {
+      "title": "Scanned by default",
+      "body": "A host that no scan schedule names is still scanned once a week over its usual folders, at night in the host's own time zone, or at once when it has never been scanned or is two weeks overdue. To choose when hosts are scanned, add a schedule. To stop these scans for some hosts, add a schedule for them and switch it off."
+    },
     "alwaysSkipped": {
       "title": "Always skipped",
       "agent": "The agent's own files: its state and database directory, its logs and their rotations, and its quarantine.",

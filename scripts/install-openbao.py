@@ -558,13 +558,16 @@ def _copy_to_home_bin(binary_path, binary_name, install_path):
 
 def _install_from_zip(downloaded_file, temp_dir):
     """Install bao from a release .zip (Windows)."""
-    # Extract the binary from zip
-    with zipfile.ZipFile(downloaded_file, "r") as zip_ref:
-        zip_ref.extractall(temp_dir)
-
-    # Find the binary (should be named 'bao' or 'bao.exe')
+    # Extract only the binary (named 'bao' or 'bao.exe', at the archive
+    # root), never the whole archive: nothing else in it is needed, and no
+    # other member name can reach the file system.
     binary_name = _binary_name()
     binary_path = os.path.join(temp_dir, binary_name)
+    with zipfile.ZipFile(downloaded_file, "r") as zip_ref:
+        if binary_name not in zip_ref.namelist():
+            print(f"Binary {binary_name} not found in downloaded archive")
+            return False
+        zip_ref.extract(binary_name, temp_dir)
 
     if not os.path.exists(binary_path):
         print(f"Binary {binary_name} not found in downloaded archive")

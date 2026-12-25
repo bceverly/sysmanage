@@ -5355,6 +5355,10 @@
       "source": "Un fichier source, de test ou de journal de SysManage, détecté par le flux de règles SysManage",
       "hostRemoved": "L'hôte a été supprimé, aucune analyse ne peut donc revérifier cette détection"
     },
+    "defaultScan": {
+      "title": "Analysé par défaut",
+      "body": "Un hôte qu'aucun calendrier d'analyse ne désigne est tout de même analysé une fois par semaine dans ses dossiers habituels, la nuit dans le fuseau horaire de l'hôte, ou immédiatement s'il n'a jamais été analysé ou a deux semaines de retard. Pour choisir quand les hôtes sont analysés, ajoutez un calendrier. Pour arrêter ces analyses sur certains hôtes, ajoutez un calendrier pour eux et désactivez-le."
+    },
     "alwaysSkipped": {
       "title": "Toujours ignoré",
       "agent": "Les fichiers propres à l'agent : son répertoire d'état et de base de données, ses journaux et leurs rotations, et sa quarantaine.",

@@ -1,0 +1,82 @@
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+
+# deptry's reviewed exceptions (make analyze-deptry, ROADMAP 28.28), read
+# with --config deptry.toml (a file of its own, so pytest, black and pip do
+# not start treating the repository as a pyproject).  Each name says why
+# deptry's static view of `import` statements is wrong about it.  A new
+# finding fails the build (deptry is in SUPPLY_GATING): fix it, or add it
+# here with its reason.  Reviewed 2026-12-25.
+
+[tool.deptry.per_rule_ignores]
+
+# DEP001, imported but not declared: optional imports, each behind
+# try/except ImportError with a working fallback, of packages the server
+# does not ship on purpose.
+#   netifaces  unmaintained C extension; discovery_service.py and
+#              cors_config.py fall back to the socket module without it.
+#   systemd    python3-systemd comes from the distribution's package where
+#              journald exists (native_logging.py falls back to syslog).
+DEP001 = ["netifaces", "systemd"]
+
+# DEP003, imported but only a transitive dependency: prometheus_client comes
+# with opentelemetry-exporter-prometheus (declared, and it requires it); the
+# import in telemetry/otel_config.py sits in the same guarded block as the
+# exporter, so the two cannot be installed apart.
+DEP003 = ["prometheus_client"]
+
+# DEP002, declared but never imported.
+DEP002 = [
+    # Transitive dependencies declared only to hold a floor past a fixed
+    # advisory or a missing wheel (see the comment on each in
+    # requirements.txt); the package that needs them is named after each.
+    "annotated-types",   # pydantic
+    "certifi",           # httpx, httpcore
+    "cffi",              # cryptography, argon2-cffi
+    "click",             # uvicorn
+    "dnspython",         # email-validator
+    "h11",               # uvicorn, httpcore
+    "idna",              # httpx, anyio, email-validator
+    "Mako",              # alembic
+    "MarkupSafe",        # Mako
+    "pyasn1",            # ldap3, webauthn
+    "pycparser",         # cffi
+    "setuptools",        # pip's builds from source (BSD, s390x, riscv64)
+    "typing_extensions", # SQLAlchemy, pydantic, alembic, anyio
+    # Used without an import statement.
+    "email_validator",   # pydantic's EmailStr (6 request models)
+    "python-multipart",  # FastAPI's UploadFile / form parsing
+    "httptools",         # uvicorn's HTTP parser (http="auto" picks it up)
+    "watchfiles",        # uvicorn[standard]: only with --reload
+    "python-dotenv",     # uvicorn[standard]: only with --env-file
+    # Imported by the Pro+ engines (compiled Cython, outside deptry's view),
+    # which run inside this server's venv.
+    "ldap3",             # external_idp_engine (LDAP / Active Directory)
+    "authlib",           # external_idp_engine (OIDC)
+    "python3-saml",      # external_idp_engine (SAML 2.0, imported as onelogin)
+    # OPEN (decision for Bryan, 2026-12-25): no importer anywhere in the
+    # server, the Pro+ engines or the server's scripts.  gevent, greenlet,
+    # zope.event and zope.interface are one set (gevent and its
+    # dependencies; SQLAlchemy is used without asyncio, so it needs no
+    # greenlet); itsdangerous, Jinja2, ujson, pydantic-settings and
+    # pydantic-extra-types are FastAPI's optional extras for features the
+    # server does not use; Babel and polib are used only by the i18n tests
+    # and scripts; platformdirs and sniffio only by development tools.
+    # Removing them shrinks every package, but gevent alone is wired into
+    # 14 packaging files (BSD runtimes, OpenBSD and FreeBSD ports, cross
+    # wheels, riscv64), so it is a packaging change, not a lint fix.
+    "gevent",
+    "greenlet",
+    "zope.event",
+    "zope.interface",
+    "itsdangerous",
+    "Jinja2",
+    "ujson",
+    "pydantic-settings",
+    "pydantic-extra-types",
+    "Babel",
+    "polib",
+    "platformdirs",
+    "sniffio",
+]

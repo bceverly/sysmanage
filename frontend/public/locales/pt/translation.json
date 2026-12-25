@@ -5355,6 +5355,10 @@
       "source": "Um arquivo de código-fonte, de teste ou de log do SysManage, detectado pelo feed de regras do SysManage",
       "hostRemoved": "O host foi excluído, portanto nenhuma verificação pode verificar esta detecção novamente"
     },
+    "defaultScan": {
+      "title": "Verificado por padrão",
+      "body": "Um host que nenhum agendamento de verificação inclui é verificado mesmo assim uma vez por semana nas suas pastas habituais, à noite no fuso horário do próprio host, ou de imediato se nunca foi verificado ou está duas semanas atrasado. Para escolher quando os hosts são verificados, adicione um agendamento. Para parar estas verificações em alguns hosts, adicione um agendamento para eles e desative-o."
+    },
     "alwaysSkipped": {
       "title": "Sempre ignorado",
       "agent": "Os arquivos do próprio agente: seu diretório de estado e de banco de dados, seus logs e as respectivas rotações, e sua quarentena.",

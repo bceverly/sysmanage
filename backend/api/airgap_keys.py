@@ -28,6 +28,7 @@ from pydantic import BaseModel
 from backend.api import airgap_roles
 from backend.auth.auth_bearer import JWTBearer
 from backend.i18n import _
+from backend.security import pq_cosign
 from backend.services import airgap_signing_service
 
 logger = logging.getLogger(__name__)
@@ -40,8 +41,10 @@ router = APIRouter(
 
 
 class CollectorKeyResponse(BaseModel):
+    # Two PEM blocks since 28.18: the Ed25519 key, then the ML-DSA-87 key.
     public_key_pem: str
     fingerprint: str
+    pq_fingerprint: str | None = None
 
 
 class TrustedCollector(BaseModel):
@@ -79,7 +82,12 @@ def get_collector_key():
                 "'Air-Gap Collector' to generate one."
             ),
         )
-    return CollectorKeyResponse(public_key_pem=pem, fingerprint=fingerprint)
+    pq_raw = pq_cosign.pq_public_from_text(pem)
+    return CollectorKeyResponse(
+        public_key_pem=pem,
+        fingerprint=fingerprint,
+        pq_fingerprint=pq_cosign.fingerprint(pq_raw) if pq_raw else None,
+    )
 
 
 @router.get(

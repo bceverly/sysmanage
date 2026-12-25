@@ -387,6 +387,7 @@ def complete_enrollment(
     tls_cert_pem: str,
     identity_proof_b64: Optional[str] = None,
     actor_userid: Optional[str] = None,
+    identity_proof_pq_b64: Optional[str] = None,
 ) -> Tuple[FederationSite, str, str]:
     """Finalise a pending site enrollment.
 
@@ -468,6 +469,8 @@ def complete_enrollment(
         tls_cert_pem=tls_cert_pem,
         signature_b64=identity_proof_b64 or "",
         peer_identity_public_pem=site.site_identity_public_key_pem,
+        # The ML-DSA-87 proof beside it (28.18); absent from older site engines.
+        pq_signature_b64=identity_proof_pq_b64,
     ):
         raise IdentityProofError(
             f"Site '{site.name}' enrollment identity proof failed verification "

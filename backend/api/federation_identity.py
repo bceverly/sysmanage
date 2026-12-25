@@ -74,6 +74,10 @@ class TlsCertResponse(BaseModel):
     identity_proof: str | None = None
     identity_fingerprint: str | None = None
     identity_role: str | None = None
+    # The same proof signed with the ML-DSA-87 identity key (ROADMAP 28.18),
+    # checked against the ML-DSA block of the key the site registered.
+    identity_proof_pq: str | None = None
+    identity_pq_fingerprint: str | None = None
 
 
 # nosemgrep: sysmanage-route-without-auth -- public cert + identity proof
@@ -111,6 +115,12 @@ def get_tls_cert():
             federation_identity_service.get_federation_identity_public_key_fingerprint()
         ),
         identity_role=role,
+        identity_proof_pq=federation_identity_service.build_enrollment_pq_proof(
+            role=role, tls_cert_pem=pem
+        ),
+        identity_pq_fingerprint=(
+            federation_identity_service.get_federation_identity_pq_fingerprint()
+        ),
     )
 
 
@@ -143,8 +153,10 @@ def get_transport_pin():
 
 
 class IdentityKeyResponse(BaseModel):
+    # Two PEM blocks since 28.18: the Ed25519 key, then the ML-DSA-87 key.
     public_key_pem: str
     fingerprint: str
+    pq_fingerprint: str | None = None
 
 
 class TrustedPeer(BaseModel):
@@ -177,7 +189,11 @@ def get_identity_key():
             status_code=500,
             detail=_("Could not load or generate the federation identity key."),
         )
-    return IdentityKeyResponse(public_key_pem=pem, fingerprint=fingerprint)
+    return IdentityKeyResponse(
+        public_key_pem=pem,
+        fingerprint=fingerprint,
+        pq_fingerprint=federation_identity_service.fingerprint_of_pq_public_text(pem),
+    )
 
 
 @router.get("/trusted-peers", response_model=TrustedPeerList)
