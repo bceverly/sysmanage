@@ -255,3 +255,92 @@ def test_plugin_pq_manifest_naming_other_bytes_is_refused(tmp_path, keys):
     path = _sign_plugin(_plugin(tmp_path), *keys, sha384="0" * 96)
     with pytest.raises(ms.ModuleSignatureError, match="SHA-384"):
         ms.verify_plugin_bundle(str(path), "demo_engine")
+
+
+# --------------------------------------------------------------------------
+# Tamper: an attacker who can forge Ed25519 (a quantum computer) but not
+# ML-DSA-87.  Each test re-signs the Ed25519 manifest itself, so only the
+# post-quantum layer stands between the bundle and the server.
+# --------------------------------------------------------------------------
+
+
+def _reseal_ed25519(module_dir, ed):
+    """Recompute and re-sign MANIFEST.json over the files now on disk."""
+    payload = sorted(
+        p.name
+        for p in module_dir.iterdir()
+        if p.name not in (ms.MANIFEST_NAME, ms.SIGNATURE_NAME)
+    )
+    files = {
+        rel: hashlib.sha256((module_dir / rel).read_bytes()).hexdigest()
+        for rel in payload
+    }
+    manifest = _canonical({"schema": 1, **IDENTITY, "files": files})
+    (module_dir / ms.MANIFEST_NAME).write_bytes(manifest)
+    (module_dir / ms.SIGNATURE_NAME).write_bytes(base64.b64encode(ed.sign(manifest)))
+
+
+def test_mldsa_signature_swapped_in_from_another_bundle_is_refused(tmp_path, keys):
+    """A genuine ML-DSA signature, but over another bundle's manifest."""
+    target = _write_bundle(tmp_path / "a", *keys)
+    other = tmp_path / "b"
+    other.mkdir()
+    (other / SO_NAME).write_bytes(b"\x7fELF another engine build")
+    (other / "metadata.json").write_text('{"version":"1.2.3"}', encoding="utf-8")
+    # The trusted key's genuine signature over the other bundle's manifest.
+    sha384 = {
+        rel: hashlib.sha384((other / rel).read_bytes()).hexdigest()
+        for rel in (SO_NAME, "metadata.json")
+    }
+    pq_manifest = _canonical(
+        {"schema": 1, "algorithm": "ML-DSA-87", **IDENTITY, "files_sha384": sha384}
+    )
+    swapped = base64.b64encode(keys[1].sign(pq_manifest))
+    (target / ms.PQ_SIGNATURE_NAME).write_bytes(swapped)
+    _reseal_ed25519(target, keys[0])
+    with pytest.raises(ms.ModuleSignatureError, match="does not verify"):
+        _verify(target)
+
+
+def test_corrupted_mldsa_signature_is_refused(tmp_path, keys):
+    module_dir = _write_bundle(tmp_path / "m", *keys)
+    raw = bytearray(base64.b64decode((module_dir / ms.PQ_SIGNATURE_NAME).read_bytes()))
+    raw[100] ^= 0x01
+    (module_dir / ms.PQ_SIGNATURE_NAME).write_bytes(base64.b64encode(bytes(raw)))
+    _reseal_ed25519(module_dir, keys[0])
+    with pytest.raises(ms.ModuleSignatureError, match="does not verify"):
+        _verify(module_dir)
+
+
+def test_stripped_mldsa_layer_is_refused_even_with_ed25519_resealed(tmp_path, keys):
+    """Delete MANIFEST.pq.json and .sig and re-sign Ed25519 over the rest."""
+    module_dir = _write_bundle(tmp_path / "m", *keys)
+    (module_dir / ms.PQ_MANIFEST_NAME).unlink()
+    (module_dir / ms.PQ_SIGNATURE_NAME).unlink()
+    _reseal_ed25519(module_dir, keys[0])
+    with pytest.raises(ms.ModuleSignatureError, match="ML-DSA-87 signature required"):
+        _verify(module_dir)
+
+
+def test_plugin_mldsa_signature_swapped_in_from_another_plugin_is_refused(
+    tmp_path, keys
+):
+    """Keep this plugin's PQ manifest, take another plugin's genuine sig."""
+    path = _sign_plugin(_plugin(tmp_path), *keys)
+    other_dir = tmp_path / "other"
+    other_dir.mkdir()
+    other = other_dir / "demo_engine-plugin.iife.js"
+    other.write_bytes(b'console.log("another plugin");\n')
+    _sign_plugin(other, *keys)
+
+    def _envelope(file_path):
+        last = file_path.read_bytes().rstrip(b"\n").rsplit(b"\n", 1)[1]
+        return json.loads(base64.b64decode(last[len(ms.PLUGIN_SIG_PREFIX) :]))
+
+    mine, theirs = _envelope(path), _envelope(other)
+    mine["pq"]["sig"] = theirs["pq"]["sig"]
+    body = path.read_bytes().rstrip(b"\n").rsplit(b"\n", 1)[0]
+    trailer = base64.b64encode(_canonical(mine))
+    path.write_bytes(body + b"\n" + ms.PLUGIN_SIG_PREFIX.encode() + trailer + b"\n")
+    with pytest.raises(ms.ModuleSignatureError, match="does not verify"):
+        ms.verify_plugin_bundle(str(path), "demo_engine")

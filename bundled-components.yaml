@@ -689,7 +689,7 @@ components:
       - {repo: server, file: installer/nginx-pq/pins, var: PCRE2_VERSION}
       - {repo: server, file: installer/nginx-pq/pins, var: ZLIB_VERSION}
       - {repo: server, file: installer/bsd-python/pins, var: OPENSSL_VERSION, same: bsd-openssl}
-    watch: "OpenSSL: .github/workflows/pinned-python.yml (bsd-source); nginx, PCRE2 and zlib: none (moved by hand)"
+    watch: "OpenSSL: .github/workflows/pinned-python.yml (bsd-source); nginx, PCRE2 and zlib: .github/workflows/pinned-python.yml (scripts/pinned_nginx_refresh.py; a newer nginx stable line is a warning, moved by hand)"
     needed_by:
       - ubuntu 22.04 jammy
       - ubuntu 24.04 noble
@@ -757,10 +757,8 @@ components:
       - {repo: server, file: installer/windows/install-nginx.ps1, var: $NginxSha256, same: nginx-windows-sha256}
       - {repo: server, file: scripts/buildAirGapBundle.sh, var: NGINX_WIN_VERSION, same: nginx-windows-version}
       - {repo: server, file: scripts/buildAirGapBundle.sh, var: NGINX_WIN_SHA256, same: nginx-windows-sha256}
-    watch: none
+    watch: ".github/workflows/pinned-python.yml (scripts/pinned_nginx_refresh.py, WindowsNginxWatcher: refuses a build whose nginx.exe links an OpenSSL older than 3.5)"
     needed_by: [windows rolling]
-    unknowns:
-      - "Which OpenSSL nginx.org's Windows build links (whether it can offer post-quantum key exchange)."
 
   - id: server-postgresql-windows
     name: PostgreSQL server for Windows (air-gap media)

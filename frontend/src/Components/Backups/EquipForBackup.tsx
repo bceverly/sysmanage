@@ -52,6 +52,11 @@ export const equipFailureLabel = (t: TFunction, reason: string | null): string =
             return t('backups.equip.failNoLocal', 'This air-gapped site has no restate package for this system in its own repository');
         case 'checksum_mismatch':
             return t('backups.equip.failChecksum', 'The downloaded package did not match its published checksum, so it was not installed');
+        case 'signature_refused':
+            return t(
+                'backups.equip.failSignature',
+                'The package or restate inside it is not signed with the Developer ID of SysManage\'s team, so it was not installed',
+            );
         case 'no_answer':
             return t('backups.equip.failNoAnswer', 'The agent did not answer within an hour');
         default:

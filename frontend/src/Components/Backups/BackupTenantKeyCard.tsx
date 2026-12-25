@@ -179,7 +179,7 @@ const BackupTenantKeyCard: React.FC<Props> = ({ canManage, refreshKey }) => {
                     <Typography variant="h6">{t('backups.tenantKey.title', "Your organization's backup key")}</Typography>
                     <Typography variant="body2">
                         {t('backups.tenantKey.intro',
-                            'Give SysManage the PUBLIC half of a key only your organization holds. New repositories are then encrypted to it, and the operator running this service cannot read them. Restoring, browsing and full verification take your secret key, by hand, as the tenant restore runbook describes. Hosts already backed up keep their key until they move to a new target.')}
+                            'Give SysManage the PUBLIC half of a key only your organization holds. Each host then backs up to a new repository encrypted to it, which the operator running this service cannot read. A host\'s earlier repository is never re-encrypted: it stays read-only and restorable as before while it is kept. Restoring, browsing and full verification of the new repositories take your secret key, by hand, as the tenant restore runbook describes.')}
                     </Typography>
                     {error && <Alert severity="error">{error}</Alert>}
                     {key
@@ -191,6 +191,10 @@ const BackupTenantKeyCard: React.FC<Props> = ({ canManage, refreshKey }) => {
                         : <Typography variant="body2" color="text.secondary">
                             {t('backups.tenantKey.none', 'No key is set: new repositories are encrypted with keys the service holds.')}
                         </Typography>}
+                    {key && (status.waiting ?? 0) > 0 && <Alert severity="info">
+                        {t('backups.tenantKey.waiting', 'Hosts still backing up to a repository the service can read: {{waiting}}. Each moves to a new repository on your key at its next backup; a host that still keeps an earlier repository moves once that one is retired.',
+                            { waiting: status.waiting })}
+                    </Alert>}
                     {key && <EscrowLine status={status} canManage={canManage} onOpen={() => setDialog('escrow')} save={save} />}
                     {canManage && <Stack direction="row" spacing={1}>
                         <Button variant="outlined" onClick={() => setDialog('key')}>

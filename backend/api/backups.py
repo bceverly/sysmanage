@@ -677,7 +677,9 @@ def key_needed(where: str, policy: models.BackupPolicy) -> bool:
     HTTP 409 when the host's restate cannot take the key (``decrypt_with``)."""
     if not jobs.needs_secret_key(where, policy):
         return False
-    if jobs.escrow_keyed(policy):
+    # The repository before a tenant-keyed one reads with the keys SysManage
+    # holds (28.5): only the current one is refused.
+    if where == jobs.CURRENT and jobs.escrow_keyed(policy):
         raise HTTPException(status_code=409, detail=tenant_key.refusal_text(policy))
     if "decrypt" not in jobs.abilities(policy):
         raise HTTPException(

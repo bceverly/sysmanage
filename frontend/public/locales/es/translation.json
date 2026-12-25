@@ -6310,7 +6310,8 @@
       },
       "upgradeButton": "Reparar o actualizar restate",
       "upgradeStarted": "Instalando la versión más reciente de restate; esto puede tardar unos minutos.",
-      "upgradeError": "No se pudo iniciar la reparación o actualización."
+      "upgradeError": "No se pudo iniciar la reparación o actualización.",
+      "failSignature": "El paquete o el restate que contiene no está firmado con el Developer ID del equipo de SysManage, así que no se instaló"
     },
     "verify": {
       "title": "Verificación con lectura completa",
@@ -7195,7 +7196,7 @@
       "escrowSave": "Guardar copia sellada",
       "escrowTitle": "Dejar una copia sellada al operador",
       "failed": "No se pudo cambiar la clave de copia de seguridad.",
-      "intro": "Entregue a SysManage la mitad PÚBLICA de una clave que solo su organización posee. Los nuevos repositorios se cifran entonces con ella, y el operador de este servicio no puede leerlos. Restaurar, explorar y la verificación completa requieren su clave secreta, a mano, como describe el runbook de restauración para inquilinos. Los hosts que ya tienen copias conservan su clave hasta que se trasladan a un nuevo destino.",
+      "intro": "Entregue a SysManage la mitad PÚBLICA de una clave que solo su organización posee. Cada host hace entonces sus copias en un nuevo repositorio cifrado con ella, que el operador de este servicio no puede leer. El repositorio anterior de un host nunca se vuelve a cifrar: queda de solo lectura y restaurable como antes mientras se conserve. Restaurar, explorar y la verificación completa de los nuevos repositorios requieren su clave secreta, a mano, como describe el runbook de restauración para inquilinos.",
       "kindPq": "poscuántica",
       "lostWarning": "SysManage solo guarda la clave pública. Si pierde su clave secreta, nadie, ni siquiera el operador, podrá restaurar las copias cifradas con ella.",
       "noEscrow": "El operador no tiene ninguna copia sellada: si pierde su clave secreta, nadie, ni siquiera el operador, podrá restaurar las copias cifradas con ella.",
@@ -7209,7 +7210,8 @@
       "set": "Establecer una clave de copia de seguridad",
       "setTitle": "Establecer su clave de copia de seguridad",
       "title": "La clave de copia de seguridad de su organización",
-      "understand": "Entiendo que una clave perdida significa copias de seguridad que nadie puede restaurar"
+      "understand": "Entiendo que una clave perdida significa copias de seguridad que nadie puede restaurar",
+      "waiting": "Hosts que aún hacen copias en un repositorio que el servicio puede leer: {{waiting}}. Cada uno pasa a un nuevo repositorio con su clave en su próxima copia; un host que aún conserva un repositorio anterior pasa cuando ese se retira."
     }
   },
   "cloudBackup": {
@@ -8267,5 +8269,22 @@
       "renewed": "Se emitieron nuevos códigos de respaldo. Los anteriores ya no funcionan.",
       "warning": "Estos códigos de respaldo de un solo uso no se mostrarán de nuevo. Guárdelos en un gestor de contraseñas o imprímalos. Cada código funciona una vez si no puede usar sus passkeys."
     }
+  },
+  "fullDiskAccess": {
+    "stepMdm": "Con un MDM (Jamf, Intune, Kandji, Mosyle): descargue el perfil de acceso total al disco e impleméntelo en el Mac. macOS solo instala perfiles de privacidad desde un MDM.",
+    "stepManual": "Sin MDM: en el Mac, abra Ajustes del Sistema, Privacidad y seguridad, Acceso total al disco; haga clic en +, pulse Comando-Mayúsculas-G, introduzca {{program}} y actívelo. Haga lo mismo con {{restate}}. El permiso se mantiene tras las actualizaciones.",
+    "downloadFailed": "No se pudo descargar el perfil.",
+    "checkSent": "Se pidió al agente que compruebe de nuevo; vuelva a cargar esta página en un minuto.",
+    "checkFailed": "No se pudo pedir al agente que compruebe de nuevo.",
+    "notGranted": "Acceso total al disco no concedido",
+    "unknownTitle": "Acceso total al disco desconocido",
+    "notGrantedWhy": "El agente de este Mac no tiene acceso total al disco. Una copia de seguridad omitiría los archivos protegidos (datos de Mail, Mensajes, Safari y otras apps) y terminaría incompleta, y la exportación de Notas no puede ejecutarse. Concédalo antes de la primera copia de seguridad:",
+    "unknownWhy": "El agente de este Mac no pudo determinar si tiene acceso total al disco. Si las copias de seguridad terminan incompletas, concédalo:",
+    "download": "Descargar el perfil de acceso total al disco",
+    "checkAgain": "Comprobar de nuevo",
+    "cardTitle": "Acceso total al disco en los Mac",
+    "cardIntro": "macOS permite que un programa lea archivos protegidos (datos de Mail, Mensajes, Safari y otras apps) solo con acceso total al disco, incluso como root. El perfil lo concede a restate y al agente de SysManage, cada uno por su identificador y el ID de equipo {{team}}, de modo que el permiso se mantiene tras las actualizaciones.",
+    "servedSigned": "Este servidor ofrece el perfil firmado con el Developer ID.",
+    "servedUnsigned": "Este servidor ofrece el perfil sin firmar; un MDM firma lo que implementa. Cada versión incluye una copia firmada: colóquela en {{path}} en este servidor para ofrecer esa."
   }
 }

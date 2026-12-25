@@ -1680,11 +1680,11 @@ _fetch_latest_release_asset() {
 # is exactly what this stages.  Version and hash are pinned to match that
 # script; if they drift the installer refuses the archive rather than extracting
 # something unverified.
-NGINX_WIN_VERSION="1.30.8"
-NGINX_WIN_SHA256="ccd0c03ff665d4534e6595e455624ededc9eeb11a81a6a128920fcc928be1151"
+NGINX_WIN_VERSION="1.30.9"
+NGINX_WIN_SHA256="db2abd0f1a9fcee92a07ecaeb929a721fe40efe1171ea8cecb3317297791559a"
 # Our own SHA-512 of the same signature-checked archive (nginx.org publishes
 # no digests); the bundle and the installer require both.
-NGINX_WIN_SHA512="085a320ec7ddf49acbb012115f27767cd3da2d32dd570aff15eee3197a1901a9473f81078f45416c6185818a0ae1456c9fd61083b9b3fc5f177d26740422b260"
+NGINX_WIN_SHA512="60dc2c0322f8ba229561bdf5783e508c73dcb993d69d36cff1543a12d7d1cd7ea09fc2295f815f664a28232840be874fc0cd45764980f9f135ac9f6bdc995262"
 
 _stage_nginx_windows() {
   local outdir="$1"

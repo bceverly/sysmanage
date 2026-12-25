@@ -166,6 +166,11 @@ multitenancy:
   # When enabled, allow operators to provision tenant databases from the UI via a
   # least-privilege provisioner identity. Off by default even in SaaS mode.
   self_service_provisioning: false
+  # Tenant-held backup keys (Professional+ backup engine): the operator's
+  # escrow PUBLIC key (an OpenPGP .asc file). A tenant may leave a copy of its
+  # own secret backup key sealed to it; SysManage keeps that copy and cannot
+  # open it. Keep the matching secret key offline, never on this server.
+  # operator_escrow_key: "/etc/sysmanage/operator-escrow.asc"
 
 # Control-plane registry (Phase 13.1) -- only meaningful when multitenancy.enabled
 # is true. The registry records which tenants exist, who may reach them, and

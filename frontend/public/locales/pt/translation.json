@@ -6310,7 +6310,8 @@
       },
       "upgradeButton": "Reparar ou atualizar o restate",
       "upgradeStarted": "Instalando a versão mais recente do restate; isso pode levar alguns minutos.",
-      "upgradeError": "Não foi possível iniciar a reparação ou atualização."
+      "upgradeError": "Não foi possível iniciar a reparação ou atualização.",
+      "failSignature": "O pacote ou o restate dentro dele não está assinado com o Developer ID da equipe do SysManage, por isso não foi instalado"
     },
     "verify": {
       "title": "Verificação com leitura completa",
@@ -7195,7 +7196,7 @@
       "escrowSave": "Salvar cópia selada",
       "escrowTitle": "Deixar uma cópia selada com o operador",
       "failed": "Não foi possível alterar a chave de backup.",
-      "intro": "Forneça ao SysManage a metade PÚBLICA de uma chave que só a sua organização possui. Os novos repositórios passam a ser criptografados com ela, e o operador deste serviço não consegue lê-los. Restaurar, navegar e a verificação completa exigem sua chave secreta, manualmente, como descreve o runbook de restauração para locatários. Os hosts que já têm backups mantêm sua chave até serem movidos para um novo destino.",
+      "intro": "Forneça ao SysManage a metade PÚBLICA de uma chave que só a sua organização possui. Cada host passa então a fazer backup em um novo repositório criptografado com ela, que o operador deste serviço não consegue ler. O repositório anterior de um host nunca é criptografado de novo: ele fica somente leitura e restaurável como antes enquanto for mantido. Restaurar, navegar e a verificação completa dos novos repositórios exigem sua chave secreta, manualmente, como descreve o runbook de restauração para locatários.",
       "kindPq": "pós-quântica",
       "lostWarning": "O SysManage guarda apenas a chave pública. Se sua chave secreta for perdida, ninguém, nem mesmo o operador, conseguirá restaurar os backups criptografados com ela.",
       "noEscrow": "O operador não tem nenhuma cópia selada: se sua chave secreta for perdida, ninguém, nem mesmo o operador, conseguirá restaurar os backups criptografados com ela.",
@@ -7209,7 +7210,8 @@
       "set": "Definir uma chave de backup",
       "setTitle": "Definir sua chave de backup",
       "title": "A chave de backup da sua organização",
-      "understand": "Entendo que uma chave perdida significa backups que ninguém consegue restaurar"
+      "understand": "Entendo que uma chave perdida significa backups que ninguém consegue restaurar",
+      "waiting": "Hosts que ainda fazem backup em um repositório que o serviço consegue ler: {{waiting}}. Cada um passa para um novo repositório com a sua chave no próximo backup; um host que ainda mantém um repositório anterior passa quando esse for retirado."
     }
   },
   "cloudBackup": {
@@ -8267,5 +8269,22 @@
       "renewed": "Novos códigos de backup emitidos. Os antigos não funcionam mais.",
       "warning": "Estes códigos de backup de uso único não serão exibidos novamente. Salve-os em um gerenciador de senhas ou imprima-os. Cada código funciona uma vez se você não puder usar suas passkeys."
     }
+  },
+  "fullDiskAccess": {
+    "stepMdm": "Com um MDM (Jamf, Intune, Kandji, Mosyle): baixe o perfil de Acesso Total ao Disco e implante-o no Mac. O macOS só instala perfis de privacidade a partir de um MDM.",
+    "stepManual": "Sem MDM: no Mac, abra Ajustes do Sistema, Privacidade e Segurança, Acesso Total ao Disco; clique em +, pressione Command-Shift-G, digite {{program}} e ative-o. Faça o mesmo para {{restate}}. A permissão permanece após as atualizações.",
+    "downloadFailed": "Não foi possível baixar o perfil.",
+    "checkSent": "O agente foi solicitado a verificar novamente; recarregue esta página em um minuto.",
+    "checkFailed": "Não foi possível pedir ao agente que verificasse novamente.",
+    "notGranted": "Acesso Total ao Disco não concedido",
+    "unknownTitle": "Acesso Total ao Disco desconhecido",
+    "notGrantedWhy": "O agente neste Mac não tem Acesso Total ao Disco. Um backup ignoraria os arquivos protegidos (dados do Mail, Mensagens, Safari e outros apps) e terminaria incompleto, e a exportação do Notas não pode ser executada. Conceda-o antes do primeiro backup:",
+    "unknownWhy": "O agente neste Mac não conseguiu determinar se tem Acesso Total ao Disco. Se os backups terminarem incompletos, conceda-o:",
+    "download": "Baixar o perfil de Acesso Total ao Disco",
+    "checkAgain": "Verificar novamente",
+    "cardTitle": "Acesso Total ao Disco nos Macs",
+    "cardIntro": "O macOS só permite que um programa leia arquivos protegidos (dados do Mail, Mensagens, Safari e outros apps) com Acesso Total ao Disco, mesmo como root. O perfil o concede ao restate e ao agente do SysManage, cada um pelo seu identificador e pelo ID da equipe {{team}}, de modo que a permissão permanece após as atualizações.",
+    "servedSigned": "Este servidor fornece o perfil assinado com o Developer ID.",
+    "servedUnsigned": "Este servidor fornece o perfil sem assinatura; um MDM assina o que implanta. Cada versão traz uma cópia assinada: coloque-a em {{path}} neste servidor para fornecer essa."
   }
 }

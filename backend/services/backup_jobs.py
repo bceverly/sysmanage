@@ -175,7 +175,11 @@ def snapshot_repository(
 def needs_secret_key(where: Optional[str], policy: models.BackupPolicy) -> bool:
     """Reading this repository's indexes needs the secret key (restore,
     browse, what changed): the current one when it is encrypted.  The one
-    before an encrypted repository is the plain one it replaced."""
+    before is plain, or (28.5) sealed to keys in OpenBAO before the tenant's."""
+    if where == PREVIOUS:
+        from backend.services import backup_tenant_key  # noqa: PLC0415
+
+        return backup_tenant_key.previous_sealed(policy)
     return where == CURRENT and encrypted(policy)
 
 

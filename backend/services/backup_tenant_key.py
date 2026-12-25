@@ -21,11 +21,17 @@ Decided by Bryan, 2026-12-23:
   operator controls).  The server stores it and cannot open it.  Without
   one, saving a key needs the tenant to confirm the warning that a lost key
   means backups nobody can read;
-* new repositories only: a policy whose current repository holds no
-  snapshot takes the tenant's key before its first capture
-  (``encrypt_first``); one that already has snapshots keeps its key.  A
-  host's existing backups reach the tenant's key by moving it to a new
-  target (27.3);
+* existing repositories (Bryan, 2026-12-24): a policy switches to the
+  tenant's key by starting a FRESH repository encrypted to it, before its
+  next capture (``encrypt_first``); the repository before it is never
+  re-encrypted in place.  When that one holds snapshots it stays read-only
+  as the policy's previous repository, restorable the operator's way (its
+  keys in OpenBAO, or none when it was plain) while it is kept.  A host
+  that still keeps an earlier repository goes on backing up where it is --
+  a backup is never stopped -- until that one is retired;
+* the operator's escrow public key stays a file named in sysmanage.yaml
+  (Bryan, 2026-12-24), never a database row a tenant administrator could
+  change;
 * multi-tenant (MULTITENANT_SAAS) only, through the Pro+ backup engine's
   ``tenant_key_encryption``.  A lapsed license never stops a backup (the
   public key stays on the policy) nor a restore (the runbook needs nothing
@@ -37,7 +43,7 @@ import os
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple, overload
 
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
 from backend.config import config
 from backend.i18n import N_, _
@@ -200,6 +206,39 @@ def tenant_keyed_policies(db: Session) -> List[models.BackupPolicy]:
         db.query(models.BackupPolicy)
         .filter(models.BackupPolicy.tenant_keyed.is_(True))
         .all()
+    )
+
+
+def waiting_policies(db: Session) -> List[models.BackupPolicy]:
+    """Policies still backing up to a repository the service can read."""
+    return (
+        db.query(models.BackupPolicy)
+        .filter(
+            models.BackupPolicy.tenant_keyed.is_(False),
+            models.BackupPolicy.server_preset.is_(False),
+        )
+        .all()
+    )
+
+
+def previous_sealed(policy) -> bool:
+    """The repository kept before a tenant-keyed one was encrypted to keys
+    SysManage holds in OpenBAO: reading it needs those keys, released the
+    usual way (it was never re-encrypted to the tenant's)."""
+    if not (getattr(policy, "tenant_keyed", False) and policy.previous_repository_dir):
+        return False
+    db = object_session(policy)
+    if db is None:
+        return False
+    return (
+        db.query(models.BackupPolicyKey.id)
+        .filter(
+            models.BackupPolicyKey.policy_id == policy.id,
+            models.BackupPolicyKey.key_ref.isnot(None),
+            models.BackupPolicyKey.retired_at.is_(None),
+        )
+        .first()
+        is not None
     )
 
 
@@ -371,6 +410,7 @@ def status(db: Session) -> Dict[str, Any]:
         "key": _key_view(row),
         "earlier_keys": [_key_view(key) for key in earlier],
         "hosts": len(tenant_keyed_policies(db)),
+        "waiting": len(waiting_policies(db)) if row is not None else 0,
         "operator_escrow": (
             {k: operator[k] for k in ("fingerprint", "uid", "public_key")}
             if operator
@@ -384,11 +424,13 @@ def status(db: Session) -> Dict[str, Any]:
 
 
 def encrypt_first(db: Session, policy, host) -> Optional[bool]:
-    """A NEW repository of a tenant with its own key is encrypted to that
-    key before anything is written.  None when this does not apply (the
-    pool's own encrypt-first may still); True when the capture must wait:
-    the policy was keyed now (its new job files go first) or the engine
-    refused (logged, retried every pass -- never written in the clear)."""
+    """A tenant with its own key gets it on every repository of its hosts,
+    in a FRESH repository before anything more is written (the engine keeps
+    the one before read-only when it holds snapshots).  None when this does
+    not apply (the pool's own encrypt-first may still); True when the
+    capture must wait: the policy was keyed now (its new job files go
+    first), or a repository not yet written could not be keyed (logged,
+    retried every pass -- never written in the clear)."""
     if getattr(policy, "server_preset", False) or getattr(
         policy, "tenant_keyed", False
     ):
@@ -396,26 +438,48 @@ def encrypt_first(db: Session, policy, host) -> Optional[bool]:
     if not multitenant():
         return None
     row = current(db)
-    if row is None or jobs.current_repository_has_snapshots(db, policy):
+    if row is None:
         return None
     eng = engine()
     if eng is None:
         logger.warning(
-            "Host %s's new repository is not on the tenant's key: no engine", host.id
+            "Host %s's repository is not on the tenant's key: no engine", host.id
         )
         return None
+    has_snapshots = jobs.current_repository_has_snapshots(db, policy)
+    if not _switch(db, eng, policy, host, row, has_snapshots):
+        # One with snapshots goes on as it was: a backup is never stopped.
+        return None if has_snapshots else True
+    policy.tenant_keyed = True
+    logger.info(
+        "Host %s now backs up to a new repository encrypted to the tenant's key",
+        host.id,
+    )
+    return True
+
+
+def _switch(db: Session, eng, policy, host, row, has_snapshots: bool) -> bool:
+    """The engine's fresh tenant-keyed repository for ``policy``; False when
+    it refused (logged; tried again next pass)."""
     try:
         db.flush()  # a new policy needs its id for its key row
-        eng.tenant_key_encryption(db, policy, host, _engine_key(row), False)
-    except Exception:  # pylint: disable=broad-except
-        logger.exception(
-            "Encrypting host %s's new repository to the tenant's key failed; "
-            "its first backup waits",
-            host.id,
-        )
-        return True
-    policy.tenant_keyed = True
-    logger.info("Host %s's new repository is encrypted to the tenant's key", host.id)
+        eng.tenant_key_encryption(db, policy, host, _engine_key(row), has_snapshots)
+    except Exception as refused:  # pylint: disable=broad-except
+        if has_snapshots:
+            logger.warning(
+                "Host %s keeps backing up to its current repository: moving it "
+                "to a new one on the tenant's key failed (%s); tried again next "
+                "pass",
+                host.id,
+                refused,
+            )
+        else:
+            logger.exception(
+                "Encrypting host %s's new repository to the tenant's key failed; "
+                "its first backup waits",
+                host.id,
+            )
+        return False
     return True
 
 

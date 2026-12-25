@@ -60,6 +60,7 @@ import DiskSpaceNotice from '../Components/DiskSpaceNotice';
 import RebootRequiredNotice from '../Components/RebootRequiredNotice';
 import RebootDeferredNotice from '../Components/HostDetail/RebootDeferredNotice';
 import VolumeOwnerNotice from '../Components/HostDetail/VolumeOwnerNotice';
+import FullDiskAccessNotice from '../Components/MacFullDiskAccess/FullDiskAccessNotice';
 import { useHostTabNavigation } from '../Components/HostDetail/useHostTabNavigation';
 import { useCertificateGrid } from '../Components/HostDetail/useCertificateGrid';
 import { useRebootFromQuery } from '../Components/HostDetail/useRebootGate';
@@ -614,6 +615,7 @@ const HostDetail = () => { // NOSONAR
             <RebootDeferredNotice hostId={hostId || ''} initial={host.reboot_deferred ?? null} />
             <RebootRequiredNotice host={host} />
             <VolumeOwnerNotice host={host} />
+            <FullDiskAccessNotice host={host} />
             <HeldCommandsBanner hostId={hostId || ''} status={heldStatus} onReleased={() => { void refreshHeld(); }} />
             <RefusedCommandsBanner hostId={hostId || ''} />
 

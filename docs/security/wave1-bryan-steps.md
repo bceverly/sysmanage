@@ -67,10 +67,11 @@ has the `r2proplus-prune` remote.
        ALSO_KEEP_DIR=/opt/sysmanage-professional-plus/storage/modules
    sudo make -C /opt/sysmanage-professional-plus prune-modules-scheduled DRY_RUN=1
    ```
-   A `prune-drops-python-slot` FAIL means the shared keep rule
-   (`scripts/module_retention.py`, newest per platform/arch) would delete the newest
-   build for some Python version (a BSD leg that moved from 3.11 to 3.12): do not
-   enable the prune until that is decided (report from the coding session).
+   Since 2026-12-24 the shared keep rule (`scripts/module_retention.py`) keeps the
+   newest build of each engine per platform, architecture AND Python slot (`abi3`
+   is one slot), so a BSD leg that moved from 3.11 to 3.12 keeps its newest 3.11
+   build and `prune-drops-python-slot` should pass.  If it ever FAILs, the keep rule
+   has regressed: do not enable the prune; tell the next coding session.
 
 **Check:** `systemctl list-timers 'sysmanage-pro-*'` lists
 `sysmanage-pro-module-prune.timer`, `-module-sync.timer` and
@@ -372,11 +373,35 @@ key registered on the Launchpad account, so give it its own:
 **Check:** `gpg -K 896EED439F5E9BB1FCA669A5E033E691377F0AE3` shows `sec#` (primary
 absent); the next tagged release's Launchpad upload is accepted.
 
-### G3. The license key's passphrase on the same host (decision needed)
+### G3. The license key's passphrase on the same host (decided: option c)
 
-`SMPP_KEY_PASSPHRASE` sits in `/etc/sysmanage-pro/environment` next to the encrypted
-key, so a copy of the disk is a copy of the key.  Options (choose one; the server reads
-the passphrase only from the environment today):
+**Decision (Bryan, 2026-12-24): option c, accept it on the same host.**  The droplet
+has no TPM, so option b would be obfuscation only, and option a would stop every
+restart, including each `sudo make update`, until someone types the passphrase.  No
+code change: the service keeps reading `SMPP_KEY_PASSPHRASE` from
+`/etc/sysmanage-pro/environment`.
+
+What it means:
+* a copy of the license server's disk, a snapshot, or any backup of
+  `/etc/sysmanage-pro/` is a copy of the license-signing key.  Treat every one of
+  them as being as sensitive as the key: encrypted at rest, held only where you
+  would hold the key, never in a shared or public bucket, and deleted (not just
+  forgotten) when no longer needed;
+* DigitalOcean droplet snapshots and backups of the license server count: whoever
+  can read them in the DigitalOcean account can forge licenses;
+* a compromise of the license server (root or the `www-data` service user) means
+  the license key is leaked: `distribution-incident-runbook.md` section 3, then
+  section 5;
+* keep `/etc/sysmanage-pro/environment` and `license-signing-key.enc` at
+  `640 root:www-data` (or tighter) and check it when you are next on the host;
+* the impact stays bounded: a forged license unlocks features, it never runs code
+  on a customer's server (engines are signed with separate keys that are not on the
+  license server).
+
+Revisit if the license server moves to hardware with a TPM (option b becomes real
+separation) or if licenses ever gain the power to run code.
+
+The options as they were put to Bryan:
 * a: enter it at start (`systemd-ask-password` in an `ExecStartPre` drop-in that
   exports it): real separation, but every restart (including `sudo make update`)
   needs you at a terminal;
@@ -384,8 +409,6 @@ the passphrase only from the environment today):
   more than obfuscation, and a droplet has none;
 * c: accept it, and keep the license server's disk and backups as sensitive as the
   key (licenses cannot run code on a customer's server).
-Tell the next coding session which; a and b need a small change for the service to
-read the credential.
 
 ### G4. The docs `prune-r2` delete rights and `DOCS_REPO_TOKEN`
 

@@ -10,6 +10,7 @@ import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import { useTranslation } from 'react-i18next';
 import { CapabilityPrivilege, capabilityReasonText } from '../../utils/hostAbility';
 import { formatUTCTimestamp } from '../../utils/dateUtils';
+import type { FullDiskAccessReport } from '../../Services/macFullDiskAccess';
 
 /**
  * What the agent on this host advertises it can do -- ROADMAP Phase 19.
@@ -40,6 +41,9 @@ export interface AgentCapabilityReport {
     // its package's allowlist, or ``none`` -- then its privileged commands
     // are unavailable as ``not_privileged``.  Absent from older agents.
     privilege?: CapabilityPrivilege | null;
+    // On a Mac, whether the agent's interpreter has Full Disk Access (ROADMAP
+    // 28.17, a read-only probe).  Absent elsewhere and from older agents.
+    full_disk_access?: FullDiskAccessReport | null;
 }
 
 interface HostCapabilitiesCardProps {

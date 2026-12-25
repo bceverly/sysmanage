@@ -11,29 +11,34 @@
 # installer/bsd-python/pins, so the private Python and this nginx always
 # carry the same OpenSSL, kept current by .github/workflows/pinned-python.yml.
 #
-# Where each SHA-256 comes from: computed here (2026-12-09) after a good
-# OpenPGP signature on the release by its maintainer --
-#   nginx  Sergey Kandaurov, D6786CE303D9A9022998DC6CC8464D549AF75C0A
-#          (one of the keys at nginx.org/en/pgp_keys.html)
-#   PCRE2  Nicholas Wilson, BACF71F10404D5761C09D392021DE40BFB63B406
+# Where each SHA-256 comes from: computed here after a good OpenPGP
+# signature on the release by its maintainer (nginx.org publishes no
+# checksum; GitHub's published SHA-256 must match too for PCRE2 and zlib) --
+#   nginx  a key nginx.org/en/pgp_keys.html lists (1.30.9: Roman Arutyunyan,
+#          43387825DDB1BB97EC36BA5D007C8D7C15D87369)
+#   PCRE2  Nicholas Wilson, A95536204A3BB489715231282A98E77EB6F24CA8
+#          (signing subkey BACF71F10404D5761C09D392021DE40BFB63B406)
 #   zlib   Mark Adler, 5ED46A6721D365587791E2AA783FCD8E58BCAFBA
-# All three are moved by hand, by the same rule: the newest release of the
-# stable nginx line, PCRE2 and zlib, its signature checked first.
-#
+# All three are kept current by .github/workflows/pinned-python.yml
+# (scripts/pinned_nginx_refresh.py, 2026-12-24): the newest patch of the
+# pinned nginx stable line, the newest PCRE2 and zlib, signature checked
+# first, rated by nginx.org's security advisories.  Another nginx stable
+# line (1.32) is a person's change; the workflow warns when one exists.
+
 # Each *_SHA512 is our own SHA-512 of the same, SHA-256-checked bytes
 # (computed 2026-12-22): the cross build (build-nginx-cross.sh) refuses a
 # download unless it has both digests, as every installer/cross source
 # (installer/bsd-python/digests.sh).  Move it with the SHA-256.
 
-NGINX_VERSION=1.30.8
-NGINX_URL=https://nginx.org/download/nginx-1.30.8.tar.gz
-NGINX_SHA256=f867314ada32e717b949930859656c48a72dc6657aec598db58af2f98a40e1c1
-NGINX_SHA512=d5650b0aeb8a9d2d1f5dc3e830a63c51c9777c4aabd22d447bb69fffb6d8cbe2cbbef5b9e4e6650d8ea91601dc394f117bbc05e9eb5f84863a1e9afbf17d4732
+NGINX_VERSION=1.30.9
+NGINX_URL=https://nginx.org/download/nginx-1.30.9.tar.gz
+NGINX_SHA256=ac9d2bdee6da1f98e12eedf25775048dab2ca2253a4979f54f0402eaaf414039
+NGINX_SHA512=f628b23c97bc1ded073721db7c9d544dfd76046cd732a4b33386e378c62bbe9cc4b658be8af5f791324605663c61698ca924d683dcd13cb93e52aa6cb694973f
 
-PCRE2_VERSION=10.49
-PCRE2_URL=https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.gz
-PCRE2_SHA256=929f0b20e62879252a15886b06c89f1edef61a363cbd5826fb041080a5e557ae
-PCRE2_SHA512=6cfd9f824837078bea959ea89c1494950987892ec9b8546691b1aa94fde37c60429c4711c55f9a629c8a6a86bb6ebae738b3a0ebf6e42c70ab008ec6c394aca0
+PCRE2_VERSION=10.50
+PCRE2_URL=https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.50/pcre2-10.50.tar.gz
+PCRE2_SHA256=6b82c13aec938cc8187e31d067277160ebd2262524c3ecd2dbf392511d623e4d
+PCRE2_SHA512=b2b6035a3bc0b26ed0b9c85fce7aaaebf0bc7b507d2f075532ff113c7831e48442c4ee11579ee28df0f166af34351bba1125a7ce98f3f5421f8d82f606182e1d
 
 ZLIB_VERSION=1.4
 # GitHub's release asset, not zlib.net: zlib.net once answered 200 with

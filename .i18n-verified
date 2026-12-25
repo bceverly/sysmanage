@@ -254,6 +254,7 @@ ar	086d9a58aa7462e5	human hand-translated 2026-12-15 (fixed server error message
 ar	086e8d20867730af	model
 ar	087d2bda7f5a0794	model
 ar	0886c3ed1195d207	model
+ar	088a195d3b831100	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ar	088ba5a177df42c2	model
 ar	089379dd7ecaccfc	model
 ar	08962316df596f24	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
@@ -983,6 +984,7 @@ ar	1fe1c6939f901e1d	model
 ar	1fe9f62feb603ae1	model
 ar	1ff27e0f13d3e58c	model
 ar	1ff39a051b9644f6	model
+ar	1ff64ede0d0589be	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ar	1ff937ba07bf29b7	model
 ar	1ffb6cd9e7f41b03	human hand-reviewed 2026-10-10; the 8b judge disagreed (known over-strict on short strings)
 ar	2008b26e9b1a27db	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
@@ -1927,6 +1929,7 @@ ar	3df58afa7f299a23	model
 ar	3df72cfa4d21a833	model
 ar	3e03ea47d4f6f75d	model
 ar	3e0a42b04097e7b1	model
+ar	3e0d284b06e0f6a6	model
 ar	3e0db60bc7b403db	model
 ar	3e10ea6b3537f158	model
 ar	3e1ccd9048fc9514	model
@@ -2712,6 +2715,7 @@ ar	588ee38b9325826d	human Hand-checked: existing Ubuntu/OpenBSD/FreeBSD label of
 ar	5891ea4126209256	model
 ar	58a137817d660b04	model
 ar	58a8595239db2e5e	model
+ar	58ab723e7d9bf38c	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ar	58b6396d7bbacecf	model
 ar	58b7cc12228c4e05	model
 ar	58bbdad3c98a8d49	model
@@ -2730,7 +2734,7 @@ ar	590e90b005953c5e	model
 ar	5914cfe82721b9b2	model
 ar	591ee5887cd46426	model
 ar	592735ace881ac73	model
-ar	592eb1d4ded86c2b	model
+ar	592eb1d4ded86c2b	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ar	59327f63a4dd0819	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ar	5935bcb4a9a2392c	model
 ar	59376f532882a9d5	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
@@ -3251,6 +3255,7 @@ ar	69dcf1e531837357	human hand-translated 2026-12-20 (28.4 request certificates)
 ar	69e0052dc0a44a65	model
 ar	69e2346ee5fa7f40	model
 ar	69e639c27f9ad13e	model
+ar	69ef079510eeadef	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ar	69f10037b673170f	model
 ar	69f92a9cc99e1df1	model
 ar	69f989e08ee520d5	model
@@ -3307,7 +3312,6 @@ ar	6b75d77db382685f	model
 ar	6b7a1cd5fe0e0aed	model
 ar	6b816414ab69ff8d	model
 ar	6b836bfdd5d64703	model
-ar	6b85ca5cd7343a5c	model
 ar	6ba67bf47eacc267	model (verified in sysmanage-docs)
 ar	6bac2d6456693f01	model
 ar	6bb0bc9d36b8b747	model
@@ -3349,6 +3353,7 @@ ar	6ca18ea4a7fffb65	model
 ar	6cbb396d094e26a7	model
 ar	6cbe85372ab28fb8	model
 ar	6cbff2bcc2984623	model
+ar	6ccf8930f0a414d7	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ar	6cd28daafba29434	model
 ar	6cd4e20ea770748d	model
 ar	6cf595dcc85d3fe5	model
@@ -4553,6 +4558,7 @@ ar	942d5900362dc069	model
 ar	9445d73a7a75bf6e	model
 ar	944627a28ef4bd6f	model
 ar	9447b6f05c3f9503	model
+ar	9450758bb9f7f174	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ar	945760f8fed529f5	model
 ar	9458b1aa0ebece01	model
 ar	945f49615069fadc	model
@@ -4756,6 +4762,7 @@ ar	9aeb38046db5c3f5	model
 ar	9aecafddfa054adf	model
 ar	9aef270a4b0af7f8	model
 ar	9af25fc1508774cb	model
+ar	9b1129549a8aeb8d	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ar	9b1bcb8c79fd5d3a	model
 ar	9b20614dbd3ea598	model
 ar	9b2f29890478a2bd	model
@@ -4789,6 +4796,7 @@ ar	9c12c67d0695e6ae	model
 ar	9c2e56d032286008	model
 ar	9c31e5362941e93d	model
 ar	9c33f3bdb5fc9535	model
+ar	9c42ca4f7824a2b9	model
 ar	9c468379ae87022d	model
 ar	9c46d601f7b05954	model
 ar	9c473cf604a7b83c	model
@@ -4863,6 +4871,7 @@ ar	9e7cf549d08171a4	model
 ar	9e81b926e9642a2f	model
 ar	9e831ce17e44b5cc	model
 ar	9e8501f93a15c181	model
+ar	9e87244906ee8665	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ar	9e8af471597a781d	model
 ar	9e8c13511ddc3cd2	model
 ar	9e8ed6aa6be2e890	model
@@ -5331,6 +5340,7 @@ ar	ae3540728fabf091	model
 ar	ae3bfff508c26260	model
 ar	ae415d07cd6a5e8e	model
 ar	ae445e6f62d09116	model
+ar	ae4ce166b5d128a9	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ar	ae5c4ec330f0cc34	model
 ar	ae668c2639d8e8ae	model
 ar	ae7a20248e5c6e86	model
@@ -5345,6 +5355,7 @@ ar	aeb0e86653bc5c58	model
 ar	aeb6a83d4d37dcdc	human hand-translated for child host sizing (28.32)
 ar	aeb6caa10540e463	model
 ar	aebf582c3589f4c8	model
+ar	aeca6fc590f887af	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ar	aed74dfd3ff7ca31	model
 ar	aedb06c0ece776e0	model
 ar	aedcf2a786d8c584	model
@@ -6880,6 +6891,7 @@ ar	e0c508c844a009bf	model
 ar	e0c687316db8c67d	model
 ar	e0cf1860934f705f	model
 ar	e0d53e3dc9e339c2	model
+ar	e0d62da81d1ff3e3	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ar	e0e1319505431b36	model
 ar	e0f1e8f7280c4caf	model
 ar	e0f6a99c4d8831f8	model
@@ -6959,6 +6971,7 @@ ar	e3718cf2045744ab	model
 ar	e372ae9da9d79032	model
 ar	e373200a2a75a337	model
 ar	e374c3198f7f9186	model
+ar	e380134430a89283	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ar	e3829831eeb75202	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 ar	e387134963d4556f	model
 ar	e38d5a116c28df58	model
@@ -7024,6 +7037,7 @@ ar	e580f1e1e8c0756e	model
 ar	e58299a7099c1c49	model
 ar	e582b8d69b356c51	model
 ar	e58bad8c2333e32a	model
+ar	e58f6f7b8debd0ed	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ar	e58fec51b88e920c	model
 ar	e598843ce87641b7	model
 ar	e5992de0d2923cc9	model
@@ -7119,6 +7133,7 @@ ar	e8063dc9e5e5d6c2	model
 ar	e8111dcf4d83eb06	model
 ar	e819a5b0ea45075e	model
 ar	e81c0ab1bcd20432	model
+ar	e81cf439f50d676a	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ar	e81ea1bf47462a5b	model
 ar	e82715c0947e8d75	model
 ar	e83cc7beadd72b42	model
@@ -7306,6 +7321,7 @@ ar	ee10525767e8421c	model (verified in sysmanage-docs)
 ar	ee14a7a6c5e0a78d	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 ar	ee174324a3c0aa68	model
 ar	ee1b359d20c09c3a	model
+ar	ee273a1915fcc773	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ar	ee3ed28de829c161	model
 ar	ee5c95f4d7ff5e88	model
 ar	ee624ca4bfabeb10	model
@@ -8032,6 +8048,7 @@ de	053acb2c3e550d15	model
 de	053c6ceb07f5bd71	model
 de	054007daa37e9b2e	model
 de	054110b16d1400d5	model
+de	054c40cec3af5618	model
 de	054cd8e3f32f2ba2	model
 de	055558a5059d35d3	model
 de	05568d612285b2c5	model
@@ -8127,6 +8144,7 @@ de	07b732cc4418eab9	model
 de	07baa18689eef3b2	model
 de	07bec40bfe1c2142	model
 de	07c38421af63cccc	model
+de	07c900d391877220	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 de	07d074c26e61d560	model
 de	07d67b434fb15a99	model
 de	07e2bc181ac49060	model
@@ -8241,6 +8259,7 @@ de	0bbf3b7c58836fed	model
 de	0bc0be5eae453def	human hand-translated by Claude for the Restart SysManage now button (engine-update banner), reviewed against the English source and existing terminology
 de	0bc1d85979700500	model
 de	0bc63bcbc59ef81a	model
+de	0bca6667f814cfc2	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 de	0bced644b891cc0e	model
 de	0bd299132c57c741	model
 de	0be3d66856b185fc	model
@@ -8382,6 +8401,7 @@ de	10d549c6292e1cfa	human hand-translated for ROADMAP 28.16 platform parity (G1/
 de	10dc2f006ce6b282	model
 de	10f92d1388e3d0df	model
 de	10fbe35b7f9262de	human Hand-translated (clone to a virtual machine), reviewed
+de	110fc3cf3acfb1c6	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 de	111b0d7f158090b4	model
 de	111c3cb671dcf99c	model
 de	111fd5d61a7544bf	model
@@ -9007,6 +9027,7 @@ de	254f897b6d3adb3a	model
 de	255b8d9d4bef1bfc	model
 de	255d23c2fed80520	model
 de	2562662ec6684eb7	model
+de	25912586f9a093d3	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 de	25a8ac8eaa2b3a31	model
 de	25b0fbaf5c645b66	model
 de	25c9af16d5e5639d	model
@@ -9144,6 +9165,7 @@ de	2ab4d9940fbd1f19	human hand translation (MFA emailed one-time code fallback o
 de	2ab51b753737209f	model
 de	2aba451a94d5c9a6	model
 de	2abbe74b7c9085ec	model
+de	2abd22d73674b816	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 de	2acbb0342d6b8366	model
 de	2acf17e04f7f58e6	model
 de	2ad2d3a0eb060a1d	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
@@ -9671,6 +9693,7 @@ de	3c0e675f167ce3fa	human hand-translated (28.16 release upgrades); placeholders
 de	3c1cdbfdf7dbc718	model (verified in sysmanage-docs)
 de	3c35cc0db37eb119	model
 de	3c3b7cdbcae55944	model
+de	3c3fb08afe970e60	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 de	3c4dd4d149fdc2a6	model
 de	3c4e74ee298ae15d	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 de	3c518c183fa6adef	model
@@ -10105,7 +10128,6 @@ de	4af43c5b51f8d5a9	model
 de	4b0fd9ba80409e25	model
 de	4b135472e1142c5a	model
 de	4b19af42f597bd36	model
-de	4b19b5addbde77a9	model
 de	4b1e969cbfcc7e1e	model
 de	4b3347b0a71c335b	human hand-translated (ROADMAP 28.24 cloud copy expiry warning), reviewed
 de	4b36082d9aa92776	model
@@ -10339,6 +10361,7 @@ de	5331be72b3cca4cb	model
 de	533f00d53266a0d4	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 de	53449710d411f3e8	human hand-translated 2026-12-18 (ROADMAP 28.5 decisions), reviewed for meaning and terminology against existing strings
 de	534d10a4e35b24d4	model
+de	534d981954a075ed	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 de	53598638cfc3367d	model
 de	535f03017959385d	model
 de	538afd704b09eba7	model
@@ -10522,6 +10545,7 @@ de	591b098a0ab54ed2	model
 de	591d512a95ad3a2d	human hand-translated by Claude for the Restart SysManage now button (engine-update banner), reviewed against the English source and existing terminology
 de	59284a171a96b26a	model
 de	592cf41f8c553f53	model
+de	593416b1d141551a	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 de	593ad9b05aea03e5	model
 de	593fd0b1a31e1c68	model
 de	594131d4eb8807cb	model
@@ -10595,6 +10619,7 @@ de	5b56d1e9dbe68aa8	model
 de	5b5bca6bd27ff096	model
 de	5b6586330844e0db	model
 de	5b6b4064af9e4d68	model
+de	5b832947e8f996da	model
 de	5ba0e627772dab4b	model
 de	5ba2e2c48ed1b51e	model
 de	5bbcaca67d2fc857	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
@@ -10889,6 +10914,7 @@ de	65212fbc09d27eea	model
 de	6521d9b56e54d31a	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 de	6531c71e5460afac	model
 de	65465c10a6cebf38	model
+de	654cc2368f1673f5	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 de	655aa6e2b7ddee4c	model
 de	6560a9975faf332d	model
 de	65657db32cad4e0b	model
@@ -12064,6 +12090,7 @@ de	8c3a63be6f8de579	model
 de	8c5e5eef38563190	model
 de	8c67af8152e260b7	human hand translation (German MFA fix)
 de	8c68568f5a358446	model
+de	8c68bcc649964efc	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 de	8c71649b305cff2a	model
 de	8c744c5718ed3342	model
 de	8c8af484ead043ff	model
@@ -12441,6 +12468,7 @@ de	9791db58a89dbbc3	model
 de	97928cd782d4bf38	human Hand-translated (clone to a virtual machine), reviewed
 de	9799f1a5cefaa62c	model
 de	97a5029a95473139	model
+de	97ace92e1252cb96	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 de	97ae28adbe962861	model
 de	97afbdd7fc510f81	model
 de	97b3135faf01b5b9	model
@@ -12481,6 +12509,7 @@ de	98e97da754810441	model
 de	98fb65ee5470ce96	model
 de	98fce867c68f0f37	model
 de	990819d792261aff	model
+de	991b0e5486737cdc	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 de	991ed43b4c885ece	model
 de	9924c5b26ec66364	model
 de	992e05317f656899	model
@@ -12962,7 +12991,7 @@ de	a97d49d1b110cb7d	model
 de	a9804f69d140f3b4	model
 de	a987b346d183d34d	model
 de	a997bdc62121410e	model
-de	a9a9b637686bd33b	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
+de	a9a9b637686bd33b	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 de	a9ac9c2fd24e6b1d	model
 de	a9b1a35fd3b5fe5b	model
 de	a9b2aa89ceec9d63	model
@@ -13825,6 +13854,7 @@ de	c4a94d2a95e67481	model
 de	c4b4ebb69b291747	model
 de	c4bbffd8e08e3d28	model
 de	c4bf88cadc378509	model
+de	c4c086f4b3483850	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 de	c4cd835e8b5688eb	model
 de	c4d28de90c29e36c	model
 de	c4dbeaf8c9b65213	model
@@ -14349,6 +14379,7 @@ de	d680c3a76419a14f	human Hand-translated (kernel and package cleanup, 27.8), re
 de	d689759745edcddd	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
 de	d68c0b248dde11fb	model
 de	d696a8b054701838	model
+de	d69ec1559c56da32	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 de	d69f42baabc42989	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 de	d6aed61eab88a907	model
 de	d6b56fc0588dce8c	model (verified in sysmanage-professional-plus)
@@ -15157,6 +15188,7 @@ de	f1bc5e2e41e9a87c	model
 de	f1c6df060708c1b9	model
 de	f1cd2a7262edc39e	model
 de	f1e4af84d8797ba7	model
+de	f1e752397c1dd1da	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 de	f200c88ac1d9ae1a	model
 de	f204ab3c35e53ab7	model
 de	f205c5dafa3b0e82	model
@@ -16211,6 +16243,7 @@ es	1436f17797580ed4	model
 es	14594da7ea3c9332	model
 es	145a3e85c3e14431	model
 es	146b6a7dea020d85	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
+es	14742663cc5ce314	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 es	147cc18e7e70d801	model
 es	147e4c9e7aa36b39	model
 es	1481e7b0f944b623	model
@@ -16921,6 +16954,7 @@ es	2b4d287ba96caa35	model
 es	2b555bd5fbb479f7	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 es	2b58d01e403ca5ed	model
 es	2b7b2ec691c26118	model
+es	2b89145ee0739a87	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 es	2b90633b838a7447	model
 es	2b92598e06a61eaf	model
 es	2b9762eeea738ba4	model
@@ -17088,6 +17122,7 @@ es	30e2dbd481a6de81	model
 es	30e9fc9305356723	model
 es	30fc7b4229eebf9d	model
 es	3109041b33b1a8bb	human Hand-translated (28.10 NFS retirement), reviewed against the English and existing backups terminology
+es	31127561af598b8a	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 es	311566f3a4928a6d	model
 es	3116e5470e55392e	model
 es	31185e9357cbf5c1	model
@@ -17283,6 +17318,7 @@ es	37fe39d759921dcd	model
 es	3800bbbc1d63d56e	human Hand-translated 2026-12-18 (28.4/28.5 decisions: re-enroll code, OTLP TLS, unknown site count, pending cap, legacy federation signatures); reviewed for meaning, placeholders and existing catalog terms
 es	3813fdbbab480c71	model
 es	382478c5873e4859	model
+es	3826c9a1cac0c292	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 es	382792f4543d5c39	model
 es	383687f6e201965c	model
 es	384352518188dbf3	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
@@ -17869,6 +17905,7 @@ es	4d1f0c0efc6e6e86	model (verified in sysmanage-docs)
 es	4d22f94c381d4f3c	model
 es	4d245cca79c15849	model
 es	4d2d52d4e27fbdb4	model
+es	4d36e81dc5a162fb	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 es	4d3924ad019eaa07	model
 es	4d396b11f7edc1e6	model
 es	4d41c606fb945561	human (verified in sysmanage-professional-plus)
@@ -18418,6 +18455,7 @@ es	5e39f9f948ddc344	model
 es	5e564cff6421a5e9	model
 es	5e595cdb307757f4	model
 es	5e611a5a3580aa38	model
+es	5e68b6a05e728453	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 es	5e6a4b56708635d0	model
 es	5e6e7c7f1cdcff26	model
 es	5e7090cfffe05447	model
@@ -18632,6 +18670,7 @@ es	65106a4e406ba4f1	model
 es	6511c52875c9eacd	model
 es	651618b06ca1c327	model
 es	65187198092d52cb	model
+es	6520d050db869326	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 es	65235ce84d1ee7bc	model
 es	6529f781c08193a4	model
 es	652a6f265f4e057b	model
@@ -18895,8 +18934,10 @@ es	6dd83a5b96458c13	model
 es	6dda4055ceff6de8	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 es	6de694b8f0b3c9be	model
 es	6de9b80e7832720a	model
+es	6ded537e5e688c75	model
 es	6df3568b49c7e4e5	model
 es	6df93ec51a4c829e	model
+es	6e04d944c53f9ec3	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 es	6e0768d9d76ab80d	model
 es	6e0e86cbc6f2c504	model
 es	6e13b600d28c2460	model
@@ -19202,6 +19243,7 @@ es	772c9a49313f2111	model
 es	77328cd8cc56f62f	model
 es	7735e0093be53d09	model
 es	773c78e01bae15a7	model
+es	7746c78d0bc70229	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 es	774c245843b59db6	model
 es	774ea1210a24f390	model
 es	774f7db514d3fd7a	model
@@ -19388,6 +19430,7 @@ es	7d4405dccb8dc2b4	model
 es	7d4a90d1bf9e3ebb	model
 es	7d53f241867876d2	model
 es	7d578a8082ebc1ba	model
+es	7d6c461060710037	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 es	7d6cbe1354841c17	model
 es	7d75bad444efcab1	model
 es	7d7d89b36d1bda8f	model
@@ -19497,6 +19540,7 @@ es	811cfa9881b4daaf	model
 es	8126eb4e4a0cb8d3	model
 es	8127fd447e19aaf8	model
 es	8133c7c8faaea477	model
+es	8135aa581a41a35c	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 es	813dfde8efc58e24	model
 es	813f3bea4d2595b7	model
 es	8142b805e0ee2371	model
@@ -20077,6 +20121,7 @@ es	93dfadd60b999c39	model
 es	9401c011ec181c6e	model
 es	9402dbcf0f45bab0	model
 es	94052eb9c0bcc662	model
+es	9405871544fe4fa3	model
 es	9409f90a59241b07	model
 es	94237f88a0dbcfca	human Hand-translated (28.10 NFS retirement), matches the frontend wording
 es	942406e728da5c1d	model
@@ -20299,6 +20344,7 @@ es	9b9f8720c8b228d9	model
 es	9ba51c530f37ba63	model
 es	9babc620f3a1941e	model
 es	9bc63a2365b9d28c	model
+es	9bc9ba6a2b4f0735	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 es	9bcfad866a6aca75	model
 es	9bdb3a3e265b811e	model
 es	9bef2d334d4dc7ca	model
@@ -21065,7 +21111,6 @@ es	b5011a162bdd5aee	model
 es	b505d899a4abb58e	model
 es	b50d4931ce31c87e	model
 es	b5190bf7d7b5c7b5	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
-es	b538cf928d8ca2e4	model
 es	b54f14f19c05e058	model
 es	b559d679457f2438	model
 es	b56bd89aa7261f7c	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
@@ -21150,7 +21195,7 @@ es	b826fe6bfd442752	model
 es	b82de586dd7f90af	model
 es	b82ebc0fd60a0429	model
 es	b8388aadeed60fa7	human Hand-translated (clone to a virtual machine), reviewed
-es	b83ad87f933666ee	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
+es	b83ad87f933666ee	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 es	b83c3e5cc9e3bf62	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 es	b8401a95f7387bc0	model
 es	b846ff5abeebd840	model
@@ -22677,6 +22722,7 @@ es	ea36c8c55da971e3	model
 es	ea3acb24d956ed89	model
 es	ea3ce179620d2c61	model
 es	ea3d0261d2ef21c5	model
+es	ea4ada166bd30d05	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 es	ea5262e3dffa1ab6	model
 es	ea717082e5fb9cea	model
 es	ea7fd5c14c3e0a3a	model
@@ -22743,6 +22789,7 @@ es	ec337de2a7d0b8a2	human Hand-translated 2026-12-18 (four-eyes for fleet-wide p
 es	ec430392114ced44	model
 es	ec4c6b472d511784	model
 es	ec563c3e85289dc1	model
+es	ec5717da29b264cb	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 es	ec619aed9bc2aec7	model
 es	ec6386711b749ed7	model
 es	ec63f3e39a7041f2	model
@@ -22985,6 +23032,7 @@ es	f4471e111ce8ff4b	human hand-translated for child host sizing (28.32)
 es	f454c8d555844c18	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 es	f457d196fb4f92f8	model
 es	f45d79084457df8e	model
+es	f462c8f134e99836	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 es	f469c0e6927083fe	model
 es	f47d1ac002b7817c	model
 es	f483a9eb8b02b3da	model
@@ -23344,6 +23392,7 @@ fr	0067aa60a9de20dc	model
 fr	006c939071158f1a	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 fr	007ce3370fc08c43	model
 fr	007e46c3f4dff93a	model
+fr	00841fffa8ddf79e	model
 fr	0085ded1dc87e40e	model
 fr	008866bce297ee90	model
 fr	009373775a60a855	model
@@ -23944,6 +23993,7 @@ fr	14033780b982f24c	model
 fr	141ee9d12c3a85ec	model
 fr	141fa67ac63cecd3	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
 fr	14203eef715df9c4	model
+fr	1429b03c7a871d69	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 fr	1434c79927bc08e7	model
 fr	144215cc16843884	model
 fr	14469b7c5d17ff33	model
@@ -24341,7 +24391,6 @@ fr	2179bc3bb224dc41	model
 fr	21892785e03e9dfb	model
 fr	218942df2893e41c	model
 fr	218fcce335fdd71e	model
-fr	21932dbc1c2c4401	model
 fr	2194780d8ce30190	model
 fr	21986d18eb267470	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 fr	2199053f1c10e461	model
@@ -24504,6 +24553,7 @@ fr	2653eb6205d5f4c6	model
 fr	266025c78a0fb618	model
 fr	267d4be81a7f1877	model
 fr	26809616fdd27f6f	model
+fr	2684e512863cb325	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 fr	269274b509976ca7	model
 fr	26947057398a1a46	model
 fr	2699a7162af309b5	model
@@ -24585,6 +24635,7 @@ fr	29129d5594c80574	model
 fr	2917fa5e65275c44	model
 fr	291ef8913fdbe01c	model
 fr	291fe7ef8c2925de	model
+fr	29266f4b4b3b0680	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 fr	292c8ff328524825	human 'politique' is the standard French term for a rule set, as in politique de securite (hand-checked)
 fr	2938bdb6fee00c2f	model
 fr	293bedeb79bbf475	model
@@ -25290,6 +25341,7 @@ fr	3fcfbae862c1439f	model
 fr	3fd47a1a1c5d0719	model
 fr	3fd71682f75e1fc8	model
 fr	3fdd5e6f2e855346	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
+fr	3fddbb8fce715e6c	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 fr	3fe70c1282e1efde	model
 fr	3ff0371ee362df43	human hand-translated for child host sizing (28.32)
 fr	3ff5294be79adfb1	model
@@ -25520,6 +25572,7 @@ fr	4709f18b3ee4787c	model
 fr	471fef9c7530df75	model
 fr	47207503ecfd0584	model
 fr	4721e0514bccc83f	model
+fr	47240ceedc271082	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 fr	47316cea8fb20181	model
 fr	473baa7d161d07ef	model
 fr	475f192e6ac4cffa	model
@@ -25690,6 +25743,7 @@ fr	4c8958e89cb3069b	model
 fr	4c8dc951f3fd6235	model
 fr	4c94a6a825b1d58a	model
 fr	4c9631cb5a58d388	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
+fr	4c9bcf97958d9009	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 fr	4ca0ed902de4cd11	model
 fr	4cb8a4bc93fe2e36	human Hand-translated (clone to a virtual machine), reviewed
 fr	4cbc6814d2837d58	model
@@ -25863,7 +25917,7 @@ fr	5251e6fd8e50d677	model
 fr	5252e2ac14b2a2c7	model
 fr	52537963da89fdc0	model
 fr	5263cd3f98160463	model
-fr	5264fee34ee9235f	model
+fr	5264fee34ee9235f	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 fr	52745b4f2f39eaa2	model
 fr	527c125bd6011d5f	model
 fr	528aa4f3a212cb1b	model
@@ -25987,6 +26041,7 @@ fr	5697bf9708a984e3	model
 fr	56998527f39cc9f2	model
 fr	569cf61162b91044	model
 fr	569db48f7b89de38	model
+fr	56a06a01d451f50e	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 fr	56a64afc1e8dee0e	model
 fr	56a9d3b8882ba31f	model
 fr	56c492031fec0054	model
@@ -26513,6 +26568,7 @@ fr	66c1882ffcb80a53	model
 fr	66c1f364d3e25d20	human hand-translated for child host sizing (28.32)
 fr	66cbcc98cd628c94	model
 fr	66d61d354f6df993	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
+fr	66d854a9f7c17604	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 fr	66dbf3a021759069	model
 fr	66e527daaf2e98ae	model
 fr	66e531f32cfac249	model
@@ -27459,6 +27515,7 @@ fr	8700ff9e347b443f	model
 fr	871a4bdf7a9b7c7c	model
 fr	87295695d9cc3558	model
 fr	872a2aefd7372682	model
+fr	872c1a419c94478e	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 fr	872f14e0935aabff	model
 fr	8733ed971bc86d75	model
 fr	873c506059cb92df	model
@@ -27910,6 +27967,7 @@ fr	966579b8435a6b3a	model
 fr	966a8c17f052c443	model
 fr	966ec5f0329f8fe7	model
 fr	967cc31dd3efcf31	model
+fr	9680769dafbb8e4e	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 fr	9681a85cb0d49644	model
 fr	969326c024277462	model
 fr	969642ddba91d590	human hand-translated 2026-12-15 (fixed server error messages, no exception text), reviewed against English and existing terms; GPU verifier passed
@@ -29126,6 +29184,7 @@ fr	bf8dd79a331f4598	model
 fr	bf95c9a89c1bc36a	model
 fr	bf97953372d2c45b	model
 fr	bf9a6b9b7dd7f2aa	model
+fr	bf9ae392927a3da0	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 fr	bfa1df669381a596	model
 fr	bfa34d256e039968	model
 fr	bfa486fb76875077	model
@@ -29533,6 +29592,7 @@ fr	cd433e60697d15a2	model
 fr	cd44669655a37b89	model
 fr	cd4b5e857a9edd1a	model
 fr	cd4b9e48c24d6130	model
+fr	cd4d44b743505f3a	model
 fr	cd4fb861a38d7d11	model
 fr	cd50305889d0e218	model
 fr	cd618aa586340d25	model
@@ -29580,6 +29640,7 @@ fr	ce9176640172a40c	model
 fr	ce939d333cc2705f	model
 fr	ce9920ee977916ba	human hand-translated by Claude, reviewed against the English (2026-11-13)
 fr	ce99483c56334eb9	model
+fr	ce9d7495048a4b93	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 fr	cea74a022313eea6	model
 fr	cebf82321fb3f927	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 fr	cec3d678755a84b3	model
@@ -29793,6 +29854,7 @@ fr	d5f7e345e5702252	model
 fr	d6001edb09d58759	model
 fr	d611f4e84a67e5fa	model
 fr	d61beef0255abc6a	model
+fr	d62629605c7416eb	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 fr	d62baae6dd968ec1	model
 fr	d632a6343b538d1b	model
 fr	d639dc2be0b228bb	human hand translation, reviewed (reboot deferral + interrupted retry, 2026-12-20)
@@ -29863,6 +29925,7 @@ fr	d84f194b0d813ff2	model
 fr	d86282ed06808fdb	model
 fr	d86716693b61ee2e	model
 fr	d872422b9ff29c29	model
+fr	d872cc80b52887a0	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 fr	d881874fd3921052	model
 fr	d8826b8d15282ca5	human hand-translated 2026-12-14 (geolocation privacy setting), reviewed against the English
 fr	d88ae432f9b9471b	model
@@ -30695,6 +30758,7 @@ fr	f29e9b73e961fc26	model
 fr	f2a10bed1442d096	model
 fr	f2c34978348429bc	model
 fr	f2c35c6c2ab2b0c3	human hand-translated for child host sizing (28.32)
+fr	f2c3a69583a31942	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 fr	f2d1d4e5aa71e17c	model
 fr	f2d4b2c4f0153013	model
 fr	f2e4e92080430775	model
@@ -31144,6 +31208,7 @@ hi	0249ee1538738b8c	model
 hi	02550b07f30973eb	model
 hi	0260dcafaabdd742	model
 hi	027154256483b218	model
+hi	0274e0395cbf282f	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 hi	028629d819b82243	model
 hi	0286b6f6856708bf	model
 hi	028ca94777586d09	model
@@ -31424,6 +31489,7 @@ hi	0a71af6142ea34ce	model
 hi	0a77a3d6559e010f	model
 hi	0a9eff1a2ee1092e	model
 hi	0a9fc734a4c6e57a	model
+hi	0aa9ce93207faa83	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 hi	0aabd5c5d3b4aefa	human Hand-translated 2026-12-18 (28.4/28.5 decisions: re-enroll code, OTLP TLS, unknown site count, pending cap, legacy federation signatures); reviewed for meaning, placeholders and existing catalog terms
 hi	0ab2a7e908c7a41f	human hand-translated 2026-12-18 (ROADMAP 28.5 decisions), reviewed for meaning and terminology against existing strings
 hi	0ab2ba6b7478fae7	model
@@ -31511,6 +31577,7 @@ hi	0d544530bc6ed8e4	model
 hi	0d60c1f220dc7758	model
 hi	0d6a432ea3c84427	model
 hi	0d7589784493d450	model
+hi	0d79aa1e8758ae12	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 hi	0d87390800aef2dc	model
 hi	0d8cf19b737ae4ac	model
 hi	0d913a1839406dbe	model
@@ -32114,6 +32181,7 @@ hi	212943bdd80076f4	model
 hi	2130bebb4854a0ba	model
 hi	213cf7cd39b78e27	model
 hi	214ad6525a645ccf	model
+hi	215138765b2b6407	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 hi	21571ef3b375ee58	model
 hi	21580644ec34203b	model
 hi	215b423fb0004b2a	model
@@ -33083,7 +33151,6 @@ hi	41a64e342a59be6f	model
 hi	41abf1ad6075fc9e	model
 hi	41b0bd5bfe02f292	model
 hi	41be701209452cc3	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
-hi	41c0102e1f16e38d	model
 hi	41c44712593d66ef	model
 hi	41d106ec98d388ee	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 hi	41d12361043346fa	model
@@ -33810,7 +33877,7 @@ hi	5a37bcee662d5a38	model
 hi	5a3d3a102e071030	model
 hi	5a48dde561fe53d1	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 hi	5a4a4ea0bd4ef980	model
-hi	5a560ed597127545	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
+hi	5a560ed597127545	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 hi	5a5b46df31da171c	model
 hi	5a5b5d6998d4b185	human Hand-translated (clone to a virtual machine), reviewed
 hi	5a5f67a4836d132d	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
@@ -34014,6 +34081,7 @@ hi	607b47bf8cf8bb56	human hand-translated by Claude for 28.29 (server TLS certif
 hi	607f5c14a2b0efea	model
 hi	608268c662a8f096	model
 hi	608857153bb23aa2	model
+hi	608a78bdb48f4647	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 hi	608ed252b6a67911	model
 hi	609e6e6210aa2cb5	model
 hi	609f0e1334c15c52	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
@@ -34145,6 +34213,7 @@ hi	64d7086d298b7122	model
 hi	64d860c135178b1d	model
 hi	64d8b18f3a89d708	human hand translation, reviewed (backup job progress and storage-in-use lines, 2026-12-20)
 hi	64db73f2b18cc681	human hand-translated for ROADMAP 28.16 platform parity (G6/G8/G21), reviewed
+hi	64e6143e77dfe971	model
 hi	64e66a53520f971a	model (verified in sysmanage-professional-plus)
 hi	64e6a72c436015b6	model
 hi	64e78feaaaf20ebd	model
@@ -34383,6 +34452,7 @@ hi	6c650cf7c41a4646	human hand-translated 2026-12-22 (nginx proxy secret warning
 hi	6c65b3158be20c0b	model
 hi	6c6ae3bc95d5005c	model
 hi	6c6d7d15f5c66680	model
+hi	6c7674cd057be598	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 hi	6c7bbfd33ae842c8	model
 hi	6c9395ed68adb382	model
 hi	6c9a82085e5b6afd	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
@@ -34736,6 +34806,7 @@ hi	780860f053156f6c	model
 hi	78109fe7ef7251c8	model
 hi	7818f1e88b6b87fe	model
 hi	781eec6737d429bd	model
+hi	78206eb2d6ebab12	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 hi	7822a2128741e4ba	model
 hi	7829e21b337e293d	model
 hi	782c19ae0d964429	model
@@ -34964,6 +35035,7 @@ hi	7f8589ceb8ff8595	model
 hi	7f95bec6a455b13e	model
 hi	7f9862169d1dde35	model
 hi	7f98bbffb90c34ea	model
+hi	7f9c9c59a2627615	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 hi	7f9db931aa7c2658	model
 hi	7f9eb66f3646179c	model
 hi	7fac6b7696f2c386	human hand-translated 2026-12-21 (OpenBAO banner)
@@ -35002,6 +35074,7 @@ hi	80dc45fd366a4203	model
 hi	80e2892e642a1b66	model
 hi	80e9b934e8cf35c9	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 hi	80ecf9c19a1cd27e	model
+hi	80ef4988f89d713f	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 hi	80fad574a9a546d3	model
 hi	81012e3e46f7e744	model
 hi	810a904be949a3eb	model
@@ -35677,6 +35750,7 @@ hi	96b1abf5acf844a1	human hand-translated 2026-12-20 (28.4 request certificates)
 hi	96b2b07ea66f40ae	model
 hi	96b30cd683533a9f	model
 hi	96cb518c506ec149	model
+hi	96d5e5d5efd0f5d8	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 hi	96de3d03824cdfaa	model
 hi	96e13f8e483c9bb2	model
 hi	96e6608c9736d23a	model
@@ -36194,6 +36268,7 @@ hi	a7977c34ec3b3045	model
 hi	a79796b620b0d14e	model
 hi	a7a17c165e7a2727	model
 hi	a7a9f52aae4b5203	model
+hi	a7ac4f24c03464ea	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 hi	a7ba2eb7062555c6	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 hi	a7baa13bbc1ded33	model
 hi	a7c64ef0e7f42db3	model
@@ -36218,6 +36293,7 @@ hi	a8431c5be70e6494	model
 hi	a844687c3296db80	model
 hi	a855455b69f2b61e	model
 hi	a86f4fcd4a246926	model
+hi	a870d48c8d5bc653	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 hi	a876a953cbf7e2a6	human hand-translated 2026-12-15 (account/test emails), reviewed against English
 hi	a877b7dd3cfa0aeb	model
 hi	a88548fb5d75ca6f	model
@@ -37001,6 +37077,7 @@ hi	c2a31003c35da618	model
 hi	c2a9ef1ee407ee9e	model
 hi	c2bfde13c62a795d	model
 hi	c2c8d80786d15ca8	model
+hi	c2e7e19f2520c0b6	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 hi	c2f3c371b58f720e	model
 hi	c2fcf6bc0e68da55	model
 hi	c2fe350ea2bc2aac	model
@@ -37063,6 +37140,7 @@ hi	c48573c47f4e9f34	human hand translation for backups of hosts that are gone, r
 hi	c4871fc0cec7b9ae	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
 hi	c48a085859173c6f	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 hi	c498c3e1d4f3dd94	model
+hi	c49d37eb369ee6dc	model
 hi	c4a521f132964994	model
 hi	c4cdf28851849c96	model
 hi	c4dacccf5ab54eed	model
@@ -37305,6 +37383,7 @@ hi	cd653a38ad7539d4	human reviewed hand translation of malware scan progress str
 hi	cd7a3455a55e9e37	model
 hi	cd7d2b658ff4e351	model
 hi	cd8e5378f4a36a22	model
+hi	cd921b56e2be8687	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 hi	cd95f0f2210bca89	model
 hi	cd973a27df540cf9	model
 hi	cd9751cfe27fbf6b	model
@@ -38776,6 +38855,7 @@ hi	fc4c48dcfb45b8b0	model
 hi	fc54ab4a3b32142d	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 hi	fc6a17397dfb04b5	model
 hi	fc7e362996cad621	model
+hi	fc8cc75bf722821b	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 hi	fc9de9ab6d5fa8bb	model
 hi	fca45e7f03427d5c	model
 hi	fca5a6902caf0f0b	human Hand-translated 2026-12-18 (28.4/28.5 decisions: re-enroll code, OTLP TLS, unknown site count, pending cap, legacy federation signatures); reviewed for meaning, placeholders and existing catalog terms
@@ -39075,7 +39155,7 @@ it	053f21b0645c5e17	model
 it	0542500a608c51cf	model
 it	0544e158c18a04de	model
 it	054bb20800e6b6ae	model
-it	054bc2360a48038f	model
+it	054bc2360a48038f	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 it	055bb05ce8198317	model
 it	05632dcb404a1143	model
 it	057872f9159b4b5b	model
@@ -40165,6 +40245,7 @@ it	28c9d7a90f95b0ef	human reviewed hand translation of malware scan progress str
 it	28d1354a1cec7c6d	model
 it	28da8e33aede1048	model
 it	28db5037dc47f285	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
+it	28df8767bd98d649	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 it	28e4d8ddc92b37a5	model
 it	28ea14a0bfbd886d	model
 it	290c25e02cdba8a5	model
@@ -40500,6 +40581,7 @@ it	34096647cc1caeb0	model
 it	3412196e2b041400	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
 it	3421bd2d89c215b0	model
 it	343a7bc8b7399aae	model
+it	34422d01a9fa38a0	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 it	3456cea0bd56821e	model
 it	34621106efd21fad	model
 it	3469545847888f43	model
@@ -40522,6 +40604,7 @@ it	34ddaa64f65bf8df	model
 it	34dff3afab2d81da	model
 it	34e3d119f83fd84a	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 it	34f4235f9c5af127	model
+it	34f4f92dfd313500	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 it	34fa59c5c3ed816f	model
 it	34fb05659693c827	model
 it	34fb4d097a82f30f	model
@@ -40606,6 +40689,7 @@ it	378fb1fadbda2a9d	model
 it	37965a8be221a572	model
 it	37a3e2d0a91e021b	model
 it	37a4aec99147de14	model
+it	37aeaa0c6cc3d04f	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 it	37bb283ddae927a8	model
 it	37c52c1dcc67abcd	model
 it	37ca4328c06edec3	model
@@ -40843,6 +40927,7 @@ it	3f964158278fb613	model
 it	3f98c6629e90108e	model
 it	3fa0a3f63c4af9cf	model
 it	3fa2cf8f1b584fcc	model
+it	3fa31766d66be776	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 it	3fa64b2859b91b8d	model
 it	3faa0335031bd4f6	model
 it	3fb4a8104aaba73a	model
@@ -41392,6 +41477,7 @@ it	50df14b903061f21	model
 it	50e3da5a9b5babb6	model
 it	50ed217046b7449a	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
 it	50f0ab732799c4ba	model
+it	50f9ebf8bea174cf	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 it	50fd4bce1bf4cd02	model
 it	50ffb105ea41a8b2	model
 it	5117fe83be5fe53f	model
@@ -41619,7 +41705,6 @@ it	58dd6c061fa4f488	model
 it	58dfd9a19d2208a5	model
 it	58e3989cd5c8e3d9	model
 it	58f42f2afe7e4dd4	model
-it	58f531bd68b7725c	model
 it	58f84b2820249988	model
 it	58f8a4cf00a312d8	model
 it	58fe6f3eeed35eb0	model
@@ -41895,6 +41980,7 @@ it	61d1bf6e285afa13	model
 it	61d59096edcc5ac0	model
 it	61db817d998d15b5	model
 it	61e6fc99a7523e16	model
+it	61ee3a894ce3fc94	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 it	61ef5b9d890fea0a	model
 it	61f4a796c91d9f02	model
 it	6204af8ceab7137f	model
@@ -42144,6 +42230,7 @@ it	6a4fa3f0eae84d5a	model
 it	6a50a2ebb499e28d	model
 it	6a53ecd6fd0d568e	model
 it	6a59915c517474d9	model
+it	6a71da5336766003	model
 it	6a72036869094b35	model
 it	6a791a14e4bb49ac	human Hand-translated 2026-12-10 (retryable 503 when every database connection is busy, ROADMAP 28.20)
 it	6a797536809f9d62	model
@@ -42237,6 +42324,7 @@ it	6d61194c227caf22	model
 it	6d61bb1b63766347	model
 it	6d79bab358602679	model
 it	6d7c68476f1cbcda	model
+it	6d7f5350e027db3c	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 it	6d84d0f177e28305	model
 it	6d9f6f2ee5cac1c8	model
 it	6da0a373102306dd	model
@@ -42338,6 +42426,7 @@ it	70a147dba321b549	model
 it	70ab854deb14c310	model
 it	70ac2de90a5657da	model
 it	70c6d182d8db6503	model
+it	70c7609c5980a08e	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 it	70cde1aab6d148b5	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 it	70ce957f3ab6838f	model
 it	70ec7eda1ee4e245	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
@@ -42579,6 +42668,7 @@ it	799d9f3b59162a1e	human human hand-translated by Claude 2026-12-18 (malware sc
 it	799ebe8017854dfb	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 it	79a0538546f4afbc	model
 it	79a343c59177c7a3	model
+it	79af6030dd0dd239	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 it	79c399e2bf088d14	model
 it	79cdd01d3307004d	model
 it	7a04de3bd7c0166c	model
@@ -43029,6 +43119,7 @@ it	888dd927904ad63a	model
 it	8895800fd41dd989	model
 it	889bb652c558e2c9	model
 it	889e48e364e95950	model
+it	88aa2b4385add8d4	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 it	88b60b7201167779	model
 it	88bb5084a845ece1	model
 it	88bc0818237d95a1	model
@@ -43374,6 +43465,7 @@ it	93ada24d8e6aa935	human hand-translated 2026-12-15 (fixed server error message
 it	93bd49285adb171d	model
 it	93c9370afbd7bf1f	model
 it	93cb47c9045fa950	model
+it	93d7c21210a206b1	model
 it	93e130463c2a226d	model
 it	93e4b11a457678be	model
 it	93e8cc62e3a0d518	model
@@ -45250,6 +45342,7 @@ it	d01f5e6246a6c28a	model
 it	d03c164c2870a582	model
 it	d04c33dd656f24f4	model
 it	d061bf90ee831f88	model
+it	d0722afa3865911d	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 it	d074270982c75203	model
 it	d076db513ce648c0	model
 it	d07a195a4f2c5310	model
@@ -45569,6 +45662,7 @@ it	dbf4ea5a4cfa649b	model
 it	dbf7133091f9a626	human hand-translated by Claude for the Restart SysManage now button (engine-update banner), reviewed against the English source and existing terminology
 it	dbfb49dbb19a8d77	model
 it	dc0386ff24ad2176	model
+it	dc0d543148a622db	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 it	dc1a3a42bc2f358c	model
 it	dc1e94773a7ffad3	model
 it	dc1f5e91881da3cf	model
@@ -46128,6 +46222,7 @@ it	edee597d96588ae3	model
 it	edeee8570f3c1ce9	human hand-translated for ROADMAP 28.16 platform parity (G1/G8/G11/G22/G26), reviewed
 it	ee1af629e894bdbd	model
 it	ee1caf90395dafad	model
+it	ee304bae95ff616b	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 it	ee32ad7226acac76	model
 it	ee3482cc30409618	model
 it	ee371383ed072d0e	model
@@ -46581,6 +46676,7 @@ it	fcea8b4043c0b336	model
 it	fceceb3798ee3013	model
 it	fcecfe9d91ffdfc3	model
 it	fcefaeb0318fe6c4	model
+it	fcefb1cbe348106a	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 it	fceffb243368d3a3	model
 it	fcf9c13a73a7023d	model
 it	fcfc3ec2858d94d8	model
@@ -46829,6 +46925,7 @@ ja	0519c057438d6a8d	model
 ja	051a15a138504ed7	model
 ja	05236ec8f3ddb143	model
 ja	05263ef910d0f80b	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
+ja	0529341e4884d195	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ja	05349de625eb8198	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
 ja	053a1a5c94d17eb3	human Hand-translated (clone to a virtual machine), reviewed
 ja	053f705164fc92ed	model
@@ -46974,6 +47071,7 @@ ja	09b759581bcccea0	model
 ja	09c7eb82fee47997	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ja	09ce2fca6f972b09	model
 ja	09e86aec57c4046c	model
+ja	09f37d11f3bdfee3	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ja	09f92bd8edb5fd9e	model
 ja	09fb7bf7c99e0e92	model
 ja	09fdca96408cbb33	human hand translation, reviewed (reboot deferral + interrupted retry, 2026-12-20)
@@ -47183,7 +47281,7 @@ ja	104ee8b12116e1a8	model
 ja	104f28e6f9690496	model
 ja	1053de44a0971d28	model
 ja	1055ca4d7b135f63	model
-ja	105b16d3f51a36ac	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
+ja	105b16d3f51a36ac	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ja	106a8f04a2b8dcba	model
 ja	1073f49a2038ea1f	model
 ja	10853975c5b4b159	model
@@ -47196,6 +47294,7 @@ ja	109dcc83f95c6c99	model
 ja	109dcf10dc382f7f	model
 ja	10b4c60a612d4712	model
 ja	10eabc481ef37448	model
+ja	10f190552c749660	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ja	1100cdb8c2a9d8d4	model
 ja	1104592297631526	model
 ja	1105b7fc75106586	model
@@ -47306,7 +47405,6 @@ ja	14849d46b8472d6a	model
 ja	148e571bb9eb0708	model
 ja	14ab00fc57642517	model
 ja	14af5b19d315a61e	model
-ja	14b66e266ab17cb3	model
 ja	14b6df1f5aebeafe	model
 ja	14c1008bf1a66c03	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 ja	14c629697a7e62d9	model
@@ -47865,6 +47963,7 @@ ja	275dc7938d5de736	model
 ja	276977511483f918	model
 ja	2769ecd71673190e	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 ja	276b45ae0d42a68e	model
+ja	2776ae9702e6395c	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ja	277c457a2bef5ac3	model
 ja	2785ac943860920b	model
 ja	2786f065fa863443	model
@@ -48066,6 +48165,7 @@ ja	2df22fbdcc33ac0b	model
 ja	2df3df051aa648d6	model
 ja	2dfb9c5ff8f4d608	model
 ja	2e091b151291de3a	model
+ja	2e0bbd7a08a72281	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ja	2e0df6b9c16b0020	model
 ja	2e17eb27c524bba2	model
 ja	2e2376c6c56d739c	model
@@ -49166,6 +49266,7 @@ ja	529c7a008af1ee2d	model
 ja	529d552ec2c25d50	model
 ja	52a2a71d2521f534	human Hand-translated (28.10 NFS retirement), reviewed against the English and existing backups terminology
 ja	52b245dcd3822910	model
+ja	52b621bb6f3e2fb3	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ja	52cb96ca1ad5fb5d	model
 ja	52df0165e2a08b65	model
 ja	52e1efb66d85aa74	model
@@ -49262,6 +49363,7 @@ ja	5601cb0a47fcf1ba	model
 ja	56037ae28d93b775	model
 ja	5652bf1d70ff7e7e	model
 ja	5652d4fb6cce8c56	model
+ja	566960857072e4b2	model
 ja	568277a208c99ee9	model
 ja	568807446f409102	model
 ja	56989ede9e1f92c0	model
@@ -50002,6 +50104,7 @@ ja	6fd42d7877389b3f	human hand-translated (28.16 release upgrades); placeholders
 ja	6ffa1686691ae140	model
 ja	6ffb58d7b6c12098	model
 ja	7017d41f1da9eb29	model
+ja	701be69e5ccb71c5	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ja	70208c89c51cdff0	model
 ja	7022602490e1a712	model
 ja	702b4548387b225b	model
@@ -50248,6 +50351,7 @@ ja	785de5d086b82e34	model
 ja	785ee8f4daacf0e1	human hand-translated for ROADMAP 28.16 platform parity (G6/G8/G21), reviewed
 ja	785f8a6cee91e3cb	model
 ja	786056a7d497d2a3	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
+ja	786738f0aed93ba7	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ja	786f826cc8872dae	model
 ja	7878a74b8998ca99	model
 ja	787dcc695a35bd29	model
@@ -50572,6 +50676,7 @@ ja	829bd5548ad1ad8a	model
 ja	82a9b5daae705d29	model
 ja	82a9f8dbcc7eb9ff	model
 ja	82cb09122c2e49ca	model
+ja	82d600685cfbd285	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ja	82d72b6492db5843	model
 ja	82d8f802546c34da	model
 ja	82dc1f18f67a0783	model
@@ -50592,6 +50697,7 @@ ja	838732caebaff0b4	model
 ja	8389b6e1a70c0205	model
 ja	839c94ba8f913d48	model
 ja	83a2ffc6ae21c485	model
+ja	83aaeb6db6cf881f	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ja	83b0ab4c028fbd4a	model
 ja	83b2b9a1828ed0f6	model
 ja	83bbbbc1312a238d	model
@@ -50967,6 +51073,7 @@ ja	8ed0e1228b1bf67d	model
 ja	8ed982978d84644f	model
 ja	8eeb589e19289295	model
 ja	8ef66f2b0784271f	model
+ja	8ef6ed5b8d9cf97c	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ja	8efe4eccfd8299eb	model
 ja	8efecfe2862b6723	model
 ja	8f004e6ffed894de	model
@@ -51018,6 +51125,7 @@ ja	902ffd8156536158	model
 ja	903b90550d3f586c	model
 ja	904511775e5a392d	model
 ja	90506545c9723699	model
+ja	9058ebe82393920d	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ja	905ba358f4153244	model
 ja	90636088ee5a02d4	model
 ja	9067c1c37ee6a157	model
@@ -51524,6 +51632,7 @@ ja	a10e5ddf8bc55190	model
 ja	a113073ffd2ffec4	model
 ja	a12318df933d9fa7	model
 ja	a1251404b13fa31b	model
+ja	a12d1893d9a0721e	model
 ja	a12dc6ad1c708e55	model
 ja	a13cb0ea8db1dffa	model
 ja	a14a074a9e45e61f	model
@@ -52609,6 +52718,7 @@ ja	c40e286c4adc422e	model
 ja	c40eeb68a2a87eaa	model
 ja	c41253d6e9e6ef54	model
 ja	c418838a72f27e1f	model
+ja	c41b6bb4aa758174	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ja	c41bf012538d3378	model
 ja	c4239b9c67ed148d	model
 ja	c42936208ace3a57	model
@@ -52735,6 +52845,7 @@ ja	c8455e7f7265aa78	human Hand-translated 2026-12-18 (four-eyes for fleet-wide p
 ja	c849dfdac9737533	model
 ja	c84d90b858f634e4	model
 ja	c84dd31f97646149	model
+ja	c84ee01fc18dd631	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ja	c85f533e63fbf83d	model
 ja	c8615c364b7a644f	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
 ja	c86cbd5a6502cece	model
@@ -53195,6 +53306,7 @@ ja	d790d309c62b671d	model
 ja	d7b0165ca721a757	model
 ja	d7b0d6293671c348	model
 ja	d7b1a06903a7497e	model
+ja	d7c2ec6abd7a48df	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ja	d7c4b11c26e92995	model
 ja	d7d7d124b2eada17	model
 ja	d7db2f4fbdb92e45	model
@@ -54583,6 +54695,7 @@ ko	03f9bacb403ea00e	model
 ko	03fc03d3cc3ba509	model
 ko	0400545e659504dd	model
 ko	04022e30b4ec41fb	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
+ko	0403649b5448e3e3	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ko	040ae0e4a9fd2a18	model
 ko	04116b32b1b4ffba	model
 ko	0413f366ea94c689	model
@@ -54695,6 +54808,7 @@ ko	076aa17538e7fe73	model
 ko	0778407a7131119d	model
 ko	0789d1a255e113b5	model
 ko	079b58f509019f0d	model
+ko	079e00240a4480b2	model
 ko	079ed1693e5c743d	model
 ko	07a38b32be04a63e	model
 ko	07b9220576250df8	human Hand-translated 2026-12-11 (banner now shows the post-quantum count)
@@ -54864,6 +54978,7 @@ ko	0d85bfd7b3fbb989	model
 ko	0d8bca4787225631	model
 ko	0da124847716f503	model
 ko	0da450e95b2e14d1	model
+ko	0da56f5bd96d1103	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ko	0dbd0ce3449f1d2e	model
 ko	0dbe6851723c22b8	human hand-translated by Claude, reviewed against the English (2026-11-13)
 ko	0dc4ca15cea1393c	model
@@ -55000,6 +55115,7 @@ ko	1169f57637c8060e	model
 ko	116ab88c816c2b4a	model
 ko	116abfb5c7fff178	model
 ko	116b05779635cdde	model
+ko	116bd3e3edad853b	model
 ko	117946da5e786c48	model
 ko	118348eaf6b9377e	model
 ko	118edf1e220715ee	model
@@ -55072,6 +55188,7 @@ ko	13b5dfe0acfb0c49	model
 ko	13b712b333a3045e	human a hardware component state: '고장' (broken down) is the right word for a failed drive; '실패' would mean a failed operation
 ko	13b979c449f98526	model
 ko	13bb1d342281d48e	model
+ko	13bd03a3eb8f721a	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ko	13bf129a40e4599a	human hand-translated by Claude for the Restart SysManage now button (engine-update banner), reviewed against the English source and existing terminology
 ko	13bf74fde8f459fa	human hand-translated by Claude, reviewed against the English (2026-11-13)
 ko	13c12e3a947ef58f	model
@@ -55158,6 +55275,7 @@ ko	16ef506042bde762	model
 ko	16f2573bc0736f7a	model
 ko	16f7f06109507dc0	model
 ko	16fd6fe90e4da2a4	model
+ko	170138a64aea3cc1	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ko	1701837612eb6d8e	model
 ko	17099540fa20754c	model
 ko	170bccbd3eca4238	model
@@ -55627,6 +55745,7 @@ ko	2569ac03401496bd	model
 ko	257d30ae71ccda9c	model
 ko	25865b3ab29a030c	model
 ko	259251f0271c3a70	model
+ko	25925c66be5071aa	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ko	259e873b9008c16b	model
 ko	25b50c29ef05e37a	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ko	25c4c379cdc1f723	model
@@ -55749,7 +55868,7 @@ ko	299dd485334d6490	model
 ko	299e23f2599a65fa	model
 ko	299e5a78e401d9f4	model
 ko	29a6afceef95bb4d	model
-ko	29a939fbd67cc927	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
+ko	29a939fbd67cc927	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ko	29b0d201d2381058	model
 ko	29b958813e4cd06c	model
 ko	29c292a188fdc85d	model
@@ -55852,6 +55971,7 @@ ko	2cf6607fbd73caaa	model
 ko	2d0f4f4546ee5023	model
 ko	2d180fb84906babf	model (verified in sysmanage-docs)
 ko	2d19337f1ffa9448	model
+ko	2d2422745cd7fb3f	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ko	2d25f59c6ea15bef	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ko	2d277053ddf39e7a	model
 ko	2d2839b495a451f9	model
@@ -55911,6 +56031,7 @@ ko	2eda210ea195fde9	model
 ko	2edfe28b44c1741c	model
 ko	2eee63ecc724bd4a	model
 ko	2ef478924a7583f7	model
+ko	2efb6312f6a74df1	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ko	2efe04984fd47a94	model
 ko	2f02c9b1c90199b4	model
 ko	2f09920ab526982a	model
@@ -57412,6 +57533,7 @@ ko	601fd47945ec5eb1	model
 ko	602c8a4a6aa020ac	model
 ko	602eea3a8ce73bad	model
 ko	60347e45407d011a	model
+ko	6036d25d1fb0a653	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ko	603b6d1656cbe5f2	model
 ko	603d6745988dcf0b	model
 ko	6045938e1301513b	model
@@ -57467,6 +57589,7 @@ ko	622539f49e87d0e0	model
 ko	6233de62ae57d7ea	model
 ko	6239a5f5ee3eaf34	model
 ko	6239eb96f287c60c	model
+ko	623d7b29d74b6b6d	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ko	62418afae404cd84	model
 ko	62532b15e2410fa4	model
 ko	62626c31b8137c08	model
@@ -57924,6 +58047,7 @@ ko	7130aa619e169e2e	model
 ko	713767d3819bb463	model
 ko	713ae73da4a604e2	model
 ko	714d3fbecf2665aa	model
+ko	71501c8c7bc66630	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ko	715245dd74c2d0b7	model
 ko	7160718600b795fc	model
 ko	716529c9049c7ed0	human hand-translated 2026-12-15 (account/test emails), reviewed against English
@@ -58224,6 +58348,7 @@ ko	7b884cc85bd0cb47	human hand-translated by Claude for the Restart SysManage no
 ko	7bb0ca776d6f9dc0	human Hour-range field label in the bandwidth dialog (From 08:00 To 18:00); the standard term for a time range's start/end in this language
 ko	7bbda9ad9ead800d	model
 ko	7bca692c91565d69	model
+ko	7bcbdeda59f63d80	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ko	7bceb520dafd29b8	model
 ko	7bd5db62900d4132	model
 ko	7be3d46a75cfe6b3	model
@@ -58635,6 +58760,7 @@ ko	896fd58ca3eb7268	model
 ko	89716b8035f61cf4	model
 ko	89757067fc4f5de4	model
 ko	897a2af79bad5953	human hand-translated 2026-12-20 (28.4 request certificates)
+ko	898b476d68a037e1	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ko	898be0f5bc15ad04	model
 ko	899728aa1f82453a	model
 ko	899a740d89f04e5c	human hand-translated and reviewed 2026-12-19 (signature refresh before scans)
@@ -59865,6 +59991,7 @@ ko	b37e23e99828af9d	model
 ko	b38101900085aaf6	model
 ko	b383b4e0d703fea3	model
 ko	b385f59c683748d0	model
+ko	b3871a703a59c3a9	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ko	b38a41d01ef63b0c	model
 ko	b38d634068358fcc	model
 ko	b39e49fd7edf1659	model
@@ -60702,6 +60829,7 @@ ko	cea6296bc78b3cf7	model
 ko	ceab27e173ea46a6	model
 ko	ceabe6e1568c63d4	model
 ko	ceac4053fe15df62	model
+ko	cee2bd71436a7e3f	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ko	cee3868b39f95cdd	model
 ko	cef592b7daadea95	model
 ko	cefda8a240cedee5	model
@@ -61351,6 +61479,7 @@ ko	e4a6d169e0767ce2	model
 ko	e4d0f4a3f9c104fe	model
 ko	e4d468bcebe024ec	model
 ko	e4e449ef004a6675	model
+ko	e5098a5ec3171f41	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ko	e50d68a907fb3503	model
 ko	e516bf9eda45ef65	model
 ko	e51c34657af796ea	model
@@ -61491,7 +61620,6 @@ ko	e95b780b95b35751	model
 ko	e95c6233cd652e61	model
 ko	e975cadde4a1f006	model
 ko	e98203a233381ba3	model
-ko	e983a9fdd2e7f70f	model
 ko	e98797701c8a5418	model
 ko	e98a0c93d9b60dc1	human hand-translated (ROADMAP 28.24 gone-host backups), reviewed
 ko	e98c66ee69da9724	model
@@ -62335,6 +62463,7 @@ nl	04092e2f83cf84fc	model
 nl	040a76b983009f0c	model
 nl	04103bd89c0e43db	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
 nl	041b0c9e579d69f6	model
+nl	041f402650e59155	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 nl	04203db3a5128478	model
 nl	04290ec7feeb7a5e	model
 nl	042b57469722772d	model
@@ -62956,7 +63085,7 @@ nl	19904b54b0e7ca1c	model
 nl	199d156d9cfb71a0	model
 nl	199e1a7e2dc52bfe	human hand-reviewed 2026-11-17: correct domain sense (a fleet is one rollout group of hosts; canary = the first test fleet; soak = observation period); the verifier read the bird / all machines
 nl	19a9614b48759b9d	model
-nl	19a9ed389533ea74	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
+nl	19a9ed389533ea74	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 nl	19aeb1de15e848d8	model
 nl	19d2d31ca42369fb	model
 nl	19e9e7fe4cf880e8	model
@@ -63500,6 +63629,7 @@ nl	2be112484ead5ac5	model
 nl	2be2601652339384	model
 nl	2be688bce50872a1	model
 nl	2be97b102acb4c51	model
+nl	2bf671f857aaa25d	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 nl	2c138b9c83a23623	model
 nl	2c2f8c5084cf5c28	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 nl	2c37e0d43863f6d1	model
@@ -63517,6 +63647,7 @@ nl	2c89f2a59ea9a7a2	model
 nl	2c915fa180d656bb	model
 nl	2c977b82907c5777	model
 nl	2c9a58f4e7d95aea	model
+nl	2ca29731444b3da1	model
 nl	2ca7858c272302cb	model
 nl	2caa7fc51b52658b	model
 nl	2cacb106e7952ee9	model
@@ -63800,6 +63931,7 @@ nl	364beae4c66c9797	model
 nl	36517ea76ba37cb5	model
 nl	36523872f9eab582	model
 nl	365633c076d6d1f9	model
+nl	365ee65a91333136	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 nl	36625972016c6baa	model
 nl	366a3342683c4c58	model
 nl	368a8d38dd22e0f9	model
@@ -64036,6 +64168,7 @@ nl	3ddfc37db37cb0e7	model
 nl	3de11ca190d7ac61	model
 nl	3de868205aeee123	model
 nl	3e0cecc6db892806	model
+nl	3e182c170232bf32	model
 nl	3e240760736f790a	model
 nl	3e2fe75f1e44cca3	model
 nl	3e36a54cfa0dcec2	model
@@ -64801,6 +64934,7 @@ nl	57f3a8adc4a60816	model
 nl	580db8e496f67ed2	model
 nl	581c3797ebbc5455	model
 nl	5820a7ea65b9eed3	model
+nl	582118f5af547876	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 nl	58381d742ae84cdd	model
 nl	583c1e1dbf19f8d3	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 nl	5850d887784d82d5	model
@@ -65202,6 +65336,7 @@ nl	652e011e6b51205a	model
 nl	653949d6e122b29c	model
 nl	65407ad199df52e5	model
 nl	654b5a34953aa2d5	model
+nl	654cf992ab0d87ed	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 nl	655c2fa1de8ef5fc	model
 nl	655fc959d85f5b5d	human hand-translated for ROADMAP 28.16 platform parity (G1/G8/G11/G22/G26), reviewed
 nl	656483cf35e084b3	model
@@ -65425,7 +65560,6 @@ nl	6cedb5ec02a9459b	model
 nl	6ceea8eb6ba0b646	human hand-translated 2026-12-15 (account/test emails), reviewed against English
 nl	6cfcc9e159ae5be3	model
 nl	6d0c535cef61f933	human hand-translated 2026-12-15 (fixed server error messages, no exception text), reviewed against English and existing terms; GPU verifier passed
-nl	6d1ae2d6ca357938	model
 nl	6d2211bd68704a97	model
 nl	6d286c7b0659b9bb	model
 nl	6d346bbb9370f91e	model
@@ -66062,6 +66196,7 @@ nl	8149dbfe65e711db	model
 nl	8154beb8c2001db9	model
 nl	815ace0bb759c1d3	model
 nl	815e701ac8365e41	model
+nl	8162786e4e9f03e4	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 nl	816c1054581ab840	model
 nl	8176c8bcc30b5856	model
 nl	8178f033375a6d37	model
@@ -66135,6 +66270,7 @@ nl	8401a3fd761aee50	human Hand-translated (28.10 NFS retirement), reviewed again
 nl	840292404d523d8c	model
 nl	84150d667a3d1d54	model
 nl	84204e467a110456	model
+nl	8428503b52ae72d6	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 nl	84479cef98e96dad	human Hand-translated (clone to a virtual machine), reviewed
 nl	8447cbaad3982296	model
 nl	8453232b4fa9e855	model
@@ -66152,6 +66288,7 @@ nl	84abb53046d16b3a	model
 nl	84b6b1c6c921f93c	model
 nl	84cc8e0c29a5d4db	model
 nl	84d0960642a99ada	model
+nl	84dd3bc6b412ac9c	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 nl	84ddf453dfd6d850	model
 nl	84e1eaf4401cc328	model
 nl	84ef15bcd7fac26f	model
@@ -66553,6 +66690,7 @@ nl	920ae62bb3e49fe6	model
 nl	920e4da003d3b78b	model
 nl	921d153be0295c52	model
 nl	922c1bbc8a30b007	model
+nl	9231fe11a4939f4c	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 nl	9239e6b563b80a31	model
 nl	923b3217e4efb455	model
 nl	924abe3cdc65cf89	model
@@ -66927,6 +67065,7 @@ nl	9dbb3c0fd880cf18	model
 nl	9dc31a0b735a15a2	model
 nl	9dd0d7ae6128a522	model
 nl	9dd52dfe767f49fd	model
+nl	9de107610fd9db60	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 nl	9de6fad19a74bd08	model
 nl	9deb7d1a89e6c6b7	model
 nl	9ded65458bfcc333	model
@@ -68431,6 +68570,7 @@ nl	cf31bf2833f427a4	model
 nl	cf49a371d8b50012	model
 nl	cf4bcbac9dd3d154	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 nl	cf4e2c859b7294a7	model
+nl	cf50cd46ede05e89	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 nl	cf5966b85e62936e	model
 nl	cf5b0de13654258e	model
 nl	cf5e7ef68f9e330b	model
@@ -68530,6 +68670,7 @@ nl	d251d024376698cd	model
 nl	d25465c2c37cf776	model
 nl	d25879301699f95c	model
 nl	d25b87b8756f4da0	model
+nl	d25ebb04ed6a6991	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 nl	d274c16c87d15694	model
 nl	d2818fff0f4a2797	model
 nl	d2851cf4df7b03a9	model
@@ -68625,6 +68766,7 @@ nl	d5695c50f9637a5c	model
 nl	d57931a3c3934a0d	model
 nl	d5834db543af7a8b	model
 nl	d5841032813ab947	model
+nl	d599c4a1027fa675	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 nl	d5b3db90c58d4b66	model
 nl	d5c00cb5a4ea3317	model
 nl	d5ccdc48351eece8	model
@@ -68739,6 +68881,7 @@ nl	d97b0e1689665c68	model
 nl	d984956e5167c2e8	model
 nl	d998a4ac35646fe2	model
 nl	d99d3fb8f345dc86	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
+nl	d9a669e90de85993	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 nl	d9ab754150bd9cd4	model
 nl	d9ab8e379e098bd7	model
 nl	d9ac13f95bba0150	model
@@ -69041,6 +69184,7 @@ nl	e1de711692aaee9c	model
 nl	e1e50b7f1217e780	model
 nl	e1eb13adb29283d0	model
 nl	e1ee60c8f57dc2e3	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
+nl	e1ef17d3d75e6310	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 nl	e1f999dccd633b2b	model
 nl	e20bf94d8309a824	model
 nl	e21e92cbaf0148c4	model
@@ -70110,6 +70254,7 @@ pt	06c5da422e048188	model
 pt	06c7e09841632752	model
 pt	06e663c7a588e9fb	model
 pt	06ee9e1751272e28	model
+pt	06f25497eb26e4eb	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 pt	071451f2494fe9f6	model
 pt	07189f7df07fa677	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 pt	07194e27324bc863	model
@@ -72310,6 +72455,7 @@ pt	520419c12ec06159	model
 pt	5206f5c7a27b2812	model
 pt	52136b3f19aad6a6	model
 pt	522b5e22e2973e69	model
+pt	522b98e4d000c850	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 pt	523c82d41554c6f8	human (verified in sysmanage-professional-plus)
 pt	525037670d85590b	model
 pt	5264c2b928185f77	human hand-translated 2026-12-15 (account/test emails), reviewed against English
@@ -73018,6 +73164,7 @@ pt	6932425b8a1725af	model
 pt	69324509036b04b3	model
 pt	693bb64b5396996e	model
 pt	693df916323101b2	model
+pt	693e9e9b52b7b63f	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 pt	694657cb45be004f	model
 pt	694a8637ca57b480	model
 pt	694ce91ce3c106b1	model
@@ -73045,6 +73192,7 @@ pt	6a2eb05134b48a63	model
 pt	6a37453f7ac5fa0e	model
 pt	6a4731e06878a845	model
 pt	6a6062e14596625a	human Hand-translated (clone to a virtual machine), reviewed
+pt	6a6b34b67f28fdfb	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 pt	6a70bdf05c4400f6	model
 pt	6a75d17174ecf9fb	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 pt	6a8bfc8f685fa5fc	model
@@ -73598,6 +73746,7 @@ pt	7bf3aee40968689d	model
 pt	7c0c550ff1847c0b	model
 pt	7c0fc95ccbea3614	model
 pt	7c1805af8b6d88c8	human Hand-translated (clone to a virtual machine), reviewed
+pt	7c24e967e3821ba5	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 pt	7c2696c1edf2adab	model
 pt	7c26aa5e1c67c21d	model
 pt	7c3df558bccff436	model
@@ -73653,6 +73802,7 @@ pt	7dfa772b9d7ea9d9	model
 pt	7e14ecb807ad04dd	human hand translation
 pt	7e2490c2da18c601	model
 pt	7e2d10a6aeb4fabd	model
+pt	7e2ea0e4387a0c61	model
 pt	7e30ed61f826796d	model
 pt	7e3392b4531484f1	model
 pt	7e4432646059ec65	model
@@ -73835,7 +73985,7 @@ pt	8382ce82329a947f	model
 pt	838c46ea4400e0f4	model
 pt	838e8ebada76c135	human hand-translated 2026-12-18 and reviewed against the locale's existing postQuantum.refused terminology
 pt	8393f5c3cf8791f6	model
-pt	83944617f7a60593	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
+pt	83944617f7a60593	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 pt	8395cac23806538b	model
 pt	83965334328be89e	model
 pt	839dccc336fd7e12	model
@@ -74092,6 +74242,7 @@ pt	8c62985573017861	human Hand-translated (kernel and package cleanup, 27.8), re
 pt	8c6a2c1250770b80	model
 pt	8c74c9f125416d10	human hand-translated 2026-12-15 (fixed server error messages, no exception text), reviewed against English and existing terms; GPU verifier passed
 pt	8c76ca6d84d6d11e	model
+pt	8c9764908df078ff	model
 pt	8c9ea76927c36901	model
 pt	8ca32cc935f7e46c	model
 pt	8ca4ff992bcc7ee5	model
@@ -74282,7 +74433,6 @@ pt	9272541a98b59cb4	model
 pt	9283c58ce46bcaf7	model
 pt	9290b86059d85b79	model
 pt	92a81fa8eae66fd0	model
-pt	92ca23005cb01252	model
 pt	92cf2c86d1d9c78a	model
 pt	92d15bbcffc866c8	model
 pt	92e96138a68d4adc	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
@@ -74562,6 +74712,7 @@ pt	9b7f4fd71993c1c8	model
 pt	9b806147cddd975f	model
 pt	9b888ce6b73a3adf	model
 pt	9bb3700efdbf92f8	model
+pt	9bb4e78faf1d9ea7	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 pt	9bbf71bdc5d3c38f	model
 pt	9bc213f0463c26b4	model
 pt	9bc486982a9bb01c	model
@@ -74723,6 +74874,7 @@ pt	a10fa066f03bb533	model
 pt	a11c9dd8c247eb32	model
 pt	a11d11969e60e82a	model
 pt	a11dadf8a6522a1d	model
+pt	a1228cf5dd8aebbd	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 pt	a1273557dd201f68	model
 pt	a12b22e1f1a67ec8	model
 pt	a1355506f77480cd	model
@@ -75151,6 +75303,7 @@ pt	ae207e56ec5a9c83	model
 pt	ae23814a167c4a17	model
 pt	ae2f74194064dc98	model
 pt	ae381c5523621c1d	model
+pt	ae389bf44e575812	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 pt	ae433c0e35a43f00	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 pt	ae45b7ea93229876	model
 pt	ae4a92ce4eec61ac	model
@@ -76016,6 +76169,7 @@ pt	ca77ba06c299dff9	model
 pt	ca899d77a43b28da	model
 pt	ca9165eeaa9c5f52	model
 pt	ca979693da070cfc	model
+pt	caa3254a005c290b	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 pt	cab6ac3e0f17cb87	model
 pt	cab6de742d85f748	model
 pt	cab8fa301ab2e2a3	model
@@ -76150,6 +76304,7 @@ pt	cf17a159e60f725c	model
 pt	cf54b14b7744517c	model
 pt	cf56bbe6f4c25753	model
 pt	cf6e4ef00fa5fa7c	model
+pt	cf7641aa39e959cc	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 pt	cf8ab3f052ceda75	model
 pt	cf8ae565f2f8f287	model
 pt	cf8e45b8a22f4571	model
@@ -76532,6 +76687,7 @@ pt	dc6fa208c84fd5ff	model
 pt	dc752de83b95c7df	human hand-translated 2026-12-21 (OpenBAO banner)
 pt	dc77b5224b85f00e	model
 pt	dc925eda669e93b0	model
+pt	dc94d1a9a25ee0d3	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 pt	dc9a68bf271909e1	model
 pt	dca8f3791038799f	model
 pt	dcac86824853dfb5	model
@@ -76780,6 +76936,7 @@ pt	e45e21c952170075	model
 pt	e4621b89d7f49e70	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 pt	e46946ad269cf75b	model
 pt	e469956d281721ad	model
+pt	e4703b3cd0cd263b	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 pt	e481a52aa841a6d9	model
 pt	e4867454e781e657	model
 pt	e487c438c09f896f	model
@@ -77324,6 +77481,7 @@ pt	f5948254b848bd1e	model
 pt	f59e8cc670de0b7b	model
 pt	f5af85f6493057f9	model
 pt	f5b02a913a94b782	model
+pt	f5b06037519d317b	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 pt	f5b0f16e726b64af	model
 pt	f5b25756e78ec23d	model
 pt	f5b3124a73da50d1	model
@@ -77334,6 +77492,7 @@ pt	f5cac8459bc544eb	model
 pt	f5d276c350b4160a	model
 pt	f5e0596ba351db88	model
 pt	f5e4a3e10a7009d1	model
+pt	f5ee1eebc748d875	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 pt	f609e13b4f5902f8	human Hand-translated (MFA re-enrollment password prompt), reviewed; terms match the existing mfa.* strings
 pt	f612611bb97fa13a	model
 pt	f6142fe790707d44	model
@@ -77430,6 +77589,7 @@ pt	f8b05986ff98752c	model
 pt	f8b97556ba63741c	model
 pt	f8bd5ec3e9478b8a	model
 pt	f8bf103a43b102b9	model
+pt	f8c45b893869f123	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 pt	f8d7c17cf5fffbf1	human hand-translated for child host sizing (28.32)
 pt	f8d8437897429ac7	model
 pt	f8e9400ed71505a2	model
@@ -77787,6 +77947,7 @@ ru	03bfab1ccab6fba2	model
 ru	03c4384704421efb	model
 ru	03e048f104868fb8	model
 ru	03e14489263a8ff2	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
+ru	03e1614822f8f336	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ru	03eafce467875d26	human hand-translated 2026-12-21 (OpenBAO banner)
 ru	03f4e94b8fbbd2ea	model
 ru	03f6e6fda6456e47	model
@@ -78733,6 +78894,7 @@ ru	23eb42b2a1f785f9	model
 ru	23f51b9f41f33b79	model
 ru	2403af207f285bcc	human Only the restate version number changed (5.3.0.0 -> 5.3.0.3, restate session 2026-12-10); the reviewed translation is otherwise unchanged and the number is the same in every language
 ru	240858a86feca40e	model
+ru	24134b0e8e25c9b5	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ru	24183a5f4f3dd78c	model
 ru	241b58da51a58270	model
 ru	24334a436cc59908	model
@@ -78782,6 +78944,7 @@ ru	25803353c9c91a90	model
 ru	2590c411d0f587c2	model
 ru	259abdc46463bff7	model
 ru	25a4b2cfe128057c	model
+ru	25aa86b8efd082cd	model
 ru	25ad9edc38770a91	model
 ru	25b6afec0fac660c	model
 ru	25c3d8ea996377bd	model
@@ -79218,6 +79381,7 @@ ru	32e7bd0c43881f56	model
 ru	32eecfe57ee757b8	model
 ru	3308cb9a7ebc2f6e	model
 ru	331ea74ef955e2f2	model
+ru	332070ff2c2b3a04	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ru	3328191ef2637401	model
 ru	332ac162005accc9	model
 ru	332eb692a88b34cb	model
@@ -79408,6 +79572,7 @@ ru	393d5b14a8491ae7	human Задачи is standard for jobs
 ru	3945eeb135524f7a	model
 ru	39499524706291b0	model
 ru	3951df66d0e0a07d	model
+ru	3955dbe810580653	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ru	3961cd7c2e2d3a25	model
 ru	396f387675d2df93	model
 ru	39718fa81492267e	model
@@ -79485,6 +79650,7 @@ ru	3b8d548f11a5baf3	model
 ru	3b99d1430e3f28a4	model
 ru	3b9d0a5131d222bf	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 ru	3ba93bf8b8dce3d8	model
+ru	3baf5151dc48decc	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ru	3bb77733d6633efa	human Hand-translated (28.10 NFS retirement), reviewed against the English and existing backups terminology
 ru	3bb8c2abeaac1a17	model
 ru	3bc6c41f2d29b05c	model
@@ -79580,6 +79746,7 @@ ru	3e8be50cfa8e55f5	model
 ru	3e9723da72afda8c	model
 ru	3e98e399236437c8	model
 ru	3e9ad6cf1b0a1800	model (verified in sysmanage-docs)
+ru	3eac4c6d0f0bfb0a	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ru	3ec15d458ff69301	model
 ru	3ec5565ef077cb44	model
 ru	3ed3775b822cdb4f	model
@@ -79945,7 +80112,7 @@ ru	4b286975050b72d8	model
 ru	4b2c6ac118010cb0	model
 ru	4b34e59a1f5a6e70	human hand-reviewed 2026-11-17: correct domain sense (a fleet is one rollout group of hosts; canary = the first test fleet; soak = observation period); the verifier read the bird / all machines
 ru	4b3dc10c8373e04d	model
-ru	4b603e7db166fcfc	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
+ru	4b603e7db166fcfc	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ru	4b6df457612d8fe0	model
 ru	4b73d43871f3574d	model
 ru	4b73e32bf804d525	model
@@ -79965,6 +80132,7 @@ ru	4c065a1283aaaf1a	model
 ru	4c06dd37b96103fe	model
 ru	4c1eba9d07151171	model
 ru	4c252b1e6d87a1cd	model
+ru	4c2ea3acc45433c7	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ru	4c339bfadf449f3b	model
 ru	4c339e478773d1af	model
 ru	4c369fed5b5a7b6d	model
@@ -80007,6 +80175,7 @@ ru	4d2a6215b3d1018d	model (verified in sysmanage-docs)
 ru	4d2ae4166cee6651	model
 ru	4d2dfa52c2053ca2	model
 ru	4d33d0a9903fcfb3	model
+ru	4d381da05260fe82	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ru	4d41866089a1e359	model
 ru	4d46025989bc2830	model (verified in sysmanage-professional-plus)
 ru	4d4e525e36de8ac6	model
@@ -80432,6 +80601,7 @@ ru	5b7e28c7fc2f1e6a	human hand translation for backups of hosts that are gone, r
 ru	5b873a2e2d48070a	model
 ru	5b8befe67d14baee	model
 ru	5b927feb642a705c	model
+ru	5b952be6735a8373	model
 ru	5b9d3da273d04987	model
 ru	5b9ef5916e8b0ea1	model
 ru	5b9f711df7313577	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
@@ -80513,6 +80683,7 @@ ru	5df5619f4e80403c	model
 ru	5e0f109a2e82be79	human hand-translated 2026-12-15 (account/test emails), reviewed against English
 ru	5e19e8151b07782d	model
 ru	5e1cbc0693e4066d	model
+ru	5e1d23cbfe698594	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ru	5e212e52c8e8ebf8	model
 ru	5e45cff53c9b888a	model
 ru	5e688d0a50a9fa5f	model
@@ -81767,6 +81938,7 @@ ru	87794fd6270d6e2e	model
 ru	877aa9bd4658cf5a	model
 ru	877e2ad2f41b75d1	model
 ru	878778e1b0db4210	model
+ru	87912defa15173a0	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ru	87b326349d188ab5	model
 ru	87b9d7a840fad32e	model
 ru	87bbfd8a865c82b7	model
@@ -82126,6 +82298,7 @@ ru	935f7da7561b41f2	model
 ru	936085faae75aba3	model
 ru	93720fa9943168f9	model
 ru	9372d8ff72ca8bbe	model
+ru	9373f8d65e057b69	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ru	937d673b5ed87b59	model
 ru	9381f3ff7bfa716d	model
 ru	9385dae76fd9550a	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
@@ -82600,6 +82773,7 @@ ru	a2d740f473e90a5f	model
 ru	a2e0f16c29b4b742	model (verified in sysmanage-docs)
 ru	a2ef4578d55831ae	model
 ru	a301f9eda3c55295	model
+ru	a3029c17c457b465	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ru	a303bda9221031bd	model
 ru	a3081cbdbe5206c7	model
 ru	a308b204d8dbc115	model
@@ -83824,6 +83998,7 @@ ru	cabc56cbef1b538b	model
 ru	cac1d0864ff018d2	model
 ru	cad2b97d3114f8b8	human hand-translated 2026-12-15 (account/test emails), reviewed against English
 ru	cae34788654aae25	model
+ru	cae3a3919dcc629f	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ru	caf7d76d5d555540	model
 ru	cb0538b28ac29f63	model
 ru	cb1a2cfb34d5c129	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
@@ -84406,7 +84581,6 @@ ru	ddf3e9aea76bffb7	model
 ru	ddf658cfcbf50e24	model
 ru	ddf6807a0e72d4c5	model
 ru	ddf89eaa265dfa74	model
-ru	ddfb72b7a8ce624c	model
 ru	ddffd53802c0ad96	model
 ru	de1351909bd9c45a	model
 ru	de146e3495a7eaa0	model
@@ -84980,6 +85154,7 @@ ru	f0c87fdfec6440e0	model
 ru	f0d40f7bd3f834b4	model
 ru	f0e7758d6390056a	model
 ru	f0e779de7b9ef964	model
+ru	f0e97095880cfa5a	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ru	f0eac667e710fcc5	model
 ru	f0ed03191b8fe879	model
 ru	f0ef0706135541f0	model
@@ -85152,6 +85327,7 @@ ru	f5e61b6996d19e25	model
 ru	f5ef0a7fd7dc83f2	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 ru	f5f629f77fed2848	model
 ru	f5fcdfe8dbffbc9a	model
+ru	f5ffd502ad84ae65	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 ru	f600b9142e06c53b	model
 ru	f602ba6f636d7a79	model
 ru	f607cdb709f98dbc	model
@@ -87106,6 +87282,7 @@ zh_CN	3500b20571e6188c	model
 zh_CN	3503f7775514e7d0	model
 zh_CN	3504b69b252360d6	model
 zh_CN	35053cb866b329bc	model
+zh_CN	350ad1b4a4471b2f	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 zh_CN	3516c0626490b607	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
 zh_CN	352c31f5bc5accab	model
 zh_CN	3531deade4766327	model
@@ -87265,6 +87442,7 @@ zh_CN	39c939baa0e45dc9	model
 zh_CN	39cba3473f66e5a5	human hand translation
 zh_CN	39dfae1672f46bd4	model
 zh_CN	39f9360e38abdec3	model
+zh_CN	3a1bb862178b4293	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 zh_CN	3a24d9d5de6f9bd0	model
 zh_CN	3a33598e189d3be1	model
 zh_CN	3a3eb4589507cc31	model
@@ -87331,7 +87509,7 @@ zh_CN	3c0f116dda3b256d	human Hand-corrected machine translation of the cloud cop
 zh_CN	3c10b0ed8ae0c7c0	model
 zh_CN	3c1b8b426eb34530	model
 zh_CN	3c383d9427bfb4cc	model
-zh_CN	3c5dfcba8984cfed	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
+zh_CN	3c5dfcba8984cfed	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 zh_CN	3c611d3b2ac3f93c	human hand-translated for child host sizing (28.32)
 zh_CN	3c749e0e5dda2d2e	model
 zh_CN	3c76020e1ef7656a	model
@@ -88055,6 +88233,7 @@ zh_CN	541d7f7b8fe021b7	model
 zh_CN	5422cebc8ca8f420	model
 zh_CN	54299ffc20e3d952	model
 zh_CN	542b6e3d2bae0594	model
+zh_CN	544164e4054d4724	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 zh_CN	5442ffe53df5ca99	model
 zh_CN	5452fc1671a01073	model
 zh_CN	545885217433c938	model
@@ -88252,6 +88431,7 @@ zh_CN	5aa0918d2d973c72	model
 zh_CN	5aa194370e198c60	model
 zh_CN	5aa1b4ba5e0e1660	model
 zh_CN	5aa2766d67809940	model
+zh_CN	5aa3924e8e620c09	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 zh_CN	5ab9933805cb22df	model
 zh_CN	5ade29d70aa14a81	model
 zh_CN	5ae506e5cac16f6a	model
@@ -88398,6 +88578,7 @@ zh_CN	5fd8bd50f4fc7f1d	human Certificate status Renewing; 续订中 is exact
 zh_CN	5fdbe91ce7d3e539	model
 zh_CN	5fe1031058576e4b	model
 zh_CN	5fe548a71c8ac0c9	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
+zh_CN	5fed930f0bfcb4fe	model
 zh_CN	5fedd485d2fa2c03	model
 zh_CN	5feef35bd926266a	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 zh_CN	5fef3456196a8d69	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
@@ -88678,6 +88859,7 @@ zh_CN	68da15c61afa29b8	model
 zh_CN	68e189eeea372bf4	model
 zh_CN	68f82d539e904dcd	human hand-translated 2026-12-15 (account/test emails), reviewed against English
 zh_CN	6926df47480a7721	model
+zh_CN	694cb6105bc898a5	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 zh_CN	695e48674e9c03f6	human hand-translated 2026-12-18 (ROADMAP 28.5 decisions), reviewed for meaning and terminology against existing strings
 zh_CN	696096fd330927bf	model
 zh_CN	696703b47d54c962	model
@@ -89019,6 +89201,7 @@ zh_CN	7586c39f74caf0ff	model
 zh_CN	759204199141b1ba	model
 zh_CN	7596e8453d8bcbaa	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 zh_CN	75a97c2642b11441	model
+zh_CN	75c7cb6844cc1027	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 zh_CN	75caf23951055fde	model
 zh_CN	75d076d9730a15b3	model
 zh_CN	75d3019ee2b3c874	model
@@ -89899,6 +90082,7 @@ zh_CN	92cdd7017041e59c	model
 zh_CN	92de41ac13ec21a9	model
 zh_CN	92e0f4f3bdeeca56	model
 zh_CN	92fa5db73d493f59	model
+zh_CN	9303564bd57ae4eb	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 zh_CN	9307a26545932685	model
 zh_CN	9307ee1d971695ab	model
 zh_CN	93106265135adace	model
@@ -89936,6 +90120,7 @@ zh_CN	94077ca6b5c7647f	model
 zh_CN	941f1212899b2c1a	model
 zh_CN	942578a0cf2c351e	model
 zh_CN	9428626fa2e8d7b6	model
+zh_CN	943020a254de83f0	model
 zh_CN	94302bef540065d5	model
 zh_CN	9437c89d50fcc0e6	model
 zh_CN	943fe145d2463b9d	model
@@ -90047,6 +90232,7 @@ zh_CN	97482c2476d5c6ac	model
 zh_CN	974b92cd23cac7c4	model
 zh_CN	974f70750fbb2824	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
 zh_CN	975d5c1f5ec8e3ef	model
+zh_CN	977478c64aabd3ec	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 zh_CN	9779e0519d949b41	model
 zh_CN	977dc18f66b65d06	human hand-translated (ROADMAP 28.24 gone-host backups), reviewed
 zh_CN	977e3baf69c49822	model
@@ -90221,6 +90407,7 @@ zh_CN	9c9af093079c9a2d	model
 zh_CN	9cbb9e4332f61c6a	human hand-translated by Claude for the Restart SysManage now button (engine-update banner), reviewed against the English source and existing terminology
 zh_CN	9cc509ad8e0bad1f	model
 zh_CN	9cca648bcf26dcfb	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
+zh_CN	9ccab0cf7e64690a	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 zh_CN	9cd285f2012077dd	model
 zh_CN	9cdd9c0c64d32f08	human hand-translated 2026-12-18 and reviewed against the locale's existing postQuantum.refused terminology
 zh_CN	9ce9e893b2477139	model
@@ -91138,6 +91325,7 @@ zh_CN	bc633ca10f018099	model
 zh_CN	bc64d06ddd442f57	model
 zh_CN	bc6ff08fda78e6ff	model
 zh_CN	bc7752a248ffd734	model
+zh_CN	bc7b534086abb710	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 zh_CN	bc7c258f6ac0fb5c	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 zh_CN	bc7cc39172431ac1	model
 zh_CN	bc7e3ce7f0da7bce	model
@@ -91154,6 +91342,7 @@ zh_CN	bce4c209b25b5c38	model
 zh_CN	bceebb30e26fb261	model
 zh_CN	bcf40c6ff466b676	model
 zh_CN	bcfe677d447a0bda	model
+zh_CN	bd0a87f9be0e8f84	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 zh_CN	bd1f87d63c1c7422	model
 zh_CN	bd31eeb2228603f8	model
 zh_CN	bd385fdff8840ffc	human Hand-translated 2026-12-18 (28.4/28.5 decisions: re-enroll code, OTLP TLS, unknown site count, pending cap, legacy federation signatures); reviewed for meaning, placeholders and existing catalog terms
@@ -91318,6 +91507,7 @@ zh_CN	c25dec9ab6fb9856	model
 zh_CN	c2658fa4a562defa	model
 zh_CN	c266225556c5b226	model
 zh_CN	c266680acc7f43ed	model
+zh_CN	c26e061f7cdf3d18	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 zh_CN	c26f2011b467a328	model
 zh_CN	c26fb31990ab9b5e	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 zh_CN	c27080ec9796d8b5	model
@@ -92172,6 +92362,7 @@ zh_CN	dd8ca9856060d337	model
 zh_CN	dd9a6bfd28cd9f26	model
 zh_CN	dd9aa499500308c4	model
 zh_CN	dda0b78609cc58ea	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
+zh_CN	dda3bf1f852d4d84	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 zh_CN	ddbfc8ea61603905	model
 zh_CN	ddc19bc15cbf73ab	model
 zh_CN	ddc26c2ac0484aff	model
@@ -92474,6 +92665,7 @@ zh_CN	e72e734533d3432f	model
 zh_CN	e7304ba2aa9c97bc	model
 zh_CN	e731f7a57ed2ce1b	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 zh_CN	e7396db06ff9af39	model
+zh_CN	e7623e969065468e	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 zh_CN	e7631926f678e98f	model
 zh_CN	e76daa0fad6ea011	model
 zh_CN	e7732857355f9efc	model (verified in sysmanage-docs)
@@ -93050,6 +93242,7 @@ zh_CN	f9c051194cbf1058	model
 zh_CN	f9c9a403db12bb00	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
 zh_CN	f9cb7e4693e34995	model
 zh_CN	f9d914f3135d6841	model
+zh_CN	f9dad3799aa6477a	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 zh_CN	f9dcc96b66f77c8f	model
 zh_CN	fa0532f58187429f	model
 zh_CN	fa062db95ad736ff	model
@@ -93125,7 +93318,6 @@ zh_CN	fc6c2714d5618fd2	model
 zh_CN	fc92da91e5b0701e	model
 zh_CN	fc931da644929308	model
 zh_CN	fc93f32b6babb801	model
-zh_CN	fcad2df3b99a5e62	model
 zh_CN	fcadafb047f24532	model
 zh_CN	fcc05f703b0b8157	model
 zh_CN	fcc19d20eaa5abf0	model
@@ -93298,6 +93490,7 @@ zh_TW	01e0a41663b20c33	model
 zh_TW	01ee8d7d8ac329c3	model
 zh_TW	01eed2ded0c64328	model
 zh_TW	01eeeab7b8028a77	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
+zh_TW	01ef73b9deb2642b	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 zh_TW	02012530f5e0290a	model
 zh_TW	02086f45c361d82c	model
 zh_TW	02092fbbc73f160c	model
@@ -93821,6 +94014,7 @@ zh_TW	12a48cafb830fdb6	model
 zh_TW	12ae86b7bbc6f41d	model
 zh_TW	12b0704fc9c9b05c	model
 zh_TW	12dcd5f8920f2169	model
+zh_TW	12dd8ea227295e80	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 zh_TW	12e14456cf93ed61	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 zh_TW	12e6659319b46fc5	model
 zh_TW	12eb348b11952b2e	model
@@ -94255,6 +94449,7 @@ zh_TW	224e15b49b1da895	human Hand-corrected machine translation of the cloud cop
 zh_TW	2252ba7b4a59d5b7	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 zh_TW	22611b049f2932ab	model
 zh_TW	22629e217c0d1950	model
+zh_TW	22704034ad9812f0	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 zh_TW	227510fc7b5def08	model
 zh_TW	227bc9aa9d76113c	model
 zh_TW	22854c75487f4307	model
@@ -94476,6 +94671,7 @@ zh_TW	293e760ebf19dde2	model
 zh_TW	2943863420d59e0c	model
 zh_TW	2949df7a81a2a795	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 zh_TW	294d2ac2607e90fb	model
+zh_TW	29528fac5d17a83d	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 zh_TW	295baaad790bdaaa	model
 zh_TW	295d0700818c3664	model
 zh_TW	2961afc7002899d0	model
@@ -94753,7 +94949,6 @@ zh_TW	320399c463113609	model
 zh_TW	3206abe1b578391f	model
 zh_TW	3229bb260ecfa171	model
 zh_TW	32372817aee4bfb5	model
-zh_TW	323e2e25287601d9	model
 zh_TW	323e6e4fc3806c50	human Hand-translated 2026-12-18 (28.4/28.5 decisions: re-enroll code, OTLP TLS, unknown site count, pending cap, legacy federation signatures); reviewed for meaning, placeholders and existing catalog terms
 zh_TW	324589d1029adb62	model
 zh_TW	324822675d77eee7	model
@@ -94964,7 +95159,7 @@ zh_TW	386ac518b55acc42	human hand translation for backups of hosts that are gone
 zh_TW	38730bea99753596	model
 zh_TW	3898437945d9d85c	model
 zh_TW	38a1e6264f3cf420	model
-zh_TW	38a67a9bd55257ce	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
+zh_TW	38a67a9bd55257ce	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 zh_TW	38a8859fb8700f0b	model
 zh_TW	38ae722c140e60ad	model
 zh_TW	38c4a3267131feb5	model
@@ -95500,6 +95695,7 @@ zh_TW	490e5066c6a4739a	model
 zh_TW	494860292e916f36	model
 zh_TW	494b5d181c476972	model
 zh_TW	495f172525740f34	model
+zh_TW	496340177a03920e	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 zh_TW	497160f3fbde4194	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 zh_TW	49720a6db080b765	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 zh_TW	4973ef29f7270fb8	model
@@ -95781,6 +95977,7 @@ zh_TW	53b399b4d3459e9b	model
 zh_TW	53bb2865348a1ea5	model
 zh_TW	53bd55093c0839de	model
 zh_TW	53c4e87fbdff63a3	model
+zh_TW	53c4ea514bc07ef8	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 zh_TW	53cbfd0ecb8401f2	model
 zh_TW	53cf787f7676b0e8	model
 zh_TW	53d9363465a530b8	model
@@ -96201,6 +96398,7 @@ zh_TW	60f55d0db02f21e1	model
 zh_TW	60f9e7f8b3ef3cef	model
 zh_TW	60fadeb0727dfab9	model
 zh_TW	6101f56a5478a25a	model
+zh_TW	6103b5b5622fedf8	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 zh_TW	6104779acc0e4742	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	611343ae19bbaac5	model
 zh_TW	61145e1a8a8f91a8	model
@@ -96603,6 +96801,7 @@ zh_TW	6dcbdf22a099c6bd	model
 zh_TW	6dd771034f90c446	model
 zh_TW	6dd8116dcd8af90c	model
 zh_TW	6dec7c4c351339e6	model
+zh_TW	6df0253e126bffee	model
 zh_TW	6dfd1ad59c205e3a	model
 zh_TW	6e102b5fd1168ecd	model
 zh_TW	6e1175c40ec5ab9b	model
@@ -96623,6 +96822,7 @@ zh_TW	6eb2f03cc8218eab	model
 zh_TW	6eb5d1fff8e2eebf	model
 zh_TW	6eb80d9cc8300231	model
 zh_TW	6ec244c0c28aba19	model
+zh_TW	6ec327fb6d3c589e	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 zh_TW	6ecd6cc221496311	model
 zh_TW	6edc18c87180e94f	model
 zh_TW	6ee4057e396ae9ee	model
@@ -98287,6 +98487,7 @@ zh_TW	a5df953f735b7cad	model
 zh_TW	a5e48e57fa1b3f31	model
 zh_TW	a5e5e738b5f6de11	model
 zh_TW	a5f609c59a733054	model
+zh_TW	a5f74fb9e2d526df	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 zh_TW	a61f3465abda8ffe	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 zh_TW	a621aa864bbb40be	model
 zh_TW	a6297046339451e9	model
@@ -99189,6 +99390,7 @@ zh_TW	c489fce6d9432d61	human hand-translated 2026-12-21 (OpenBAO banner)
 zh_TW	c48c5ad1b9557997	model
 zh_TW	c48ce2d7537df544	model
 zh_TW	c48d2859d0035318	model
+zh_TW	c493b3f7152f68cc	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 zh_TW	c4be144a598d3a5f	model
 zh_TW	c4c1d8e070a45b58	model
 zh_TW	c4cbed84f06e323a	model
@@ -99574,6 +99776,7 @@ zh_TW	d0ff0d4a195e2f70	model
 zh_TW	d104a40e0921b698	model
 zh_TW	d10b8e0e5bf8fc97	model
 zh_TW	d11a13d536d77247	human hand translation, reviewed (backup job progress and storage-in-use lines, 2026-12-20)
+zh_TW	d11f3fab1d22df9e	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 zh_TW	d14103bcb86fe790	model
 zh_TW	d1465f9136177763	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	d1473a2f5b061d81	model
@@ -100250,6 +100453,7 @@ zh_TW	e7566b50d8120ca9	model
 zh_TW	e75893b94ad371af	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	e760cd9743125039	model
 zh_TW	e769e04ad42b831f	model
+zh_TW	e76b19571782beaa	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 zh_TW	e77c4b5ddd29dab7	human hand translation 2026-12-20
 zh_TW	e780041a19210077	model
 zh_TW	e7823dd12cbf67ff	model
@@ -100321,6 +100525,7 @@ zh_TW	e9f0722aeff9cf81	model
 zh_TW	e9fe515fb3198efe	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 zh_TW	ea046ac2dc8e6168	model
 zh_TW	ea06d23bac6b407d	model
+zh_TW	ea08f07d05e7f788	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 zh_TW	ea125966ef43f69b	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 zh_TW	ea15c89a5823f8e4	model
 zh_TW	ea22a926db0c0f20	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
@@ -100610,6 +100815,7 @@ zh_TW	f311425fc9892484	model
 zh_TW	f318f500b83e7b7c	model
 zh_TW	f320ffea7baf864b	model
 zh_TW	f322f3ed38ce8cfd	model
+zh_TW	f32acdec0ad8b41a	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 zh_TW	f32becc2fc133482	model
 zh_TW	f331a198ec7fb9d6	model
 zh_TW	f34068b09c2f1161	model
@@ -100951,6 +101157,7 @@ zh_TW	fcf578e3528915e1	model
 zh_TW	fd0a122544f20d0c	model
 zh_TW	fd0ac72e1152a601	model
 zh_TW	fd0f58468dcfaf6e	model
+zh_TW	fd1a45dbf00671b6	human hand-translated and reviewed (28.17 Full Disk Access), Apple's own macOS terms
 zh_TW	fd23b89d1bfcf66a	model
 zh_TW	fd27c9382a36e062	model
 zh_TW	fd35c3d25fc91d97	model (verified in sysmanage-professional-plus)
@@ -101003,6 +101210,7 @@ zh_TW	feee0a7b17bc42b1	model
 zh_TW	fef1b78bf896b5ba	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	fef1b839a43daff4	model
 zh_TW	fef44e60256e424d	model (verified in sysmanage-docs)
+zh_TW	ff04c26980a14d86	model
 zh_TW	ff28279d67a01bee	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
 zh_TW	ff2a816ea5f4e87c	model
 zh_TW	ff3b74d6c84ee23f	model

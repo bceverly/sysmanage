@@ -6310,7 +6310,8 @@
       },
       "upgradeButton": "Repair or upgrade restate",
       "upgradeStarted": "Installing the newest restate; this can take a few minutes.",
-      "upgradeError": "Repair or upgrade could not be started."
+      "upgradeError": "Repair or upgrade could not be started.",
+      "failSignature": "The package or restate inside it is not signed with the Developer ID of SysManage's team, so it was not installed"
     },
     "verify": {
       "title": "Full-read verification",
@@ -7195,7 +7196,7 @@
       "escrowSave": "Save sealed copy",
       "escrowTitle": "Leave a sealed copy with the operator",
       "failed": "The backup key could not be changed.",
-      "intro": "Give SysManage the PUBLIC half of a key only your organization holds. New repositories are then encrypted to it, and the operator running this service cannot read them. Restoring, browsing and full verification take your secret key, by hand, as the tenant restore runbook describes. Hosts already backed up keep their key until they move to a new target.",
+      "intro": "Give SysManage the PUBLIC half of a key only your organization holds. Each host then backs up to a new repository encrypted to it, which the operator running this service cannot read. A host's earlier repository is never re-encrypted: it stays read-only and restorable as before while it is kept. Restoring, browsing and full verification of the new repositories take your secret key, by hand, as the tenant restore runbook describes.",
       "kindPq": "post-quantum",
       "lostWarning": "SysManage keeps only the public key. If your secret key is lost, nobody, not even the operator, can restore backups encrypted to it.",
       "noEscrow": "No sealed copy is with the operator: if your secret key is lost, nobody, not even the operator, can restore backups encrypted to it.",
@@ -7209,7 +7210,8 @@
       "set": "Set a backup key",
       "setTitle": "Set your backup key",
       "title": "Your organization's backup key",
-      "understand": "I understand that a lost key means backups nobody can restore"
+      "understand": "I understand that a lost key means backups nobody can restore",
+      "waiting": "Hosts still backing up to a repository the service can read: {{waiting}}. Each moves to a new repository on your key at its next backup; a host that still keeps an earlier repository moves once that one is retired."
     }
   },
   "cloudBackup": {
@@ -8267,5 +8269,22 @@
       "renewed": "New backup codes issued. The old ones no longer work.",
       "warning": "These one-time backup codes will not be shown again. Save them in a password manager or print them. Each code works once if you cannot use your passkeys."
     }
+  },
+  "fullDiskAccess": {
+    "stepMdm": "With an MDM (Jamf, Intune, Kandji, Mosyle): download the Full Disk Access profile and deploy it to the Mac. macOS installs privacy profiles only from an MDM.",
+    "stepManual": "Without an MDM: on the Mac, open System Settings, Privacy & Security, Full Disk Access; click +, press Command-Shift-G, enter {{program}} and turn it on. Do the same for {{restate}}. The grant lasts across upgrades.",
+    "downloadFailed": "The profile could not be downloaded.",
+    "checkSent": "Asked the agent to check again; reload this page in a minute.",
+    "checkFailed": "The agent could not be asked to check again.",
+    "notGranted": "Full Disk Access not granted",
+    "unknownTitle": "Full Disk Access not known",
+    "notGrantedWhy": "The agent on this Mac does not have Full Disk Access. A backup would skip the protected files (Mail, Messages, Safari and other apps' data) and end incomplete, and the Notes export cannot run. Grant it before the first backup:",
+    "unknownWhy": "The agent on this Mac could not tell whether it has Full Disk Access. If backups end incomplete, grant it:",
+    "download": "Download Full Disk Access profile",
+    "checkAgain": "Check again",
+    "cardTitle": "Full Disk Access on Macs",
+    "cardIntro": "macOS lets a program read protected files (Mail, Messages, Safari and other apps' data) only with Full Disk Access, even as root. The profile grants it to restate and the SysManage agent, each by its identifier and the Team ID {{team}}, so the grant lasts across upgrades.",
+    "servedSigned": "This server serves the profile signed with the Developer ID.",
+    "servedUnsigned": "This server serves the profile unsigned; an MDM signs what it deploys. Each release carries a signed copy: put it at {{path}} on this server to serve that one."
   }
 }

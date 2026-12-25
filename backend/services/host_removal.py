@@ -26,7 +26,12 @@ def remove_host(session: Session, host: models.Host, userid: str, user_id) -> No
     volume_owner_path = _volume_owner.clear(session, host.id)
     session.query(models.Host).filter(models.Host.id == host.id).delete()
     session.commit()
-    _volume_owner.delete_entry(volume_owner_path)
+    if volume_owner_path and not _volume_owner.delete_entry(volume_owner_path):
+        # OpenBAO down: the path (never the password) is kept and retried in
+        # the background until the entry is gone (28.17).
+        from backend.services import automation_secret_deletes  # noqa: PLC0415
+
+        automation_secret_deletes.record(volume_owner_path)
 
     # Phase 13.1: drop the host->tenant index binding so no stale row lingers
     # (background dispatch would otherwise keep routing a now-deleted host).

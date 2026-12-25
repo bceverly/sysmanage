@@ -6310,7 +6310,8 @@
       },
       "upgradeButton": "restate herstellen of bijwerken",
       "upgradeStarted": "De nieuwste versie van restate wordt geïnstalleerd; dit kan enkele minuten duren.",
-      "upgradeError": "Herstellen of bijwerken kon niet worden gestart."
+      "upgradeError": "Herstellen of bijwerken kon niet worden gestart.",
+      "failSignature": "Het pakket of de restate erin is niet ondertekend met de Developer ID van het SysManage-team en is daarom niet geïnstalleerd"
     },
     "verify": {
       "title": "Verificatie met volledig lezen",
@@ -7195,7 +7196,7 @@
       "escrowSave": "Verzegelde kopie opslaan",
       "escrowTitle": "Een verzegelde kopie bij de beheerder achterlaten",
       "failed": "De back-upsleutel kon niet worden gewijzigd.",
-      "intro": "Geef SysManage de OPENBARE helft van een sleutel die alleen uw organisatie bezit. Nieuwe repositories worden daarmee versleuteld, en de beheerder van deze dienst kan ze niet lezen. Herstellen, bladeren en volledige verificatie vereisen uw geheime sleutel, met de hand, zoals het herstelrunbook voor tenants beschrijft. Hosts waarvan al back-ups bestaan houden hun sleutel tot ze naar een nieuw doel verhuizen.",
+      "intro": "Geef SysManage de OPENBARE helft van een sleutel die alleen uw organisatie bezit. Elke host maakt dan back-ups in een nieuwe repository die daarmee versleuteld is, en die de beheerder van deze dienst niet kan lezen. De eerdere repository van een host wordt nooit opnieuw versleuteld: die blijft alleen-lezen en herstelbaar zoals voorheen zolang hij bewaard wordt. Herstellen, bladeren en volledige verificatie van de nieuwe repositories vereisen uw geheime sleutel, met de hand, zoals het herstelrunbook voor tenants beschrijft.",
       "kindPq": "post-kwantum",
       "lostWarning": "SysManage bewaart alleen de openbare sleutel. Als uw geheime sleutel verloren gaat, kan niemand, zelfs de beheerder niet, back-ups herstellen die ermee zijn versleuteld.",
       "noEscrow": "De beheerder heeft geen verzegelde kopie: als uw geheime sleutel verloren gaat, kan niemand, zelfs de beheerder niet, back-ups herstellen die ermee zijn versleuteld.",
@@ -7209,7 +7210,8 @@
       "set": "Een back-upsleutel instellen",
       "setTitle": "Uw back-upsleutel instellen",
       "title": "De back-upsleutel van uw organisatie",
-      "understand": "Ik begrijp dat een verloren sleutel back-ups betekent die niemand kan herstellen"
+      "understand": "Ik begrijp dat een verloren sleutel back-ups betekent die niemand kan herstellen",
+      "waiting": "Hosts die nog back-ups maken in een repository die de dienst kan lezen: {{waiting}}. Elke host gaat bij zijn volgende back-up over naar een nieuwe repository op uw sleutel; een host die nog een eerdere repository bewaart, gaat over zodra die buiten gebruik is gesteld."
     }
   },
   "cloudBackup": {
@@ -8267,5 +8269,22 @@
       "renewed": "Nieuwe back-upcodes uitgegeven. De oude werken niet meer.",
       "warning": "Deze eenmalige back-upcodes worden niet opnieuw getoond. Bewaar ze in een wachtwoordmanager of print ze. Elke code werkt eenmaal als u uw passkeys niet kunt gebruiken."
     }
+  },
+  "fullDiskAccess": {
+    "stepMdm": "Met een MDM (Jamf, Intune, Kandji, Mosyle): download het profiel voor volledige schijftoegang en rol het uit naar de Mac. macOS installeert privacyprofielen alleen vanuit een MDM.",
+    "stepManual": "Zonder MDM: open op de Mac Systeeminstellingen, Privacy en beveiliging, Volledige schijftoegang; klik op +, druk op Command-Shift-G, voer {{program}} in en zet het aan. Doe hetzelfde voor {{restate}}. De toestemming blijft na upgrades behouden.",
+    "downloadFailed": "Het profiel kon niet worden gedownload.",
+    "checkSent": "De agent is gevraagd opnieuw te controleren; laad deze pagina over een minuut opnieuw.",
+    "checkFailed": "De agent kon niet worden gevraagd opnieuw te controleren.",
+    "notGranted": "Volledige schijftoegang niet verleend",
+    "unknownTitle": "Volledige schijftoegang onbekend",
+    "notGrantedWhy": "De agent op deze Mac heeft geen volledige schijftoegang. Een back-up zou de beschermde bestanden (gegevens van Mail, Berichten, Safari en andere apps) overslaan en onvolledig eindigen, en de export uit Notities kan niet worden uitgevoerd. Verleen deze vóór de eerste back-up:",
+    "unknownWhy": "De agent op deze Mac kon niet vaststellen of hij volledige schijftoegang heeft. Als back-ups onvolledig eindigen, verleen deze dan:",
+    "download": "Profiel voor volledige schijftoegang downloaden",
+    "checkAgain": "Opnieuw controleren",
+    "cardTitle": "Volledige schijftoegang op Macs",
+    "cardIntro": "macOS laat een programma beschermde bestanden (gegevens van Mail, Berichten, Safari en andere apps) alleen lezen met volledige schijftoegang, zelfs als root. Het profiel verleent deze aan restate en de SysManage-agent, elk via zijn identificatie en de team-ID {{team}}, zodat de toestemming na upgrades behouden blijft.",
+    "servedSigned": "Deze server levert het profiel ondertekend met de Developer ID.",
+    "servedUnsigned": "Deze server levert het profiel onondertekend; een MDM ondertekent wat het uitrolt. Elke release bevat een ondertekende kopie: zet die op {{path}} op deze server om die te leveren."
   }
 }

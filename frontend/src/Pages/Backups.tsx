@@ -39,6 +39,8 @@ import BackupCloudCopy from '../Components/Backups/BackupCloudCopy';
 import BackupGoneHosts from '../Components/Backups/BackupGoneHosts';
 import BackupOverviewTab, { tabLabel, worstOnTab } from '../Components/Backups/BackupOverviewTab';
 import BackupPageReports from '../Components/Backups/BackupPageReports';
+import MacFullDiskAccessCard from '../Components/MacFullDiskAccess/MacFullDiskAccessCard';
+import { familyOf } from '../utils/osFamily';
 import {
     anyPending, AttentionLoading, AttentionProvider, BACKUP_TABS, isBackupTab, TabScope, useAttentionStore, useTabCounts,
 } from '../Components/Backups/backupAttention';
@@ -195,6 +197,7 @@ const Backups: React.FC = () => {
                     )}
                 </Paper>
                 <BackupTagPolicies canManage={canManage} onChanged={changed} onNotice={setNotice} onError={setMessage} />
+                <MacFullDiskAccessCard show={data.hosts.some(h => familyOf(h) === 'macos')} />
             </TabPanel>
             <TabPanel tab="storage" shown={tab}>
                 <BackupServerCard server={data.server} hosts={data.hosts} canManage={canManage} onChanged={changed} />

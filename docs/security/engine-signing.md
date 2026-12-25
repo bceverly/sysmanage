@@ -194,9 +194,12 @@ Do them in this order; each step leaves publishing working.
    then move `APT_SIGNING_KEY`, the R2 write keys and the store tokens into that
    environment.
 
-9. **License server** (when convenient): move `SMPP_KEY_PASSPHRASE` out of
-   `/etc/sysmanage-pro/environment` into a systemd credential
-   (`LoadCredentialEncrypted=`), so a copy of the disk is not a copy of the key.
+9. **License server:** decided 2026-12-24 (`wave1-bryan-steps.md` G3, option c):
+   `SMPP_KEY_PASSPHRASE` stays in `/etc/sysmanage-pro/environment` on the same host
+   (the droplet has no TPM, so a systemd credential would be obfuscation only, and
+   prompting at start would block every `make update`).  A copy of the license
+   server's disk or of its backups is therefore a copy of the license key: keep them
+   as sensitive as the key.
 
 10. **Done:** `REQUIRE_PQ_SIGNATURE = True` in `backend/licensing/module_signature.py`
     (checked 2026-12-24): a stolen Ed25519 key alone is not enough.  The two private

@@ -176,7 +176,36 @@ def normalize_report(report: Any) -> Optional[Dict[str, Any]]:
     release_upgrade = normalize_section(report.get("release_upgrade"))
     if release_upgrade is not None:
         normalized["release_upgrade"] = release_upgrade
+    # ROADMAP 28.17: on a Mac, whether the agent's interpreter has Full Disk
+    # Access (a read-only probe).  Additive and outside the limited rule.
+    access = _full_disk_access(report.get("full_disk_access"))
+    if access is not None:
+        normalized["full_disk_access"] = access
     return normalized
+
+
+# The states the agent's probe reports (core/full_disk_access.py).
+FULL_DISK_ACCESS_STATES = frozenset({"granted", "denied", "unknown"})
+
+
+def _full_disk_access(value) -> Optional[Dict[str, Any]]:
+    """The agent's ``full_disk_access`` block, or ``None`` when absent or
+    unreadable (never guessed: an older agent stays "not reported")."""
+    if not isinstance(value, dict):
+        return None
+    state = value.get("state")
+    if not isinstance(state, str) or state not in FULL_DISK_ACCESS_STATES:
+        return None
+    out: Dict[str, Any] = {"state": state}
+    program = value.get("program")
+    if (
+        isinstance(program, str)
+        and program.startswith("/")
+        and len(program) <= 512
+        and program.isprintable()
+    ):
+        out["program"] = program
+    return out
 
 
 # The modes the agent's privilege layer reports (core/agent_privileges.py).
@@ -189,7 +218,8 @@ def _privilege(value) -> Optional[Dict[str, Any]]:
     if not isinstance(value, dict):
         return None
     mode = value.get("mode")
-    if mode not in PRIVILEGE_MODES:
+    # isinstance first: a list or dict is unhashable and would raise here.
+    if not isinstance(mode, str) or mode not in PRIVILEGE_MODES:
         return None
     out: Dict[str, Any] = {"mode": mode, "root": bool(value.get("root"))}
     escalation = value.get("escalation")

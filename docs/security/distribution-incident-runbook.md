@@ -27,10 +27,12 @@ server's install at `/opt/sysmanage-professional-plus` and the Pro+ checkout at
        var/log/sysmanage-pro* 2>/dev/null
    sudo journalctl -u 'sysmanage-pro*' -u sysmanage-professional-plus --since -30d > ~/incident-$(date +%F)/journal.txt
    ```
-   Stopping the prune and the sync matters: the module-sync prune deletes the
-   `compiled_module` / `plugin_bundle` rows of superseded versions, and the download
-   log keeps only the row id (section 7), so a prune during an incident erases which
-   version a download was.  Copy the evidence off the host (`scp`) before you change it.
+   Stopping the prune and the sync still matters: they change what is on disk and in
+   R2 while you investigate.  The download log itself survives a prune: since license
+   server migration 004 each row records the engine, version, platform, architecture,
+   Python slot and SHA-512 it served (section 7).  Downloads logged before that
+   migration whose version had already been pruned stay blank.  Copy the evidence off
+   the host (`scp`) before you change it.
 2. **Keep the integrity check running** (`sysmanage-pro-integrity-check.timer`): it
    is read-only and its ledger (`/var/lib/sysmanage-pro/integrity/ledger.json`)
    records every R2 object's size and MD5 since it started.
@@ -264,8 +266,10 @@ on an air-gapped server cannot be revoked remotely.
 
 **Revoke and rotate.**
 1. Generate a new key on a clean host: `python scripts/generate_keypair.py`
-   (encrypted AES-256-GCM); keep the passphrase off the host
-   (`wave1-bryan-steps.md`, license key step).
+   (encrypted AES-256-GCM).  The passphrase goes in `/etc/sysmanage-pro/environment`
+   on the license server, as before (accepted on the same host:
+   `wave1-bryan-steps.md` G3), so rebuild that host clean first (section 3) and
+   delete its old snapshots and backups, which hold the leaked key.
 2. sysmanage: add the new public key's DER SHA-256 to `backend/licensing/public_key.py`
    `_PINNED_KEYS` next to the old one, cut a server release.
 3. Install the new key on the license server, re-issue every active license (new
@@ -351,25 +355,29 @@ checksums and attestations).
 
 ### On the license server (vendor side)
 
-Downloads by version (works while the version's row still exists; see the limit
-below):
+Downloads by version.  Each `module_download_log` row records what it served
+(license server migration 004): `module_kind` (`engine` or `plugin`), `module_code`,
+`module_version`, `platform`, `architecture`, `python_version` (empty for plugins)
+and `file_hash` (SHA-512).  A prune deletes `compiled_module` / `plugin_bundle` rows
+but never these columns, and `make update` no longer clears the log:
 
 ```sql
--- engines
+-- engines and plugins
 SELECT l.customer_id, c.name AS customer, d.license_id, d.ip_address, d.user_agent,
-       d.downloaded_at, m.code, m.version, m.platform, m.architecture,
-       m.python_version, m.file_hash
+       d.downloaded_at, d.module_kind, d.module_code, d.module_version, d.platform,
+       d.architecture, d.python_version, d.file_hash
 FROM module_download_log d
-JOIN compiled_module m ON m.id = d.module_id
 JOIN license l ON l.id = d.license_id
 JOIN customer c ON c.id = l.customer_id
 WHERE d.downloaded_at BETWEEN '<start>' AND '<end>'
 ORDER BY d.downloaded_at;
 
--- plugins (same log table, module_id = plugin_bundle.id)
-SELECT d.license_id, d.ip_address, d.downloaded_at, p.code, p.version, p.file_hash
-FROM module_download_log d JOIN plugin_bundle p ON p.id = d.module_id
-WHERE d.downloaded_at BETWEEN '<start>' AND '<end>';
+-- every license that downloaded one version
+SELECT d.license_id, d.ip_address, d.downloaded_at, d.platform, d.architecture,
+       d.python_version, d.file_hash
+FROM module_download_log d
+WHERE d.module_code = '<engine>' AND d.module_version = '<version>'
+ORDER BY d.downloaded_at;
 
 -- which servers exist behind each license (phone-home)
 SELECT license_id, server_id, ip_address, validation_result, max(validated_at)
@@ -378,16 +386,12 @@ FROM license_validation_log GROUP BY license_id, server_id, ip_address, validati
 
 Run them with `sudo -u postgres psql sysmanage_pro` (or against the incident dump).
 
-**Limit (open gap):** the module-sync prune (`prune_superseded_modules.py`) deletes
-the `compiled_module` / `plugin_bundle` rows of superseded versions and keeps the
-download log, which stores only `module_id`.  After a prune, a download of a
-pruned version shows a license and a time but no engine or version.  Until the log
-records code, version and hash itself (a license-server migration; open), stop the
-prune timers first (section 0) and keep the integrity ledger and the incident dump.
-Other sources: nginx's access log on the license server
-(`/var/log/nginx/access.log*`: the `download-module` / `download-plugin` paths name
-the engine and version), and the integrity check's `ledger.json` (every R2 object's
-MD5 and when it was first seen).
+**Rows from before migration 004:** the migration filled the new columns from the
+`compiled_module` / `plugin_bundle` rows that still existed.  A download of a version
+that had already been pruned shows a license and a time but an empty `module_code`.
+For those, use nginx's access log on the license server (`/var/log/nginx/access.log*`:
+the `download-module` / `download-plugin` paths name the engine and version) and the
+integrity check's `ledger.json` (every R2 object's MD5 and when it was first seen).
 
 ### On a customer's server (ask the customer)
 

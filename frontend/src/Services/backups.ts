@@ -539,7 +539,8 @@ export interface BackupReach {
 export interface BackupEquipState {
   status: "running" | "ok" | "failed";
   /** On failure: unsupported, no_release, download_failed,
-   *  checksum_mismatch, install_failed, no_answer. */
+   *  checksum_mismatch, signature_refused (macOS, 28.17), install_failed,
+   *  no_answer. */
   reason: string | null;
   /** Running, but the command is queued behind the host's maintenance
    *  window; the hour to answer starts when it is sent. */

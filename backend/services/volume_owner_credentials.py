@@ -26,7 +26,7 @@ The cloud backup passwords (``cloud_backup_secrets``) are kept the same way.
 import logging
 import re
 from datetime import datetime, timezone
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from sqlalchemy.orm import Session
 
@@ -108,7 +108,7 @@ def row_for(db: Session, host_id: Any) -> Optional[models.HostVolumeOwner]:
     )
 
 
-def _iso(when: Optional[datetime]) -> Optional[str]:
+def _iso(when) -> Optional[str]:  # a DateTime column value or None
     return when.replace(tzinfo=timezone.utc).isoformat() if when else None
 
 
@@ -208,6 +208,24 @@ def clear(db: Session, host_id: Any) -> Optional[str]:
     db.delete(row)
     db.flush()
     return path
+
+
+def sweep_orphans(db: Session) -> List[str]:
+    """Remove the rows of hosts that no longer exist (deleted by a path other
+    than ``host_removal.remove_host``, which clears its own row); the OpenBAO
+    paths to delete once ``db`` is committed.  Never commits."""
+    known = db.query(models.Host.id)
+    rows = (
+        db.query(models.HostVolumeOwner)
+        .filter(~models.HostVolumeOwner.host_id.in_(known))
+        .all()
+    )
+    paths = [row.vault_path for row in rows if row.vault_path]
+    for row in rows:
+        db.delete(row)
+    if rows:
+        db.flush()
+    return paths
 
 
 class CredentialUnavailable(Exception):

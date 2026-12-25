@@ -20,6 +20,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from backend.api import macos_full_disk_access
 from backend.api.backups import _audit, _host_or_404, _require
 from backend.auth.auth_bearer import JWTBearer, require_authenticated_user
 from backend.i18n import _
@@ -32,6 +33,9 @@ from backend.services import fleet_four_eyes
 from backend.services.audit_service import EntityType
 
 router = APIRouter(dependencies=[Depends(JWTBearer())])
+# The macOS Full Disk Access profile (28.17), under this router's JWTBearer:
+# route_registration.py is at its line limit.
+router.include_router(macos_full_disk_access.router)
 
 
 @router.post("/host/{host_id}/backup-recheck")

@@ -4,9 +4,10 @@
 
 """Operator-blind backup keys for tenants (ROADMAP 28.5, MULTITENANT_SAAS).
 
-A tenant gives SysManage only the PUBLIC half of its own key; new
-repositories are encrypted to it before their first capture, so the operator
-cannot read them.  SysManage never restores, browses, verifies or clones
+A tenant gives SysManage only the PUBLIC half of its own key; each host
+moves to a fresh repository encrypted to it before its next capture, so the
+operator cannot read them, and the repository before it stays read-only and
+restorable the operator's way.  SysManage never restores, browses, verifies or clones
 them (the runbook does, offline), never rotates them, and only checks the
 outside of the optional escrow copy sealed to the operator's key."""
 
@@ -148,15 +149,35 @@ def test_a_new_repository_is_encrypted_to_the_tenant_key_before_its_first_captur
     assert backup_quota.encrypt_first(session, s.policy, s.host) is False
 
 
-def test_a_repository_with_snapshots_keeps_its_key(session, saas):
-    s = _setup(session)
+def _snapshot(session, s):
     session.add(models.BackupSnapshot(id=uuid.uuid4(), policy_id=s.policy.id,
                                       host_id=s.host.id, name="20261201T000000Z",
                                       created_at=jobs.now(), seen_at=jobs.now()))  # fmt: skip
     session.flush()
+
+
+def test_a_repository_with_snapshots_switches_to_a_fresh_tenant_keyed_one(
+    session, saas
+):
+    # Bryan, 2026-12-24: a fresh repository; the engine keeps the old one
+    # read-only as the previous one (never re-encrypted in place).
+    s = _setup(session)
+    _snapshot(session, s)
     _save(session)
+    assert tenant_key.encrypt_first(session, s.policy, s.host) is True
+    assert saas.calls == [(s.host.id, "T" * 40, True)]
+    assert s.policy.tenant_keyed
+
+
+def test_a_host_that_cannot_switch_yet_keeps_backing_up_where_it_is(session, saas):
+    s = _setup(session)
+    _snapshot(session, s)
+    _save(session)
+    saas.refuse = True  # e.g. it still keeps an earlier repository
     assert tenant_key.encrypt_first(session, s.policy, s.host) is None
-    assert saas.calls == [] and not s.policy.tenant_keyed
+    assert backup_quota.encrypt_first(session, s.policy, s.host) is False
+    assert not s.policy.tenant_keyed
+    assert tenant_key.status(session)["waiting"] == 1
 
 
 def test_the_server_policy_is_never_tenant_keyed(session, saas):
@@ -357,3 +378,35 @@ def test_an_openpgp_key_is_read_by_the_break_glass_reader():
         with pytest.raises(tenant_key.TenantKeyRefused) as refused:
             tenant_key.inspect_key(PUBLIC)
     assert refused.value.status == 422
+
+
+# --- the repository kept before a tenant-keyed one (Bryan, 2026-12-24) -----
+
+
+def _kept_previous(session, key_ref):
+    s = _tenant_keyed(session)
+    s.policy.repository_dir = jobs.repo_dir(s.host) + "-tenant"
+    s.policy.previous_repository_dir = jobs.repo_dir(s.host) + "-enc"
+    s.policy.host_abilities = '["decrypt"]'
+    session.add(models.BackupPolicyKey(id=uuid.uuid4(), policy_id=s.policy.id,
+                                       fingerprint="A" * 40, key_ref=key_ref,
+                                       created_at=jobs.now()))  # fmt: skip
+    session.flush()
+    return s
+
+
+def test_the_previous_repository_restores_with_the_operator_key(session):
+    s = _kept_previous(session, "sysmanage/tenant/t/backup-keys/p/AAAA")
+    assert tenant_key.previous_sealed(s.policy) is True
+    assert api.key_needed(jobs.PREVIOUS, s.policy) is True  # released as before
+    with pytest.raises(HTTPException) as refused:
+        api.key_needed(jobs.CURRENT, s.policy)  # the tenant's: never
+    assert refused.value.detail == tenant_key.TENANT_KEY_ONLY
+
+
+def test_a_plain_previous_repository_needs_no_key(session):
+    s = _kept_previous(session, None)  # the tenant key's own row has no ref
+    assert tenant_key.previous_sealed(s.policy) is False
+    assert api.key_needed(jobs.PREVIOUS, s.policy) is False
+    s.policy.tenant_keyed = False  # an ordinary encrypted policy: plain before
+    assert jobs.needs_secret_key(jobs.PREVIOUS, s.policy) is False

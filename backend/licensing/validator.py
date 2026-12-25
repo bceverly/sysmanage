@@ -25,8 +25,9 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.serialization import load_pem_public_key
 
 from backend.i18n import N_
+from backend.licensing import license_pq
 from backend.licensing.features import FeatureCode, LicenseTier, ModuleCode
-from backend.licensing.public_key import get_public_key_pem_sync
+from backend.licensing.public_key import get_public_key_pem_sync, is_pinned
 from backend.utils.verbosity_logger import get_logger
 
 logger = get_logger("backend.licensing.validator")
@@ -305,7 +306,7 @@ def validate_license(license_key: str, public_key_pem: str = None) -> Validation
 
     This performs local validation only:
     1. Parse the license key structure
-    2. Verify the ECDSA signature
+    2. Verify the ECDSA signature, then the ML-DSA-87 one (license_pq)
     3. Validate the payload fields
     4. Check expiration with grace period
 
@@ -326,7 +327,20 @@ def validate_license(license_key: str, public_key_pem: str = None) -> Validation
             return ValidationResult(valid=False, error=LICENSE_BAD_ALGORITHM)
 
         # Verify signature
+        if public_key_pem is None:
+            public_key_pem = get_public_key_pem_sync()
         if not verify_signature(license_key, header, signature, public_key_pem):
+            return ValidationResult(valid=False, error=LICENSE_BAD_SIGNATURE)
+
+        # The post-quantum (ML-DSA-87) signature (license_pq.py)
+        try:
+            license_pq.check(
+                header,
+                license_key.strip().split(".")[1],
+                bool(public_key_pem) and is_pinned(public_key_pem),
+            )
+        except license_pq.LicensePQError as e:
+            logger.warning("License key refused: %s", e)
             return ValidationResult(valid=False, error=LICENSE_BAD_SIGNATURE)
 
         # Validate payload

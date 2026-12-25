@@ -6310,7 +6310,8 @@
       },
       "upgradeButton": "restate reparieren oder aktualisieren",
       "upgradeStarted": "Die neueste Version von restate wird installiert; das kann einige Minuten dauern.",
-      "upgradeError": "Reparieren oder Aktualisieren konnte nicht gestartet werden."
+      "upgradeError": "Reparieren oder Aktualisieren konnte nicht gestartet werden.",
+      "failSignature": "Das Paket oder das darin enthaltene restate ist nicht mit der Developer ID des SysManage-Teams signiert und wurde daher nicht installiert"
     },
     "verify": {
       "title": "Verifizierung mit vollständigem Lesen",
@@ -7195,7 +7196,7 @@
       "escrowSave": "Versiegelte Kopie speichern",
       "escrowTitle": "Eine versiegelte Kopie beim Betreiber hinterlegen",
       "failed": "Der Backup-Schlüssel konnte nicht geändert werden.",
-      "intro": "Geben Sie SysManage die ÖFFENTLICHE Hälfte eines Schlüssels, den nur Ihre Organisation besitzt. Neue Repositories werden dann damit verschlüsselt, und der Betreiber dieses Dienstes kann sie nicht lesen. Wiederherstellen, Durchsuchen und vollständige Überprüfung erfordern Ihren geheimen Schlüssel, von Hand, wie es das Wiederherstellungs-Runbook für Mandanten beschreibt. Bereits gesicherte Hosts behalten ihren Schlüssel, bis sie auf ein neues Ziel umziehen.",
+      "intro": "Geben Sie SysManage die ÖFFENTLICHE Hälfte eines Schlüssels, den nur Ihre Organisation besitzt. Jeder Host sichert dann in ein neues, damit verschlüsseltes Repository, das der Betreiber dieses Dienstes nicht lesen kann. Das bisherige Repository eines Hosts wird nie neu verschlüsselt: Es bleibt schreibgeschützt und wie bisher wiederherstellbar, solange es aufbewahrt wird. Wiederherstellen, Durchsuchen und vollständige Überprüfung der neuen Repositories erfordern Ihren geheimen Schlüssel, von Hand, wie es das Wiederherstellungs-Runbook für Mandanten beschreibt.",
       "kindPq": "Post-Quanten",
       "lostWarning": "SysManage speichert nur den öffentlichen Schlüssel. Geht Ihr geheimer Schlüssel verloren, kann niemand, nicht einmal der Betreiber, damit verschlüsselte Backups wiederherstellen.",
       "noEscrow": "Beim Betreiber liegt keine versiegelte Kopie: Geht Ihr geheimer Schlüssel verloren, kann niemand, nicht einmal der Betreiber, damit verschlüsselte Backups wiederherstellen.",
@@ -7209,7 +7210,8 @@
       "set": "Backup-Schlüssel festlegen",
       "setTitle": "Ihren Backup-Schlüssel festlegen",
       "title": "Der Backup-Schlüssel Ihrer Organisation",
-      "understand": "Ich verstehe, dass ein verlorener Schlüssel Backups bedeutet, die niemand wiederherstellen kann"
+      "understand": "Ich verstehe, dass ein verlorener Schlüssel Backups bedeutet, die niemand wiederherstellen kann",
+      "waiting": "Hosts, die noch in ein für den Dienst lesbares Repository sichern: {{waiting}}. Jeder wechselt bei seiner nächsten Sicherung in ein neues Repository mit Ihrem Schlüssel; ein Host, der noch ein früheres Repository aufbewahrt, wechselt, sobald dieses stillgelegt ist."
     }
   },
   "cloudBackup": {
@@ -8267,5 +8269,22 @@
       "renewed": "Neue Backup-Codes ausgestellt. Die alten funktionieren nicht mehr.",
       "warning": "Diese einmaligen Backup-Codes werden nicht erneut angezeigt. Speichern Sie sie in einem Passwort-Manager oder drucken Sie sie aus. Jeder Code funktioniert einmalig, falls Sie Ihre Passkeys nicht verwenden können."
     }
+  },
+  "fullDiskAccess": {
+    "stepMdm": "Mit einem MDM (Jamf, Intune, Kandji, Mosyle): Laden Sie das Profil für den Festplattenvollzugriff herunter und verteilen Sie es auf den Mac. macOS installiert Datenschutzprofile nur von einem MDM.",
+    "stepManual": "Ohne MDM: Öffnen Sie auf dem Mac Systemeinstellungen, Datenschutz & Sicherheit, Festplattenvollzugriff; klicken Sie auf +, drücken Sie Befehl-Umschalt-G, geben Sie {{program}} ein und schalten Sie es ein. Wiederholen Sie dies für {{restate}}. Die Freigabe bleibt über Upgrades hinweg erhalten.",
+    "downloadFailed": "Das Profil konnte nicht heruntergeladen werden.",
+    "checkSent": "Der Agent wurde gebeten, erneut zu prüfen; laden Sie diese Seite in einer Minute neu.",
+    "checkFailed": "Der Agent konnte nicht gebeten werden, erneut zu prüfen.",
+    "notGranted": "Festplattenvollzugriff nicht erteilt",
+    "unknownTitle": "Festplattenvollzugriff unbekannt",
+    "notGrantedWhy": "Der Agent auf diesem Mac hat keinen Festplattenvollzugriff. Eine Sicherung würde die geschützten Dateien (Daten von Mail, Nachrichten, Safari und anderen Apps) überspringen und unvollständig enden, und der Export aus Notizen kann nicht laufen. Erteilen Sie ihn vor der ersten Sicherung:",
+    "unknownWhy": "Der Agent auf diesem Mac konnte nicht feststellen, ob er Festplattenvollzugriff hat. Wenn Sicherungen unvollständig enden, erteilen Sie ihn:",
+    "download": "Profil für Festplattenvollzugriff herunterladen",
+    "checkAgain": "Erneut prüfen",
+    "cardTitle": "Festplattenvollzugriff auf Macs",
+    "cardIntro": "macOS lässt ein Programm geschützte Dateien (Daten von Mail, Nachrichten, Safari und anderen Apps) nur mit Festplattenvollzugriff lesen, selbst als root. Das Profil erteilt ihn restate und dem SysManage-Agenten, jeweils über seine Kennung und die Team-ID {{team}}, sodass die Freigabe über Upgrades hinweg erhalten bleibt.",
+    "servedSigned": "Dieser Server stellt das Profil mit der Developer ID signiert bereit.",
+    "servedUnsigned": "Dieser Server stellt das Profil unsigniert bereit; ein MDM signiert, was es verteilt. Jede Version enthält eine signierte Kopie: Legen Sie sie unter {{path}} auf diesem Server ab, damit diese bereitgestellt wird."
   }
 }

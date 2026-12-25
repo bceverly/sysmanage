@@ -6310,7 +6310,8 @@
       },
       "upgradeButton": "Réparer ou mettre à jour restate",
       "upgradeStarted": "Installation de la dernière version de restate ; cela peut prendre quelques minutes.",
-      "upgradeError": "La réparation ou la mise à jour n'a pas pu être lancée."
+      "upgradeError": "La réparation ou la mise à jour n'a pas pu être lancée.",
+      "failSignature": "Le paquet ou le restate qu'il contient n'est pas signé avec le Developer ID de l'équipe SysManage ; il n'a donc pas été installé"
     },
     "verify": {
       "title": "Vérification par lecture complète",
@@ -7195,7 +7196,7 @@
       "escrowSave": "Enregistrer la copie scellée",
       "escrowTitle": "Laisser une copie scellée à l'opérateur",
       "failed": "La clé de sauvegarde n'a pas pu être modifiée.",
-      "intro": "Donnez à SysManage la moitié PUBLIQUE d'une clé que seule votre organisation détient. Les nouveaux dépôts sont alors chiffrés avec elle, et l'opérateur de ce service ne peut pas les lire. La restauration, la navigation et la vérification complète demandent votre clé secrète, à la main, comme le décrit le runbook de restauration des locataires. Les hôtes déjà sauvegardés gardent leur clé jusqu'à ce qu'ils passent sur une nouvelle cible.",
+      "intro": "Donnez à SysManage la moitié PUBLIQUE d'une clé que seule votre organisation détient. Chaque hôte sauvegarde alors dans un nouveau dépôt chiffré avec elle, que l'opérateur de ce service ne peut pas lire. L'ancien dépôt d'un hôte n'est jamais rechiffré : il reste en lecture seule et restaurable comme avant tant qu'il est conservé. La restauration, la navigation et la vérification complète des nouveaux dépôts demandent votre clé secrète, à la main, comme le décrit le runbook de restauration des locataires.",
       "kindPq": "post-quantique",
       "lostWarning": "SysManage ne conserve que la clé publique. Si votre clé secrète est perdue, personne, pas même l'opérateur, ne pourra restaurer les sauvegardes chiffrées avec elle.",
       "noEscrow": "L'opérateur ne détient aucune copie scellée : si votre clé secrète est perdue, personne, pas même l'opérateur, ne pourra restaurer les sauvegardes chiffrées avec elle.",
@@ -7209,7 +7210,8 @@
       "set": "Définir une clé de sauvegarde",
       "setTitle": "Définir votre clé de sauvegarde",
       "title": "La clé de sauvegarde de votre organisation",
-      "understand": "Je comprends qu'une clé perdue signifie des sauvegardes que personne ne peut restaurer"
+      "understand": "Je comprends qu'une clé perdue signifie des sauvegardes que personne ne peut restaurer",
+      "waiting": "Hôtes qui sauvegardent encore dans un dépôt lisible par le service : {{waiting}}. Chacun passe à un nouveau dépôt sur votre clé à sa prochaine sauvegarde ; un hôte qui conserve encore un ancien dépôt passe une fois celui-ci retiré."
     }
   },
   "cloudBackup": {
@@ -8267,5 +8269,22 @@
       "renewed": "Nouveaux codes de secours émis. Les anciens ne fonctionnent plus.",
       "warning": "Ces codes de secours à usage unique ne seront plus affichés. Enregistrez-les dans un gestionnaire de mots de passe ou imprimez-les. Chaque code fonctionne une fois si vous ne pouvez pas utiliser vos passkeys."
     }
+  },
+  "fullDiskAccess": {
+    "stepMdm": "Avec un MDM (Jamf, Intune, Kandji, Mosyle) : téléchargez le profil d'accès complet au disque et déployez-le sur le Mac. macOS n'installe les profils de confidentialité que depuis un MDM.",
+    "stepManual": "Sans MDM : sur le Mac, ouvrez Réglages Système, Confidentialité et sécurité, Accès complet au disque ; cliquez sur +, appuyez sur Commande-Maj-G, saisissez {{program}} et activez-le. Faites de même pour {{restate}}. L'autorisation est conservée lors des mises à niveau.",
+    "downloadFailed": "Le profil n'a pas pu être téléchargé.",
+    "checkSent": "L'agent a été invité à vérifier de nouveau ; rechargez cette page dans une minute.",
+    "checkFailed": "Impossible de demander à l'agent de vérifier de nouveau.",
+    "notGranted": "Accès complet au disque non accordé",
+    "unknownTitle": "Accès complet au disque inconnu",
+    "notGrantedWhy": "L'agent de ce Mac n'a pas l'accès complet au disque. Une sauvegarde ignorerait les fichiers protégés (données de Mail, Messages, Safari et d'autres apps) et se terminerait incomplète, et l'exportation de Notes ne peut pas s'exécuter. Accordez-le avant la première sauvegarde :",
+    "unknownWhy": "L'agent de ce Mac n'a pas pu déterminer s'il a l'accès complet au disque. Si les sauvegardes se terminent incomplètes, accordez-le :",
+    "download": "Télécharger le profil d'accès complet au disque",
+    "checkAgain": "Vérifier de nouveau",
+    "cardTitle": "Accès complet au disque sur les Mac",
+    "cardIntro": "macOS ne laisse un programme lire les fichiers protégés (données de Mail, Messages, Safari et d'autres apps) qu'avec l'accès complet au disque, même en tant que root. Le profil l'accorde à restate et à l'agent SysManage, chacun par son identifiant et l'identifiant d'équipe {{team}}, de sorte que l'autorisation est conservée lors des mises à niveau.",
+    "servedSigned": "Ce serveur fournit le profil signé avec le Developer ID.",
+    "servedUnsigned": "Ce serveur fournit le profil non signé ; un MDM signe ce qu'il déploie. Chaque version contient une copie signée : placez-la dans {{path}} sur ce serveur pour fournir celle-ci."
   }
 }

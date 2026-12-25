@@ -42,6 +42,7 @@ export interface TenantKeyStatus {
   key?: TenantKey | null;
   earlier_keys?: TenantKey[];
   hosts?: number;
+  waiting?: number;
   operator_escrow?: OperatorEscrowKey | null;
   lost_key_risk?: boolean;
 }

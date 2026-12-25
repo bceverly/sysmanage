@@ -6310,7 +6310,8 @@
       },
       "upgradeButton": "Ripara o aggiorna restate",
       "upgradeStarted": "Installazione della versione più recente di restate in corso; può richiedere qualche minuto.",
-      "upgradeError": "Impossibile avviare la riparazione o l'aggiornamento."
+      "upgradeError": "Impossibile avviare la riparazione o l'aggiornamento.",
+      "failSignature": "Il pacchetto o il restate al suo interno non è firmato con il Developer ID del team di SysManage, quindi non è stato installato"
     },
     "verify": {
       "title": "Verifica con lettura completa",
@@ -7195,7 +7196,7 @@
       "escrowSave": "Salva copia sigillata",
       "escrowTitle": "Lascia una copia sigillata all'operatore",
       "failed": "Impossibile modificare la chiave di backup.",
-      "intro": "Fornisci a SysManage la metà PUBBLICA di una chiave che solo la tua organizzazione possiede. I nuovi repository vengono poi cifrati con essa, e l'operatore di questo servizio non può leggerli. Ripristino, consultazione e verifica completa richiedono la tua chiave segreta, a mano, come descrive il runbook di ripristino per i tenant. Gli host già sottoposti a backup mantengono la loro chiave finché non passano a una nuova destinazione.",
+      "intro": "Fornisci a SysManage la metà PUBBLICA di una chiave che solo la tua organizzazione possiede. Ogni host esegue poi il backup in un nuovo repository cifrato con essa, che l'operatore di questo servizio non può leggere. Il repository precedente di un host non viene mai ricifrato: resta in sola lettura e ripristinabile come prima finché viene conservato. Ripristino, consultazione e verifica completa dei nuovi repository richiedono la tua chiave segreta, a mano, come descrive il runbook di ripristino per i tenant.",
       "kindPq": "post-quantistica",
       "lostWarning": "SysManage conserva solo la chiave pubblica. Se la tua chiave segreta va persa, nessuno, nemmeno l'operatore, potrà ripristinare i backup cifrati con essa.",
       "noEscrow": "L'operatore non custodisce alcuna copia sigillata: se la tua chiave segreta va persa, nessuno, nemmeno l'operatore, potrà ripristinare i backup cifrati con essa.",
@@ -7209,7 +7210,8 @@
       "set": "Imposta una chiave di backup",
       "setTitle": "Imposta la tua chiave di backup",
       "title": "La chiave di backup della tua organizzazione",
-      "understand": "Capisco che una chiave persa significa backup che nessuno può ripristinare"
+      "understand": "Capisco che una chiave persa significa backup che nessuno può ripristinare",
+      "waiting": "Host che eseguono ancora il backup in un repository leggibile dal servizio: {{waiting}}. Ognuno passa a un nuovo repository con la tua chiave al backup successivo; un host che conserva ancora un repository precedente passa quando quello viene ritirato."
     }
   },
   "cloudBackup": {
@@ -8267,5 +8269,22 @@
       "renewed": "Nuovi codici di backup emessi. Quelli vecchi non funzionano più.",
       "warning": "Questi codici di backup monouso non verranno mostrati di nuovo. Salvali in un gestore di password o stampali. Ogni codice funziona una volta se non puoi usare le tue passkey."
     }
+  },
+  "fullDiskAccess": {
+    "stepMdm": "Con un MDM (Jamf, Intune, Kandji, Mosyle): scarica il profilo di accesso completo al disco e distribuiscilo sul Mac. macOS installa i profili di privacy solo da un MDM.",
+    "stepManual": "Senza MDM: sul Mac apri Impostazioni di Sistema, Privacy e sicurezza, Accesso completo al disco; fai clic su +, premi Comando-Maiuscole-G, inserisci {{program}} e attivalo. Fai lo stesso per {{restate}}. L'autorizzazione resta valida dopo gli aggiornamenti.",
+    "downloadFailed": "Impossibile scaricare il profilo.",
+    "checkSent": "È stato chiesto all'agente di verificare di nuovo; ricarica questa pagina tra un minuto.",
+    "checkFailed": "Impossibile chiedere all'agente di verificare di nuovo.",
+    "notGranted": "Accesso completo al disco non concesso",
+    "unknownTitle": "Accesso completo al disco sconosciuto",
+    "notGrantedWhy": "L'agente su questo Mac non ha l'accesso completo al disco. Un backup salterebbe i file protetti (dati di Mail, Messaggi, Safari e altre app) e risulterebbe incompleto, e l'esportazione di Note non può essere eseguita. Concedilo prima del primo backup:",
+    "unknownWhy": "L'agente su questo Mac non è riuscito a stabilire se ha l'accesso completo al disco. Se i backup risultano incompleti, concedilo:",
+    "download": "Scarica il profilo di accesso completo al disco",
+    "checkAgain": "Verifica di nuovo",
+    "cardTitle": "Accesso completo al disco sui Mac",
+    "cardIntro": "macOS consente a un programma di leggere i file protetti (dati di Mail, Messaggi, Safari e altre app) solo con l'accesso completo al disco, anche come root. Il profilo lo concede a restate e all'agente SysManage, ciascuno tramite il proprio identificatore e il Team ID {{team}}, così l'autorizzazione resta valida dopo gli aggiornamenti.",
+    "servedSigned": "Questo server fornisce il profilo firmato con il Developer ID.",
+    "servedUnsigned": "Questo server fornisce il profilo non firmato; un MDM firma ciò che distribuisce. Ogni versione include una copia firmata: mettila in {{path}} su questo server per fornire quella."
   }
 }

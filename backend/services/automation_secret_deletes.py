@@ -25,6 +25,10 @@ retries it:
 
 ``pending_count`` is shown on the OpenBAO status card (``GET
 /api/openbao/status``).
+
+The same tick removes the Mac volume owner passwords of hosts that no longer
+exist (``sweep_volume_owner_orphans``, 28.17), and ``host_removal`` keeps a
+volume owner path here when OpenBAO refused its delete.
 """
 
 import asyncio
@@ -231,6 +235,50 @@ def retry_due(engine=None, now=None, vault=None) -> Dict[str, int]:
     return summary
 
 
+def sweep_volume_owner_orphans(engine=None, now=None) -> int:
+    """Mac volume owner passwords of hosts that no longer exist (28.17): a
+    host deleted by any path other than ``host_removal.remove_host`` left
+    its row and its OpenBAO entry behind.  The row goes and its path is
+    kept here, due now, in the same commit, so the retry pass below deletes
+    the entry (and keeps retrying while OpenBAO is down).  The count."""
+    # pylint: disable-next=import-outside-toplevel
+    from backend.services import volume_owner_credentials  # noqa: PLC0415
+
+    now = now or _now()
+    with _session(engine) as session:
+        paths = volume_owner_credentials.sweep_orphans(session)
+        for path in paths:
+            known = (
+                session.query(AutomationSecretDelete.id)
+                .filter(AutomationSecretDelete.secret_ref == path)
+                .first()
+            )
+            if known is None:
+                session.add(
+                    AutomationSecretDelete(
+                        id=str(uuid.uuid4()),
+                        secret_ref=path,
+                        created_at=now,
+                        attempts=0,
+                        next_attempt_at=now,
+                        warned=False,
+                    )
+                )
+        session.commit()
+    if paths:
+        logger.info("Removed %d volume owner password(s) of deleted hosts", len(paths))
+    return len(paths)
+
+
+def _sweep(engine, label: str) -> None:
+    try:
+        sweep_volume_owner_orphans(engine)
+    except Exception:  # pylint: disable=broad-exception-caught
+        # A database label and a database error, never a value.
+        # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure -- see above
+        logger.exception("Sweeping volume owner passwords failed for %s", label)
+
+
 def run_one_tick() -> Dict[str, int]:
     """One pass over every tenant database.  Never raises."""
     total = {"done": 0, "failed": 0}
@@ -238,6 +286,7 @@ def run_one_tick() -> Dict[str, int]:
         try:
             engine = db_session.get_bind()
             with tenant_scope(tenant):
+                _sweep(engine, label)
                 summary = retry_due(engine)
             for key, value in summary.items():
                 total[key] += value

@@ -2035,6 +2035,20 @@ jobs:
             "installer/dist/sysmanage-${VERSION}-macos.pkg" \
             "installer/dist/sysmanage-canary-${VERSION}-macos.pkg"
 
+      # The Full Disk Access profile (28.17): the file every server serves
+      # unsigned (backend/services/macos_fda_profile.py), signed here with
+      # the Developer ID and attached to the release; the key never leaves
+      # this job.  An administrator copies it to /var/lib/sysmanage/macos/
+      # for the server to serve the signed copy.
+      - name: Sign the Full Disk Access profile
+        if: steps.apple.outputs.sign == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          python3 -I backend/services/macos_fda_profile.py --write "$RUNNER_TEMP/fda-unsigned.mobileconfig"
+          bash scripts/macos-sign.sh profile "$RUNNER_TEMP/fda-unsigned.mobileconfig" \
+            "installer/dist/SysManage-Full-Disk-Access-${VERSION}.mobileconfig"
+
       # The release job adds this paragraph to the release notes.
       - name: Say in the release notes whether the packages are signed
         env:
@@ -2074,6 +2088,7 @@ jobs:
             installer/dist/sysmanage-*-macos.pkg
             installer/dist/sysmanage-*-macos.pkg.sha256
             installer/dist/sysmanage-*-macos.pkg.sha512
+            installer/dist/SysManage-Full-Disk-Access-*.mobileconfig
             installer/dist/macos-signing.md
 
       - name: Delete the temporary signing keychain
@@ -3712,6 +3727,8 @@ jobs:
           find artifacts/ -name "*.deb" -exec cp {} release-files/ \;
           find artifacts/ -name "*.rpm" -exec cp {} release-files/ \;
           find artifacts/ -name "*.pkg" -exec cp {} release-files/ \;
+          # The signed Full Disk Access profile (28.17), when the macOS job signed one.
+          find artifacts/ -name "SysManage-Full-Disk-Access-*.mobileconfig" -exec cp {} release-files/ \;
           find artifacts/ -name "*.apk" -exec cp {} release-files/ \;
           # Not the distribution channels' source tarballs (published-source-*,
           # kept for source-tarball-check): they are not release files, and
@@ -4951,6 +4968,7 @@ jobs:
           mkdir -p late-files
           find late -name "*.pkg" -exec cp {} late-files/ \;
           find late -name "*.pkg.sha256" -exec cp {} late-files/ \;
+          find late -name "SysManage-Full-Disk-Access-*.mobileconfig" -exec cp {} late-files/ \;
           find late/wheels -name "*.whl" -exec cp {} late-files/ \; 2>/dev/null || true
           find late/wheels -name "*.json" -exec cp {} late-files/ \; 2>/dev/null || true
           bash scripts/release-checksums.sh late-files

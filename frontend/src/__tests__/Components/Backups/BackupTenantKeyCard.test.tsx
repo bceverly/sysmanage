@@ -88,4 +88,17 @@ describe("BackupTenantKeyCard", () => {
     expect(await screen.findByText(/has not set up an escrow key/)).toBeTruthy();
     expect(screen.queryByText("Change key")).toBeNull();
   });
+
+  test("hosts not yet on the tenant key are counted", async () => {
+    vi.mocked(getTenantKey).mockResolvedValue({ applies: true, key: KEY, hosts: 1, waiting: 2, lost_key_risk: true });
+    render(<BackupTenantKeyCard canManage />);
+    expect(await screen.findByText(/Hosts still backing up to a repository the service can read: 2\./)).toBeTruthy();
+  });
+
+  test("no count once every host is on the tenant key", async () => {
+    vi.mocked(getTenantKey).mockResolvedValue({ applies: true, key: KEY, hosts: 3, waiting: 0, lost_key_risk: true });
+    render(<BackupTenantKeyCard canManage />);
+    await screen.findByText(/3 host\(s\) use it/);
+    expect(screen.queryByText(/Hosts still backing up/)).toBeNull();
+  });
 });

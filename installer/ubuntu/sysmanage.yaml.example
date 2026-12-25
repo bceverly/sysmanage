@@ -137,6 +137,11 @@ logging:
 multitenancy:
   enabled: false
   self_service_provisioning: false
+  # Tenant-held backup keys (Professional+ backup engine): the operator's
+  # escrow PUBLIC key (an OpenPGP .asc file). A tenant may leave a copy of its
+  # own secret backup key sealed to it; SysManage keeps that copy and cannot
+  # open it. Keep the matching secret key offline, never on this server.
+  # operator_escrow_key: "/etc/sysmanage/operator-escrow.asc"
 
 # Pro+ license (optional -- leave key empty for the Community Edition)
 license:

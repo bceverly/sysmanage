@@ -46,12 +46,17 @@ $ErrorActionPreference = "Stop"
 # 3.5.9, so the Windows server can offer post-quantum key exchange
 # (X25519MLKEM768); 1.28.0's had OpenSSL 3.0.15.  Signature checked first:
 # Sergey Kandaurov, D6786CE303D9A9022998DC6CC8464D549AF75C0A.
-$NginxVersion = "1.30.8"
-$NginxSha256 = "ccd0c03ff665d4534e6595e455624ededc9eeb11a81a6a128920fcc928be1151"
+# Kept current since 2026-12-24 by .github/workflows/pinned-python.yml
+# (scripts/pinned_nginx_refresh.py, which also moves the copy in
+# scripts/buildAirGapBundle.sh): the newest patch of the pinned line, its
+# signature by an nginx.org key checked and nginx.exe's OpenSSL read (3.5
+# or newer, or no move).  1.30.9: Roman Arutyunyan, OpenSSL 3.5.9.
+$NginxVersion = "1.30.9"
+$NginxSha256 = "db2abd0f1a9fcee92a07ecaeb929a721fe40efe1171ea8cecb3317297791559a"
 # nginx.org publishes no digests, only the PGP signature: both digests are
 # ours, taken from the archive whose signature verified (SHA-512 added
 # 2026-12-23, ROADMAP 28.28).  The archive must match both.
-$NginxSha512 = "085a320ec7ddf49acbb012115f27767cd3da2d32dd570aff15eee3197a1901a9473f81078f45416c6185818a0ae1456c9fd61083b9b3fc5f177d26740422b260"
+$NginxSha512 = "60dc2c0322f8ba229561bdf5783e508c73dcb993d69d36cff1543a12d7d1cd7ea09fc2295f815f664a28232840be874fc0cd45764980f9f135ac9f6bdc995262"
 $NginxUrl = "https://nginx.org/download/nginx-$NginxVersion.zip"
 
 $NginxDir = Join-Path $InstallDir "nginx"
