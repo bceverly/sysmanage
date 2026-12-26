@@ -167,6 +167,10 @@ test("the hosts grid's bulk kinds read as sentences", async () => {
   expect(screen.getByText("Deploy OpenTelemetry to 15 hosts")).toBeTruthy();
 });
 
+// waitFor's default 1 s ran out on a loaded CI runner (2026-12-26): the
+// save is a few mocked round trips, so give each wait 5 s.
+const SLOW = { timeout: 5000 };
+
 test("the fleet setting saves on and the host count", async () => {
   vi.mocked(setFleetFourEyes).mockResolvedValue({ enabled: true, hosts: 25 });
   withFleet([], { enabled: false, hosts: 10, can_edit: true });
@@ -174,9 +178,9 @@ test("the fleet setting saves on and the host count", async () => {
   const field = await screen.findByLabelText("More hosts than");
   fireEvent.change(field, { target: { value: "25" } });
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
-  await waitFor(() => expect(setFleetFourEyes).toHaveBeenCalledWith(false, 25, 10));
+  await waitFor(() => expect(setFleetFourEyes).toHaveBeenCalledWith(false, 25, 10), SLOW);
   fireEvent.click(screen.getByRole("switch", { name: /many hosts at once need a second approver/ }));
-  await waitFor(() => expect(setFleetFourEyes).toHaveBeenCalledWith(true, 25, 10));
+  await waitFor(() => expect(setFleetFourEyes).toHaveBeenCalledWith(true, 25, 10), SLOW);
 }, 15000); // several round trips: slow under a loaded runner
 
 test("the fleet setting saves the rate-based hold's window", async () => {
@@ -186,7 +190,7 @@ test("the fleet setting saves the rate-based hold's window", async () => {
   expect(await screen.findByText(/within 10 minutes/)).toBeTruthy();
   fireEvent.change(screen.getByLabelText("Within minutes"), { target: { value: "30" } });
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
-  await waitFor(() => expect(setFleetFourEyes).toHaveBeenCalledWith(true, 10, 30));
+  await waitFor(() => expect(setFleetFourEyes).toHaveBeenCalledWith(true, 10, 30), SLOW);
 }, 15000);
 
 test("the newer fleet kinds read as what they do", async () => {

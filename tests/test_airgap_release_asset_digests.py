@@ -151,10 +151,14 @@ def _openssl_mldsa():
 def test_signed_checksum_list_bad_signature_refuses_the_release(tmp_path):
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
-    shutil.copy(SIGNER, bin_dir / "release-pq-sign.sh")
+    # The copy in bin_dir has no pinned key beside it: the repository pins
+    # the real release key (2026-12-26), so the real script would refuse to
+    # sign with the throwaway key made here.
+    signer = bin_dir / "release-pq-sign.sh"
+    shutil.copy(SIGNER, signer)
     keys = tmp_path / "keys"
     subprocess.run(
-        ["bash", str(SIGNER), "keygen", str(keys)], check=True, capture_output=True
+        ["bash", str(signer), "keygen", str(keys)], check=True, capture_output=True
     )
     sums = tmp_path / "SHA512SUMS.txt"
     sums.write_bytes(_sum(b"a", 512, "a.deb"))
@@ -163,7 +167,7 @@ def test_signed_checksum_list_bad_signature_refuses_the_release(tmp_path):
         "PATH": "/usr/bin:/bin",
     }
     subprocess.run(
-        ["bash", str(SIGNER), "sign", str(sums)],
+        ["bash", str(signer), "sign", str(sums)],
         check=True,
         capture_output=True,
         env=env,
