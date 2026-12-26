@@ -54,3 +54,5 @@ tests/fixtures/airgap_bsd/freebsd-packagesite.pub entropy FreeBSD's published pk
 tests/fixtures/airgap_bsd/openbsd80-amd64-SHA256.sig entropy real OpenBSD 8.0 amd64 SHA256.sig (signify signature over the checksum list), test fixture
 tests/test_airgap_bsd_deps.py entropy OpenBSD 8.0 base-set signify public key (/etc/signify/openbsd-80-base.pub) that signs that fixture
 scripts/airgap-authenticode-roots.pem base64,entropy public root CA certificates (Microsoft Root CA 2010/2011, DigiCert Trusted Root G4) for the air-gap builder's Authenticode checks; fingerprints in the file's comments and pinned in tests/test_airgap_windows_postgresql.py
+scripts/release-pq-public-key.pem base64 release ML-DSA-87 PUBLIC key (PEM) pinned by scripts/release-pq-sign.sh, made 2026-12-26 with its keygen; the private half is only in the release environment secret RELEASE_PQ_SIGNING_KEY
+scripts/release-pq-public-key.pem entropy release ML-DSA-87 PUBLIC key (PEM) pinned by scripts/release-pq-sign.sh, made 2026-12-26 with its keygen; the private half is only in the release environment secret RELEASE_PQ_SIGNING_KEY
