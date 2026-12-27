@@ -306,6 +306,7 @@ def test_the_secret_endpoints_refuse_plain_calls_once_required():
         "/api/agent/cloud-backup-code",
         "/api/agent/offsite-cloud-secret",
         "/api/agent/package-hashes",
+        "/api/agent/helper-rebind",
     }
     with patch.object(agent_poll.pq_link, "required", return_value=True):
         for handler, _model in calls:

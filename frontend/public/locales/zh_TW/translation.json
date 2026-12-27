@@ -791,15 +791,25 @@
     "secretUnsetHelp": "安全地存儲在 OpenBAO 中，不在數據庫中。",
     "title": "配置",
     "group": {
-      "geolocation": "地理位置"
+      "geolocation": "地理位置",
+      "engineUpdates": "Pro+ 引擎更新"
     },
     "field": {
       "geoLookupEnabled": "在本機 GeoLite2 資料庫中查詢主機位置",
-      "geoLookupIpapi": "本機資料庫沒有結果時查詢 ipapi.co"
+      "geoLookupIpapi": "本機資料庫沒有結果時查詢 ipapi.co",
+      "engineSwapCheckMinutes": "檢查更新引擎的間隔（分鐘）",
+      "engineSwapDrainSeconds": "執行中的請求保留舊引擎的時間（秒）",
+      "engineRecycleMb": "舊引擎佔用達到此值時替換伺服器程序（MB）",
+      "engineRecycleHours": "或最舊的舊引擎達到此時長時（小時）",
+      "engineRecycleQuietMinutes": "等待閒置時機的最長時間（分鐘）",
+      "engineRecycle": "替換仍保留舊引擎版本的伺服器程序"
     },
     "help": {
       "geoLookupEnabled": "資料庫在此伺服器上讀取；任何主機位址都不會離開伺服器。",
-      "geoLookupIpapi": "隱私：開啟後，本機資料庫無法定位的每台主機的公共 IP 位址都會傳送給第三方服務 ipapi.co。預設為關閉。"
+      "geoLookupIpapi": "隱私：開啟後，本機資料庫無法定位的每台主機的公共 IP 位址都會傳送給第三方服務 ipapi.co。預設為關閉。",
+      "engineSwapCheckMinutes": "每個伺服器程序檢查伺服器已下載的引擎更新並在不重新啟動的情況下切換到該更新的頻率。",
+      "engineRecycleMb": "切換後舊引擎版本仍保留在記憶體中。程序會在閒置時被替換，先啟動新程序，因此不會遺失任何請求。",
+      "engineRecycle": "僅限 PostgreSQL。變更將在 SysManage 下次啟動時生效。"
     }
   },
   "connection": {
@@ -2016,6 +2026,15 @@
       "presenting": "已提供",
       "presentingTip": "此主機提供了有效的用戶端憑證。"
     },
+    "certificateRefused": {
+      "label": "連線遭拒",
+      "wrongHost": "連線遭拒：此主機提供了簽發給另一台主機的憑證（已刪除後重新註冊，或已移至新機器）。3.16.1.52 及更新版本的代理會自動替換該憑證；較舊的代理需要將 /etc/sysmanage-agent（Windows 上為 C:\\ProgramData\\SysManage）中的 client.crt 和 client.key 移到別處，然後重新啟動代理。",
+      "untrusted": "連線遭拒：此主機提供了一個並非由本伺服器簽發的用戶端憑證（例如來自另一台 SysManage 伺服器的憑證）。請將 /etc/sysmanage-agent（Windows 上為 C:\\ProgramData\\SysManage）中的 client.crt 和 client.key 移到別處並重新啟動代理；代理隨後會申請新憑證。",
+      "revoked": "連線遭拒：此主機提供的憑證已被較新的憑證取代。另一台機器可能正在執行此代理的副本（複製品或還原的備份）。如果這台機器就是該主機，請在主機頁面上使用「重新註冊代理」。",
+      "expired": "連線遭拒：此主機提供了已過期的用戶端憑證，而憑證已設為強制。代理會自動申請新憑證；如果問題持續存在，請更新代理。",
+      "required": "連線遭拒：憑證已設為強制，但此主機未提供任何憑證。目前版本的代理會自動申請憑證；如果問題持續存在，請更新代理，並檢查 nginx 是否轉送用戶端憑證。",
+      "since": "最後記錄於 {{time}}（最多每小時更新一次）。下一次連線被接受時，此提示即會消失。"
+    },
     "keyExchange": {
       "classical": "傳統",
       "classicalTip": "此主機僅使用傳統金鑰交換進行連線：今天記錄的流量可能被未來的量子電腦解密。其 TLS 程式庫過舊。",
@@ -2550,7 +2569,11 @@
       "routesFailed": "新版本的路由未能掛載",
       "seamFailed": "新版本缺少多租戶掛鉤",
       "downgrade": "提供的版本比此伺服器已執行過的版本更舊 (已拒絕降級)"
-    }
+    },
+    "unavailableTitle": "尚無適用於此伺服器建置的 Pro+ 引擎",
+    "unavailableIntro": "授權伺服器尚無適用於此伺服器平台和 Python 版本的這些 Pro+ 引擎建置。建置一經發布即會安裝。",
+    "unavailableKept": "已安裝的版本繼續使用",
+    "unavailableMissing": "未安裝，因此其功能無法使用"
   },
   "mirror": {
     "action": {
@@ -4073,7 +4096,12 @@
       "selected_one": "SysManage 伺服器本身是選定的更新之一，位於 {{count}} 主機上。",
       "selected_other": "SysManage 伺服器本身是選定的更新之一，位於 {{count}} 台主機上。"
     },
-    "submitFailed": "無法傳送更新"
+    "submitFailed": "無法傳送更新",
+    "lastFailure": {
+      "hint": "上次更新至 {{version}} 於 {{time}} 失敗。請在解決原因後再次要求。",
+      "hintNoTime": "上次更新至 {{version}} 失敗。請在解決原因後再次要求。",
+      "label": "上次更新失敗"
+    }
   },
   "upgradeProfiles": {
     "add": "新增設定檔",
@@ -5357,7 +5385,8 @@
     },
     "defaultScan": {
       "title": "預設掃描",
-      "body": "未被任何掃描計劃包含的主機仍會每週掃描一次其常用資料夾，掃描在主機所在時區的夜間進行；如果主機從未掃描過或已逾期兩週，則立即掃描。若要選擇何時掃描主機，請新增計劃。若要停止對某些主機的這些掃描，請為它們新增計劃並將其關閉。"
+      "body": "未被任何掃描計劃包含的主機仍會每週掃描一次其常用資料夾，掃描在主機所在時區的夜間進行；如果主機從未掃描過或已逾期兩週，則立即掃描。若要選擇何時掃描主機，請新增計劃。若要停止對某些主機的這些掃描，請為它們新增計劃並將其關閉。",
+      "waits": "未完成的首次掃描會在數小時內重試。當主機的維護窗口關閉或主機忙碌時，這些掃描會等待。"
     },
     "alwaysSkipped": {
       "title": "一律略過",

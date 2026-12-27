@@ -791,15 +791,25 @@
     "secretUnsetHelp": "Sicher in OpenBAO gespeichert, nicht in der Datenbank.",
     "title": "Konfiguration",
     "group": {
-      "geolocation": "Geolokalisierung"
+      "geolocation": "Geolokalisierung",
+      "engineUpdates": "Pro+-Engine-Aktualisierungen"
     },
     "field": {
       "geoLookupEnabled": "Standorte der Hosts in der lokalen GeoLite2-Datenbank nachschlagen",
-      "geoLookupIpapi": "ipapi.co fragen, wenn die lokale Datenbank keine Antwort hat"
+      "geoLookupIpapi": "ipapi.co fragen, wenn die lokale Datenbank keine Antwort hat",
+      "engineSwapCheckMinutes": "Nach aktualisierten Engines suchen alle (Minuten)",
+      "engineSwapDrainSeconds": "Zeit, die laufende Anfragen die alte Engine behalten (Sekunden)",
+      "engineRecycleMb": "Serverprozess ersetzen, wenn alte Engines so viel belegen (MB)",
+      "engineRecycleHours": "Oder wenn die älteste alte Engine so alt ist (Stunden)",
+      "engineRecycleQuietMinutes": "Höchstens so lange auf einen ruhigen Moment warten (Minuten)",
+      "engineRecycle": "Serverprozesse ersetzen, die alte Engine-Versionen halten"
     },
     "help": {
       "geoLookupEnabled": "Die Datenbank wird auf diesem Server gelesen; keine Host-Adresse verlässt ihn.",
-      "geoLookupIpapi": "Datenschutz: Wenn diese Option aktiviert ist, wird die öffentliche IP-Adresse jedes Hosts, den die lokale Datenbank nicht zuordnen kann, an ipapi.co gesendet, einen Drittanbieterdienst. Standardmäßig deaktiviert."
+      "geoLookupIpapi": "Datenschutz: Wenn diese Option aktiviert ist, wird die öffentliche IP-Adresse jedes Hosts, den die lokale Datenbank nicht zuordnen kann, an ipapi.co gesendet, einen Drittanbieterdienst. Standardmäßig deaktiviert.",
+      "engineSwapCheckMinutes": "Wie oft jeder Serverprozess nach einer vom Server heruntergeladenen Engine-Aktualisierung sucht und ohne Neustart zu ihr wechselt.",
+      "engineRecycleMb": "Alte Engine-Versionen bleiben nach einem Wechsel im Speicher. Der Prozess wird in einem ruhigen Moment ersetzt, wobei zuerst der neue gestartet wird, sodass keine Anfrage verloren geht.",
+      "engineRecycle": "Nur PostgreSQL. Eine Änderung wird beim nächsten Start von SysManage wirksam."
     }
   },
   "connection": {
@@ -2016,6 +2026,15 @@
       "presenting": "Vorgelegt",
       "presentingTip": "Dieser Host legt ein gültiges Client-Zertifikat vor."
     },
+    "certificateRefused": {
+      "label": "Verbindungen abgelehnt",
+      "wrongHost": "Verbindungen abgelehnt: Dieser Host hat ein Zertifikat vorgelegt, das für einen anderen Host ausgestellt wurde (gelöscht und erneut registriert oder auf einen neuen Rechner umgezogen). Agenten ab Version 3.16.1.52 ersetzen es automatisch; bei älteren Agenten müssen client.crt und client.key in /etc/sysmanage-agent (C:\\ProgramData\\SysManage unter Windows) beiseitegelegt und der Agent neu gestartet werden.",
+      "untrusted": "Verbindungen abgelehnt: Dieser Host hat ein Client-Zertifikat vorgelegt, das dieser Server nicht ausgestellt hat (zum Beispiel eines von einem anderen SysManage-Server). Legen Sie client.crt und client.key in /etc/sysmanage-agent (C:\\ProgramData\\SysManage unter Windows) beiseite und starten Sie den Agenten neu; er fordert dann ein neues Zertifikat an.",
+      "revoked": "Verbindungen abgelehnt: Dieser Host hat ein Zertifikat vorgelegt, das inzwischen durch ein neueres ersetzt wurde. Möglicherweise läuft auf einem anderen Rechner eine Kopie dieses Agenten (ein Klon oder eine wiederhergestellte Sicherung). Wenn dieser Rechner der Host ist, verwenden Sie „Agent neu registrieren“ auf der Seite des Hosts.",
+      "expired": "Verbindungen abgelehnt: Dieser Host hat ein abgelaufenes Client-Zertifikat vorgelegt, und Zertifikate werden erzwungen. Der Agent fordert automatisch ein neues an; falls das Problem bestehen bleibt, aktualisieren Sie den Agenten.",
+      "required": "Verbindungen abgelehnt: Zertifikate werden erzwungen, und dieser Host hat keines vorgelegt. Aktuelle Agenten fordern automatisch eines an; falls das Problem bestehen bleibt, aktualisieren Sie den Agenten und prüfen Sie, ob nginx Client-Zertifikate weiterleitet.",
+      "since": "Zuletzt erfasst am {{time}} (höchstens stündlich aktualisiert). Dieser Hinweis verschwindet bei der nächsten akzeptierten Verbindung."
+    },
     "keyExchange": {
       "classical": "Klassisch",
       "classicalTip": "Dieser Host verbindet sich nur mit klassischem Schlüsselaustausch: Heute aufgezeichneter Datenverkehr könnte von einem künftigen Quantencomputer entschlüsselt werden. Seine TLS-Bibliothek ist zu alt.",
@@ -2550,7 +2569,11 @@
       "routesFailed": "die Routen des neuen Builds wurden nicht eingebunden",
       "seamFailed": "dem neuen Build fehlen die Mandantenfähigkeits-Schnittstellen",
       "downgrade": "der angebotene Build ist älter als einer, den dieser Server bereits ausgeführt hat (Downgrade abgelehnt)"
-    }
+    },
+    "unavailableTitle": "Pro+-Engines ohne Build für diesen Server",
+    "unavailableIntro": "Der Lizenzserver hat für die Plattform und Python-Version dieses Servers noch keinen Build dieser Pro+-Engines. Ein Build wird installiert, sobald einer veröffentlicht ist.",
+    "unavailableKept": "die installierte Version bleibt in Gebrauch",
+    "unavailableMissing": "nicht installiert, daher sind ihre Funktionen nicht verfügbar"
   },
   "mirror": {
     "action": {
@@ -4073,7 +4096,12 @@
       "selected_one": "Der SysManage-Server selbst ist unter den ausgewählten Updates, auf {{count}} Host.",
       "selected_other": "Der SysManage-Server selbst ist unter den ausgewählten Updates, auf {{count}} Hosts."
     },
-    "submitFailed": "Die Aktualisierungen konnten nicht gesendet werden"
+    "submitFailed": "Die Aktualisierungen konnten nicht gesendet werden",
+    "lastFailure": {
+      "hint": "Das letzte Update auf {{version}} ist am {{time}} fehlgeschlagen. Fordern Sie es erneut an, sobald die Ursache behoben ist.",
+      "hintNoTime": "Das letzte Update auf {{version}} ist fehlgeschlagen. Fordern Sie es erneut an, sobald die Ursache behoben ist.",
+      "label": "Letztes Update fehlgeschlagen"
+    }
   },
   "upgradeProfiles": {
     "add": "Profil hinzufügen",
@@ -5357,7 +5385,8 @@
     },
     "defaultScan": {
       "title": "Standardmäßig gescannt",
-      "body": "Ein Host, den kein Scan-Zeitplan nennt, wird trotzdem einmal pro Woche in seinen üblichen Ordnern gescannt, nachts in der Zeitzone des Hosts, oder sofort, wenn er noch nie gescannt wurde oder zwei Wochen überfällig ist. Um festzulegen, wann Hosts gescannt werden, fügen Sie einen Zeitplan hinzu. Um diese Scans für einige Hosts zu beenden, fügen Sie für sie einen Zeitplan hinzu und schalten Sie ihn aus."
+      "body": "Ein Host, den kein Scan-Zeitplan nennt, wird trotzdem einmal pro Woche in seinen üblichen Ordnern gescannt, nachts in der Zeitzone des Hosts, oder sofort, wenn er noch nie gescannt wurde oder zwei Wochen überfällig ist. Um festzulegen, wann Hosts gescannt werden, fügen Sie einen Zeitplan hinzu. Um diese Scans für einige Hosts zu beenden, fügen Sie für sie einen Zeitplan hinzu und schalten Sie ihn aus.",
+      "waits": "Ein erster Scan, der nicht abgeschlossen wird, wird innerhalb weniger Stunden erneut versucht. Diese Scans warten, solange die Wartungsfenster des Hosts geschlossen sind oder der Host ausgelastet ist."
     },
     "alwaysSkipped": {
       "title": "Immer übersprungen",

@@ -266,6 +266,19 @@ def _start_secret_delete_retries() -> None:
         logger.warning("Failed to start secret delete retries: %s", retry_exc)
 
 
+def _start_openbao_watch() -> None:
+    """Log OpenBAO outages and recoveries (ROADMAP 28.5); leader only, and
+    only when OpenBAO is configured."""
+    try:
+        from backend.services import openbao_watch  # noqa: PLC0415
+
+        task = openbao_watch.start()
+        if task is not None:
+            _track_background_task(task)
+    except Exception as watch_exc:  # pylint: disable=broad-exception-caught
+        logger.warning("Failed to start the OpenBAO outage watch: %s", watch_exc)
+
+
 def _start_package_catalog_refresh() -> None:
     """Refresh every host's available-package catalog daily.
 
@@ -306,6 +319,7 @@ def _start_core_services(tasks: dict) -> None:
     _start_audit_chain_sealer()
     _start_openbao_token_renewal()
     _start_secret_delete_retries()
+    _start_openbao_watch()
 
     # Startup: Start the Graylog health monitor service
     logger.info("=== GRAYLOG HEALTH MONITOR STARTUP ===")

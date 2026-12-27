@@ -380,3 +380,115 @@ class TestWorkerDir:
         blocker.write_text("x", encoding="utf-8")
         config = {"license": {"modules_path": str(blocker)}}
         assert worker_plan.worker_dir_for(config, sqlite=False) is None
+
+
+# -- graceful stop over the pipe (Windows path; 2026-12-26) ------------------------
+
+_RealWorker = worker_supervisor.Worker  # the fixture swaps in _FakeWorker
+
+
+def _graceful_child(conn) -> None:
+    """A stand-in worker: uvicorn's graceful handler, the real ping thread."""
+    import signal as _signal  # pylint: disable=import-outside-toplevel
+    import time as _time  # pylint: disable=import-outside-toplevel
+
+    stopped = threading.Event()
+    # pylint: disable-next=protected-access
+    _signal.signal(worker_supervisor._graceful_signal(), lambda *_: stopped.set())
+    threading.Thread(
+        target=worker_supervisor._answer_pings,  # pylint: disable=protected-access
+        args=(conn,),
+        daemon=True,
+    ).start()
+    deadline = _time.monotonic() + 30
+    while not stopped.is_set() and _time.monotonic() < deadline:
+        _time.sleep(0.05)  # the main thread must run for the handler to fire
+    os._exit(7 if stopped.is_set() else 1)  # pylint: disable=protected-access
+
+
+class TestGracefulStopOverThePipe:
+    """Windows has no catchable SIGTERM and CTRL_BREAK_EVENT needs a process
+    group the worker does not lead (it would reach every process on the
+    console, the supervisor included).  So there the supervisor asks over the
+    health-check pipe and the worker raises its own graceful signal."""
+
+    def test_stop_message_raises_the_graceful_signal(self):
+        parent, child = Pipe()
+        raised = []
+        with patch.object(worker_supervisor.signal, "raise_signal", raised.append):
+            thread = threading.Thread(
+                target=worker_supervisor._answer_pings,  # pylint: disable=protected-access
+                args=(child,),
+            )
+            thread.start()
+            parent.send(worker_supervisor.STOP)
+            parent.send(b"ping")  # still answering afterwards
+            assert parent.poll(5) and parent.recv() == b"pong"
+            parent.close()
+            thread.join(5)
+        # pylint: disable-next=protected-access
+        assert raised == [worker_supervisor._graceful_signal()]
+
+    def test_graceful_signal_is_sigbreak_on_windows(self):
+        import signal as _signal  # pylint: disable=import-outside-toplevel
+
+        with patch.object(worker_supervisor.signal, "SIGBREAK", 21, create=True):
+            assert (
+                worker_supervisor._graceful_signal() == 21
+            )  # pylint: disable=protected-access
+        if not hasattr(_signal, "SIGBREAK"):
+            # pylint: disable-next=protected-access
+            assert worker_supervisor._graceful_signal() == _signal.SIGTERM
+
+    def _worker(self, context=None):
+        import multiprocessing  # pylint: disable=import-outside-toplevel
+
+        # spawn, as the supervisor uses (and the only start method on Windows)
+        ctx = context or multiprocessing.get_context("spawn")
+        worker = _RealWorker.__new__(_RealWorker)
+        worker.parent_conn, child = ctx.Pipe()
+        worker.process = ctx.Process(target=_graceful_child, args=(child,))
+        worker._pipe_lock = threading.Lock()  # pylint: disable=protected-access
+        return worker
+
+    def test_windows_terminate_stops_a_real_worker_gracefully(self):
+        worker = self._worker()
+        worker.start()
+        assert worker.is_alive(5)
+        with patch.object(
+            worker_supervisor, "_on_windows", return_value=True
+        ), patch.object(worker_supervisor.os, "kill") as kill:
+            worker.terminate()
+        kill.assert_not_called()  # no CTRL_BREAK_EVENT, no signal from outside
+        worker.join(20)
+        assert worker.process.exitcode == 7  # its own graceful handler ran
+
+    @pytest.mark.skipif(sys.platform == "win32", reason="SIGTERM is POSIX")
+    def test_posix_terminate_still_sends_sigterm(self):
+        worker = self._worker()
+        worker.start()
+        assert worker.is_alive(5)
+        worker.terminate()
+        worker.join(20)
+        assert worker.process.exitcode == 7
+
+    def test_windows_worker_with_a_closed_pipe_is_killed(self):
+        worker = _RealWorker.__new__(_RealWorker)
+        worker._pipe_lock = threading.Lock()  # pylint: disable=protected-access
+        worker.parent_conn = SimpleNamespace(
+            send=lambda _m: (_ for _ in ()).throw(OSError("closed"))
+        )
+        events = []
+        worker.process = SimpleNamespace(
+            exitcode=None, pid=12345, kill=lambda: events.append("kill")
+        )
+        with patch.object(worker_supervisor, "_on_windows", return_value=True):
+            worker.terminate()
+        assert events == ["kill"]
+
+    def test_finished_worker_is_left_alone(self):
+        worker = _RealWorker.__new__(_RealWorker)
+        worker.process = SimpleNamespace(exitcode=0, pid=12345)
+        with patch.object(worker_supervisor.os, "kill") as kill:
+            worker.terminate()
+        kill.assert_not_called()

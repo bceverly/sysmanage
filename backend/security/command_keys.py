@@ -305,11 +305,7 @@ def sign_envelope(
         return normalized
     normalized.pop("signature", None)
     now = int(time.time())
-    try:
-        pair = _signing_pair(now) if supported() else None
-    except OSError as error:
-        logger.error("Could not use the command-signing keys: %s", error)
-        pair = None
+    pair = _usable_pair(now)
     if pair is None:
         if not _warned["unsigned"]:
             _warned["unsigned"] = True
@@ -325,6 +321,37 @@ def sign_envelope(
         (pair.ed25519, pair.mldsa, pair.public.kid),
         now,
         start + _validity(_held_hours()),
+    )
+    return normalized
+
+
+def _usable_pair(now: int) -> Optional[KeyPair]:
+    """The pair that signs now; None when this server cannot sign."""
+    try:
+        return _signing_pair(now) if supported() else None
+    except OSError as error:
+        logger.error("Could not use the command-signing keys: %s", error)
+        return None
+
+
+def sign_statement(
+    envelope: Dict[str, Any], host_id: Any, seconds: int
+) -> Optional[Dict[str, Any]]:
+    """``envelope`` signed for ``host_id`` and valid for ``seconds`` from now:
+    a statement the agent uses at once, never queued (the root helper's
+    rebind statement).  None when this server cannot sign."""
+    pair = _usable_pair(int(time.time()))
+    if pair is None:
+        return None
+    normalized = json.loads(json.dumps(envelope, default=str))
+    normalized.pop("signature", None)
+    now = int(time.time())
+    normalized["signature"] = signed_command.sign(
+        copy.deepcopy(normalized),
+        host_id,
+        (pair.ed25519, pair.mldsa, pair.public.kid),
+        now,
+        now + int(seconds),
     )
     return normalized
 

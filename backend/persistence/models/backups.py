@@ -233,6 +233,9 @@ class BackupPolicy(Base):
     rekey_requested_at = Column(DateTime, nullable=True)
     rekey_checked_at = Column(DateTime, nullable=True)
     rekey_undo_dropped_at = Column(DateTime, nullable=True)
+    # When an administrator asked for a new full of the repository's dataset
+    # in the off-site cloud copy after the rekey (q180, backup_rekey_offsite).
+    rekey_offsite_full_at = Column(DateTime, nullable=True)
     repository_bytes = Column(BigInteger, nullable=True)
     # When the backup managers were told this host has not been seen for
     # longer than the gone-host threshold with backups still on storage
@@ -669,6 +672,15 @@ class BackupReplica(Base):
     # What the off-site storage host's restate offers (JSON, its configure
     # reply): a prune naming held snapshots goes only where it keeps them.
     abilities = Column(Text, nullable=True)
+    # Bringing the copy onto the post-quantum key after its source's rekey
+    # (q181, restate 6.0.0.10 ``copy_rewrap``): when asked, the snapshots
+    # copied again since (JSON names), how many files the off-site proxy
+    # staged for its storage host's root to put in place, and when the copy
+    # was confirmed post-quantum (du) and whole (keyless check).
+    rewrap_requested_at = Column(DateTime, nullable=True)
+    rewrap_done = Column(Text, nullable=True)
+    rewrap_staged = Column(Integer, nullable=True)
+    rewrap_checked_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, nullable=False)
     updated_at = Column(DateTime, nullable=False)
 

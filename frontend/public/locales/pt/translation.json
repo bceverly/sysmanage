@@ -791,15 +791,25 @@
     "secretUnsetHelp": "Armazenado seguramente em OpenBAO, não no banco de dados.",
     "title": "Configuração",
     "group": {
-      "geolocation": "Geolocalização"
+      "geolocation": "Geolocalização",
+      "engineUpdates": "Atualizações de motores Pro+"
     },
     "field": {
       "geoLookupEnabled": "Consultar a localização dos hosts no banco de dados GeoLite2 local",
-      "geoLookupIpapi": "Consultar o ipapi.co quando o banco de dados local não tiver resposta"
+      "geoLookupIpapi": "Consultar o ipapi.co quando o banco de dados local não tiver resposta",
+      "engineSwapCheckMinutes": "Procurar motores atualizados a cada (minutos)",
+      "engineSwapDrainSeconds": "Tempo em que as solicitações em andamento mantêm o motor antigo (segundos)",
+      "engineRecycleMb": "Substituir um processo do servidor quando os motores antigos ocuparem (MB)",
+      "engineRecycleHours": "Ou quando o motor antigo mais velho tiver esta idade (horas)",
+      "engineRecycleQuietMinutes": "Aguardar no máximo este tempo por um momento tranquilo (minutos)",
+      "engineRecycle": "Substituir processos do servidor que mantêm versões antigas de motores"
     },
     "help": {
       "geoLookupEnabled": "O banco de dados é lido neste servidor; nenhum endereço de host sai dele.",
-      "geoLookupIpapi": "Privacidade: quando esta opção está ativada, o endereço IP público de cada host que o banco de dados local não consegue localizar é enviado ao ipapi.co, um serviço de terceiros. Desativada por padrão."
+      "geoLookupIpapi": "Privacidade: quando esta opção está ativada, o endereço IP público de cada host que o banco de dados local não consegue localizar é enviado ao ipapi.co, um serviço de terceiros. Desativada por padrão.",
+      "engineSwapCheckMinutes": "Com que frequência cada processo do servidor procura uma atualização de motor baixada pelo servidor e passa a usá-la sem reiniciar.",
+      "engineRecycleMb": "As versões antigas dos motores permanecem na memória após uma troca. O processo é substituído em um momento tranquilo, iniciando primeiro o novo, para que nenhuma solicitação seja perdida.",
+      "engineRecycle": "Somente PostgreSQL. Uma alteração entra em vigor na próxima vez que o SysManage for iniciado."
     }
   },
   "connection": {
@@ -2016,6 +2026,15 @@
       "presenting": "Apresentado",
       "presentingTip": "Este host apresenta um certificado de cliente válido."
     },
+    "certificateRefused": {
+      "label": "Conexões recusadas",
+      "wrongHost": "Conexões recusadas: este host apresentou um certificado emitido para outro host (excluído e registrado novamente, ou movido para uma nova máquina). Os agentes 3.16.1.52 e posteriores o substituem automaticamente; nos agentes mais antigos, é preciso mover client.crt e client.key de /etc/sysmanage-agent (C:\\ProgramData\\SysManage no Windows) para outro lugar e reiniciar o agente.",
+      "untrusted": "Conexões recusadas: este host apresentou um certificado de cliente que este servidor não emitiu (por exemplo, um de outro servidor SysManage). Mova client.crt e client.key de /etc/sysmanage-agent (C:\\ProgramData\\SysManage no Windows) para outro lugar e reinicie o agente; ele então solicitará um novo certificado.",
+      "revoked": "Conexões recusadas: este host apresentou um certificado que já foi substituído por um mais recente. Outra máquina pode estar executando uma cópia deste agente (um clone ou um backup restaurado). Se esta máquina for o host, use Registrar agente novamente na página do host.",
+      "expired": "Conexões recusadas: este host apresentou um certificado de cliente expirado, e os certificados são obrigatórios. O agente solicita um novo automaticamente; se o problema persistir, atualize o agente.",
+      "required": "Conexões recusadas: os certificados são obrigatórios e este host não apresentou nenhum. Os agentes atuais solicitam um automaticamente; se o problema persistir, atualize o agente e verifique se o nginx repassa os certificados de cliente.",
+      "since": "Registrado pela última vez em {{time}} (atualizado no máximo uma vez por hora). Este aviso desaparece na próxima conexão aceita."
+    },
     "keyExchange": {
       "classical": "Clássico",
       "classicalTip": "Este host se conecta apenas com troca de chaves clássica: o tráfego gravado hoje poderia ser decifrado por um futuro computador quântico. Sua biblioteca TLS é antiga demais.",
@@ -2550,7 +2569,11 @@
       "routesFailed": "as rotas da nova compilação não foram montadas",
       "seamFailed": "faltam à nova compilação os ganchos de multilocação",
       "downgrade": "a compilação oferecida é mais antiga do que uma que este servidor já executou (downgrade recusado)"
-    }
+    },
+    "unavailableTitle": "Motores Pro+ ainda sem compilação para este servidor",
+    "unavailableIntro": "O servidor de licenças ainda não tem uma compilação destes motores Pro+ para a plataforma e a versão do Python deste servidor. Uma compilação é instalada assim que for publicada.",
+    "unavailableKept": "a versão instalada continua em uso",
+    "unavailableMissing": "não instalado, portanto seus recursos não estão disponíveis"
   },
   "mirror": {
     "action": {
@@ -4073,7 +4096,12 @@
       "selected_one": "O próprio servidor SysManage está entre as atualizações selecionadas, no {{count}} host.",
       "selected_other": "O próprio servidor SysManage está entre as atualizações selecionadas, nos {{count}} hosts."
     },
-    "submitFailed": "Não foi possível enviar as atualizações"
+    "submitFailed": "Não foi possível enviar as atualizações",
+    "lastFailure": {
+      "hint": "A última atualização para {{version}} falhou em {{time}}. Solicite-a novamente depois de corrigir a causa.",
+      "hintNoTime": "A última atualização para {{version}} falhou. Solicite-a novamente depois de corrigir a causa.",
+      "label": "A última atualização falhou"
+    }
   },
   "upgradeProfiles": {
     "add": "Adicionar Perfil",
@@ -5357,7 +5385,8 @@
     },
     "defaultScan": {
       "title": "Verificado por padrão",
-      "body": "Um host que nenhum agendamento de verificação inclui é verificado mesmo assim uma vez por semana nas suas pastas habituais, à noite no fuso horário do próprio host, ou de imediato se nunca foi verificado ou está duas semanas atrasado. Para escolher quando os hosts são verificados, adicione um agendamento. Para parar estas verificações em alguns hosts, adicione um agendamento para eles e desative-o."
+      "body": "Um host que nenhum agendamento de verificação inclui é verificado mesmo assim uma vez por semana nas suas pastas habituais, à noite no fuso horário do próprio host, ou de imediato se nunca foi verificado ou está duas semanas atrasado. Para escolher quando os hosts são verificados, adicione um agendamento. Para parar estas verificações em alguns hosts, adicione um agendamento para eles e desative-o.",
+      "waits": "Uma primeira verificação que não termina é tentada novamente em poucas horas. Essas verificações aguardam enquanto as janelas de manutenção do host estão fechadas ou o host está ocupado."
     },
     "alwaysSkipped": {
       "title": "Sempre ignorado",

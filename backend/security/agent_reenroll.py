@@ -102,6 +102,8 @@ def redeem(host: models.Host, code) -> bool:
         "certificate_expires_at",
         "certificate_last_presented_at",
         "previous_certificate_serial",
+        "certificate_refused_reason",
+        "certificate_refused_at",
         # The old agent's post-quantum identity key (agent_pq_auth): a rebuilt
         # agent has a new one, and with the old one pinned every connection
         # token would be refused.  The new agent records its key with its

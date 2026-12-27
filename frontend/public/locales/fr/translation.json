@@ -791,15 +791,25 @@
     "secretUnsetHelp": "Stocké de manière sécurisée dans OpenBAO, pas dans la base de données.",
     "title": "Configuration",
     "group": {
-      "geolocation": "Géolocalisation"
+      "geolocation": "Géolocalisation",
+      "engineUpdates": "Mises à jour des moteurs Pro+"
     },
     "field": {
       "geoLookupEnabled": "Rechercher l'emplacement des hôtes dans la base de données GeoLite2 locale",
-      "geoLookupIpapi": "Interroger ipapi.co lorsque la base de données locale n'a pas de réponse"
+      "geoLookupIpapi": "Interroger ipapi.co lorsque la base de données locale n'a pas de réponse",
+      "engineSwapCheckMinutes": "Rechercher des moteurs mis à jour toutes les (minutes)",
+      "engineSwapDrainSeconds": "Durée pendant laquelle les requêtes en cours gardent l'ancien moteur (secondes)",
+      "engineRecycleMb": "Remplacer un processus du serveur lorsque les anciens moteurs occupent (Mo)",
+      "engineRecycleHours": "Ou lorsque le plus ancien des anciens moteurs a cet âge (heures)",
+      "engineRecycleQuietMinutes": "Attendre au plus ce délai un moment calme (minutes)",
+      "engineRecycle": "Remplacer les processus du serveur qui conservent d'anciennes versions de moteurs"
     },
     "help": {
       "geoLookupEnabled": "La base de données est lue sur ce serveur ; aucune adresse d'hôte n'en sort.",
-      "geoLookupIpapi": "Confidentialité : lorsque cette option est activée, l'adresse IP publique de chaque hôte que la base de données locale ne peut pas situer est envoyée à ipapi.co, un service tiers. Désactivée par défaut."
+      "geoLookupIpapi": "Confidentialité : lorsque cette option est activée, l'adresse IP publique de chaque hôte que la base de données locale ne peut pas situer est envoyée à ipapi.co, un service tiers. Désactivée par défaut.",
+      "engineSwapCheckMinutes": "Fréquence à laquelle chaque processus du serveur recherche une mise à jour de moteur téléchargée par le serveur et y bascule sans redémarrage.",
+      "engineRecycleMb": "Les anciennes versions des moteurs restent en mémoire après un basculement. Le processus est remplacé à un moment calme, en démarrant d'abord le nouveau, afin qu'aucune requête ne soit perdue.",
+      "engineRecycle": "PostgreSQL uniquement. Une modification prend effet au prochain démarrage de SysManage."
     }
   },
   "connection": {
@@ -2016,6 +2026,15 @@
       "presenting": "Présenté",
       "presentingTip": "Cet hôte présente un certificat client valide."
     },
+    "certificateRefused": {
+      "label": "Connexions refusées",
+      "wrongHost": "Connexions refusées : cet hôte a présenté un certificat émis pour un autre hôte (supprimé puis enregistré à nouveau, ou déplacé vers une nouvelle machine). Les agents 3.16.1.52 et ultérieurs le remplacent automatiquement ; pour les agents plus anciens, il faut mettre de côté client.crt et client.key dans /etc/sysmanage-agent (C:\\ProgramData\\SysManage sous Windows) puis redémarrer l'agent.",
+      "untrusted": "Connexions refusées : cet hôte a présenté un certificat client que ce serveur n'a pas émis (par exemple, celui d'un autre serveur SysManage). Mettez de côté client.crt et client.key dans /etc/sysmanage-agent (C:\\ProgramData\\SysManage sous Windows) et redémarrez l'agent ; il demandera alors un nouveau certificat.",
+      "revoked": "Connexions refusées : cet hôte a présenté un certificat qui a depuis été remplacé par un plus récent. Une autre machine exécute peut-être une copie de cet agent (un clone ou une sauvegarde restaurée). Si cette machine est bien l'hôte, utilisez Réinscrire l'agent sur la page de l'hôte.",
+      "expired": "Connexions refusées : cet hôte a présenté un certificat client expiré, et les certificats sont obligatoires. L'agent en demande automatiquement un nouveau ; si le problème persiste, mettez à jour l'agent.",
+      "required": "Connexions refusées : les certificats sont obligatoires et cet hôte n'en a présenté aucun. Les agents actuels en demandent un automatiquement ; si le problème persiste, mettez à jour l'agent et vérifiez que nginx transmet les certificats client.",
+      "since": "Dernier enregistrement le {{time}} (actualisé au plus une fois par heure). Cet avis disparaît à la prochaine connexion acceptée."
+    },
     "keyExchange": {
       "classical": "Classique",
       "classicalTip": "Cet hôte se connecte uniquement avec un échange de clés classique : le trafic enregistré aujourd'hui pourrait être déchiffré par un futur ordinateur quantique. Sa bibliothèque TLS est trop ancienne.",
@@ -2550,7 +2569,11 @@
       "routesFailed": "les routes de la nouvelle version n'ont pas été montées",
       "seamFailed": "il manque à la nouvelle version les points d'accroche multi-locataire",
       "downgrade": "la version proposée est plus ancienne qu'une version déjà exécutée par ce serveur (rétrogradation refusée)"
-    }
+    },
+    "unavailableTitle": "Moteurs Pro+ sans build pour ce serveur pour l'instant",
+    "unavailableIntro": "Le serveur de licences n'a pas encore de build de ces moteurs Pro+ pour la plateforme et la version de Python de ce serveur. Un build est installé dès qu'il est publié.",
+    "unavailableKept": "la version installée reste utilisée",
+    "unavailableMissing": "non installé, ses fonctionnalités ne sont donc pas disponibles"
   },
   "mirror": {
     "action": {
@@ -4073,7 +4096,12 @@
       "selected_one": "Le serveur SysManage lui-même fait partie des mises à jour sélectionnées, sur {{count}} hôte.",
       "selected_other": "Le serveur SysManage lui-même est parmi les mises à jour sélectionnées, sur {{count}} hôtes."
     },
-    "submitFailed": "Les mises à jour n'ont pas pu être envoyées"
+    "submitFailed": "Les mises à jour n'ont pas pu être envoyées",
+    "lastFailure": {
+      "hint": "La dernière mise à jour vers {{version}} a échoué le {{time}}. Demandez-la à nouveau une fois la cause corrigée.",
+      "hintNoTime": "La dernière mise à jour vers {{version}} a échoué. Demandez-la à nouveau une fois la cause corrigée.",
+      "label": "La dernière mise à jour a échoué"
+    }
   },
   "upgradeProfiles": {
     "add": "Ajouter un profil",
@@ -5357,7 +5385,8 @@
     },
     "defaultScan": {
       "title": "Analysé par défaut",
-      "body": "Un hôte qu'aucun calendrier d'analyse ne désigne est tout de même analysé une fois par semaine dans ses dossiers habituels, la nuit dans le fuseau horaire de l'hôte, ou immédiatement s'il n'a jamais été analysé ou a deux semaines de retard. Pour choisir quand les hôtes sont analysés, ajoutez un calendrier. Pour arrêter ces analyses sur certains hôtes, ajoutez un calendrier pour eux et désactivez-le."
+      "body": "Un hôte qu'aucun calendrier d'analyse ne désigne est tout de même analysé une fois par semaine dans ses dossiers habituels, la nuit dans le fuseau horaire de l'hôte, ou immédiatement s'il n'a jamais été analysé ou a deux semaines de retard. Pour choisir quand les hôtes sont analysés, ajoutez un calendrier. Pour arrêter ces analyses sur certains hôtes, ajoutez un calendrier pour eux et désactivez-le.",
+      "waits": "Une première analyse qui ne se termine pas est relancée dans les heures qui suivent. Ces analyses attendent tant que les fenêtres de maintenance de l'hôte sont fermées ou que l'hôte est occupé."
     },
     "alwaysSkipped": {
       "title": "Toujours ignoré",

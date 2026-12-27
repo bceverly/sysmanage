@@ -141,6 +141,11 @@ type SysManageHost = {
     is_agent_privileged?: boolean;
     // Agent version
     agent_version?: string;
+    // Why the server refuses this host's agent for its client certificate
+    // (wrong_host, untrusted, revoked, expired, required), and when it was
+    // last recorded; null once a connection is accepted.
+    certificate_refused_reason?: string | null;
+    certificate_refused_at?: string | null;
     // Post-quantum (28.18): the key exchange the agent's connection negotiated.
     tls_status?: 'post_quantum' | 'classical' | 'unknown';
     tls_group?: string | null;

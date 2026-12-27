@@ -40,10 +40,15 @@ from typing import Any, Dict, List, Optional
 import requests
 
 from backend.config import config
+from backend.i18n import _
 
 logger = logging.getLogger(__name__)
 
 CACHE_SECONDS = 30
+# A feature that just failed asks again (``fresh``) when the cached answer is
+# older than this, so its error names the outage it just ran into; a burst of
+# failing requests still probes at most once per FRESH_SECONDS.
+FRESH_SECONDS = 5
 PROBE_TIMEOUT_SECONDS = 3.0
 _PENDING_CACHE_LIMIT = 1024
 
@@ -138,15 +143,17 @@ def _probe() -> Dict[str, Any]:
     return {"reachable": True, "sealed": bool(sealed)}
 
 
-def status(now: Optional[float] = None) -> Dict[str, Any]:
+def status(now: Optional[float] = None, fresh: bool = False) -> Dict[str, Any]:
     """{"configured", "reachable", "sealed"} for this server's OpenBAO,
-    probed at most once per ``CACHE_SECONDS``.  Never raises."""
+    probed at most once per ``CACHE_SECONDS`` (``FRESH_SECONDS`` when
+    ``fresh``).  Never raises."""
     if not configured():
         return {"configured": False, "reachable": None, "sealed": None}
     now = time.monotonic() if now is None else now
+    max_age = FRESH_SECONDS if fresh else CACHE_SECONDS
     with _LOCK:
         at = _HEALTH["at"]
-        if at is None or now - at >= CACHE_SECONDS or _HEALTH["value"] is None:
+        if at is None or now - at >= max_age or _HEALTH["value"] is None:
             try:
                 _HEALTH["value"] = _probe()
             except Exception as error:  # pylint: disable=broad-exception-caught
@@ -228,6 +235,51 @@ def summary(now: Optional[float] = None) -> Dict[str, Any]:
         "problem": _problem(health, pending),
         "affected": affected_features(),
     }
+
+
+# What a feature says when it cannot act because OpenBAO is down: the cause
+# and who can fix it, instead of "failed" or "OpenBAO no longer holds it".
+def _outage_sentence(problem: str) -> str:
+    if problem == "sealed":
+        return _(
+            "The secret store (OpenBAO) is sealed, so this cannot be done now. "
+            "Ask an administrator to unseal OpenBAO, then try again."
+        )
+    return _(
+        "The secret store (OpenBAO) cannot be reached, so this cannot be done "
+        "now. Ask an administrator to start OpenBAO, then try again."
+    )
+
+
+def outage(fresh: bool = True) -> Optional[str]:
+    """``unreachable`` or ``sealed`` when OpenBAO is configured and cannot
+    serve secrets right now, else None (healthy or not configured).  Asked
+    after something failed, so the answer is at most ``FRESH_SECONDS`` old
+    by default.  Never raises."""
+    try:
+        health = status(fresh=fresh)
+    except Exception:  # pylint: disable=broad-exception-caught
+        return None
+    if not health.get("configured"):
+        return None
+    if not health.get("reachable"):
+        return "unreachable"
+    if health.get("sealed"):
+        return "sealed"
+    return None
+
+
+def outage_detail(fresh: bool = True) -> Optional[str]:
+    """The translated sentence naming the outage, or None when OpenBAO is
+    not down (the failure had another cause)."""
+    problem = outage(fresh)
+    return _outage_sentence(problem) if problem else None
+
+
+def explain(default: str) -> str:
+    """``default`` (already translated), or the outage sentence when the
+    failure happened because OpenBAO is down."""
+    return outage_detail() or default
 
 
 def reset_cache() -> None:

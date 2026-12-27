@@ -230,6 +230,16 @@ class _GeoLite2ReaderHolder:
 _reader_holder = _GeoLite2ReaderHolder()
 
 
+def _shown(ip_str: str) -> str:
+    """``ip_str`` as it may go into a log line: an address in its canonical
+    form (digits, dots, colons), never the raw text an agent reported (a
+    newline in it would forge a log entry)."""
+    try:
+        return str(ipaddress.ip_address(ip_str))
+    except ValueError:
+        return "(not an IP address)"
+
+
 def _lookup_via_geolite2(ip_str: str) -> Optional[GeoResult]:
     """Resolve ``ip_str`` against the bundled GeoLite2 database.
 
@@ -246,7 +256,9 @@ def _lookup_via_geolite2(ip_str: str) -> Optional[GeoResult]:
         # geoip2.errors.AddressNotFoundError is the expected "no record"
         # case; any other exception is a logged miss + fall through.
         if exc.__class__.__name__ != "AddressNotFoundError":
-            logger.debug("GeoLite2 lookup error for %s: %s", ip_str, exc)
+            logger.debug(
+                "GeoLite2 lookup error for %s: %s", _shown(ip_str), type(exc).__name__
+            )
         return None
 
     country_code = (response.country.iso_code or "").upper()
@@ -355,7 +367,9 @@ def _lookup_via_ipapi(ip_str: str) -> Optional[GeoResult]:
     try:
         response = httpx.get(url, timeout=_IPAPI_TIMEOUT_SECONDS)
     except (httpx.RequestError, httpx.TimeoutException) as exc:
-        logger.debug("ipapi.co fallback network error for %s: %s", ip_str, exc)
+        logger.debug(
+            "ipapi.co fallback network error for %s: %s", canonical, type(exc).__name__
+        )
         return None
     if response.status_code == 429:
         _pause_ipapi(response)
@@ -363,7 +377,7 @@ def _lookup_via_ipapi(ip_str: str) -> Optional[GeoResult]:
     if response.status_code != 200:
         # Other non-200s shouldn't normally happen.
         logger.debug(
-            "ipapi.co fallback returned HTTP %d for %s", response.status_code, ip_str
+            "ipapi.co fallback returned HTTP %d for %s", response.status_code, canonical
         )
         return None
     try:
@@ -373,7 +387,7 @@ def _lookup_via_ipapi(ip_str: str) -> Optional[GeoResult]:
     # ipapi.co returns ``error: true`` on rate-limit hits and a few
     # other failures.  Treat as a miss.
     if data.get("error"):
-        logger.debug("ipapi.co fallback returned error payload for %s", ip_str)
+        logger.debug("ipapi.co fallback returned error payload for %s", canonical)
         return None
     country_code = (data.get("country_code") or "").upper()
     if not country_code:

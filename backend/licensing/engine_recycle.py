@@ -10,12 +10,12 @@ extension cannot be unloaded (``dlclose`` with anything still pointing into
 the library -- a class, a function in a route, a pending callback -- crashes
 the process).  The only clean way to give that memory back is a process that
 never loaded the old build.  So, once the old builds a worker maps add up to
-``license.engine_recycle_mb`` (default 64 MiB), or the oldest has been
-retired for ``license.engine_recycle_hours`` (default 24), the worker asks
+the ``engine_recycle_mb`` server setting (default 64 MiB), or the oldest has been
+retired for ``engine_recycle_hours`` (default 24), the worker asks
 the supervisor (``startup.worker_supervisor``) to replace it:
 
 1. it waits for a quiet moment -- no HTTP request in flight for three
-   checks in a row -- for up to ``license.engine_recycle_quiet_minutes``
+   checks in a row -- for up to ``engine_recycle_quiet_minutes``
    (default 30), and never while a
    tick pass runs (``critical_section``), however long that takes;
 2. it writes ``<pid>.recycle`` in the supervisor's directory;
@@ -37,8 +37,7 @@ import random
 import time
 from typing import Optional, Tuple
 
-from backend.config.config import get_config
-from backend.licensing import engine_swap
+from backend.licensing import engine_settings, engine_swap
 from backend.utils.verbosity_logger import get_logger
 
 logger = get_logger("backend.licensing.engine_recycle")
@@ -59,11 +58,9 @@ def worker_dir() -> Optional[str]:
     return os.environ.get(ENV_DIR) or None
 
 
-def _setting(key: str, default: float) -> float:
-    try:
-        return float((get_config().get("license", {}) or {}).get(key, default))
-    except (TypeError, ValueError):
-        return default
+def _setting(key: str, _default: float = 0.0) -> float:
+    """A live engine update server setting (``engine_settings``)."""
+    return engine_settings.number(key)
 
 
 def recycle_due(now: Optional[float] = None) -> Tuple[bool, str]:

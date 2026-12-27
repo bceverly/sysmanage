@@ -42,6 +42,12 @@ _FINGERPRINT_MAX = 64
 # at once, and its restate-proxy serves index.sig.pq (storage ability); a
 # host's restate checks both signatures (host ability).  Same word for both.
 DUAL = "dual_signatures"
+# The agent stores the signer's post-quantum public key: its root helper takes
+# <policy>.trusted.pq.pub (agent 3.16.1.52).  Every older agent's helper refused
+# the file, so a configure carrying it failed on every host with a dual-signing
+# restate and no host backed up (production, 2026-12-27): the key is sent only
+# to an agent that reports this.
+PQ_FILE = "trusted_pq_file"
 
 
 def target_of(
@@ -73,7 +79,7 @@ def pq_signing_on(target: Optional[models.BackupTarget]) -> bool:
     )
 
 
-def _listed(text: Optional[str], word: str) -> bool:
+def _listed(text: Any, word: str) -> bool:
     try:
         found = json.loads(text or "[]")
     except ValueError:
@@ -116,7 +122,11 @@ def host_trusted_keys(
     out: Dict[str, Any] = {}
     if getattr(target, "sign_public_key", None):
         out["trusted_key"] = target.sign_public_key
-        if pq_signing_on(target) and _listed(policy.host_abilities, DUAL):
+        if (
+            pq_signing_on(target)
+            and _listed(policy.host_abilities, DUAL)
+            and _listed(policy.host_abilities, PQ_FILE)
+        ):
             out["trusted_pq_key"] = target.sign_pq_public_key
     return out
 
@@ -128,7 +138,11 @@ def storage_trusted_keys(
     out: Dict[str, Any] = {}
     if getattr(target, "sign_public_key", None):
         out["trusted_key"] = target.sign_public_key
-        if pq_signing_on(target) and storage_dual(policy):
+        if (
+            pq_signing_on(target)
+            and storage_dual(policy)
+            and _listed(policy.storage_abilities, PQ_FILE)
+        ):
             out["trusted_pq_key"] = target.sign_pq_public_key
     return out
 

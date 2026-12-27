@@ -42,3 +42,37 @@ def test_app_parameters_written_to_registry_quoted():
     text = "\n".join(_code_lines())
     assert "Services\\$ServiceName\\Parameters" in text
     assert re.search(r'-Name AppParameters -Value "-p `"\$NginxDir`""', text)
+
+
+def _main_block():
+    text = SCRIPT.read_text(encoding="utf-8")
+    return text[text.index('Write-Log "=== SysManage nginx setup ==="') :]
+
+
+def test_upgrade_stops_nginx_before_replacing_its_files():
+    """Windows cannot delete a running nginx.exe: an upgrade (the MSI runs this
+    script again) failed and rolled back while SysManageNginx served."""
+    main = _main_block()
+    stop = main.index("$wasRunning = Stop-NginxForUpgrade")
+    assert stop < main.index("Install-NginxFiles -Zip $zip")
+    assert main.index("Register-NginxService") < main.index(
+        "Start-NginxAfterUpgrade -WasRunning $wasRunning"
+    )
+
+
+def test_upgrade_starts_nginx_only_after_a_passing_config_test():
+    """Restart Manager stops SysManageNginx during an MSI upgrade (its nssm.exe
+    is an old-product file), so the start must not depend on it having been
+    running; a fresh install has no certificate and fails the test."""
+    text = "\n".join(_code_lines())
+    body = text[text.index("function Start-NginxAfterUpgrade") :]
+    body = body[: body.index("function Install-NginxFiles")]
+    assert "if (-not (Test-NginxConfig)) {" in body
+    assert body.index("Test-NginxConfig") < body.index("Start-Service")
+    assert "if (-not $WasRunning) { return }" not in body
+
+
+def test_upgrade_keeps_the_logs():
+    text = "\n".join(_code_lines())
+    body = text[text.index("function Install-NginxFiles") :]
+    assert '$item.Name -eq "logs" -and (Test-Path $dest)' in body

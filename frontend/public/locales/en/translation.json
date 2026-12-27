@@ -791,15 +791,25 @@
     "secretUnsetHelp": "Stored securely in OpenBAO, not in the database.",
     "title": "Configuration",
     "group": {
-      "geolocation": "Geolocation"
+      "geolocation": "Geolocation",
+      "engineUpdates": "Pro+ engine updates"
     },
     "field": {
       "geoLookupEnabled": "Look up host locations in the local GeoLite2 database",
-      "geoLookupIpapi": "Ask ipapi.co when the local database has no answer"
+      "geoLookupIpapi": "Ask ipapi.co when the local database has no answer",
+      "engineSwapCheckMinutes": "Check for updated engines every (minutes)",
+      "engineSwapDrainSeconds": "Time running requests keep the old engine (seconds)",
+      "engineRecycleMb": "Replace a server process when old engines hold (MB)",
+      "engineRecycleHours": "Or when the oldest old engine is this old (hours)",
+      "engineRecycleQuietMinutes": "Wait up to this long for a quiet moment (minutes)",
+      "engineRecycle": "Replace server processes that hold old engine versions"
     },
     "help": {
       "geoLookupEnabled": "The database is read on this server; no host address leaves it.",
-      "geoLookupIpapi": "Privacy: when this is on, the public IP address of each host the local database cannot place is sent to ipapi.co, a third-party service. Off by default."
+      "geoLookupIpapi": "Privacy: when this is on, the public IP address of each host the local database cannot place is sent to ipapi.co, a third-party service. Off by default.",
+      "engineSwapCheckMinutes": "How often each server process looks for an engine update the server has downloaded and switches to it without a restart.",
+      "engineRecycleMb": "Old engine versions stay in memory after a switch. The process is replaced at a quiet moment, starting the new one first, so no request is dropped.",
+      "engineRecycle": "PostgreSQL only. A change takes effect the next time SysManage starts."
     }
   },
   "connection": {
@@ -2016,6 +2026,15 @@
       "presenting": "Presented",
       "presentingTip": "This host presents a valid client certificate."
     },
+    "certificateRefused": {
+      "label": "Connections refused",
+      "wrongHost": "Connections refused: this host presented a certificate issued to another host (deleted and registered again, or moved to a new machine). Agents 3.16.1.52 and later replace it automatically; older agents need client.crt and client.key in /etc/sysmanage-agent (C:\\ProgramData\\SysManage on Windows) moved aside and the agent restarted.",
+      "untrusted": "Connections refused: this host presented a client certificate this server did not issue (for example, one from another SysManage server). Move client.crt and client.key in /etc/sysmanage-agent (C:\\ProgramData\\SysManage on Windows) aside and restart the agent; it then requests a new certificate.",
+      "revoked": "Connections refused: this host presented a certificate that has since been replaced by a newer one. Another machine may be running a copy of this agent (a clone or a restored backup). If this machine is the host, use Re-enroll Agent on the host's page.",
+      "expired": "Connections refused: this host presented an expired client certificate, and certificates are enforced. The agent requests a new one automatically; if this persists, update the agent.",
+      "required": "Connections refused: certificates are enforced and this host presented none. Current agents request one automatically; if this persists, update the agent and check that nginx forwards client certificates.",
+      "since": "Last recorded at {{time}} (refreshed at most hourly). This notice clears at the next accepted connection."
+    },
     "keyExchange": {
       "classical": "Classical",
       "classicalTip": "This host connects with classical key exchange only: traffic recorded today could be decrypted by a future quantum computer. Its TLS library is too old.",
@@ -2550,7 +2569,11 @@
       "routesFailed": "the routes of the new build did not mount",
       "seamFailed": "the new build lacks the multi-tenancy hooks",
       "downgrade": "the offered build is older than one this server already ran (downgrade refused)"
-    }
+    },
+    "unavailableTitle": "Pro+ engines with no build for this server yet",
+    "unavailableIntro": "The license server has no build of these Pro+ engines for this server's platform and Python version yet. A build is installed as soon as one is published.",
+    "unavailableKept": "the installed version stays in use",
+    "unavailableMissing": "not installed, so its features are not available"
   },
   "mirror": {
     "action": {
@@ -4073,7 +4096,12 @@
       "ifStuck": "If the console does not come back, sign in to the server and run sudo sysmanage-migrate, then sudo systemctl start sysmanage.",
       "go": "Upgrade the server too"
     },
-    "submitFailed": "The updates could not be sent"
+    "submitFailed": "The updates could not be sent",
+    "lastFailure": {
+      "hint": "The last update to {{version}} failed on {{time}}. Request it again once the cause is fixed.",
+      "hintNoTime": "The last update to {{version}} failed. Request it again once the cause is fixed.",
+      "label": "Last update failed"
+    }
   },
   "upgradeProfiles": {
     "add": "Add Profile",
@@ -5357,7 +5385,8 @@
     },
     "defaultScan": {
       "title": "Scanned by default",
-      "body": "A host that no scan schedule names is still scanned once a week over its usual folders, at night in the host's own time zone, or at once when it has never been scanned or is two weeks overdue. To choose when hosts are scanned, add a schedule. To stop these scans for some hosts, add a schedule for them and switch it off."
+      "body": "A host that no scan schedule names is still scanned once a week over its usual folders, at night in the host's own time zone, or at once when it has never been scanned or is two weeks overdue. To choose when hosts are scanned, add a schedule. To stop these scans for some hosts, add a schedule for them and switch it off.",
+      "waits": "A first scan that does not finish is tried again within hours. These scans wait while the host's maintenance windows are closed or the host is busy."
     },
     "alwaysSkipped": {
       "title": "Always skipped",

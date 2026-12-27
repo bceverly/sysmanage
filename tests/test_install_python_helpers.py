@@ -292,3 +292,35 @@ def test_rpm_source_tarballs_carry_the_helper():
     assert workflow.count("installer/python/install-python-linux.sh /tmp/") == (
         workflow.count(f"installer/openbao/{openbao} /tmp/")
     )
+
+
+AGENT_PINNED = (
+    ROOT.parent / "sysmanage-agent" / "installer" / "python" / "pinned_python.py"
+)
+
+
+@pytest.mark.skipif(
+    not AGENT_PINNED.is_file(),
+    reason="needs the sysmanage-agent checkout beside this one",
+)
+def test_the_server_runs_the_agents_pinned_runtime():
+    """The server's Linux and macOS helpers install exactly the build the
+    agent's pinned_python.py pins: same tag, Python, OpenSSL and, for every
+    triple both carry, the same sha256 (28.18 "the same pinned runtime as
+    the agent").  bundled-components.yaml holds the scalars together across
+    the repositories (same: pbs-tag / pbs-python / pbs-openssl); this checks
+    the digests too.  Skipped where only this repository is checked out."""
+    agent = AGENT_PINNED.read_text(encoding="utf-8")
+    agent_sums = dict(
+        re.findall(r'^\s+"([a-z0-9_]+-[a-z0-9_-]+)": "([0-9a-f]{64})"', agent, re.M)
+    )
+    for helper in (LINUX, MACOS):
+        text = helper.read_text(encoding="utf-8")
+        for name in ("PBS_TAG", "PBS_PYTHON", "PBS_OPENSSL"):
+            ours = re.search(rf'^{name}="([^"]*)"', text, re.M).group(1)
+            theirs = re.search(rf'^{name} = "([^"]*)"', agent, re.M).group(1)
+            assert ours == theirs, f"{helper.name} {name} {ours} != agent {theirs}"
+        pairs = re.findall(r'TRIPLE="([^"]+)"\n\s+SHA256="([0-9a-f]{64})"', text)
+        assert pairs, helper.name
+        for triple, digest in pairs:
+            assert agent_sums.get(triple) == digest, f"{helper.name} {triple}"

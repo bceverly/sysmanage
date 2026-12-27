@@ -688,3 +688,13 @@ def asyncio_cancel():
         raise StopAsyncIteration
 
     return _stop
+
+
+def test_log_lines_show_only_a_canonical_address():
+    """CodeQL py/log-injection (2026-12-26): an agent-reported address goes
+    into a log line only in canonical form, never as the raw text."""
+    # pylint: disable-next=import-outside-toplevel
+    from backend.services import geolocation_service as geo
+
+    assert geo._shown("2001:DB8::0001") == "2001:db8::1"
+    assert geo._shown("10.0.0.1\nINFO forged entry") == "(not an IP address)"

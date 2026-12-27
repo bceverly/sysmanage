@@ -47,7 +47,7 @@ from __future__ import annotations
 import contextvars
 import math
 import uuid
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Protocol
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, Field
@@ -127,9 +127,15 @@ def refuse_plain_if_required() -> None:
         )
 
 
+class ClaimsHost(Protocol):  # pylint: disable=too-few-public-methods
+    """A request body naming the host it is for (every agent route's)."""
+
+    host_id: str
+
+
 def _authenticated_host_id(
     request: Request,
-    payload: PollRequest,
+    payload: ClaimsHost,
     authorization: Optional[str],
 ) -> str:
     """Validate the agent's connection token; return the host id it claims.

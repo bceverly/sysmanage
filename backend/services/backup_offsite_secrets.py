@@ -37,7 +37,7 @@ from sqlalchemy.orm import Session
 
 from backend.i18n import _
 from backend.persistence import models
-from backend.services import queue_clock
+from backend.services import openbao_health, queue_clock
 from backend.services import tenant_key_vault, tenant_secret_scope
 
 logger = logging.getLogger(__name__)
@@ -88,7 +88,10 @@ def _store(name: str, text: str, vault=None) -> str:
     )
     reference = stored.get("vault_path") if isinstance(stored, dict) else None
     if not reference:
-        raise SecretRefused(503, _("OpenBAO did not say where it stored the secret"))
+        raise SecretRefused(
+            503,
+            openbao_health.explain(_("OpenBAO did not say where it stored the secret")),
+        )
     return reference
 
 
@@ -108,7 +111,12 @@ def _read(reference: Optional[str], vault=None) -> str:
     stored = client.retrieve_secret(reference)
     content = stored.get("content") if isinstance(stored, dict) else None
     if not isinstance(content, str) or not content:
-        raise SecretRefused(503, _("OpenBAO does not hold this off-site copy's secret"))
+        raise SecretRefused(
+            503,
+            openbao_health.explain(
+                _("OpenBAO does not hold this off-site copy's secret")
+            ),
+        )
     return content
 
 

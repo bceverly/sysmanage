@@ -194,3 +194,35 @@ test("without Manage Server Settings there is no Save and no test email", async 
     role.held = true;
   }
 });
+
+// Pro+ live engine updates moved out of sysmanage.yaml (2026-12-26).
+test("shows the Pro+ engine update settings with their notes", async () => {
+  m(serverSettingsService.get).mockResolvedValue([
+    { key: "engine_swap_check_minutes", group: "engine_updates", type: "int", value: 3 },
+    { key: "engine_recycle_mb", group: "engine_updates", type: "int", value: 64 },
+    { key: "engine_recycle", group: "engine_updates", type: "bool", value: true },
+  ]);
+  render(<ConfigurationSettings />);
+  expect(await screen.findByText("Pro+ engine updates")).toBeInTheDocument();
+  expect(
+    screen.getByLabelText("Check for updated engines every (minutes)"),
+  ).toHaveValue(3);
+  expect(
+    screen.getByText(/switches to it without a restart/),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText("PostgreSQL only. A change takes effect the next time SysManage starts."),
+  ).toBeInTheDocument();
+});
+
+test("a refused value shows the server's reason", async () => {
+  m(serverSettingsService.update).mockRejectedValue({
+    response: { data: { detail: "engine_recycle_mb must be a whole number of at least 1" } },
+  });
+  render(<ConfigurationSettings />);
+  await screen.findByText("Configuration");
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  expect(
+    await screen.findByText("engine_recycle_mb must be a whole number of at least 1"),
+  ).toBeInTheDocument();
+});

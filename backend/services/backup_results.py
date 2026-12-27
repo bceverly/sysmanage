@@ -824,9 +824,10 @@ def _after_verify(_db: Session, run: models.BackupRun, policy, _result) -> None:
         )
 
 
-def _after_check(_db: Session, run: models.BackupRun, policy, _result) -> None:
+def _after_check(db: Session, run: models.BackupRun, policy, _result) -> None:
     _note_version(policy, "storage_restate_version", run.restate_version)
     if run.status not in ("ok",):
+        backup_rekey.note_stale_sums(run, policy, db)
         logger.error(
             "Backup policy %s: repository check ended %s on host %s",
             policy.id,

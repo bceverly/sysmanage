@@ -1,0 +1,30 @@
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+#
+# Explanations for the behavior-diff release gate (scripts/behavior_gate.py,
+# the behavior-gate job in build-and-release.yml).  Before a release is
+# published, malcontent compares its source and amd64 / x86_64 Linux packages
+# with the previous release's; a new HIGH or CRITICAL capability stops the
+# release unless a line here explains it:
+#
+#   <path glob> <behavior id glob> <why this release needs it>
+#
+# The path is malcontent's, relative to the new side: source/<file> for the
+# source, <package with VERSION> * /<path> for a package (malcontent puts
+# its own separator character between the package and the path; match it
+# with *).  Example:
+#
+#   source/tests/fixtures/eicar_*.py malware/* test sample for the malware scanner
+#
+# A line explains the release that needs it; remove it once that release
+# has shipped (the next comparison starts from it).
+
+# Reviewed 2026-12-26 against v3.16.1.22, the latest published release (the
+# first release the gate compares with).
+*scripts/behavior_gate.py impact/remote_access/reverse_shell the gate's own docstring names reverse shells
+*tests/test_behavior_diff_job.py impact/remote_access/reverse_shell test docstring names a planted reverse shell
+*tests/test_behavior_gate.py impact/remote_access/reverse_shell gate test data: a planted reverse shell is the case it refuses
+*tests/services/test_malware_recheck.py impact/remote_access/reverse_shell malware recheck test names a webshell rule
+*scripts/vm-wait-network.sh evasion/file/location/pidfile lab VM helper keeps its unbound pid in /tmp
+*tests/test_macos_signing.py credential/keychain signing test names the login keychain path

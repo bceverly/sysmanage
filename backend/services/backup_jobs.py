@@ -442,12 +442,12 @@ STORAGE_ABILITIES = (
     # The storage agent copies into a repository behind restate-proxy and
     # takes ``replicas`` in its configure (off-site copies, 27.3).
     "replica_copy",
-    # It writes a clone's VM seed from a snapshot (restate 3.5.0.2, 27.2).
-    "clone_vm",
+    "clone_vm",  # writes a clone's VM seed from a snapshot (restate 3.5.0.2, 27.2)
     # Its restate-proxy takes post_quantum_tls (restate 5.3.0.0, 28.18).
     "proxy_post_quantum",
     "post_quantum_keys",  # its restate AND proxy seal to ML-KEM keys (5.1+)
     "dual_signatures",  # restate + proxy 5.4: both signatures (28.18)
+    "trusted_pq_file",  # its agent stores the signer's PQ key (3.16.1.52)
     "rekey_undo",  # restate + proxy 5.5: a rekey's journal dropped (28.18)
     # Backups of hosts that are gone (28.24): its restate lists every
     # repository under a path (``repos``) and removes a whole one
@@ -459,7 +459,7 @@ STORAGE_ABILITIES = (
 
 # Abilities whose arrival changes what the storage host's configure holds.
 _CONFIGURE_ABILITIES = {SIGNATURES, "replica_copy", "proxy_post_quantum",
-                        "dual_signatures"}  # fmt: skip
+                        "dual_signatures", "trusted_pq_file"}  # fmt: skip
 
 
 def store_storage_abilities(policy: Optional[models.BackupPolicy], found: Any) -> None:

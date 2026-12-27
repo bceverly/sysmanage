@@ -14,7 +14,7 @@ from unittest.mock import patch
 
 import pytest
 
-from backend.licensing import engine_recycle, engine_swap
+from backend.licensing import engine_recycle, engine_settings, engine_swap
 from backend.licensing.engine_swap import RetiredBuild
 from backend.startup import critical_section
 
@@ -29,10 +29,16 @@ def _retired(rss_kb=1024, age=0.0):
     )
 
 
+@contextlib.contextmanager
 def _config(**license_config):
-    return patch.object(
-        engine_recycle, "get_config", return_value={"license": license_config}
-    )
+    """sysmanage.yaml's ``license:`` section, with no value in the Settings
+    database (the YAML is the fallback since 2026-12-26: engine_settings)."""
+    with patch.object(
+        engine_settings, "get_config", return_value={"license": license_config}
+    ), patch.object(
+        engine_settings.settings_service, "_get_cached_settings_bag", return_value=None
+    ):
+        yield
 
 
 class TestRecycleDue:

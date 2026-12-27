@@ -246,7 +246,7 @@ $(VENV_ACTIVATE):
 ifeq ($(OS),Windows_NT)
 	@if exist $(VENV) rmdir /s /q $(VENV) 2>nul || echo.
 	@python -m venv $(VENV)
-	@$(PYTHON) -m pip install --upgrade pip
+	@$(PYTHON) -m pip install --require-hashes -r requirements-lock-pip.txt
 else
 	@rm -rf $(VENV) 2>/dev/null || true
 	@# The server needs Python 3.11+.  python3 first when it is new enough, then
@@ -264,9 +264,9 @@ else
 	fi; \
 	$$py -m venv $(VENV)
 	@if [ "$$(uname -s)" = "OpenBSD" ]; then \
-		export TMPDIR=$$HOME/tmp && $(PYTHON) -m pip install --upgrade pip; \
+		export TMPDIR=$$HOME/tmp && $(PYTHON) -m pip install --require-hashes -r requirements-lock-pip.txt; \
 	else \
-		$(PYTHON) -m pip install --upgrade pip; \
+		$(PYTHON) -m pip install --require-hashes -r requirements-lock-pip.txt; \
 	fi
 endif
 
@@ -1745,7 +1745,7 @@ else
 $(SEMGREP): requirements-semgrep.txt
 	@echo "Creating the semgrep tool venv ($(SEMGREP_VENV))..."
 	@$(PYTHON3) -m venv $(SEMGREP_VENV)
-	@$(SEMGREP_VENV)/bin/pip install --quiet --upgrade pip
+	@$(SEMGREP_VENV)/bin/pip install --quiet --require-hashes -r requirements-lock-pip.txt
 	@$(SEMGREP_VENV)/bin/pip install --quiet -r requirements-semgrep.txt
 	@touch $@
 
@@ -1773,13 +1773,13 @@ endif
 ifeq ($(OS),Windows_NT)
 	@echo Creating the safety tool venv ($(SAFETY_VENV))...
 	@if not exist $(SAFETY_VENV) python -m venv $(SAFETY_VENV)
-	@$(SAFETY_PY) -m pip install --quiet --upgrade pip
+	@$(SAFETY_PY) -m pip install --quiet --require-hashes -r requirements-lock-pip.txt
 	@$(SAFETY_PY) -m pip install --quiet -r requirements-safety.txt
 	@type nul > .safety-venv
 else
 	@echo "Creating the safety tool venv ($(SAFETY_VENV))..."
 	@test -d $(SAFETY_VENV) || $(PYTHON3) -m venv $(SAFETY_VENV)
-	@$(SAFETY_PY) -m pip install --quiet --upgrade pip >/dev/null 2>&1 || true
+	@$(SAFETY_PY) -m pip install --quiet --require-hashes -r requirements-lock-pip.txt >/dev/null 2>&1 || true
 	@$(SAFETY_PY) -m pip install --quiet -r requirements-safety.txt
 	@touch .safety-venv
 endif
@@ -5269,9 +5269,11 @@ include supply-chain.mk
 # lint-requirements-lock (in `make lint` and the release's gate) fails when
 # the lock no longer matches the source list.  The tool venv and the
 # downloaded files live in ~/.cache/sysmanage-lock, never /tmp.
+# LOCK_ARGS=--keep: a dependency added or removed, every other project
+# left at its locked version.
 lock-requirements:
 	@$(PYTHON3) scripts/update-requirements-prod.py >/dev/null
-	@$(PYTHON3) scripts/requirements_lock.py lock
+	@$(PYTHON3) scripts/requirements_lock.py lock $(LOCK_ARGS)
 
 lint-requirements-lock:
 	@$(PYTHON3) scripts/update-requirements-prod.py >/dev/null

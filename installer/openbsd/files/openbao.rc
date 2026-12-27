@@ -29,22 +29,26 @@ rc_pre() {
 	# OpenBSD has no OpenBAO package -- provision the verified prebuilt if absent.
 	if [ ! -x /usr/local/bin/bao ]; then
 		# SHA-256 from upstream's checksums-openbsd.txt for this release
-		# (installer/openbao/bao-sha256.txt); a mismatch is refused.
+		# (installer/openbao/bao-sha256.txt) and our SHA-512 of the same
+		# bytes (bao-sha512.txt); an archive that misses either is refused.
 		case "$(uname -m)" in
 			amd64)	_a="x86_64"
-				_s="4ab69348f54f6e8a0c41a326f7c76bd4c474fc45f200ae80b1ca740bd2a85a0e" ;;
+				_s="4ab69348f54f6e8a0c41a326f7c76bd4c474fc45f200ae80b1ca740bd2a85a0e"
+				_s5="8eb2e821ef0cbccaf9724f3b80294d33f6e9714af25cbb771b3eba3ae97907971286e307ea59c61ac4f4e3b10eb7295749f5105c79fcd73866eb162c62618699" ;;
 			arm64)	_a="arm64"
-				_s="31f31b2a94c1f365b1b61de39cdbf9f64be0efe120bd991ff6f6c60178cb2706" ;;
+				_s="31f31b2a94c1f365b1b61de39cdbf9f64be0efe120bd991ff6f6c60178cb2706"
+				_s5="9f16323e66b984e45a8a906008a4360e54685db0e33f16a25e5bc70f32ddb121d9a39d2cdf048785d608118e556394a1820d7d297eac91e778e648b8cb504fce" ;;
 			*)	echo "openbao: unsupported arch $(uname -m)"; return 1 ;;
 		esac
 		_u="https://github.com/openbao/openbao/releases/download/v${OPENBAO_VERSION}/bao_${OPENBAO_VERSION}_Openbsd_${_a}.tar.gz"
 		if /usr/bin/ftp -o /tmp/bao.tgz "$_u" 2>/dev/null; then
 			_g="$(sha256 -q /tmp/bao.tgz)"
-			if [ "$_g" = "$_s" ]; then
+			_g5="$(sha512 -q /tmp/bao.tgz)"
+			if [ "$_g" = "$_s" ] && [ "$_g5" = "$_s5" ]; then
 				tar -xzf /tmp/bao.tgz -C /usr/local/bin bao 2>/dev/null
 				chmod 0755 /usr/local/bin/bao 2>/dev/null
 			else
-				echo "openbao: download refused: SHA-256 $_g does not match the pinned $_s"
+				echo "openbao: download refused: its SHA-256 ($_g) or SHA-512 ($_g5) does not match the pinned one"
 			fi
 		fi
 		rm -f /tmp/bao.tgz

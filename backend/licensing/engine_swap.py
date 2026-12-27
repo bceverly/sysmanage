@@ -15,7 +15,7 @@ HOW IT WORKS
 * The license-server download stays ONE fetch per server: the update loop
   runs on the leader worker only (``license_service``).
 * Every worker runs ``watch``: every few minutes (``license.
-  engine_swap_check_minutes``, jittered; at once when its own download just
+  engine_swap_check_minutes`` (a server setting), jittered; at once when its own download just
   finished) it compares the fingerprint of each engine it loaded with the
   build installed on disk -- one small file read per engine, off the event
   loop.
@@ -36,7 +36,7 @@ HOW IT WORKS
        ``SwapAborted``; the old build is then put back everywhere.
     5. requests already running on the old code finish on it; the old module
        gets ``on_unload()`` (when it has one) after a drain period
-       (``license.engine_swap_drain_seconds``), which is how the multi-tenancy
+       (the ``engine_swap_drain_seconds`` server setting), which is how the multi-tenancy
        engine's per-tenant pools and leases are released.
 
 A mapped library cannot be unloaded (``dlclose`` on a Python extension that
@@ -58,8 +58,12 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from sqlalchemy.orm import sessionmaker
 
-from backend.config.config import get_config
-from backend.licensing import engine_compat, engine_restart, engine_runtime
+from backend.licensing import (
+    engine_compat,
+    engine_restart,
+    engine_runtime,
+    engine_settings,
+)
 from backend.utils.verbosity_logger import get_logger
 
 logger = get_logger("backend.licensing.engine_swap")
@@ -165,34 +169,16 @@ def retired_builds() -> List[RetiredBuild]:
     return list(_state.retired)
 
 
-def _license_config() -> dict:
-    return get_config().get("license", {}) or {}
-
-
 def check_interval_seconds() -> float:
-    """``license.engine_swap_check_minutes`` (default 3) in seconds."""
-    try:
-        minutes = float(
-            _license_config().get("engine_swap_check_minutes", DEFAULT_CHECK_MINUTES)
-        )
-    except (TypeError, ValueError):
-        minutes = DEFAULT_CHECK_MINUTES
+    """The ``engine_swap_check_minutes`` server setting (default 3) in seconds."""
+    minutes = engine_settings.number("engine_swap_check_minutes")
     return max(MIN_CHECK_SECONDS, minutes * 60.0)
 
 
 def drain_seconds() -> float:
-    """How long an old build's requests get before ``on_unload``."""
-    try:
-        return max(
-            0.0,
-            float(
-                _license_config().get(
-                    "engine_swap_drain_seconds", DEFAULT_DRAIN_SECONDS
-                )
-            ),
-        )
-    except (TypeError, ValueError):
-        return DEFAULT_DRAIN_SECONDS
+    """How long an old build's requests get before ``on_unload``
+    (the ``engine_swap_drain_seconds`` server setting, default 600)."""
+    return engine_settings.number("engine_swap_drain_seconds")
 
 
 def _jittered(seconds: float) -> float:

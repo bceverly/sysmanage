@@ -223,6 +223,13 @@ register_routes(app)
 # Register basic application routes
 register_app_routes(app)
 
+# Secret store readiness beside /api/health/db (ROADMAP 28.5)
+from backend.api.openbao_readiness import (  # noqa: E402
+    register_secret_store_health,
+)
+
+register_secret_store_health(app)
+
 
 def serve_worker(sockets) -> None:
     """Serve as one worker of the supervised server, on its parent's socket."""

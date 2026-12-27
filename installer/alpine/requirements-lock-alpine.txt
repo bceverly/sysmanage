@@ -10,7 +10,7 @@
 # Versions: requirements-lock.txt's.
 # `requirements_lock.py check` fails when it or requirements-lock.txt changes.
 # derive: --require fastapi --require uvicorn --python 3.11
-# inputs-sha256: edf6205d6ac2cb9a10294641a47f9289d70372e558f854625265f39d73cc0dc7
+# inputs-sha256: 71ac51093030beec5a2aa4499dd5a39ec9456140329b6b94f1d11ffd23f0ae43
 annotated-doc==0.0.7 \
     --hash=sha256:6bc31bbbec6dfaaedc1676dbc11dbda96fe22a2b5c400e9ebad113fec44a9dc6 \
     --hash=sha512:490f79d3e41bffb944439856ebf4c2cec9a259afd85e8a2a1856ae2ab858ceca67b59c510fc5ea57983dbb8c0e94d6bee7e06ce38db6e726f29aafb156225ae2 \

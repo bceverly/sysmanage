@@ -301,11 +301,16 @@ try {
     if (-not (Test-Path $BaoExe)) {
         $OpenBaoVersion = "2.5.4"
         # SHA-256 from upstream's checksums-windows.txt for this release
-        # (installer/openbao/bao-sha256.txt).  The archive is unpacked into
-        # the install directory and run as SYSTEM, so a mismatch is refused.
+        # (installer/openbao/bao-sha256.txt), and our SHA-512 of the same
+        # bytes (bao-sha512.txt).  The archive is unpacked into the install
+        # directory and run as SYSTEM, so one that misses either is refused.
         $BaoPins = @{
             "x86_64" = "abe759dec0b0aa7c6733f456a8a59c91840b5b4ec3db297567900cd7e298e3d4"
             "arm64"  = "e313470be790417f1765f3a718308f2c2c4811f45800f26f22b943e6201d57d5"
+        }
+        $BaoPins512 = @{
+            "x86_64" = "fd77edd87bbf2ad250936b2c2edf907fa7666f480218edda1bae55ad6825bc54e4eede334b8b074eab65afa7c62a59bb3365b085927ff11e7b89abf0333cd323"
+            "arm64"  = "26039950123fd40259618cd35727b7cf168e1cf4a1598453d0a9d785b2e39d9cb465c18515c178dda7c0e80991184eb508145f0125a9f16b540a93445638b87c"
         }
         $Arch = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "arm64" } else { "x86_64" }
         $BaoUrl = "https://github.com/openbao/openbao/releases/download/v$OpenBaoVersion/bao_${OpenBaoVersion}_Windows_${Arch}.zip"
@@ -315,6 +320,10 @@ try {
             $Got = (Get-FileHash -Path $BaoZip -Algorithm SHA256).Hash.ToLower()
             if ($Got -ne $BaoPins[$Arch]) {
                 throw "SHA-256 $Got does not match the pinned $($BaoPins[$Arch]); refusing to install it"
+            }
+            $Got512 = (Get-FileHash -Path $BaoZip -Algorithm SHA512).Hash.ToLower()
+            if ($Got512 -ne $BaoPins512[$Arch]) {
+                throw "SHA-512 $Got512 does not match the pinned $($BaoPins512[$Arch]); refusing to install it"
             }
             Expand-Archive -Path $BaoZip -DestinationPath $InstallDir -Force
         } catch {

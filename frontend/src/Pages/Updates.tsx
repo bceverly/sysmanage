@@ -31,6 +31,7 @@ import './css/Updates.css';
 import PackageManagerRepairNotice from '../Components/PackageManagerRepairNotice';
 import DiskSpaceNotice from '../Components/DiskSpaceNotice';
 import UpdateWaitingPill from '../Components/UpdateWaitingPill';
+import UpdateFailedPill from '../Components/UpdateFailedPill';
 import ServerUpgradeConfirm, { isServerPackage } from '../Components/ServerUpgradeConfirm';
 import Alert from '@mui/material/Alert';
 import { apiErrorText } from '../utils/apiErrorText';
@@ -579,6 +580,10 @@ const Updates: React.FC = () => {
     }
   };
 
+  const failedPill = (update: PackageUpdate) => (update.last_failure
+    ? <UpdateFailedPill failure={update.last_failure} />
+    : <span className="updates__status-pill failed">{t('updates.status.failed', 'Update Failed')}</span>);
+
   const getStatusPill = (update: PackageUpdate) => {
     const key = `${update.host_id}-${update.package_name}-${update.package_manager}`;
     const localStatus = updateStatuses.get(key);
@@ -612,11 +617,11 @@ const Updates: React.FC = () => {
           return <span className="updates__status-pill success">{t('updates.status.success', 'Successfully Updated')}</span>;
         case 'failed':
         case 'error':
-          return <span className="updates__status-pill failed">{t('updates.status.failed', 'Update Failed')}</span>;
+          return failedPill(update);
       }
     }
     
-    return null;
+    return update.last_failure ? <UpdateFailedPill failure={update.last_failure} /> : null;
   };
 
   // Helper function to render checkbox based on permission and selection state

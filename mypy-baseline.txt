@@ -5,12 +5,8 @@
 5 backend/api/advisor.py
 1 backend/api/advisory_actions.py
 6 backend/api/agent.py
-1 backend/api/agent_backup_key.py
-2 backend/api/agent_certificate.py
-2 backend/api/agent_cloud_backup.py
+1 backend/api/agent_certificate.py
 2 backend/api/agent_mtls_settings.py
-1 backend/api/agent_offsite.py
-1 backend/api/agent_package_vouch.py
 5 backend/api/agent_poll.py
 4 backend/api/airgap_agent_mirrors.py
 7 backend/api/airgap_bundles.py
@@ -296,7 +292,7 @@
 53 backend/services/backup_results.py
 4 backend/services/backup_server.py
 1 backend/services/backup_server_paths.py
-14 backend/services/backup_signing.py
+11 backend/services/backup_signing.py
 1 backend/services/backup_storage_audit.py
 4 backend/services/backup_storage_health.py
 10 backend/services/backup_storage_status.py
@@ -390,12 +386,11 @@
 2 backend/services/syspatch_classification.py
 1 backend/services/upgrade_scheduler.py
 2 backend/services/user_language.py
-9 backend/services/volume_owner_credentials.py
+8 backend/services/volume_owner_credentials.py
 1 backend/services/volume_owner_dispatch.py
 1 backend/startup/audit_trail_middleware.py
 1 backend/startup/jwt_secret_guard.py
 1 backend/startup/leadership.py
-1 backend/startup/worker_supervisor.py
 1 backend/telemetry/otel_config.py
 6 backend/tests/test_licensing.py
 6 backend/tests/test_licensing_decorators.py

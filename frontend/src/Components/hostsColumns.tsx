@@ -16,6 +16,7 @@ import { appLocale } from '../utils/locale';
 import { buildAssetTagColumn } from './hostAssetTag';
 import WindowsInsiderBadge from './WindowsInsiderBadge';
 import { deferralText } from './HostDetail/rebootDeferral';
+import { certificateRefusalMessage } from './HostDetail/CertificateRefusedAlert';
 
 type ChipColor = 'success' | 'warning' | 'error' | 'default';
 
@@ -82,6 +83,20 @@ export function agentChannelStatus(t: TFunction, value: string | null | undefine
 /** The up/down chip.  A host lost during its own agent upgrade (2026-11-15)
  *  says so instead of a bare "down": nothing on the server can bring it back. */
 function statusChip(t: TFunction, row: SysManageHost, displayStatus: string, diffMinutes: number) {
+    // Refused for its client certificate: say why instead of a bare "down".
+    const refusal = certificateRefusalMessage(t, row.certificate_refused_reason);
+    if (refusal) {
+        return (
+            <Tooltip title={refusal}>
+                <Chip
+                    label={t('hosts.certificateRefused.label', 'Connections refused')}
+                    color="error"
+                    size="small"
+                    data-testid="certificate-refused-chip"
+                />
+            </Tooltip>
+        );
+    }
     if (displayStatus !== 'up' && row.agent_lost_in_self_update) {
         return (
             <Tooltip title={t('hosts.lostInAgentUpgradeTip', 'This host went down while it was upgrading its own agent package. Open the host for the commands that repair it by hand.')}>

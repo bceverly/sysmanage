@@ -153,23 +153,27 @@ if ! command -v bao >/dev/null 2>&1 && [ ! -x /usr/local/bin/bao ]; then
 	if [ ! -x /usr/local/bin/bao ] && ! command -v bao >/dev/null 2>&1; then
 		OPENBAO_VERSION="2.5.4"
 		# SHA-256 from upstream's checksums-darwin.txt for this release
-		# (installer/openbao/bao-sha256.txt); a mismatch is refused.
+		# (installer/openbao/bao-sha256.txt) and our SHA-512 of the same
+		# bytes (bao-sha512.txt); an archive that misses either is refused.
 		case "$(uname -m)" in
 			arm64) BAO_ARCH="arm64"
-				BAO_SHA256="7cce0f8d6a45f277562b7fe6bcd064488446ebe09ad329ee5aaa91c221597fba" ;;
+				BAO_SHA256="7cce0f8d6a45f277562b7fe6bcd064488446ebe09ad329ee5aaa91c221597fba"
+				BAO_SHA512="578adacead8838bb6fd080d41d07dc604517f9f2dc8744c2a4a343da8f4bfb54980223f84382e5f4c74d488a46737d021fa362e4f0690ae743300e9a1ead5046" ;;
 			x86_64) BAO_ARCH="x86_64"
-				BAO_SHA256="1c307bb1fa7fe2c9063f298908b815f093d1c91f82560b880f8cfadc74a29bdc" ;;
+				BAO_SHA256="1c307bb1fa7fe2c9063f298908b815f093d1c91f82560b880f8cfadc74a29bdc"
+				BAO_SHA512="5e4e2cae4fe192685f9241ec6c76a6a9f68f0b62c102ee8e9e05ff6947f2c0e20d1e96954cae26cf31ae40314b23ce856a83fc85568a3f30bfeb824c7f8d0b76" ;;
 			*) BAO_ARCH="" ;;
 		esac
 		if [ -n "$BAO_ARCH" ]; then
 			URL="https://github.com/openbao/openbao/releases/download/v${OPENBAO_VERSION}/bao_${OPENBAO_VERSION}_Darwin_${BAO_ARCH}.tar.gz"
 			if curl -fsSL "$URL" -o /tmp/bao.tgz 2>/dev/null; then
 				GOT="$(shasum -a 256 /tmp/bao.tgz | awk '{print $1}')"
-				if [ "$GOT" = "$BAO_SHA256" ]; then
+				GOT512="$(shasum -a 512 /tmp/bao.tgz | awk '{print $1}')"
+				if [ "$GOT" = "$BAO_SHA256" ] && [ "$GOT512" = "$BAO_SHA512" ]; then
 					mkdir -p /usr/local/bin
 					tar -xzf /tmp/bao.tgz -C /usr/local/bin bao 2>/dev/null
 				else
-					echo "[WARNING] OpenBAO download refused: SHA-256 $GOT does not match the pinned $BAO_SHA256."
+					echo "[WARNING] OpenBAO download refused: its SHA-256 ($GOT) or SHA-512 ($GOT512) does not match the pinned one."
 				fi
 			fi
 			rm -f /tmp/bao.tgz

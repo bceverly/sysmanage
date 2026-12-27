@@ -647,3 +647,52 @@ class TestHostRegister:
             "/api/host/register", json={"active": True, "fqdn": "", "hostname": "test"}
         )
         assert response.status_code == 200
+
+
+class TestHostCertificateRefusal:
+    """Why a host's agent is refused, in the host API.  Hosts are served only
+    under /api/v1 (the unversioned alias was retired)."""
+
+    def _refused_host(self, session):
+        # pylint: disable-next=import-outside-toplevel
+        from datetime import datetime
+
+        host = models.Host(fqdn="nextcloud.example.com", ipv4="192.0.2.7", active=True)
+        host.approval_status = "approved"
+        host.certificate_refused_reason = "wrong_host"
+        host.certificate_refused_at = datetime(2026, 12, 27, 9, 30)
+        session.add(host)
+        session.commit()
+        return host
+
+    def test_the_host_page_says_why(self, client, session, auth_headers):
+        host = self._refused_host(session)
+        response = client.get(f"/api/v1/host/{host.id}", headers=auth_headers)
+        assert response.status_code == 200
+        data = response.json()
+        assert data["certificate_refused_reason"] == "wrong_host"
+        assert data["certificate_refused_at"] == "2026-12-27T09:30:00+00:00"
+
+    def test_the_hosts_list_says_why(self, client, session, auth_headers):
+        self._refused_host(session)
+        plain = models.Host(fqdn="ok.example.com", ipv4="192.0.2.8", active=True)
+        plain.approval_status = "approved"
+        session.add(plain)
+        session.commit()
+        response = client.get("/api/v1/hosts", headers=auth_headers)
+        assert response.status_code == 200
+        by_name = {row["fqdn"]: row for row in response.json()}
+        assert (
+            by_name["nextcloud.example.com"]["certificate_refused_reason"]
+            == "wrong_host"
+        )
+        assert by_name["ok.example.com"]["certificate_refused_reason"] is None
+        assert by_name["ok.example.com"]["certificate_refused_at"] is None
+
+    def test_the_by_name_lookup_says_why(self, client, session, auth_headers):
+        self._refused_host(session)
+        response = client.get(
+            "/api/v1/host/by_fqdn/nextcloud.example.com", headers=auth_headers
+        )
+        assert response.status_code == 200
+        assert response.json()["certificate_refused_reason"] == "wrong_host"

@@ -19,6 +19,7 @@ from backend.api import (
     agent_backup_key,
     agent_certificate,
     agent_cloud_backup,
+    agent_helper_rebind,
     agent_mtls_settings,
     agent_offsite,
     agent_package_vouch,
@@ -398,30 +399,28 @@ def register_routes(app: FastAPI):
     # Upgrade. Same /api origin, same connection token -- only the transport
     # differs. See backend/api/agent_poll.py.
     logger.debug("Adding agent poll router with /api prefix")
-    app.include_router(
-        agent_poll.router, prefix="/api", tags=["agent"]
-    )  # /api/agent/poll
+    app.include_router(agent_poll.router, prefix="/api", tags=["agent"])  # /agent/poll
     logger.debug("Agent poll router added")
     # The same, inside the post-quantum seal (backend/security/pq_poll.py).
     app.include_router(
         agent_poll_sealed.router, prefix="/api", tags=["agent"]
     )  # /api/agent/pq-poll-key, /api/agent/poll-sealed
     # Where nginx sends an agent it refuses for classical key exchange (28.18).
-    app.include_router(
-        agent_pq_refused.router, prefix="/api", tags=["agent"]
-    )  # /api/agent/pq-refused
+    # /api/agent/pq-refused
+    app.include_router(agent_pq_refused.router, prefix="/api", tags=["agent"])
 
     # Pro+ backup encryption (24.6 S4): a host fetches its run's decryption
     # keys here, with the poll's credentials -- never through the queue.
-    app.include_router(
-        agent_backup_key.router, prefix="/api", tags=["agent"]
-    )  # /api/agent/backup-key
+    # /api/agent/backup-key
+    app.include_router(agent_backup_key.router, prefix="/api", tags=["agent"])
     # iCloud Photos (24.12): the storage host fetches a run's Apple ID
     # password and two-factor code here, never through the queue.
     app.include_router(agent_cloud_backup.router, prefix="/api", tags=["agent"])
     app.include_router(agent_offsite.router, prefix="/api", tags=["agent"])  # 27.3
-    # 28.3: the signed SHA-256 of a package a host installs as root.
+    # 28.3: the signed SHA-256 of a package a host installs as root; the root
+    # helper's signed rebind statement for a host registered again (2026-12-27).
     app.include_router(agent_package_vouch.router, prefix="/api", tags=["agent"])
+    app.include_router(agent_helper_rebind.router, prefix="/api", tags=["agent"])
     # Agent mutual TLS (25.10): a host's certificate from its own request,
     # and the server's signed statement of the TLS keys it serves.
     app.include_router(

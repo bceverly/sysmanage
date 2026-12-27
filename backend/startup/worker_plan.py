@@ -14,7 +14,8 @@ functions the server itself uses (configuration, worker count, bind
 address, database kind), and exits -- its memory goes with it.
 
 ``{"supervise": false}`` means: start the server as before, no supervisor
-(SQLite, ``license.engine_recycle: false``, or no writable directory).
+(SQLite, the ``engine_recycle`` server setting off, or no writable
+directory).
 """
 
 import json
@@ -28,15 +29,22 @@ logger = logging.getLogger("backend.startup.worker_plan")
 DEFAULT_MODULES_PATH = "/var/lib/sysmanage/modules"
 
 
+def _recycle_enabled(app_config: Optional[dict]) -> bool:
+    """The ``engine_recycle`` server setting (``sysmanage.yaml`` as fallback)."""
+    from backend.licensing import engine_settings  # noqa: PLC0415
+
+    return engine_settings.recycle_enabled(app_config)
+
+
 def worker_dir_for(app_config: Optional[dict], sqlite: bool) -> Optional[str]:
     """The supervisor's directory, or None to run uvicorn as before.
 
     None on SQLite (two overlapping workers are not safe there) and when
-    ``license.engine_recycle`` is false.  The directory sits beside the
+    the ``engine_recycle`` server setting is off.  The directory sits beside the
     engines' runtime copies: ``<modules>/.runtime/workers``.
     """
     license_config = (app_config or {}).get("license", {}) or {}
-    if sqlite or license_config.get("engine_recycle", True) is False:
+    if sqlite or not _recycle_enabled(app_config):
         return None
     modules = license_config.get("modules_path", DEFAULT_MODULES_PATH)
     path = os.path.join(modules, ".runtime", "workers")

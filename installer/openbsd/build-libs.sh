@@ -45,11 +45,10 @@ STAGE="${OUT}/${TOP}"
 
 # PyPI distributions provided by OpenBSD ports (excluded from the bundle) -- must
 # match RUN_DEPENDS in the port Makefile.  Their transitive C/Rust builders
-# (pydantic-core, greenlet, cffi, MarkupSafe, ...) are provided by those ports.
-PORT_PROVIDED="aiohttp alembic annotated-types argon2-cffi Babel bcrypt cffi \
-cryptography gevent greenlet Jinja2 Mako MarkupSafe Pillow pycparser \
-pydantic pydantic-core PyYAML regex reportlab SQLAlchemy websockets zope.event \
-zope.interface"
+# (pydantic-core, cffi, MarkupSafe, ...) are provided by those ports.
+PORT_PROVIDED="aiohttp alembic annotated-types argon2-cffi bcrypt cffi \
+cryptography Mako MarkupSafe Pillow pycparser \
+pydantic pydantic-core PyYAML regex reportlab SQLAlchemy websockets"
 
 # Deliberately NOT shipped.  The Makefile's "Offline build model" block explains
 # the INVARIANT these serve (the bundle must stay 100% pure-Python so one
@@ -66,7 +65,7 @@ zope.interface"
 #   geoip2 / maxminddb           compiled.  geolocation_service.py imports geoip2
 #                                lazily inside try/except and falls back to
 #                                ipapi.co.
-#   httptools / ujson / watchfiles  compiled uvicorn speedups; uvicorn falls back
+#   httptools / watchfiles       compiled uvicorn speedups; uvicorn falls back
 #                                to its pure-Python h11 parser and stat-based
 #                                reload.  Not imported by our code at all.
 #
@@ -85,7 +84,7 @@ zope.interface"
 # and OpenBSD has no py3-cbor2 port.  backend/services/passkey_service.py
 # imports py_webauthn inside try/except: without it the server runs and
 # reports passkeys as unavailable ("library_missing") instead of failing.
-OMIT="opentelemetry-exporter-otlp geoip2 maxminddb httptools ujson watchfiles \
+OMIT="opentelemetry-exporter-otlp geoip2 maxminddb httptools watchfiles \
 python3-saml webauthn"
 
 # The dep ports, pkg_add'd so the venv sees them satisfied.
@@ -93,9 +92,9 @@ python3-saml webauthn"
 # (Phase 23.2), and it is compiled -- pip-bundling it tripped the pure-Python
 # check below and failed the v3.11.0.3 release.  7.8 has 2025.9.18, 7.9 has
 # 2026.1.15; both satisfy requirements-prod's regex>=2024.11.6.
-PKGS="py3-alembic py3-sqlalchemy py3-babel py3-gevent py3-pydantic py3-Pillow \
+PKGS="py3-alembic py3-sqlalchemy py3-pydantic py3-Pillow \
 py3-websockets py3-reportlab py3-argon2-cffi py3-bcrypt py3-cryptography \
-py3-yaml py3-aiohttp py3-jinja2 py3-regex"
+py3-yaml py3-aiohttp py3-regex"
 
 echo "=== Installing dependency ports (so the venv skips them) ==="
 # Retried: a mirror that drops one download mid-handshake ("ftp: TLS

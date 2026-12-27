@@ -104,7 +104,6 @@ Required packages (automatically installed):
   - py3-uvicorn
   - py3-cryptography
   - py3-yaml
-  - py3-babel
 
 ## Port Submission
 

@@ -207,6 +207,11 @@ class TestStatement:
             lambda: str(tmp_path / "identity-cert.pem"),
         )
         monkeypatch.setattr(
+            config_module,
+            "get_federation_identity_key_file",
+            lambda: str(tmp_path / "identity.key"),
+        )
+        monkeypatch.setattr(
             "backend.security.agent_mtls.served_tls_spki", lambda: ["ef" * 32]
         )
         from backend.services import federation_identity_service as identity_svc
@@ -340,3 +345,217 @@ class TestRoute:
             federation_identity.get_transport_pin()
         assert caught.value.status_code == 503
         assert "HTTPS" in caught.value.detail
+
+
+# --- the ML-DSA-87 signature beside the classical one (28.18, 2026-12-26) ---
+
+from backend.security import pq_channel, pq_cosign  # noqa: E402
+
+needs_mldsa = pytest.mark.skipif(
+    pq_channel.modules() is None, reason="no ML-DSA on this host"
+)
+
+
+def _identity_text(pq_key):
+    """A peer's two-block identity key text: Ed25519, then ML-DSA-87."""
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import (  # noqa: PLC0415
+        Ed25519PrivateKey,
+    )
+
+    ed = (
+        Ed25519PrivateKey.generate()
+        .public_key()
+        .public_bytes(
+            serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo
+        )
+    )
+    return pq_cosign.key_text(ed, pq_cosign.public_raw(pq_key))
+
+
+def pq_statement(fed_key, pq_key, spki, **kwargs):
+    document = make_statement(fed_key, spki, **kwargs)
+    statement = base64.b64decode(document["statement"])
+    document["pq_signature"] = pq_cosign.sign(pq_key, pin.PQ_CONTEXT, statement)
+    return document
+
+
+@pytest.fixture(scope="module")
+def pq_keys(tmp_path_factory):
+    if pq_channel.modules() is None:
+        pytest.skip("no ML-DSA on this host")
+    base = tmp_path_factory.mktemp("pq")
+    return (
+        pq_cosign.load_or_create_key(str(base / "peer-mldsa.key")),
+        pq_cosign.load_or_create_key(str(base / "other-mldsa.key")),
+    )
+
+
+@needs_mldsa
+class TestPQStatement:
+    def test_a_pq_signed_statement_verifies_against_the_identity_key(
+        self, federation_identity, pq_keys
+    ):
+        key, cert = federation_identity
+        document = pq_statement(key, pq_keys[0], ["ab"])
+        spki, _ = pin.verify_statement(
+            document, cert, peer_identity_pem=_identity_text(pq_keys[0])
+        )
+        assert spki == ["ab"]
+
+    def test_a_pq_signature_by_another_key_is_refused(
+        self, federation_identity, pq_keys
+    ):
+        key, cert = federation_identity
+        document = pq_statement(key, pq_keys[1], ["ab"])
+        with pytest.raises(pin.TransportPinError, match="does not verify"):
+            pin.verify_statement(
+                document, cert, peer_identity_pem=_identity_text(pq_keys[0])
+            )
+
+    def test_a_pq_signature_over_other_bytes_is_refused(
+        self, federation_identity, pq_keys
+    ):
+        """Domain separation: the enrollment proof's ML-DSA context, or no
+        context, never verifies as a transport statement."""
+        key, cert = federation_identity
+        document = make_statement(key, ["ab"])
+        statement = base64.b64decode(document["statement"])
+        document["pq_signature"] = pq_cosign.sign(
+            pq_keys[0], b"sysmanage-federation-enroll-pq-v1\n", statement
+        )
+        with pytest.raises(pin.TransportPinError):
+            pin.verify_statement(
+                document, cert, peer_identity_pem=_identity_text(pq_keys[0])
+            )
+
+    def test_a_malformed_pq_signature_is_refused_whatever_is_pinned(
+        self, federation_identity
+    ):
+        key, cert = federation_identity
+        document = make_statement(key, ["ab"])
+        document["pq_signature"] = "not base64!"
+        with pytest.raises(pin.TransportPinError):
+            pin.verify_statement(document, cert)
+
+    def test_classical_only_is_accepted_in_the_dual_window(
+        self, federation_identity, pq_keys
+    ):
+        key, cert = federation_identity
+        assert pin.verify_statement(
+            make_statement(key, ["ab"]),
+            cert,
+            peer_identity_pem=_identity_text(pq_keys[0]),
+        )[0] == ["ab"]
+        # ...and a PQ-signed one with no ML-DSA key pinned for the peer.
+        assert pin.verify_statement(pq_statement(key, pq_keys[0], ["ab"]), cert)[0] == [
+            "ab"
+        ]
+
+    def test_required_refuses_a_statement_without_one(
+        self, federation_identity, pq_keys, monkeypatch
+    ):
+        monkeypatch.setattr(pin, "REQUIRE_PQ_TRANSPORT_SIGNATURE", True)
+        key, cert = federation_identity
+        with pytest.raises(pin.TransportPinError, match="required"):
+            pin.verify_statement(
+                make_statement(key, ["ab"]),
+                cert,
+                peer_identity_pem=_identity_text(pq_keys[0]),
+            )
+
+    def test_server_signs_with_its_identity_ml_dsa_key(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(
+            config_module,
+            "get_federation_tls_cert_file",
+            lambda: str(tmp_path / "identity-cert.pem"),
+        )
+        monkeypatch.setattr(
+            config_module,
+            "get_federation_identity_key_file",
+            lambda: str(tmp_path / "identity.key"),
+        )
+        monkeypatch.setattr(
+            "backend.security.agent_mtls.served_tls_spki", lambda: ["ef" * 32]
+        )
+        from backend.services import federation_identity_service as identity_svc
+
+        document = pin.transport_statement()
+        assert document["pq_signature_algorithm"] == "ML-DSA-87"
+        own_cert = identity_svc.get_federation_tls_cert_pem()
+        own_identity = identity_svc.get_federation_identity_public_key_pem()
+        assert pq_cosign.pq_public_from_text(own_identity)
+        assert pin.verify_statement(document, own_cert, peer_identity_pem=own_identity)[
+            0
+        ] == ["ef" * 32]
+        # Signed by THIS server's identity key: another's does not verify it.
+        other = pq_cosign.load_or_create_key(str(tmp_path / "x-mldsa.key"))
+        with pytest.raises(pin.TransportPinError):
+            pin.verify_statement(
+                document, own_cert, peer_identity_pem=_identity_text(other)
+            )
+
+    def test_no_ml_dsa_key_still_publishes_the_classical_statement(
+        self, tmp_path, monkeypatch
+    ):
+        monkeypatch.setattr(
+            config_module,
+            "get_federation_tls_cert_file",
+            lambda: str(tmp_path / "identity-cert.pem"),
+        )
+        monkeypatch.setattr(
+            "backend.security.agent_mtls.served_tls_spki", lambda: ["ef" * 32]
+        )
+        monkeypatch.setattr(pin, "_pq_sign", lambda _statement: None)
+        document = pin.transport_statement()
+        assert "pq_signature" not in document and document["signature"]
+
+
+@needs_mldsa
+class TestPQPinnedTransport:
+    def _post(self, url, cert, identity):
+        with httpx.Client(transport=pin.PinnedTransport(), timeout=10) as client:
+            return client.post(
+                url + POST_PATH,
+                content=b'{"secret": "value"}',
+                extensions=pin.request_extensions(cert, identity),
+            )
+
+    def test_a_good_pq_statement_connects(self, peer, federation_identity, pq_keys):
+        key, cert = federation_identity
+        peer.statement = pq_statement(key, pq_keys[0], [peer.spki])
+        response = self._post(peer.url, cert, _identity_text(pq_keys[0]))
+        assert response.status_code == 200
+
+    def test_a_bad_pq_signature_is_refused_before_sending(
+        self, peer, federation_identity, pq_keys
+    ):
+        key, cert = federation_identity
+        peer.statement = pq_statement(key, pq_keys[1], [peer.spki])
+        with pytest.raises(httpx.ConnectError):
+            self._post(peer.url, cert, _identity_text(pq_keys[0]))
+        assert not peer.posts
+
+    def test_extensions_carry_the_identity_only_when_given(self):
+        assert pin.PEER_IDENTITY_EXTENSION not in pin.request_extensions("c")
+        assert pin.request_extensions("c", "k")[pin.PEER_IDENTITY_EXTENSION] == "k"
+
+
+class TestPQRoute:
+    def test_answers_the_pq_signature(self, monkeypatch):
+        from backend.api import federation_identity
+
+        monkeypatch.setattr(
+            pin,
+            "transport_statement",
+            lambda: {
+                "statement": "s",
+                "signature": "g",
+                "pq_signature_algorithm": "ML-DSA-87",
+                "pq_signature": "p",
+            },
+        )
+        answer = federation_identity.get_transport_pin()
+        assert (answer.pq_signature_algorithm, answer.pq_signature) == (
+            "ML-DSA-87",
+            "p",
+        )

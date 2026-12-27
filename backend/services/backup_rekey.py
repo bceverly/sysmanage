@@ -46,8 +46,19 @@ policy's current key is post-quantum; the host reports ``rekey`` (restate
 5.5 ``encryption.rekey_resign``); the storage host reports ``rekey_undo``
 (its restate and restate-proxy 5.5, ``rekey_to`` in the proxy's grant keys);
 the target is on restate-proxy; the Pro+ engine is loaded (it made the key
-and holds the signer's).  The off-site copy of a repository is NOT rekeyed
-here: it stays as it was (shown, so nobody believes otherwise).
+and holds the signer's).
+
+The off-site CLOUD copy follows (backup_rekey_offsite): the next nightly
+incremental carries every rewritten file, an optional new full makes a chain
+with no older wrapping, and the streams uploaded before stay until their
+retention ends.  What that costs is stated before anything starts: ``start``
+refuses (``offsite_cost``) unless the administrator acknowledged the cloud
+copy's estimate.  An off-site REPLICA (another storage host's restate copy)
+is not moved by the rekey: it is shown as still on the older keys until an
+administrator brings it across (backup_rekey_replica, restate 6.0.0.10
+``copy_rewrap``).  And on a storage host whose restate writes pack checksums
+again (6.0.0.10 ``rekey_sums``), the checksums an older rekey left stale are
+counted and written after the read-back (backup_rekey_sums).
 """
 
 import json
@@ -63,6 +74,9 @@ from backend.persistence import models
 from backend.services import backup_jobs as jobs
 from backend.services import backup_key_kinds
 from backend.services import backup_proxy as proxy
+from backend.services import backup_rekey_offsite as rekey_offsite
+from backend.services import backup_rekey_replica as rekey_replica
+from backend.services import backup_rekey_sums as rekey_sums
 from backend.services import backup_signing
 from backend.websocket.messages import CommandType
 
@@ -243,8 +257,29 @@ def state(db: Session, policy: Optional[models.BackupPolicy]) -> Dict[str, Any]:
         "drop_undo": _run_view(_latest(db, policy, DROP_UNDO)),
         "signed": backup_signing.signing_on(target),
         "offsite": bool(getattr(target, "replica_target_id", None)),
+        # restate 6.0.0.10: checksums an older rekey left stale, written
+        # again on the storage host; and each off-site copy brought across.
+        "checksums": rekey_sums.view(db, policy),
+        "replicas": rekey_replica.view(db, policy),
     })  # fmt: skip
+    _offsite_view(db, policy, out)
     return out
+
+
+def _offsite_view(
+    db: Session, policy: models.BackupPolicy, out: Dict[str, Any]
+) -> None:
+    """The cloud copy's cost and follow-up; a failure to work them out is
+    logged and leaves them out, never a 500 for the whole panel."""
+    preview = (out.get("preview") or {}).get("result")
+    try:
+        out["offsite_cloud"] = rekey_offsite.estimate(db, policy, preview)
+        out["offsite_follow_up"] = rekey_offsite.follow_up(db, policy)
+    except (ValueError, TypeError, KeyError) as error:
+        logger.error("Backup policy %s: no off-site estimate for the rekey: %s",
+                     policy.id, error)  # fmt: skip
+        out["offsite_cloud"] = None
+        out["offsite_follow_up"] = None
 
 
 class RekeyRefused(Exception):
@@ -276,16 +311,23 @@ def preview(db: Session, policy: models.BackupPolicy, actor: str) -> models.Back
     )  # fmt: skip
 
 
-def start(db: Session, policy: models.BackupPolicy, now: datetime) -> None:
+def start(
+    db: Session, policy: models.BackupPolicy, now: datetime, offsite_ack: bool = False
+) -> None:
     """Ask for the rekey (or ask again after a failed or partial one): the
     storage host's grant takes the rekey on the next configure, and the tick
-    queues the host's run once the storage host has it."""
+    queues the host's run once the storage host has it.  When the repository
+    is in an off-site cloud copy, only once the administrator acknowledged
+    what the rekey costs there (``offsite_ack``)."""
     _require_available(db, policy)
     if _phase(db, policy) not in (IDLE, FAILED, APPLY_FAILED, CHECK_FAILED, DONE):
         raise RekeyRefused("busy")
+    if not offsite_ack and rekey_offsite.covers(db, policy):
+        raise RekeyRefused("offsite_cost")
     policy.rekey_requested_at = now
     policy.rekey_checked_at = None
     policy.rekey_undo_dropped_at = None
+    policy.rekey_offsite_full_at = None  # type: ignore[assignment]  # classic Column attribute; a datetime at runtime
     policy.config_version += 1  # the grant now allows the rekey
 
 
@@ -311,9 +353,10 @@ def drop_undo(db: Session, policy: models.BackupPolicy, actor: str) -> models.Ba
 def tick(db: Session, policy: models.BackupPolicy) -> bool:
     """Queue the host's rekey once the storage host acknowledged the grant
     that allows it; True when queued.  Never while a capture, verification
-    or storage job of the repository is pending (a rekey takes the lock)."""
+    or storage job of the repository is pending (a rekey takes the lock).
+    After a good read-back: the count of stale pack checksums instead."""
     if _phase(db, policy) != WAITING or unavailable(db, policy) is not None:
-        return False
+        return rekey_sums.tick(db, policy)
     if (policy.storage_acked_version or 0) < policy.config_version:
         return False  # the grant with the rekey has not reached the proxy yet
     busy = ("capture", jobs.VERIFY, CHECK, APPLY) + tuple(jobs.STORAGE_ACTIONS)
@@ -440,4 +483,60 @@ AFTER = {
     APPLY: _after_apply,
     CHECK: _after_check,
     DROP_UNDO: _after_drop,
+    **rekey_sums.AFTER,
 }
+
+
+# restate through 6.0.0.9: a rekey leaves each rekeyed pack's .sum stale, so
+# a keyless metadata-only ``check`` reports those packs as damaged although
+# their data reads back whole with the post-quantum key (the rekey's own
+# read-back proved it).  6.0.0.10 writes the .sum, and a run on the storage
+# host writes again those an older rekey left (backup_rekey_sums).  Until a
+# storage host has done that, such a check result carries a note, so nobody
+# takes it for real damage.
+_MESSAGE_LIMIT = 1000
+
+
+def _metadata_only(run: models.BackupRun) -> bool:
+    for raw in (getattr(run, "result", None), getattr(run, "parameters", None)):
+        try:
+            data = json.loads(raw) if raw else {}
+        except (TypeError, ValueError):
+            data = {}
+        if isinstance(data, dict) and (
+            data.get("metadata_only") is True or data.get("read_all") is False
+        ):
+            return True
+    return False
+
+
+def note_stale_sums(
+    run: models.BackupRun, policy: models.BackupPolicy, db: Optional[Session] = None
+) -> bool:
+    """A failed keyless check of a repository rekeyed since: say on the run
+    that rekeyed packs show as damaged there until restate writes their
+    checksums again; True when noted.  Not once a storage host that can
+    (restate 6.0.0.10 ``rekey_sums``) found none stale or wrote them: a
+    failure then is real."""
+    asked = getattr(policy, "rekey_requested_at", None)
+    if asked is None or run.status == "ok" or run.queued_at < asked:
+        return False
+    if not _metadata_only(run):
+        return False
+    if db is not None and rekey_sums.settled(db, policy):
+        return False
+    note = _(
+        "After a move onto the post-quantum key, this keyless check reports the "
+        "moved packs as damaged until restate writes their new checksums; their "
+        "data reads back whole with the post-quantum key"
+    )
+    room = _MESSAGE_LIMIT - len(note) - 2  # backup_run.message is 1000 chars
+    before = str(run.message or "")[: max(0, room)]
+    run.message = f"{before}. {note}" if before else note  # type: ignore[assignment]  # classic Column attribute; a str at runtime
+    logger.warning(
+        "Backup policy %s: keyless check after a rekey failed; restate leaves "
+        "rekeyed packs' .sum stale (pending restate fix), so this may not be "
+        "real damage",
+        policy.id,
+    )
+    return True

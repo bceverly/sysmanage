@@ -20,7 +20,7 @@ from typing import Optional
 from fastapi import HTTPException
 
 from backend.i18n import _
-from backend.services import tenant_key_vault, tenant_secret_scope
+from backend.services import openbao_health, tenant_key_vault, tenant_secret_scope
 
 logger = logging.getLogger(__name__)
 
@@ -53,9 +53,11 @@ def store(key: str, vault=None) -> str:
     if not reference:
         raise HTTPException(
             status_code=503,
-            detail=_(
-                "The key could not be kept in OpenBAO while the enrollment "
-                "waits for a second approver"
+            detail=openbao_health.explain(
+                _(
+                    "The key could not be kept in OpenBAO while the enrollment "
+                    "waits for a second approver"
+                )
             ),
         )
     return reference
@@ -75,9 +77,11 @@ def read(reference: str, vault=None) -> str:
         stored = None
     content = stored.get("content") if isinstance(stored, dict) else None
     if not isinstance(content, str) or not content:
+        # Down is not "gone": say so, and 503 (try again later), not 409.
+        down = openbao_health.outage_detail() if stored is None else None
         raise HTTPException(
-            status_code=409,
-            detail=_("OpenBAO no longer holds the key of this enrollment"),
+            status_code=503 if down else 409,
+            detail=down or _("OpenBAO no longer holds the key of this enrollment"),
         )
     return content
 

@@ -36,6 +36,7 @@ from sqlalchemy.orm import Session
 from backend.i18n import _
 from backend.persistence import models
 from backend.services import cloud_backup_jobs as cloud
+from backend.services import openbao_health
 from backend.services import queue_clock
 from backend.services import tenant_secret_scope
 from backend.utils.verbosity_logger import sanitize_log
@@ -115,7 +116,10 @@ def _store(name: str, value: str, vault=None) -> str:
     reference = stored.get("vault_path") if isinstance(stored, dict) else None
     if not reference:
         raise cloud.CloudBackupRefused(
-            503, _("OpenBAO did not say where it stored the password")
+            503,
+            openbao_health.explain(
+                _("OpenBAO did not say where it stored the password")
+            ),
         )
     return reference
 
@@ -143,7 +147,10 @@ def read_password(reference: Optional[str], vault=None) -> str:
     stored = _vault(vault).retrieve_secret(reference)
     content = stored.get("content") if isinstance(stored, dict) else None
     if not isinstance(content, str) or not content:
-        raise SecretRefused(503, _("OpenBAO does not hold this account's password"))
+        raise SecretRefused(
+            503,
+            openbao_health.explain(_("OpenBAO does not hold this account's password")),
+        )
     return content
 
 

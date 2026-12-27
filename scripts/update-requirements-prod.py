@@ -48,6 +48,9 @@ DEV_PACKAGES = {
     "playwright",
     "selenium",
     "webdriver-manager",
+    # .po parsing for the i18n tests and scripts; the server reads the
+    # committed .mo catalogs with the standard gettext module
+    "polib",
 }
 
 

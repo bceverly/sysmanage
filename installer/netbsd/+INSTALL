@@ -107,12 +107,15 @@ POST-INSTALL)
 	if [ ! -x /usr/pkg/bin/bao ] && [ ! -x /usr/local/bin/bao ]; then
 		OPENBAO_VERSION="2.5.4"
 		# SHA-256 from upstream's checksums-netbsd.txt for this release
-		# (installer/openbao/bao-sha256.txt); a mismatch is refused.
+		# (installer/openbao/bao-sha256.txt) and our SHA-512 of the same
+		# bytes (bao-sha512.txt); an archive that misses either is refused.
 		case "$(uname -m)" in
 			x86_64|amd64) BAO_ARCH="x86_64"
-				BAO_SHA256="a67b8503b7b78da13c54ffe36369682433410cfe9bd4979824f1abfc0ce96315" ;;
+				BAO_SHA256="a67b8503b7b78da13c54ffe36369682433410cfe9bd4979824f1abfc0ce96315"
+				BAO_SHA512="e75fc773317a29d3b3a6bc12def218372e73eb0230277a85d4a2d33f49846b88ed7f109175615962790469eab969d64511f47195fcccccb92fb2413dc48f29cb" ;;
 			aarch64|arm64) BAO_ARCH="arm64"
-				BAO_SHA256="08a4e7bc62c13be9eb9e53ee77a874a5e622359d0e0cb1dd4d8302db68ce775d" ;;
+				BAO_SHA256="08a4e7bc62c13be9eb9e53ee77a874a5e622359d0e0cb1dd4d8302db68ce775d"
+				BAO_SHA512="f49e3c70e173b5c7fc00ba609ee436e0f96989c34aea9d84e6ceae93f3e03cb9ecbbb326bfa3fd7b897821876b80d841147a5f61fa304d0117b08c26a0f571cb" ;;
 			*) BAO_ARCH="" ;;
 		esac
 		if [ -n "$BAO_ARCH" ]; then
@@ -123,10 +126,11 @@ POST-INSTALL)
 			fi
 			if [ -f /tmp/bao.tgz ]; then
 				GOT="$(/usr/bin/sha256 -q /tmp/bao.tgz)"
-				if [ "$GOT" = "$BAO_SHA256" ]; then
+				GOT512="$(/usr/bin/sha512 -q /tmp/bao.tgz)"
+				if [ "$GOT" = "$BAO_SHA256" ] && [ "$GOT512" = "$BAO_SHA512" ]; then
 					tar -xzf /tmp/bao.tgz -C /usr/pkg/bin bao 2>/dev/null
 				else
-					echo "[!] OpenBAO download refused: SHA-256 $GOT does not match the pinned $BAO_SHA256."
+					echo "[!] OpenBAO download refused: its SHA-256 ($GOT) or SHA-512 ($GOT512) does not match the pinned one."
 				fi
 			fi
 			rm -f /tmp/bao.tgz

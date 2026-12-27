@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from backend.i18n import _
 from backend.persistence.models import Host, PackageUpdate, UpdateExecutionLog
-from backend.services import auto_update_results, disk_space
+from backend.services import auto_update_results, disk_space, update_failures
 
 # Use standard logger that respects /etc/sysmanage.yaml configuration
 logger = logging.getLogger(__name__)
@@ -102,7 +102,7 @@ def _record_failed_package(
     """A package the agent could not update: mark it and its log failed."""
     package_name = package.get("package_name")
     package_manager = package.get("package_manager")
-    error = package.get("error", "Unknown error")
+    error = update_failures.reason_of(package) or "Unknown error"
     if not (package_name and package_manager):
         return
 
@@ -137,6 +137,10 @@ def _record_failed_package(
         exec_result.updated_at = datetime.now(timezone.utc)
         exec_result.error_log = error
         logger.info("Updated execution log for %s to failed", package_name)
+    else:
+        # No request of this server's to close (an automatic or fleet run):
+        # the reason is kept all the same, for the host's updates to show.
+        update_failures.record_without_request(db, host_id, package)
 
 
 def _mark_reboot_required(db: Session, host_id) -> None:

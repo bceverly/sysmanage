@@ -315,8 +315,13 @@ def configuration(
     hashes = [h for h in (row.token_sha256, row.token_sha256_old) if h]
     grants = []
     if hashes:
+        # pylint: disable-next=import-outside-toplevel
+        from backend.services import backup_rekey_replica  # noqa: PLC0415
+
+        # While the copy is brought onto the post-quantum key: rekey too.
         grants.append(
-            {"client": client(row), "token_sha256": hashes, "operations": ["append"]}
+            {"client": client(row), "token_sha256": hashes, "operations": ["append"],
+             **backup_rekey_replica.grant(row, policy)}  # fmt: skip
         )
     readers = [
         h
@@ -420,9 +425,11 @@ def queue_offsite(
 
 
 def queue_copy(
-    db: Session, row: models.BackupReplica, snapshot: str
+    db: Session, row: models.BackupReplica, snapshot: str, rewrap: bool = False
 ) -> Optional[models.BackupRun]:
-    """Copy one snapshot from the source storage host into the copy."""
+    """Copy one snapshot from the source storage host into the copy;
+    ``rewrap``: one the copy holds, again, to bring it onto the source's
+    post-quantum key (backup_rekey_replica)."""
     policy = db.get(models.BackupPolicy, row.policy_id)
     target = db.get(models.BackupTarget, policy.target_id) if policy else None
     if target is None or not target.storage_host_id:
@@ -433,7 +440,7 @@ def queue_copy(
         db, row, target.storage_host_id, COPY, CommandType.BACKUP_RUN,
         {"policy_id": str(policy.id), "action": COPY,
          "replica_id": str(row.id), "snapshot": snapshot},
-        record={"snapshot": snapshot},
+        record={"snapshot": snapshot, **({"rewrap": True} if rewrap else {})},
     )  # fmt: skip
 
 
@@ -463,6 +470,11 @@ def ready(row: models.BackupReplica) -> bool:
         and bool(row.prepared_at)
         and bool(row.acked_version and row.acked_version >= row.config_version)
     )
+
+
+def busy(db: Session, row: Any) -> bool:
+    """A copy, configure or off-site storage run of the copy is on its way."""
+    return _busy(db, row)
 
 
 def _busy(db: Session, row: models.BackupReplica) -> bool:
@@ -609,7 +621,9 @@ def record_copy(row: Any, run: models.BackupRun, result: Dict[str, Any]) -> bool
 
 
 def _after_copy(db: Session, row, run, result) -> None:
-    if record_copy(row, run, result):
+    # A snapshot copied again onto the post-quantum key goes on in
+    # backup_rekey_replica (its own next step, not this chain).
+    if record_copy(row, run, result) and not _record(run).get("rewrap"):
         advance(db, row, copied=True)
 
 
@@ -704,9 +718,15 @@ def after(db: Session, run: models.BackupRun, result: Dict[str, Any]) -> None:
     """What follows one off-site run's result."""
     row = _row(db, run)
     handler = _AFTER.get(run.action)
-    if row is None or handler is None:
+    if row is None:
         return
-    handler(db, row, run, result)
+    if handler is not None:
+        handler(db, row, run, result)
+    if not is_move(row):
+        # pylint: disable-next=import-outside-toplevel
+        from backend.services import backup_rekey_replica  # noqa: PLC0415
+
+        backup_rekey_replica.after(db, row, run, result)
     row.updated_at = jobs.now()
 
 
@@ -732,10 +752,15 @@ def tick(db: Session, now: datetime) -> None:
     """Send changed off-site job files, and start a copy that has stalled
     (a failure, or a copy set up since the last nightly chain)."""
     configure_pending(db)
+    # pylint: disable-next=import-outside-toplevel
+    from backend.services import backup_rekey_replica  # noqa: PLC0415
+
     for row in _every_copy(db):
         last = row.last_copy_at
         if last is None or (now - last).total_seconds() >= RETRY_HOURS * 3600:
             advance(db, row)
+        if not is_move(row):
+            backup_rekey_replica.advance(db, row)  # once its grant has the rekey
 
 
 # --- what the Backups page shows -----------------------------------------

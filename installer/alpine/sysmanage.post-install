@@ -18,26 +18,31 @@ if ! command -v bao >/dev/null 2>&1 && [ ! -x /usr/local/bin/bao ]; then
 		install -m 755 "$BUNDLED_BAO" /usr/local/bin/bao
 	else
 		# SHA-256 of each archive, from upstream's checksums-linux.txt for
-		# this release (installer/openbao/bao-sha256.txt).  The archive is
-		# installed as root, so one that does not match is refused.
+		# this release (installer/openbao/bao-sha256.txt), and our SHA-512 of
+		# the same bytes (bao-sha512.txt).  The archive is installed as root,
+		# so one that does not match both is refused.
 		case "$(uname -m)" in
 			x86_64) BAO_ARCH="x86_64"
-				BAO_SHA256="7690853adccaf9bc413768e6bfed4d0ac5222b67f808ba71af0930189f22f94f" ;;
+				BAO_SHA256="7690853adccaf9bc413768e6bfed4d0ac5222b67f808ba71af0930189f22f94f"
+				BAO_SHA512="f9ba1302130212147c03d2e95d3f0ab9d19087405eaa5690dc71371cb643eabac20484842fe11164a504bdca73377601df794140e36c31b7b9d2f052fbfadcf9" ;;
 			aarch64) BAO_ARCH="arm64"
-				BAO_SHA256="05801b244f7a4fd8aac8b6e5d3b080bff95a2287e78ea601a60eb2cf2e1e99ab" ;;
+				BAO_SHA256="05801b244f7a4fd8aac8b6e5d3b080bff95a2287e78ea601a60eb2cf2e1e99ab"
+				BAO_SHA512="cada2160a0ab181c8fffab93ad4f1564355af0ed66fa4d5ce8ede7dab9cc9f5a69c4d7cf329c5e97392b498b05e00850bee0447f8ca4dadc3cf0e4e969f4ebc9" ;;
 			armv7l) BAO_ARCH="armv6"
-				BAO_SHA256="cda01af05128a87434a82058302a6cfae5e72aef60cdeb637f7c745945bb563d" ;;
+				BAO_SHA256="cda01af05128a87434a82058302a6cfae5e72aef60cdeb637f7c745945bb563d"
+				BAO_SHA512="f0825dab40e6787011bc91ccc1de230359782a85bfe2cda2780f23eafc2188a69e2a4bd39e0b660aba9d9e4ee63a924cd8b0b2686cedda3815c45c6332b252de" ;;
 			*) BAO_ARCH="" ;;
 		esac
 		if [ -n "$BAO_ARCH" ] && command -v wget >/dev/null 2>&1; then
 			URL="https://github.com/openbao/openbao/releases/download/v${OPENBAO_VERSION}/bao_${OPENBAO_VERSION}_Linux_${BAO_ARCH}.tar.gz"
 			if wget -qO /tmp/bao.tgz "$URL" 2>/dev/null; then
 				GOT="$(sha256sum /tmp/bao.tgz | awk '{print $1}')"
-				if [ "$GOT" = "$BAO_SHA256" ]; then
+				GOT512="$(sha512sum /tmp/bao.tgz | awk '{print $1}')"
+				if [ "$GOT" = "$BAO_SHA256" ] && [ "$GOT512" = "$BAO_SHA512" ]; then
 					tar -xzf /tmp/bao.tgz -C /tmp bao 2>/dev/null \
 						&& install -m 755 /tmp/bao /usr/local/bin/bao
 				else
-					echo "[!] OpenBAO download refused: SHA-256 $GOT does not match the pinned $BAO_SHA256."
+					echo "[!] OpenBAO download refused: its SHA-256 ($GOT) or SHA-512 ($GOT512) does not match the pinned one."
 				fi
 				rm -f /tmp/bao.tgz /tmp/bao
 			fi

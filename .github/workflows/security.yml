@@ -136,7 +136,7 @@ jobs:
     - name: Install Safety
       run: |
         python -m venv /tmp/safety-venv
-        /tmp/safety-venv/bin/python -m pip install --upgrade pip
+        /tmp/safety-venv/bin/python -m pip install --require-hashes -r requirements-lock-pip.txt
         /tmp/safety-venv/bin/python -m pip install -r requirements-safety.txt
 
     - name: Install backend dependencies

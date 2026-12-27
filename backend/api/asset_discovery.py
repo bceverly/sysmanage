@@ -363,6 +363,7 @@ def _purge(db, current_user, entity_type, name, days, purge) -> Dict[str, Any]:
         details={"days": days, "purged": purged},
     )
     db.commit()
+    # codeql[py/log-injection] days is a pydantic-validated int, purged a row count and name a fixed label: %d cannot carry a newline
     logger.info("Network discovery: purged %d %s (days=%d)", purged, name, days)
     return {"purged": purged, "days": days}
 

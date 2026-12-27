@@ -32,6 +32,26 @@ Source1:        %{name}-vendor-%{version}.tar.gz
 %global __requires_exclude_from ^/opt/sysmanage/.venv/.*$
 %global __provides_exclude_from ^/opt/sysmanage/.venv/.*$
 
+# The %%systemd_* scriptlet macros come from systemd-rpm-macros (systemd on
+# openEuler), which the GitHub release jobs' rpmbuild on Ubuntu does not
+# have: every released RPM up to 3.16.1.22 carried them as LITERAL lines
+# ("%%systemd_postun_with_restart: not found"), so an upgrade never restarted
+# the server onto its new code and venv, and an erase never stopped it
+# (found 2026-12-26 on a Rocky 9.9 upgrade lab).  Where the build host lacks
+# them, these portable equivalents are used; a native build keeps its own.
+%if 0%{!?systemd_post:1}
+%define systemd_post() if [ $1 -eq 1 ] && [ -d /run/systemd/system ]; then systemctl --no-reload preset %{?*} >/dev/null 2>&1 || :; fi
+%endif
+%if 0%{!?systemd_preun:1}
+%define systemd_preun() if [ $1 -eq 0 ] && [ -d /run/systemd/system ]; then systemctl --no-reload disable --now %{?*} >/dev/null 2>&1 || :; fi
+%endif
+%if 0%{!?systemd_postun:1}
+%define systemd_postun() if [ $1 -ge 1 ] && [ -d /run/systemd/system ]; then systemctl daemon-reload >/dev/null 2>&1 || :; fi
+%endif
+%if 0%{!?systemd_postun_with_restart:1}
+%define systemd_postun_with_restart() if [ $1 -ge 1 ] && [ -d /run/systemd/system ]; then systemctl daemon-reload >/dev/null 2>&1 || :; systemctl try-restart %{?*} >/dev/null 2>&1 || :; fi
+%endif
+
 # EL8 ships Python 3.6 as default; use the python3.11 AppStream packages instead
 %if 0%{?el8}
 %global python3_bin python3.11
@@ -750,8 +770,12 @@ echo ""
 # (expand-contract), so the old server keeps working meanwhile.  Opt out by
 # creating /etc/sysmanage/no-auto-migrate.
 if [ "$1" -ge 2 ] && systemctl is-active --quiet sysmanage.service 2>/dev/null; then
+    # %%posttrans restarts it onto the new code and environment (below).
+    systemctl show -p MainPID --value sysmanage.service > /run/sysmanage-rpm-upgrade.pid 2>/dev/null || :
     if [ -f /etc/sysmanage/no-auto-migrate ]; then
+        rm -f /run/sysmanage-rpm-upgrade.pid
         echo "[!] /etc/sysmanage/no-auto-migrate: databases NOT migrated.  Run: sudo sysmanage-migrate"
+        echo "    then restart the server: sudo systemctl restart sysmanage"
     elif /usr/bin/sysmanage-migrate; then
         echo "[OK] Databases migrated for the new version."
     else
@@ -761,6 +785,31 @@ if [ "$1" -ge 2 ] && systemctl is-active --quiet sysmanage.service 2>/dev/null; 
 fi
 
 %posttrans
+# An upgraded running server is restarted onto its new code and its new
+# Python environment (%%post rebuilt .venv, perhaps on another interpreter,
+# under the running process).  The old package's %%postun should have done
+# it, but released RPMs built without the systemd macros never did (see the
+# top of this file).  A restart already made (the server's PID changed) or
+# still queued by systemd's own trigger (the needs-restart marker) is not
+# repeated.
+if [ -f /run/sysmanage-rpm-upgrade.pid ]; then
+    sm_old_pid=$(cat /run/sysmanage-rpm-upgrade.pid)
+    rm -f /run/sysmanage-rpm-upgrade.pid
+    systemctl daemon-reload >/dev/null 2>&1 || :
+    # openSUSE's DISABLE_RESTART_ON_UPDATE=yes (/etc/sysconfig/services) is
+    # the administrator saying no restarts on update: honored here too.
+    if grep -qs '^DISABLE_RESTART_ON_UPDATE="\?yes' /etc/sysconfig/services; then
+        echo "[!] DISABLE_RESTART_ON_UPDATE=yes: restart the server yourself: sudo systemctl restart sysmanage"
+    elif [ "$(systemctl show -p MainPID --value sysmanage.service 2>/dev/null)" = "$sm_old_pid" ] &&
+        ! systemctl show -p Markers --value sysmanage.service 2>/dev/null | grep -q needs-restart; then
+        if systemctl restart sysmanage.service >/dev/null 2>&1; then
+            echo "[OK] SysManage restarted on the new version."
+        else
+            echo "[!] SysManage did not restart: sudo systemctl restart sysmanage"
+        fi
+    fi
+fi
+
 # ---------------------------------------------------------------
 # OpenBAO (secrets broker) -- install + configure + initialize/unseal.
 #

@@ -14,7 +14,7 @@ from backend.auth.auth_bearer import JWTBearer
 from backend.i18n import _
 from backend.persistence import models
 from backend.persistence.partitions import request_sessionmaker
-from backend.services import agent_activity
+from backend.services import agent_activity, update_failures
 
 from .constants import OS_UPGRADE_PACKAGE_MANAGERS
 from .models import UpdateStatsSummary
@@ -186,12 +186,16 @@ def get_host_updates(
             # Convert to dict format
             update_list = []
             busy = agent_activity.waiting_for([host])
+            failures = update_failures.last_failures(
+                session, update_failures.keys_of(updates)
+            )
             for update in updates:
                 update_dict = {
                     "id": str(update.id),
                     "host_id": host_id,  # Add missing host_id
                     "hostname": host.fqdn,  # Add missing hostname
                     **_state(update, busy),
+                    "last_failure": update_failures.failure_for(failures, update),
                     "package_name": update.package_name,
                     "current_version": update.current_version,
                     "available_version": update.available_version,
@@ -306,12 +310,16 @@ def get_all_updates(  # pylint: disable=too-many-positional-arguments
             # Format response
             update_list = []
             busy = _busy_hosts(session, updates_with_hosts)
+            failures = update_failures.last_failures(
+                session, update_failures.keys_of(u for u, _h in updates_with_hosts)
+            )
             for update, hostname in updates_with_hosts:
                 update_dict = {
                     "id": str(update.id),
                     "host_id": str(update.host_id),
                     "hostname": hostname,
                     **_state(update, busy),
+                    "last_failure": update_failures.failure_for(failures, update),
                     "package_name": update.package_name,
                     "current_version": update.current_version,
                     "available_version": update.available_version,

@@ -32,7 +32,6 @@ RUN_DEPENDS =		www/py-aiohttp${MODPY_FLAVOR} \
 			textproc/py-defusedxml${MODPY_FLAVOR} \
 			www/py-fastapi${MODPY_FLAVOR} \
 			www/py-httpx${MODPY_FLAVOR} \
-			devel/py-jinja2${MODPY_FLAVOR} \
 			textproc/py-mako${MODPY_FLAVOR} \
 			graphics/py-Pillow${MODPY_FLAVOR} \
 			sysutils/py-psutil${MODPY_FLAVOR} \

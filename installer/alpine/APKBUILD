@@ -13,13 +13,11 @@ depends="
 	py3-sqlalchemy
 	py3-alembic
 	py3-psycopg
-	py3-babel
 	py3-websockets
 	py3-cryptography
 	py3-yaml
 	py3-aiohttp
 	py3-pydantic
-	py3-jinja2
 	py3-pillow
 	py3-bcrypt
 	py3-jwt

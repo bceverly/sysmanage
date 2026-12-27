@@ -48,7 +48,8 @@ thread:
 2. wait until it writes ``<pid>.ready`` (end of its startup) and a moment
    more for its listener -- the old worker keeps serving meanwhile;
 3. put the new worker in the old one's place, then stop the old one
-   gracefully (SIGTERM; on Windows CTRL_BREAK, as uvicorn does): it stops
+   gracefully (SIGTERM; on Windows a "stop" over its health-check pipe,
+   which the worker turns into its own SIGBREAK -- see ``Worker.terminate``): it stops
    accepting, finishes the requests in flight, runs its shutdown (releasing
    the leader lock, if it held it) and exits.  After
    ``RETIRE_TIMEOUT_SECONDS`` a worker that has not exited is killed.
@@ -62,7 +63,7 @@ see one long-lived parent process, as before.
 
 Used only on PostgreSQL: the old and new worker overlap for a moment, and
 leader election and per-host queue claims need PostgreSQL's advisory locks
-to make that safe.  On SQLite (or ``license.engine_recycle: false``) the
+to make that safe.  On SQLite (or with the ``engine_recycle`` setting off) the
 plan says so and ``backend.main`` starts uvicorn as before.
 """
 
@@ -124,12 +125,34 @@ def load_plan() -> Optional[dict]:
 # -- one worker -------------------------------------------------------------------
 
 
+STOP = b"stop"
+
+
+def _on_windows() -> bool:
+    return os.name == "nt"
+
+
+def _graceful_signal() -> int:
+    """The signal uvicorn treats as "finish in-flight requests and exit".
+
+    On Windows that is SIGBREAK (SIGTERM there cannot be caught); uvicorn
+    installs its handler for it with ``signal.signal``."""
+    return getattr(signal, "SIGBREAK", signal.SIGTERM)
+
+
 def _answer_pings(conn) -> None:
-    """In a worker: answer the supervisor's health check (a thread)."""
+    """In a worker: answer the supervisor's health check (a thread).
+
+    ``b"stop"`` asks for a graceful stop: the worker raises its own graceful
+    signal, so uvicorn's handler runs in the main thread exactly as if the
+    signal had come from outside."""
     try:
         while True:
-            if conn.recv() == b"ping":
+            message = conn.recv()
+            if message == b"ping":
                 conn.send(b"pong")
+            elif message == STOP:
+                signal.raise_signal(_graceful_signal())
     except (EOFError, OSError):
         pass  # the supervisor is gone or closed the pipe
 
@@ -148,6 +171,9 @@ class Worker:
     def __init__(self, context, sock: socket.socket) -> None:
         self.parent_conn, child_conn = context.Pipe()
         self.process = context.Process(target=_worker_main, args=(sock, child_conn))
+        # The health check (supervisor loop) and a stop (replacement thread)
+        # share the pipe: one message exchange at a time.
+        self._pipe_lock = threading.Lock()
 
     @property
     def pid(self) -> Optional[int]:
@@ -163,7 +189,7 @@ class Worker:
         if not self.process.is_alive():
             return False
         # A closed pipe is a worker that cannot answer: not alive.
-        with contextlib.suppress(EOFError, OSError):
+        with self._pipe_lock, contextlib.suppress(EOFError, OSError):
             self.parent_conn.send(b"ping")
             if self.parent_conn.poll(timeout):
                 self.parent_conn.recv()
@@ -171,14 +197,32 @@ class Worker:
         return False
 
     def terminate(self) -> None:
-        """Ask for a graceful stop (uvicorn finishes requests in flight)."""
-        if self.process.exitcode is None and self.process.pid is not None:
-            if os.name == "nt":  # pragma: no cover - Windows only
-                os.kill(
-                    self.process.pid, signal.CTRL_BREAK_EVENT
-                )  # pylint: disable=no-member
-            else:
-                os.kill(self.process.pid, signal.SIGTERM)
+        """Ask for a graceful stop (uvicorn finishes requests in flight).
+
+        POSIX: SIGTERM.  Windows: a "stop" over the pipe.  uvicorn's own
+        supervisor sends CTRL_BREAK_EVENT there, but GenerateConsoleCtrlEvent
+        takes a process GROUP id, and a multiprocessing worker leads no group:
+        the event then goes to every process on the console -- the supervisor
+        and the replacement worker too -- and under a service with no console
+        it fails outright, leaving the old worker running.  A worker whose
+        pipe is already closed cannot be asked (nor answer a health check):
+        it is killed."""
+        if self.process.exitcode is not None or self.process.pid is None:
+            return
+        if not _on_windows():
+            os.kill(self.process.pid, signal.SIGTERM)
+            return
+        if not self.request_stop():
+            self.kill()
+
+    def request_stop(self) -> bool:
+        """Send the graceful-stop request over the pipe; False if it is closed."""
+        with self._pipe_lock:
+            try:
+                self.parent_conn.send(STOP)
+            except (EOFError, OSError):
+                return False
+        return True
 
     def kill(self) -> None:
         """Stop at once."""

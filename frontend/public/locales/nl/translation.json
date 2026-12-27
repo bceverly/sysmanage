@@ -791,15 +791,25 @@
     "secretUnsetHelp": "Veilig opgeslagen in OpenBAO, niet in de database.",
     "title": "Configuratie",
     "group": {
-      "geolocation": "Geolocatie"
+      "geolocation": "Geolocatie",
+      "engineUpdates": "Updates van Pro+-engines"
     },
     "field": {
       "geoLookupEnabled": "Locaties van hosts opzoeken in de lokale GeoLite2-database",
-      "geoLookupIpapi": "ipapi.co raadplegen als de lokale database geen antwoord heeft"
+      "geoLookupIpapi": "ipapi.co raadplegen als de lokale database geen antwoord heeft",
+      "engineSwapCheckMinutes": "Controleren op bijgewerkte engines elke (minuten)",
+      "engineSwapDrainSeconds": "Tijd dat lopende verzoeken de oude engine houden (seconden)",
+      "engineRecycleMb": "Een serverproces vervangen wanneer oude engines zoveel innemen (MB)",
+      "engineRecycleHours": "Of wanneer de oudste oude engine zo oud is (uren)",
+      "engineRecycleQuietMinutes": "Maximaal zo lang wachten op een rustig moment (minuten)",
+      "engineRecycle": "Serverprocessen vervangen die oude engineversies vasthouden"
     },
     "help": {
       "geoLookupEnabled": "De database wordt op deze server gelezen; geen enkel hostadres verlaat de server.",
-      "geoLookupIpapi": "Privacy: als dit aan staat, wordt het publieke IP-adres van elke host die de lokale database niet kan plaatsen naar ipapi.co gestuurd, een dienst van derden. Standaard uit."
+      "geoLookupIpapi": "Privacy: als dit aan staat, wordt het publieke IP-adres van elke host die de lokale database niet kan plaatsen naar ipapi.co gestuurd, een dienst van derden. Standaard uit.",
+      "engineSwapCheckMinutes": "Hoe vaak elk serverproces zoekt naar een engine-update die de server heeft gedownload en er zonder herstart naar overschakelt.",
+      "engineRecycleMb": "Oude engineversies blijven na een wissel in het geheugen. Het proces wordt op een rustig moment vervangen, waarbij eerst het nieuwe wordt gestart, zodat geen enkel verzoek verloren gaat.",
+      "engineRecycle": "Alleen PostgreSQL. Een wijziging wordt van kracht wanneer SysManage de volgende keer start."
     }
   },
   "connection": {
@@ -2016,6 +2026,15 @@
       "presenting": "Aangeboden",
       "presentingTip": "Deze host biedt een geldig clientcertificaat aan."
     },
+    "certificateRefused": {
+      "label": "Verbindingen geweigerd",
+      "wrongHost": "Verbindingen geweigerd: deze host bood een certificaat aan dat voor een andere host is uitgegeven (verwijderd en opnieuw geregistreerd, of naar een nieuwe machine verhuisd). Agents vanaf 3.16.1.52 vervangen het automatisch; bij oudere agents moeten client.crt en client.key in /etc/sysmanage-agent (C:\\ProgramData\\SysManage op Windows) opzij worden gezet en moet de agent opnieuw worden gestart.",
+      "untrusted": "Verbindingen geweigerd: deze host bood een clientcertificaat aan dat deze server niet heeft uitgegeven (bijvoorbeeld een van een andere SysManage-server). Zet client.crt en client.key in /etc/sysmanage-agent (C:\\ProgramData\\SysManage op Windows) opzij en start de agent opnieuw; die vraagt dan een nieuw certificaat aan.",
+      "revoked": "Verbindingen geweigerd: deze host bood een certificaat aan dat inmiddels door een nieuwer certificaat is vervangen. Mogelijk draait op een andere machine een kopie van deze agent (een kloon of een teruggezette back-up). Als deze machine de host is, gebruik dan Agent opnieuw registreren op de pagina van de host.",
+      "expired": "Verbindingen geweigerd: deze host bood een verlopen clientcertificaat aan, en certificaten worden afgedwongen. De agent vraagt automatisch een nieuw certificaat aan; werk de agent bij als dit aanhoudt.",
+      "required": "Verbindingen geweigerd: certificaten worden afgedwongen en deze host bood er geen aan. Huidige agents vragen er automatisch een aan; werk de agent bij als dit aanhoudt en controleer of nginx clientcertificaten doorgeeft.",
+      "since": "Laatst vastgelegd op {{time}} (hooguit elk uur bijgewerkt). Deze melding verdwijnt bij de volgende geaccepteerde verbinding."
+    },
     "keyExchange": {
       "classical": "Klassiek",
       "classicalTip": "Deze host maakt alleen verbinding met klassieke sleuteluitwisseling: vandaag opgenomen verkeer kan door een toekomstige kwantumcomputer worden ontsleuteld. De TLS-bibliotheek is te oud.",
@@ -2550,7 +2569,11 @@
       "routesFailed": "de routes van de nieuwe build zijn niet gekoppeld",
       "seamFailed": "de nieuwe build mist de multitenancy-koppelingen",
       "downgrade": "de aangeboden build is ouder dan een build die deze server al heeft gedraaid (downgrade geweigerd)"
-    }
+    },
+    "unavailableTitle": "Pro+-engines nog zonder build voor deze server",
+    "unavailableIntro": "De licentieserver heeft nog geen build van deze Pro+-engines voor het platform en de Python-versie van deze server. Een build wordt geïnstalleerd zodra die is gepubliceerd.",
+    "unavailableKept": "de geïnstalleerde versie blijft in gebruik",
+    "unavailableMissing": "niet geïnstalleerd, dus de functies ervan zijn niet beschikbaar"
   },
   "mirror": {
     "action": {
@@ -4073,7 +4096,12 @@
       "selected_one": "De SysManage-server zelf is een van de geselecteerde updates, op {{count}} host.",
       "selected_other": "De SysManage-server zelf is een van de geselecteerde updates, op {{count}} hosts."
     },
-    "submitFailed": "De updates konden niet worden verzonden"
+    "submitFailed": "De updates konden niet worden verzonden",
+    "lastFailure": {
+      "hint": "De laatste update naar {{version}} is mislukt op {{time}}. Vraag deze opnieuw aan zodra de oorzaak is verholpen.",
+      "hintNoTime": "De laatste update naar {{version}} is mislukt. Vraag deze opnieuw aan zodra de oorzaak is verholpen.",
+      "label": "Laatste update mislukt"
+    }
   },
   "upgradeProfiles": {
     "add": "Profiel toevoegen",
@@ -5357,7 +5385,8 @@
     },
     "defaultScan": {
       "title": "Standaard gescand",
-      "body": "Een host die door geen enkel scanschema wordt genoemd, wordt toch eenmaal per week in zijn gebruikelijke mappen gescand, 's nachts in de eigen tijdzone van de host, of meteen als hij nog nooit is gescand of twee weken achterloopt. Voeg een schema toe om te kiezen wanneer hosts worden gescand. Voeg een schema voor bepaalde hosts toe en schakel het uit om deze scans voor die hosts te stoppen."
+      "body": "Een host die door geen enkel scanschema wordt genoemd, wordt toch eenmaal per week in zijn gebruikelijke mappen gescand, 's nachts in de eigen tijdzone van de host, of meteen als hij nog nooit is gescand of twee weken achterloopt. Voeg een schema toe om te kiezen wanneer hosts worden gescand. Voeg een schema voor bepaalde hosts toe en schakel het uit om deze scans voor die hosts te stoppen.",
+      "waits": "Een eerste scan die niet wordt voltooid, wordt binnen enkele uren opnieuw geprobeerd. Deze scans wachten zolang de onderhoudsvensters van de host gesloten zijn of de host bezet is."
     },
     "alwaysSkipped": {
       "title": "Altijd overgeslagen",

@@ -232,12 +232,69 @@ def _note_presented(host, now: datetime) -> bool:
     return True
 
 
+# Why a host's connections are refused, as recorded on its row and shown in
+# the Hosts list: a verdict, or "required" for no certificate where one is.
+REFUSED_REQUIRED = "required"
+REFUSED_REASONS = (WRONG_HOST, UNTRUSTED, REVOKED, EXPIRED, REFUSED_REQUIRED)
+
+
+def _note_refused(host, verdict: str, now: datetime) -> bool:
+    """Record why ``host`` was refused; at most hourly for the same reason
+    (an agent retries every few seconds, and a write on each is pure load)."""
+    reason = REFUSED_REQUIRED if verdict == NONE else verdict
+    last = getattr(host, "certificate_refused_at", None)
+    if (
+        getattr(host, "certificate_refused_reason", None) == reason
+        and last is not None
+        and now - last < PRESENTED_REFRESH
+    ):
+        return False
+    host.certificate_refused_reason = reason
+    host.certificate_refused_at = now
+    return True
+
+
+def _clear_refused(host) -> bool:
+    """An accepted connection ends a recorded refusal."""
+    if (
+        getattr(host, "certificate_refused_reason", None) is None
+        and getattr(host, "certificate_refused_at", None) is None
+    ):
+        return False
+    host.certificate_refused_reason = None
+    host.certificate_refused_at = None
+    return True
+
+
+def _note_outcome(host, decision: Decision, now: datetime) -> bool:
+    if decision.allowed:
+        return _clear_refused(host)
+    return _note_refused(host, decision.verdict, now)
+
+
+def refusal_fields(host) -> dict:
+    """The recorded refusal, for the host API responses (Hosts list, host page)."""
+    reason = getattr(host, "certificate_refused_reason", None)
+    moment = getattr(host, "certificate_refused_at", None)
+    return {
+        "certificate_refused_reason": reason if reason in REFUSED_REASONS else None,
+        "certificate_refused_at": (
+            moment.replace(tzinfo=timezone.utc).isoformat()
+            if reason in REFUSED_REASONS and isinstance(moment, datetime)
+            else None
+        ),
+    }
+
+
 def check_host(host, header_value: Optional[str], now=None) -> Decision:
     """Check what a connection for ``host`` presented, under its mode.
 
     A valid presentation is noted on the row (at most hourly; the caller
     commits) -- that is how the Hosts list shows hosts not yet presenting
-    one, before enforcement is turned on."""
+    one, before enforcement is turned on.  A refusal is recorded on the row
+    too (at most hourly for the same reason) and the next accepted
+    connection clears it, so the Hosts list can say why a host is down
+    instead of leaving the reason in the agent's own log."""
     now = now or _naive_utc(datetime.now(timezone.utc))
     cert = presented_certificate(header_value)
     verdict = verdict_for(cert, host, now)
@@ -250,6 +307,9 @@ def check_host(host, header_value: Optional[str], now=None) -> Decision:
         mode, verdict
     ):
         decision = Decision(True, verdict)
+    if host is not None:
+        changed = _note_outcome(host, decision, now)
+        decision.noted = decision.noted or changed
     if not decision.allowed:
         logger.warning(
             "Agent connection for host %s refused: client certificate %s",

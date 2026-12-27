@@ -171,15 +171,18 @@ const run = (over: Partial<BackupRun>): BackupRun => ({
   ...over,
 });
 
+// A loaded CI runner can take over the default 1 s to show the page.
+const SLOW = { timeout: 5000 };
+
 /** Opens a row's "More" menu (its secondary actions). */
 const openMore = async (fqdn: string) =>
-  fireEvent.click(await screen.findByRole("button", { name: `More: ${fqdn}` }));
+  fireEvent.click(await screen.findByRole("button", { name: `More: ${fqdn}` }, SLOW));
 const menuItem = (name: string) => screen.getByRole("menuitem", { name });
 
 // The page shows once every card has loaded (2026-12-12); until then it is
 // in the DOM but hidden, so role queries must wait for it.
 const pageShown = () =>
-  waitFor(() => expect(screen.getByTestId("backups-tab-overview")).toBeVisible());
+  waitFor(() => expect(screen.getByTestId("backups-tab-overview")).toBeVisible(), SLOW);
 
 describe("Backups page", () => {
   beforeEach(() => {

@@ -56,11 +56,13 @@ SHARED = [
     # .github/workflows/pinned-python.yml runs in each repository.
     "scripts/pinned_cross_refresh.py",
     "scripts/pinned_python_refresh.py",
+    "scripts/pinned_source_refresh.py",
     "tests/test_cross_runtime.py",
     "tests/test_cross_plt_weak.py",
     "tests/test_cross_pkg_tool.py",
     "tests/test_pinned_cross_refresh.py",
     "tests/test_pinned_python_refresh.py",
+    "tests/test_pinned_source_refresh.py",
     # The hash-pinned runtime dependencies and the release's security gate
     # (ROADMAP 28.6 / 28.28, 2026-12-20): one lock tool, one waiter.
     "requirements-lock-tools.txt",
@@ -83,6 +85,10 @@ SHARED = [
     "requirements-sbom.txt",
     "scripts/make_sbom.py",
     "tests/test_requirements_lock.py",
+    # The weekly re-lock pull request and its rating (28.28, 2026-12-26).
+    ".github/workflows/python-lock.yml",
+    "scripts/lock_changes.py",
+    "tests/test_lock_changes.py",
     # The air-gap media's Windows / macOS wheel sets and the Intel macOS
     # wheels' checks (airgap_wheels.py selfbuilt / extend), which both .pkg
     # postinstalls run (2026-12-23).

@@ -606,3 +606,23 @@ describe("search, filters and pagination", () => {
     expect(m(updatesService.getUpdatesSummary).mock.calls.length).toBeGreaterThan(before);
   });
 });
+
+describe("a failed update's reason", () => {
+  test("a row whose last update failed shows the agent's reason, also after the rescan", async () => {
+    const failure = { error: "install_failed: no package_installs section", at: "2026-12-26T10:15:00", to_version: "6.0.0.7" };
+    m(updatesService.getAllUpdates).mockResolvedValue(
+      listResponse([
+        anUpdate({ id: "1", package_name: "restate", status: "available", last_failure: failure }),
+        anUpdate({ id: "2", package_name: "p-failed", status: "failed", last_failure: failure }),
+        anUpdate({ id: "3", package_name: "p-fine", status: "available", last_failure: null }),
+      ]),
+    );
+    render(<Updates />);
+    await screen.findByText("restate");
+    for (const name of ["restate", "p-failed"]) {
+      expect(within(rowFor(name)).getByText("Last update failed")).toBeInTheDocument();
+      expect(within(rowFor(name)).getByText(failure.error)).toBeInTheDocument();
+    }
+    expect(rowFor("p-fine").querySelector(".updates__status-pill")).toBeNull();
+  });
+});

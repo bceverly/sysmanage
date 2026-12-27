@@ -43,8 +43,13 @@ jobs:
         with:
           python-version: '3.12'
 
+      # Hash-pinned (ROADMAP 28.28, 2026-12-26): requirements-lock-audit.txt
+      # is derived from requirements-lock.txt (make lock-requirements keeps it
+      # current), so these are the server's own versions and digests.
       - name: Install the watch's dependencies
-        run: python -m pip install "PyYAML==6.0.2" "requests>=2.33.1" "defusedxml>=0.7.1"
+        run: |
+          python -m pip install --require-hashes -r requirements-lock-pip.txt
+          python -m pip install --require-hashes --only-binary=:all: -r requirements-lock-audit.txt
 
       - name: Run the vendor watch
         run: python scripts/check_pq_cert_vendors.py

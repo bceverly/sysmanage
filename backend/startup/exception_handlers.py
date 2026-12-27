@@ -20,6 +20,7 @@ from backend.i18n import _
 from backend.persistence import pool_watch
 from backend.services.agent_capability_service import UnsupportedCapabilityError
 from backend.services.platform_refusal import PlatformRefusal
+from backend.services.vault_service import VaultError
 from backend.utils.verbosity_logger import get_logger
 
 logger = get_logger("backend.startup.exceptions")
@@ -62,6 +63,39 @@ def _allow_origin(response: JSONResponse, request_origin, origins: list) -> bool
     response.headers["Access-Control-Allow-Credentials"] = "true"
     response.headers["Access-Control-Expose-Headers"] = "Authorization"
     return True
+
+
+async def vault_error_response(
+    request: Request, error_name: str, transient: bool, origins: list
+) -> JSONResponse:
+    """ROADMAP 28.5: an OpenBAO error no route caught.  It was a bare 500
+    "An unexpected error occurred"; when OpenBAO is unreachable or sealed
+    the answer now says so and who can fix it (503), else that the secret
+    store could not complete the request (503 when transient, else 502).
+    The error's own text can carry an OpenBAO path or response, so only its
+    class name is logged and none of it is returned."""
+    from fastapi.concurrency import run_in_threadpool  # noqa: PLC0415
+
+    from backend.services import openbao_health  # noqa: PLC0415
+
+    detail = await run_in_threadpool(openbao_health.outage_detail)
+    logger.warning(
+        "OpenBAO error on %s %s (%s; outage: %s)",
+        request.method,
+        request.url.path,
+        error_name,
+        "yes" if detail else "no",
+    )
+    unavailable = bool(detail) or transient
+    if not detail:
+        detail = _("The secret store (OpenBAO) could not complete this request.")
+    reason = "secret_store_unavailable" if unavailable else "secret_store_error"
+    response = JSONResponse(
+        status_code=503 if unavailable else 502,
+        content={"detail": detail, "reason": reason},
+    )
+    _allow_origin(response, request.headers.get("origin"), origins)
+    return response
 
 
 def register_exception_handlers(app: FastAPI, origins: list):
@@ -197,6 +231,15 @@ def register_exception_handlers(app: FastAPI, origins: list):
         )
         _allow_origin(response, request.headers.get("origin"), origins)
         return response
+
+    @app.exception_handler(VaultError)
+    async def vault_error_handler(request: Request, exc: VaultError):
+        return await vault_error_response(
+            request,
+            type(exc).__name__,
+            bool(getattr(exc, "transient", False)),
+            origins,
+        )
 
     @app.exception_handler(500)
     async def internal_server_error_handler(request: Request, exc: Exception):

@@ -52,8 +52,6 @@ BUILD_DEPENDS =		devel/py-build${MODPY_FLAVOR} \
 
 RUN_DEPENDS =		databases/py-alembic${MODPY_FLAVOR} \
 			databases/py-sqlalchemy${MODPY_FLAVOR} \
-			devel/py-babel${MODPY_FLAVOR} \
-			devel/py-gevent${MODPY_FLAVOR} \
 			devel/py-pydantic${MODPY_FLAVOR} \
 			devel/py-regex${MODPY_FLAVOR} \
 			graphics/py-Pillow${MODPY_FLAVOR} \
@@ -63,8 +61,7 @@ RUN_DEPENDS =		databases/py-alembic${MODPY_FLAVOR} \
 			security/py-bcrypt${MODPY_FLAVOR} \
 			security/py-cryptography${MODPY_FLAVOR} \
 			textproc/py-yaml${MODPY_FLAVOR} \
-			www/py-aiohttp${MODPY_FLAVOR} \
-			www/py-jinja2${MODPY_FLAVOR}
+			www/py-aiohttp${MODPY_FLAVOR}
 
 # libpq for the psycopg 3 adapter bundled via pip -- OpenBSD has no psycopg 3
 # port (only databases/py-psycopg2, a different module), so `psycopg` is

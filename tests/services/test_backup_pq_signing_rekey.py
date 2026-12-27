@@ -14,6 +14,7 @@ from datetime import datetime
 import pytest
 
 from backend.persistence import models
+from backend.services import backup_host_reply as reply
 from backend.services import backup_jobs as jobs
 from backend.services import backup_key_release as release
 from backend.services import backup_proxy as proxy
@@ -129,7 +130,12 @@ def test_hosts_get_the_pq_public_key_only_when_their_restate_checks_both(session
     _pq(session, s)
     host = jobs.host_configuration(s.policy, s.target, s.host)
     assert host["trusted_key"] == PUBLIC and "trusted_pq_key" not in host
+    # A dual-checking restate under an agent whose helper refuses the key
+    # file (before 3.16.1.52): no key, so its configure is not refused.
     s.policy.host_abilities = json.dumps([signing.DUAL])
+    host = jobs.host_configuration(s.policy, s.target, s.host)
+    assert "trusted_pq_key" not in host
+    s.policy.host_abilities = json.dumps([signing.DUAL, signing.PQ_FILE])
     host = jobs.host_configuration(s.policy, s.target, s.host)
     assert host["trusted_pq_key"] == PQ_PUBLIC
     assert "secret" not in json.dumps(host)
@@ -142,6 +148,11 @@ def test_the_storage_listing_gets_the_pq_key_with_dual_storage(session):
     storage = jobs.storage_configuration(s.policy, s.target, s.host)
     assert storage["trusted_key"] == PUBLIC and "trusted_pq_key" not in storage
     s.policy.storage_abilities = json.dumps(["sign", "signatures", signing.DUAL])
+    storage = jobs.storage_configuration(s.policy, s.target, s.host)
+    assert "trusted_pq_key" not in storage  # its agent cannot store the key
+    s.policy.storage_abilities = json.dumps(
+        ["sign", "signatures", signing.DUAL, signing.PQ_FILE]
+    )
     storage = jobs.storage_configuration(s.policy, s.target, s.host)
     assert storage["trusted_pq_key"] == PQ_PUBLIC
 
@@ -329,7 +340,10 @@ def test_the_api_steps(session, sent, loaded):
     admin = SimpleNamespace(id=1, userid="admin@example.com", has_role=lambda _r: True)
     viewer = SimpleNamespace(id=2, userid="v@example.com", has_role=lambda _r: False)
     s = _setup(session)
-    assert api.rekey_state(str(s.host.id), session)["reason"] == "not_encrypted"
+    assert api.rekey_state(str(s.host.id), session, admin)["reason"] == "not_encrypted"
+    with pytest.raises(HTTPException) as hidden:
+        api.rekey_state(str(s.host.id), session, viewer)
+    assert hidden.value.status_code == 403
     with pytest.raises(HTTPException) as refused:
         api.rekey_start(str(s.host.id), session, admin)
     assert refused.value.status_code == 409
@@ -455,3 +469,16 @@ def test_a_staged_rekey_with_no_storage_host_fails_out_loud(
     assert run.status == "failed" and "has no storage host" in run.message
     assert _run(session, rekey.APPLY) is None
     assert rekey.state(session, s.policy)["state"] == rekey.FAILED
+
+
+def test_the_pq_file_ability_is_kept_and_resends_the_configure(session):
+    s = _setup(session)
+    before = s.policy.config_version
+    reply.store_abilities(s.policy, [signing.DUAL])
+    after_dual = s.policy.config_version
+    assert after_dual == before + 1
+    reply.store_abilities(s.policy, [signing.DUAL, signing.PQ_FILE])
+    assert signing.PQ_FILE in jobs.abilities(s.policy)
+    assert s.policy.config_version == after_dual + 1  # the key goes out now
+    jobs.store_storage_abilities(s.policy, [signing.DUAL, signing.PQ_FILE])
+    assert signing.PQ_FILE in jobs.storage_abilities(s.policy)

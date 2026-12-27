@@ -14,7 +14,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from backend.licensing import engine_restart, engine_swap
+from backend.licensing import engine_restart, engine_settings, engine_swap
 from backend.licensing.engine_swap import SwapAborted
 
 
@@ -338,15 +338,37 @@ class TestRelease:
 
 
 class TestSettings:
+    @staticmethod
+    def _yaml(config):
+        """sysmanage.yaml only: nothing saved in the Settings database."""
+        return patch.multiple(
+            engine_settings,
+            get_config=lambda: config,
+        ), patch.object(
+            engine_settings.settings_service,
+            "_get_cached_settings_bag",
+            return_value=None,
+        )
+
     def test_interval_default_and_floor(self):
-        with patch.object(engine_swap, "get_config", return_value={}):
+        first, second = self._yaml({})
+        with first, second:
             assert engine_swap.check_interval_seconds() == 180
-        with patch.object(
-            engine_swap,
-            "get_config",
-            return_value={"license": {"engine_swap_check_minutes": 0.01}},
-        ):
+        first, second = self._yaml({"license": {"engine_swap_check_minutes": 0.01}})
+        with first, second:
             assert engine_swap.check_interval_seconds() == engine_swap.MIN_CHECK_SECONDS
+
+    def test_database_value_wins_over_the_yaml(self):
+        with patch.object(
+            engine_settings,
+            "get_config",
+            return_value={"license": {"engine_swap_check_minutes": 10}},
+        ), patch.object(
+            engine_settings.settings_service,
+            "_get_cached_settings_bag",
+            return_value={"engine_swap_check_minutes": 5},
+        ):
+            assert engine_swap.check_interval_seconds() == 300
 
     def test_bad_values_fall_back(self):
         bad = {
@@ -355,7 +377,8 @@ class TestSettings:
                 "engine_swap_drain_seconds": "y",
             }
         }
-        with patch.object(engine_swap, "get_config", return_value=bad):
+        first, second = self._yaml(bad)
+        with first, second:
             assert engine_swap.check_interval_seconds() == 180
             assert engine_swap.drain_seconds() == engine_swap.DEFAULT_DRAIN_SECONDS
 

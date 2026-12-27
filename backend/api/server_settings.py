@@ -23,14 +23,20 @@ See ``docs/planning/config-classification.md``.
 import logging
 from typing import Any, Dict, List
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
+from sqlalchemy.orm import Session
 
 from backend.api.role_required import role_required
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.config import config, secrets_service, settings_service
+from backend.i18n import _
+from backend.licensing import engine_settings
+from backend.persistence import models
+from backend.persistence.db import get_db
 from backend.persistence.tenant_context import get_active_tenant
 from backend.security.roles import SecurityRoles
+from backend.services.audit_service import ActionType, AuditService, EntityType
 
 logger = logging.getLogger(__name__)
 
@@ -196,6 +202,29 @@ _SETTINGS: List[dict] = [
         "default": "",
     },
 ]
+# Pro+ live engine updates (2026-12-26, Bryan: out of sysmanage.yaml, which
+# is bootstrap-only).  ``license.<key>`` in the YAML is the fallback until a
+# value is saved; backend/licensing/engine_settings.py reads them.
+_SETTINGS += [
+    {
+        "key": key,
+        "type": "int",
+        "group": "engine_updates",
+        "yaml": ["license", key],
+        "default": default,
+        "min": minimum,
+    }
+    for key, (default, minimum) in engine_settings.NUMBERS.items()
+]
+_SETTINGS.append(
+    {
+        "key": engine_settings.RECYCLE,
+        "type": "bool",
+        "group": "engine_updates",
+        "yaml": ["license", engine_settings.RECYCLE],
+        "default": True,
+    }
+)
 _BY_KEY = {s["key"]: s for s in _SETTINGS}
 
 
@@ -248,6 +277,25 @@ def _coerce(value_type: str, value: Any) -> Any:
     if value_type == "bool":
         return bool(value)
     return str(value) if value is not None else ""
+
+
+def _invalid(key: str, minimum: int) -> HTTPException:
+    return HTTPException(
+        status_code=422,
+        detail=_("%(setting)s must be a whole number of at least %(minimum)d")
+        % {"setting": key, "minimum": minimum},
+    )
+
+
+def _validated(desc: dict, value: Any) -> Any:
+    """``value`` coerced to the setting's type; 422 if it cannot be."""
+    try:
+        coerced = _coerce(desc["type"], value)
+    except (TypeError, ValueError) as exc:
+        raise _invalid(desc["key"], desc.get("min", 0)) from exc
+    if "min" in desc and coerced < desc["min"]:
+        raise _invalid(desc["key"], desc["min"])
+    return coerced
 
 
 class SettingItem(BaseModel):
@@ -306,9 +354,8 @@ def _store_secret(desc: dict, tenant_id, value: str) -> None:
         secrets_service.store_config_secrets({desc["secret_name"]: value})
 
 
-def _store_setting(desc: dict, tenant_id, key: str, value) -> None:
+def _store_setting(desc: dict, tenant_id, key: str, coerced) -> None:
     """Persist a non-secret setting to the DB Settings table."""
-    coerced = _coerce(desc["type"], value)
     if tenant_id:
         settings_service.set_tenant_setting(tenant_id, key, coerced)
     else:
@@ -324,20 +371,67 @@ def _store_setting(desc: dict, tenant_id, key: str, value) -> None:
 )
 def update_settings(
     payload: UpdateSettingsRequest,
-    _user: str = Depends(get_current_user),
+    user: str = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ) -> SettingsResponse:
     """Persist provided settings (unknown keys ignored).
 
     Non-secret settings go to the DB Settings table; secrets (the SMTP
     password) go to OpenBAO.  A blank secret leaves the stored value unchanged.
+    Every value is checked before any is saved; what changed is audited
+    (a secret by name only, never its value).
     """
-    for key, value in payload.settings.items():
+    plan = _checked_plan(payload.settings)
+    changed: Dict[str, Any] = {}
+    tenant_scoped = False
+    for desc, value in plan:
+        tenant_id = _scoped_tenant(desc)
+        tenant_scoped = tenant_scoped or bool(tenant_id)
+        change = _save_one(desc, tenant_id, value)
+        if change is not None:
+            changed[desc["key"]] = change
+    if changed:
+        _audit(db, user, changed, tenant_scoped)
+    return SettingsResponse(settings=_all_items())
+
+
+def _checked_plan(submitted: Dict[str, Any]) -> List[tuple]:
+    """``(descriptor, value)`` for every known key, all validated first."""
+    plan = []
+    for key, value in submitted.items():
         desc = _BY_KEY.get(key)
         if desc is None:
             continue
-        tenant_id = _scoped_tenant(desc)
-        if desc["type"] == "secret":
-            _store_secret(desc, tenant_id, value)
-        else:
-            _store_setting(desc, tenant_id, key, value)
-    return SettingsResponse(settings=_all_items())
+        if desc["type"] != "secret":
+            value = _validated(desc, value)
+        plan.append((desc, value))
+    return plan
+
+
+def _save_one(desc: dict, tenant_id, value) -> Any:
+    """Save one setting; what changed for the audit entry (None: nothing)."""
+    if desc["type"] == "secret":
+        _store_secret(desc, tenant_id, value)
+        return "(replaced)" if value else None
+    before = _effective(desc)
+    _store_setting(desc, tenant_id, desc["key"], value)
+    return {"from": before, "to": value} if before != value else None
+
+
+def _audit(
+    db: Session, username: str, changed: Dict[str, Any], tenant_scoped: bool
+) -> None:
+    """One audit entry for a save that changed something: a tenant's own
+    settings (email, multi-tenant) go to its log, the rest server-wide."""
+    user = db.query(models.User).filter(models.User.userid == username).first()
+    AuditService.log(
+        db=db,
+        user_id=getattr(user, "id", None),
+        username=username,
+        action_type=ActionType.UPDATE,
+        entity_type=(EntityType.CONFIGURATION if tenant_scoped else EntityType.SETTING),
+        entity_name="Configuration",
+        description="Changed server configuration settings: "
+        + ", ".join(sorted(changed)),
+        details={"changed": changed},
+    )

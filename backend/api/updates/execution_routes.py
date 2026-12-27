@@ -382,11 +382,14 @@ def get_execution_log(
                     "package_manager": log.package_manager,
                     "from_version": log.from_version,
                     "to_version": log.to_version,
-                    "status": log.status,
+                    # The model's columns (this read status, success and
+                    # error_message, which it has not: every host with a log
+                    # answered 500).
+                    "status": log.execution_status,
                     "started_at": log.started_at,
                     "completed_at": log.completed_at,
-                    "success": log.success,
-                    "error_message": log.error_message,
+                    "success": log.execution_status == "success",
+                    "error_message": log.error_log,
                     "created_at": log.created_at,
                 }
                 log_list.append(log_dict)

@@ -121,6 +121,9 @@ PUBLIC_ROUTES = {
     # 28.3: the same poll credentials; answers the publisher's SHA-256 of the
     # newest release's package files, signed for the asking host.
     ("POST", "/api/agent/package-hashes"): _AGENT,
+    # 2026-12-27: the same poll credentials; answers a statement signed for the
+    # asking host that moves its root helper from a deleted host's id.
+    ("POST", "/api/agent/helper-rebind"): _AGENT,
     # iCloud backup (24.12): the same poll credentials, and each releases only
     # the asking storage host's own running job's password or two-factor code.
     ("POST", "/api/agent/cloud-backup-secret"): _AGENT,
@@ -185,4 +188,6 @@ PUBLIC_ROUTES = {
     ("HEAD", "/api/health"): _HEALTH,
     ("GET", "/api/health/db"): _HEALTH,
     ("HEAD", "/api/health/db"): _HEALTH,
+    ("GET", "/api/health/secrets"): _HEALTH,
+    ("HEAD", "/api/health/secrets"): _HEALTH,
 }

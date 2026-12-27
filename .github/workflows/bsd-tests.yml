@@ -179,7 +179,7 @@ jobs:
           cd sysmanage-agent
           "${PYBIN}" -m venv --system-site-packages .venv
           . .venv/bin/activate
-          python -m pip install --upgrade pip
+          python -m pip install --require-hashes -r requirements-lock-pip.txt
           # pytest/pytest-asyncio/sqlalchemy/aiofiles/defusedxml aren't reliably
           # packaged -- pip them (wheels/pure Python).  websockets + PyYAML are
           # hard imports in the agent's main.py; pip them too as a fallback for a
@@ -277,7 +277,7 @@ jobs:
           cd sysmanage-agent
           python3 -m venv --system-site-packages .venv
           . .venv/bin/activate
-          python -m pip install --upgrade pip
+          python -m pip install --require-hashes -r requirements-lock-pip.txt
           # defusedxml is an unconditional runtime import in
           # package_collector_windows.py, so conftest collection needs it even on
           # non-Windows BSDs.  aiofiles isn't packaged; websockets, SQLAlchemy
@@ -388,7 +388,7 @@ jobs:
           cd sysmanage-agent
           python3.11 -m venv --system-site-packages .venv
           . .venv/bin/activate
-          python -m pip install --upgrade pip
+          python -m pip install --require-hashes -r requirements-lock-pip.txt
           # defusedxml is an unconditional runtime import in
           # package_collector_windows.py, so conftest collection needs it even on
           # non-Windows BSDs.  websockets, SQLAlchemy (tests/conftest.py imports

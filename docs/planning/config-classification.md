@@ -70,6 +70,7 @@ Legend: **A**=stay in YAML (bootstrap), **B**=OpenBAO (secret), **C**=DB Setting
 | `email.from_address` / `from_name` / `templates.*` | **C (tenant)** | per-customer branding |
 | `license.key` | **B** | treat as secret |
 | `license.phone_home_url` / `phone_home_interval_hours` / `modules_path` | **C (srv)** | operational |
+| `license.engine_swap_check_minutes` / `engine_swap_drain_seconds` / `engine_recycle` / `engine_recycle_mb` / `engine_recycle_hours` / `engine_recycle_quiet_minutes` | **C (srv)** | **done 2026-12-26**: Settings > Configuration > Pro+ engine updates (`backend/licensing/engine_settings.py`); YAML is the fallback until a value is saved |
 | `geo_lookup.maxmind_license_key` | **B** | secret |
 | `geo_lookup.*` (enabled, paths, intervals) | **C (srv)** | operational |
 | `airgap.*` (signing key paths) | **A** | filesystem paths used early |

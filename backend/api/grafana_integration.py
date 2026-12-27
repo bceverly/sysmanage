@@ -27,6 +27,7 @@ from backend.i18n import _
 from backend.persistence import db, models
 from backend.persistence.partitions import iter_host_databases
 from backend.security.roles import SecurityRoles
+from backend.services import openbao_health
 from backend.services.audit_service import AuditService, EntityType
 from backend.services.vault_service import VaultError, VaultService
 from backend.utils.bounded_http import BoundedClient, ResponseTooLarge
@@ -454,8 +455,10 @@ def _store_grafana_api_key(session, api_key: str, req: Request):
         # logs the vault error, never the key
         # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure
         logger.exception("Failed to store Grafana API key in vault: %s", e)
+        down = openbao_health.outage_detail()
         raise HTTPException(
-            status_code=500, detail=_("Failed to securely store API key")
+            status_code=503 if down else 500,
+            detail=down or _("Failed to securely store API key"),
         ) from e
     return vault_token
 

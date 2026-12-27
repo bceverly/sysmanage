@@ -45,6 +45,7 @@ from backend.persistence.models.dynamic_secrets import (
     LEASE_KINDS,
     LEASE_REVOKED,
 )
+from backend.services import openbao_health
 from backend.services.vault_service import VaultError, VaultService
 
 logger = logging.getLogger(__name__)
@@ -182,7 +183,7 @@ def issue_lease(
         # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure -- logs the lease id and OpenBAO's error, never the secret
         logger.exception("OpenBAO could not store dynamic secret lease %s", lease_id)
         raise DynamicSecretError(
-            _("Failed to store secret in vault"), status=503
+            openbao_health.explain(_("Failed to store secret in vault")), status=503
         ) from exc
 
     lease = models.DynamicSecretLease(
@@ -269,7 +270,17 @@ def renew_lease(
             },
         )
     except VaultError as exc:
-        raise DynamicSecretError(f"vault renewal failure: {exc}") from exc
+        # OpenBAO's text names paths and addresses: the log gets its class
+        # name, the caller a fixed sentence (or the outage, when that is why).
+        # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure -- logs the lease id and an exception class name, never the secret
+        logger.warning(
+            "OpenBAO could not renew dynamic secret lease %s (%s)",
+            lease_id_str,
+            type(exc).__name__,
+        )
+        raise DynamicSecretError(
+            openbao_health.explain(_("Failed to store secret in vault")), status=503
+        ) from exc
 
     if row is not None:
         row.ttl_seconds = ttl

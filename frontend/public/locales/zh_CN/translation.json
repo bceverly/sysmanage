@@ -791,15 +791,25 @@
     "secretUnsetHelp": "安全存储在 OpenBAO 中，不在数据库中。",
     "title": "配置",
     "group": {
-      "geolocation": "地理位置"
+      "geolocation": "地理位置",
+      "engineUpdates": "Pro+ 引擎更新"
     },
     "field": {
       "geoLookupEnabled": "在本地 GeoLite2 数据库中查找主机位置",
-      "geoLookupIpapi": "本地数据库没有结果时查询 ipapi.co"
+      "geoLookupIpapi": "本地数据库没有结果时查询 ipapi.co",
+      "engineSwapCheckMinutes": "检查更新引擎的间隔（分钟）",
+      "engineSwapDrainSeconds": "正在运行的请求保留旧引擎的时间（秒）",
+      "engineRecycleMb": "旧引擎占用达到此值时替换服务器进程（MB）",
+      "engineRecycleHours": "或最旧的旧引擎达到此时长时（小时）",
+      "engineRecycleQuietMinutes": "等待空闲时机的最长时间（分钟）",
+      "engineRecycle": "替换仍保留旧引擎版本的服务器进程"
     },
     "help": {
       "geoLookupEnabled": "数据库在此服务器上读取；任何主机地址都不会离开服务器。",
-      "geoLookupIpapi": "隐私：开启后，本地数据库无法定位的每台主机的公共 IP 地址都会发送给第三方服务 ipapi.co。默认关闭。"
+      "geoLookupIpapi": "隐私：开启后，本地数据库无法定位的每台主机的公共 IP 地址都会发送给第三方服务 ipapi.co。默认关闭。",
+      "engineSwapCheckMinutes": "每个服务器进程检查服务器已下载的引擎更新并在不重启的情况下切换到该更新的频率。",
+      "engineRecycleMb": "切换后旧引擎版本仍保留在内存中。进程会在空闲时被替换，先启动新进程，因此不会丢失任何请求。",
+      "engineRecycle": "仅限 PostgreSQL。更改将在 SysManage 下次启动时生效。"
     }
   },
   "connection": {
@@ -2016,6 +2026,15 @@
       "presenting": "已提供",
       "presentingTip": "此主机提供了有效的客户端证书。"
     },
+    "certificateRefused": {
+      "label": "连接被拒绝",
+      "wrongHost": "连接被拒绝：此主机提供了签发给另一台主机的证书（已删除后重新注册，或已迁移到新机器）。3.16.1.52 及更高版本的代理会自动替换该证书；较旧的代理需要将 /etc/sysmanage-agent（Windows 上为 C:\\ProgramData\\SysManage）中的 client.crt 和 client.key 移到别处，然后重新启动代理。",
+      "untrusted": "连接被拒绝：此主机提供了一个并非由本服务器签发的客户端证书（例如来自另一台 SysManage 服务器的证书）。请将 /etc/sysmanage-agent（Windows 上为 C:\\ProgramData\\SysManage）中的 client.crt 和 client.key 移到别处并重新启动代理；代理随后会申请新证书。",
+      "revoked": "连接被拒绝：此主机提供的证书已被更新的证书取代。另一台机器可能正在运行此代理的副本（克隆或恢复的备份）。如果这台机器就是该主机，请在主机页面上使用“重新注册代理”。",
+      "expired": "连接被拒绝：此主机提供了已过期的客户端证书，而证书已设为强制。代理会自动申请新证书；如果问题持续存在，请更新代理。",
+      "required": "连接被拒绝：证书已设为强制，但此主机未提供任何证书。当前版本的代理会自动申请证书；如果问题持续存在，请更新代理，并检查 nginx 是否转发客户端证书。",
+      "since": "最后记录于 {{time}}（最多每小时更新一次）。下一次连接被接受时，此提示即会消失。"
+    },
     "keyExchange": {
       "classical": "传统",
       "classicalTip": "此主机仅使用传统密钥交换进行连接：今天记录的流量可能被未来的量子计算机解密。其 TLS 库过旧。",
@@ -2550,7 +2569,11 @@
       "routesFailed": "新版本的路由未能挂载",
       "seamFailed": "新版本缺少多租户挂钩",
       "downgrade": "提供的版本比此服务器已运行过的版本更旧 (已拒绝降级)"
-    }
+    },
+    "unavailableTitle": "尚无适用于此服务器构建的 Pro+ 引擎",
+    "unavailableIntro": "许可证服务器尚无适用于此服务器平台和 Python 版本的这些 Pro+ 引擎构建。构建一经发布即会安装。",
+    "unavailableKept": "已安装的版本继续使用",
+    "unavailableMissing": "未安装，因此其功能不可用"
   },
   "mirror": {
     "action": {
@@ -4073,7 +4096,12 @@
       "selected_one": "SysManage 服务器本身是选定的更新之一，在 {{count}} 主机上。",
       "selected_other": "SysManage 服务器本身是选定的更新之一，在 {{count}} 台主机上。"
     },
-    "submitFailed": "无法发送更新"
+    "submitFailed": "无法发送更新",
+    "lastFailure": {
+      "hint": "上次更新到 {{version}} 于 {{time}} 失败。请在解决原因后再次请求。",
+      "hintNoTime": "上次更新到 {{version}} 失败。请在解决原因后再次请求。",
+      "label": "上次更新失败"
+    }
   },
   "upgradeProfiles": {
     "add": "添加配置文件",
@@ -5357,7 +5385,8 @@
     },
     "defaultScan": {
       "title": "默认扫描",
-      "body": "未被任何扫描计划包含的主机仍会每周扫描一次其常用文件夹，扫描在主机所在时区的夜间进行；如果主机从未扫描过或已逾期两周，则立即扫描。要选择何时扫描主机，请添加计划。要停止对某些主机的这些扫描，请为它们添加计划并将其关闭。"
+      "body": "未被任何扫描计划包含的主机仍会每周扫描一次其常用文件夹，扫描在主机所在时区的夜间进行；如果主机从未扫描过或已逾期两周，则立即扫描。要选择何时扫描主机，请添加计划。要停止对某些主机的这些扫描，请为它们添加计划并将其关闭。",
+      "waits": "未完成的首次扫描会在数小时内重试。当主机的维护窗口关闭或主机繁忙时，这些扫描会等待。"
     },
     "alwaysSkipped": {
       "title": "始终跳过",

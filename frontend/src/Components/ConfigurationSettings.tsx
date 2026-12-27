@@ -36,6 +36,7 @@ const GROUP_ORDER = [
   "monitoring",
   "message_queue",
   "geolocation",
+  "engine_updates",
   "email",
 ];
 
@@ -105,6 +106,35 @@ const LABELS: Record<string, Label> = {
     key: "configuration.field.geoLookupIpapi",
     def: "Ask ipapi.co when the local database has no answer",
   },
+  // Pro+ live engine updates (moved out of sysmanage.yaml, 2026-12-26).
+  engine_updates: {
+    key: "configuration.group.engineUpdates",
+    def: "Pro+ engine updates",
+  },
+  engine_swap_check_minutes: {
+    key: "configuration.field.engineSwapCheckMinutes",
+    def: "Check for updated engines every (minutes)",
+  },
+  engine_swap_drain_seconds: {
+    key: "configuration.field.engineSwapDrainSeconds",
+    def: "Time running requests keep the old engine (seconds)",
+  },
+  engine_recycle_mb: {
+    key: "configuration.field.engineRecycleMb",
+    def: "Replace a server process when old engines hold (MB)",
+  },
+  engine_recycle_hours: {
+    key: "configuration.field.engineRecycleHours",
+    def: "Or when the oldest old engine is this old (hours)",
+  },
+  engine_recycle_quiet_minutes: {
+    key: "configuration.field.engineRecycleQuietMinutes",
+    def: "Wait up to this long for a quiet moment (minutes)",
+  },
+  engine_recycle: {
+    key: "configuration.field.engineRecycle",
+    def: "Replace server processes that hold old engine versions",
+  },
 };
 
 // A note shown under a field.  The ipapi.co one is a privacy note: turning it
@@ -113,6 +143,18 @@ const FIELD_HELP: Record<string, Label> = {
   geo_lookup_enabled: {
     key: "configuration.help.geoLookupEnabled",
     def: "The database is read on this server; no host address leaves it.",
+  },
+  engine_swap_check_minutes: {
+    key: "configuration.help.engineSwapCheckMinutes",
+    def: "How often each server process looks for an engine update the server has downloaded and switches to it without a restart.",
+  },
+  engine_recycle_mb: {
+    key: "configuration.help.engineRecycleMb",
+    def: "Old engine versions stay in memory after a switch. The process is replaced at a quiet moment, starting the new one first, so no request is dropped.",
+  },
+  engine_recycle: {
+    key: "configuration.help.engineRecycle",
+    def: "PostgreSQL only. A change takes effect the next time SysManage starts.",
   },
   geo_lookup_ipapi_fallback_enabled: {
     key: "configuration.help.geoLookupIpapi",
@@ -186,9 +228,15 @@ const ConfigurationSettings: React.FC = () => {
       const updated = await serverSettingsService.update(values);
       setSettings(updated);
       setSavedOpen(true);
-    } catch {
+    } catch (err: unknown) {
+      // A refused value (below a setting's minimum) comes back as a
+      // translated 422 detail; show it instead of the generic message.
+      const detail = (err as { response?: { data?: { detail?: unknown } } })
+        ?.response?.data?.detail;
       setError(
-        t("configuration.saveError", "Failed to save configuration settings."),
+        typeof detail === "string" && detail
+          ? detail
+          : t("configuration.saveError", "Failed to save configuration settings."),
       );
     } finally {
       setSaving(false);
@@ -300,12 +348,16 @@ const ConfigurationSettings: React.FC = () => {
                       </Box>
                     );
                   }
+                  const fieldHelp = FIELD_HELP[s.key];
                   return (
                     <TextField
                       key={s.key}
                       label={label}
                       type={s.type === "int" ? "number" : "text"}
                       size="small"
+                      helperText={
+                        fieldHelp ? t(fieldHelp.key, fieldHelp.def) : undefined
+                      }
                       value={values[s.key] ?? ""}
                       onChange={(e) =>
                         setValue(

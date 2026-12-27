@@ -22,6 +22,17 @@ federation key::
      "signature": base64(sign("sysmanage-federation-transport-v1|" +
                               statement))}
 
+Post-quantum layer (ROADMAP 28.18, 2026-12-26): the statement also carries
+``pq_signature``, an ML-DSA-87 signature over
+``"sysmanage-federation-transport-pq-v1\n" + statement`` made with the
+server's ML-DSA-87 federation identity key -- the second block of the
+identity key text the operator exchanged out of band.  A caller that passes
+that text (``request_extensions(cert, identity_key)``) has it checked by
+backend/security/pq_cosign.py's rules: a signature that is present must
+verify (a malformed or wrong one refuses the connection); a missing one, or
+no ML-DSA key pinned for the peer, is accepted on the classical signature
+while ``REQUIRE_PQ_TRANSPORT_SIGNATURE`` is False.
+
 A connecting engine fetches it (over any TLS: the signature, checked
 against the pinned peer certificate, is what makes it trustworthy), and its
 HTTP transport refuses, right after the TLS handshake and before a single
@@ -49,6 +60,8 @@ import httpcore
 import httpx
 from cryptography import x509
 
+from backend.config import config as config_module
+from backend.security import pq_cosign
 from backend.services import federation_identity_service as identity_svc
 from backend.utils.verbosity_logger import sanitize_log
 
@@ -58,8 +71,15 @@ PIN_PATH = "/api/v1/federation/transport-pin"
 # The request extension that carries the peer's pinned federation
 # certificate to the transport (httpx ``extensions=``).
 PEER_CERT_EXTENSION = "sysmanage_federation_peer_cert"
+# ...and the peer's identity key text, whose ML-DSA-87 block checks the
+# statement's post-quantum signature (28.18).
+PEER_IDENTITY_EXTENSION = "sysmanage_federation_peer_identity"
 
 _CONTEXT = b"sysmanage-federation-transport-v1|"
+PQ_CONTEXT = b"sysmanage-federation-transport-pq-v1\n"
+# Flip once every federation peer has exchanged a two-block identity key:
+# from then on a statement without a valid ML-DSA-87 signature is refused.
+REQUIRE_PQ_TRANSPORT_SIGNATURE = False
 STATEMENT_LIFETIME_SECONDS = 24 * 3600
 # How long a verified statement is reused before it is fetched again.
 _CACHE_SECONDS = 600
@@ -95,17 +115,46 @@ def transport_statement(now: Optional[float] = None) -> Optional[dict]:
     signature = identity_svc.sign_federation_request(_CONTEXT + statement)
     if not signature:
         return None
-    return {
+    document = {
         "statement": base64.b64encode(statement).decode("ascii"),
         "signature": signature,
     }
+    pq_signature = _pq_sign(statement)
+    if pq_signature:
+        document["pq_signature_algorithm"] = pq_cosign.ALGORITHM
+        document["pq_signature"] = pq_signature
+    return document
+
+
+def _pq_sign(statement: bytes) -> Optional[str]:
+    """The ML-DSA-87 signature over the statement (base64), with this
+    server's federation identity ML-DSA key; None when it has none (no
+    ML-DSA in the crypto library) or cannot read it.  Never raises."""
+    try:
+        identity_svc.ensure_federation_identity_keypair()
+        key = pq_cosign.load_key(
+            pq_cosign.key_path_beside(config_module.get_federation_identity_key_file())
+        )
+        if key is None:
+            return None
+        return pq_cosign.sign(key, PQ_CONTEXT, statement)
+    except Exception:  # pylint: disable=broad-exception-caught
+        logger.warning(
+            "Could not sign the transport statement with ML-DSA-87", exc_info=True
+        )
+        return None
 
 
 def verify_statement(
-    document: dict, peer_cert_pem: str, now: Optional[float] = None
+    document: dict,
+    peer_cert_pem: str,
+    now: Optional[float] = None,
+    peer_identity_pem: Optional[str] = None,
 ) -> Tuple[List[str], int]:
     """``(spki_sha256 list, expires_at)`` from a statement signed by the
-    pinned peer certificate; raises TransportPinError otherwise."""
+    pinned peer certificate (and, when it carries one, an ML-DSA-87
+    signature by the ML-DSA block of ``peer_identity_pem``); raises
+    TransportPinError otherwise."""
     if not isinstance(document, dict):
         raise TransportPinError("the transport statement is not a JSON object")
     try:
@@ -122,6 +171,7 @@ def verify_statement(
             "the transport statement is not signed by the pinned federation "
             "certificate"
         )
+    _check_pq(document, statement, peer_identity_pem)
     current = now if now is not None else time.time()
     spki = claims.get("spki_sha256") if isinstance(claims, dict) else None
     expires = claims.get("expires_at") if isinstance(claims, dict) else None
@@ -130,6 +180,22 @@ def verify_statement(
     if not isinstance(spki, list) or not spki:
         raise TransportPinError("the transport statement names no TLS key")
     return [str(item).strip().lower() for item in spki], expires
+
+
+def _check_pq(document: dict, statement: bytes, peer_identity_pem) -> None:
+    """The post-quantum signature beside the classical one (pq_cosign
+    rules): refused when present and malformed or not verifying."""
+    try:
+        pq_cosign.check(
+            pq_cosign.pq_public_from_text(peer_identity_pem or ""),
+            document.get("pq_signature"),
+            PQ_CONTEXT,
+            statement,
+            what="federation transport statement",
+            required=REQUIRE_PQ_TRANSPORT_SIGNATURE,
+        )
+    except pq_cosign.PQSignatureError as exc:
+        raise TransportPinError(str(exc)) from exc
 
 
 # --- verified statements, per peer ------------------------------------------
@@ -151,9 +217,13 @@ def _origin(url: str) -> Tuple[str, str, int, str]:
     return scheme, host, port, f"{scheme}://{split.netloc}{prefix}"
 
 
-def _cache_key(url: str, peer_cert_pem: str) -> Tuple[str, str]:
+def _cache_key(
+    url: str, peer_cert_pem: str, peer_identity_pem: Optional[str] = None
+) -> Tuple[str, str]:
     _scheme, host, port, _base = _origin(url)
-    return f"{host}:{port}", identity_svc.tls_cert_fingerprint(peer_cert_pem)
+    pinned = identity_svc.tls_cert_fingerprint(peer_cert_pem)
+    pq = identity_svc.fingerprint_of_pq_public_text(peer_identity_pem)
+    return f"{host}:{port}", f"{pinned}|{pq or ''}"
 
 
 def _cached(key) -> Optional[List[str]]:
@@ -216,14 +286,17 @@ def _unverified_context() -> ssl.SSLContext:
     return context
 
 
-def pins_for(url: str, peer_cert_pem: str) -> List[str]:
+def pins_for(
+    url: str, peer_cert_pem: str, peer_identity_pem: Optional[str] = None
+) -> List[str]:
     """The TLS keys ``url``'s server may present, from its statement signed
-    by ``peer_cert_pem`` (fetched when not cached).  Raises
+    by ``peer_cert_pem`` (and ``peer_identity_pem``'s ML-DSA key, when the
+    statement is PQ-signed; fetched when not cached).  Raises
     TransportPinError."""
     _require_https(url)
     if not peer_cert_pem:
         raise TransportPinError("no federation certificate is pinned for this peer")
-    key = _cache_key(url, peer_cert_pem)
+    key = _cache_key(url, peer_cert_pem, peer_identity_pem)
     cached = _cached(key)
     if cached is not None:
         return cached
@@ -244,17 +317,23 @@ def pins_for(url: str, peer_cert_pem: str) -> List[str]:
         raise TransportPinError(
             f"the transport statement could not be fetched: {exc}"
         ) from exc
-    spki, expires = verify_statement(_parse_statement(body, status), peer_cert_pem)
+    spki, expires = verify_statement(
+        _parse_statement(body, status),
+        peer_cert_pem,
+        peer_identity_pem=peer_identity_pem,
+    )
     _remember(key, spki, expires)
     return spki
 
 
-async def pins_for_async(url: str, peer_cert_pem: str) -> List[str]:
+async def pins_for_async(
+    url: str, peer_cert_pem: str, peer_identity_pem: Optional[str] = None
+) -> List[str]:
     """``pins_for`` for async callers."""
     _require_https(url)
     if not peer_cert_pem:
         raise TransportPinError("no federation certificate is pinned for this peer")
-    key = _cache_key(url, peer_cert_pem)
+    key = _cache_key(url, peer_cert_pem, peer_identity_pem)
     cached = _cached(key)
     if cached is not None:
         return cached
@@ -275,7 +354,11 @@ async def pins_for_async(url: str, peer_cert_pem: str) -> List[str]:
         raise TransportPinError(
             f"the transport statement could not be fetched: {exc}"
         ) from exc
-    spki, expires = verify_statement(_parse_statement(body, status), peer_cert_pem)
+    spki, expires = verify_statement(
+        _parse_statement(body, status),
+        peer_cert_pem,
+        peer_identity_pem=peer_identity_pem,
+    )
     _remember(key, spki, expires)
     return spki
 
@@ -414,6 +497,10 @@ def _peer_cert(request: httpx.Request) -> str:
     return cert
 
 
+def _peer_identity(request: httpx.Request) -> Optional[str]:
+    return request.extensions.get(PEER_IDENTITY_EXTENSION) or None
+
+
 def _origin_of(request: httpx.Request) -> str:
     _scheme, host, port, _base = _origin(str(request.url))
     return f"{host}:{port}"
@@ -435,7 +522,7 @@ class PinnedTransport(httpx.BaseTransport):
     def handle_request(self, request: httpx.Request) -> httpx.Response:
         try:
             self._pins[_origin_of(request)] = pins_for(
-                str(request.url), _peer_cert(request)
+                str(request.url), _peer_cert(request), _peer_identity(request)
             )
         except TransportPinError as exc:
             logger.warning("Federation connection refused: %s", exc)
@@ -467,7 +554,7 @@ class PinnedAsyncTransport(httpx.AsyncBaseTransport):
     async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
         try:
             self._pins[_origin_of(request)] = await pins_for_async(
-                str(request.url), _peer_cert(request)
+                str(request.url), _peer_cert(request), _peer_identity(request)
             )
         except TransportPinError as exc:
             logger.warning("Federation connection refused: %s", exc)
@@ -493,7 +580,14 @@ def client_kwargs(asynchronous: bool = True) -> dict:
     return {"transport": PinnedAsyncTransport() if asynchronous else PinnedTransport()}
 
 
-def request_extensions(peer_cert_pem: Optional[str]) -> dict:
+def request_extensions(
+    peer_cert_pem: Optional[str], peer_identity_pem: Optional[str] = None
+) -> dict:
     """The ``extensions=`` argument that tells the transport which pinned
-    certificate the request's peer must hold."""
-    return {PEER_CERT_EXTENSION: peer_cert_pem or ""}
+    certificate the request's peer must hold and, when given, the peer's
+    identity key text (its ML-DSA-87 block checks the statement's
+    post-quantum signature)."""
+    extensions = {PEER_CERT_EXTENSION: peer_cert_pem or ""}
+    if peer_identity_pem:
+        extensions[PEER_IDENTITY_EXTENSION] = peer_identity_pem
+    return extensions

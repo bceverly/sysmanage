@@ -21,7 +21,7 @@ from typing import Any, Dict, List
 import aiohttp
 
 from backend.config.config import get_config
-from backend.licensing import engine_compat, engine_restart
+from backend.licensing import engine_compat, engine_restart, engine_unavailable
 from backend.utils.verbosity_logger import get_logger
 
 logger = get_logger("backend.licensing.module_loader")
@@ -124,6 +124,18 @@ class ModuleLoaderUpdatesMixin:
                 result: Dict[str, Any] = {"modules": modules_result}
                 if "plugins" in data:  # absent: which plugins exist is unknown
                     result["plugins"] = plugins_result
+                # Entitled engines with no build for this platform/Python
+                # (an older license server sends none: nothing to show).
+                modules_path = (
+                    self._get_modules_path()  # type: ignore[attr-defined]  # ModuleLoader's
+                )
+                # Always recorded (an empty answer clears the old list); the
+                # key is present only when something is unavailable.
+                unavailable = engine_unavailable.record(
+                    modules_path, data.get("unavailable"), platform_info
+                )
+                if unavailable:
+                    result["unavailable"] = unavailable
                 return result
 
         except aiohttp.ClientError as e:

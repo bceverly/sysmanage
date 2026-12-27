@@ -130,7 +130,7 @@ jobs:
 
       - name: Install backend deps
         run: |
-          python -m pip install --upgrade pip
+          python -m pip install --require-hashes -r requirements-lock-pip.txt
           pip install -c constraints-test.txt -r requirements.txt
           # pytest, pytest-cov, pytest-asyncio are already in requirements.txt;
           # the existing CI re-installs them here to be defensive.  Mirror that.
@@ -305,7 +305,7 @@ jobs:
 
       - name: Install backend deps
         run: |
-          python -m pip install --upgrade pip
+          python -m pip install --require-hashes -r requirements-lock-pip.txt
           pip install -c constraints-test.txt -r requirements.txt
 
       - uses: ./.github/actions/harden-apt
@@ -422,7 +422,7 @@ jobs:
         working-directory: sysmanage-agent
         shell: bash
         run: |
-          python -m pip install --upgrade pip
+          python -m pip install --require-hashes -r requirements-lock-pip.txt
           # Best-effort: agent's requirements.txt has heavy native deps
           # (cryptography w/ Rust+maturin) that don't always wheel-install
           # cleanly on every (OS, Python) combo.  Soft-fail so the rest of

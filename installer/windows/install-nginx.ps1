@@ -146,6 +146,78 @@ function Get-NginxZip {
     return $zip
 }
 
+function Stop-NginxForUpgrade {
+    <#
+        Stop the nginx this script installed before its files are replaced,
+        and say whether it was serving.
+
+        Windows refuses to delete an executable that is running, so on an
+        upgrade (the MSI's install.ps1 runs this script again) Remove-Item on
+        nginx.exe failed while SysManageNginx served the console, the script
+        exited 1 and the MSI rolled the whole upgrade back.  Register-NginxService
+        did stop the service, but only after the files had been replaced.  A
+        fresh install has no service and nothing to stop.  nginx.exe processes
+        left outside the service (started by hand from this directory) are
+        stopped too: they hold the same file.
+    #>
+    $wasRunning = $false
+    $svc = Get-Service -Name $ServiceName -ErrorAction SilentlyContinue
+    if ($svc -and $svc.Status -ne 'Stopped') {
+        $wasRunning = ($svc.Status -eq 'Running')
+        Write-Log "Stopping $ServiceName to replace nginx (it was $($svc.Status))"
+        Stop-Service -Name $ServiceName -Force -ErrorAction SilentlyContinue
+        try {
+            $svc.WaitForStatus('Stopped', [TimeSpan]::FromSeconds(30))
+        } catch {
+            Write-Log "WARNING: $ServiceName did not report Stopped within 30 seconds"
+        }
+    }
+    $exe = Join-Path $NginxDir "nginx.exe"
+    $left = Get-Process -Name nginx -ErrorAction SilentlyContinue |
+        Where-Object { $_.Path -and ($_.Path -ieq $exe) }
+    foreach ($proc in $left) {
+        Write-Log "Stopping nginx process $($proc.Id) still running from $NginxDir"
+        Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+    }
+    if ($left) { Start-Sleep -Seconds 2 }
+    return $wasRunning
+}
+
+function Start-NginxAfterUpgrade {
+    <#
+        Start SysManageNginx once the new nginx accepts the configuration.
+
+        On an MSI upgrade nginx is usually already stopped when this runs:
+        Windows Installer's Restart Manager shuts SysManageNginx down because
+        its nssm.exe is one of the old product's files (lab, Windows Server
+        2022, 2026-12-26), and nothing started it again, so the console was
+        down after every upgrade until a reboot.  So: start it whenever the
+        configuration test passes, which needs the TLS certificate -- a fresh
+        install has none yet, nginx -t fails by design and the service is
+        left for the operator.  The service is SERVICE_AUTO_START anyway, so
+        this is what the next boot would do.
+    #>
+    param([bool]$WasRunning)
+    if (-not (Test-NginxConfig)) {
+        if ($WasRunning) {
+            Write-Log "WARNING: nginx was serving before the upgrade but the new nginx rejects"
+            Write-Log "         the configuration (see $LogFile); $ServiceName left stopped."
+        }
+        return
+    }
+    Start-Service -Name $ServiceName -ErrorAction SilentlyContinue
+    $svc = Get-Service -Name $ServiceName -ErrorAction SilentlyContinue
+    if ($svc) {
+        try { $svc.WaitForStatus('Running', [TimeSpan]::FromSeconds(30)) } catch { }
+        $svc.Refresh()
+    }
+    if ($svc -and $svc.Status -eq 'Running') {
+        Write-Log "$ServiceName started with nginx $NginxVersion"
+    } else {
+        Write-Log "WARNING: $ServiceName did not start (see $LogFile and nginx\logs\error.log)"
+    }
+}
+
 function Install-NginxFiles {
     param([string]$Zip)
 
@@ -169,6 +241,11 @@ function Install-NginxFiles {
         if ($item.Name -eq "conf" -and (Test-Path $dest)) {
             # Keep the operator's edited nginx.conf; only refresh the stock
             # files they are not expected to have touched.
+            continue
+        }
+        if ($item.Name -eq "logs" -and (Test-Path $dest)) {
+            # The zip carries an empty logs\; replacing it threw away the
+            # access and error logs on every upgrade.
             continue
         }
         if (Test-Path $dest) { Remove-Item -Path $dest -Recurse -Force }
@@ -427,11 +504,13 @@ function Test-NginxConfig {
 Write-Log "=== SysManage nginx setup ==="
 try {
     $zip = Get-NginxZip
+    $wasRunning = Stop-NginxForUpgrade
     Install-NginxFiles -Zip $zip
     Set-SysManageConfig
     Set-ProxySecret
     Set-PostQuantumSnippet
     Register-NginxService
+    Start-NginxAfterUpgrade -WasRunning $wasRunning
 
     if (Test-NginxConfig) {
         Write-Log "nginx configuration test passed"

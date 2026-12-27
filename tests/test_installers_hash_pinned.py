@@ -248,10 +248,17 @@ def test_the_aur_package_serves_the_console_like_the_rpm():
         if line and not line.startswith("#"):
             digest, name = line.split()
             pins[name] = digest
+    pins512 = {}
+    for line in _read("installer/openbao/bao-sha512.txt").splitlines():
+        if line and not line.startswith("#"):
+            digest, name = line.split()
+            pins512[name] = digest
     version = re.search(r"^_baover=([0-9.]+)$", pkgbuild, re.M).group(1)
     for arch, asset in (("x86_64", "x86_64"), ("aarch64", "arm64")):
         name = f"bao_{version}_Linux_{asset}.tar.gz"
         assert f"sha256sums_{arch}=('{pins[name]}')" in pkgbuild, name
+        assert f"sha512sums_{arch}=('{pins512[name]}')" in pkgbuild, name
+    assert "sha512sums=('SKIP')" in pkgbuild  # the release job fills it in
     assert "conflicts=('openbao')" in pkgbuild
     assert "'!strip'" in pkgbuild
     renderer = _read("scripts/render_nginx_configs.py")
@@ -490,3 +497,20 @@ def test_the_alpine_build_tools_are_hash_pinned():
     assert "/workspace/requirements-lock-build.txt" in staged
     assert "/workspace/requirements-lock-pip.txt" in staged
     assert "requirements-lock-alpine*.txt" in staged
+
+
+def test_ci_and_tool_venvs_take_pip_from_its_hashed_pin():
+    """``pip install --upgrade pip`` fetched whatever pip PyPI served
+    (ROADMAP 28.28, 2026-12-26): every CI job and tool venv installs pip
+    from requirements-lock-pip.txt with --require-hashes.  The latest-deps
+    canary takes the newest of everything on purpose."""
+    unpinned = re.compile(r"install(?: --quiet)? (?:--upgrade|-U) pip\b")
+    paths = [ROOT / "Makefile"] + sorted((ROOT / ".github/workflows").glob("*.yml"))
+    found = [
+        f"{path.relative_to(ROOT)}:{number}"
+        for path in paths
+        if path.name != "latest-deps-canary.yml"
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
+        if unpinned.search(line)
+    ]
+    assert not found, found

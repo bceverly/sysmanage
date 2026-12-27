@@ -32,7 +32,9 @@ from backend.persistence import models
 from backend.services import backup_offsite as offsite
 from backend.services import backup_offsite_schedule as schedule
 from backend.services import backup_offsite_secrets as secrets
+from backend.services import backup_rekey_offsite as rekey_offsite
 from backend.services import config_mgmt_dispatch, queue_clock
+from backend.services import offsite_prices as prices
 from backend.services.agent_capability_service import (
     UnsupportedCapabilityError,
     host_supports,
@@ -43,15 +45,11 @@ logger = logging.getLogger(__name__)
 COMMAND = "offsite_cloud_run"
 _TEXT_LIMIT = 16000
 _END = (offsite.OK, offsite.PARTIAL, offsite.FAILED, offsite.INTERRUPTED)
-# Restore pricing at the time of writing (2026-11, US East), per GB and per
-# 1000 requests; data transferred out of AWS on top.  An estimate only.
-THAW_PRICES = {
-    "DEEP_ARCHIVE": {"Bulk": (0.0025, 0.025), "Standard": (0.02, 0.10)},
-    "GLACIER": {"Bulk": (0.0, 0.0), "Standard": (0.01, 0.05)},
-}
-THAW_HOURS = {"DEEP_ARCHIVE": {"Bulk": 48, "Standard": 12},
-              "GLACIER": {"Bulk": 12, "Standard": 5}}  # fmt: skip
-TRANSFER_PER_GB = 0.09
+# Restore pricing (per GB and per 1000 requests; data transferred out of AWS
+# on top), from the one price table.  An estimate only.
+THAW_PRICES = prices.THAW
+THAW_HOURS = prices.THAW_HOURS
+TRANSFER_PER_GB = prices.TRANSFER_PER_GB
 
 
 def _pending(db: Session, copy_id: Any) -> Optional[models.BackupOffsiteRun]:
@@ -188,6 +186,8 @@ def upload_parameters(db: Session, copy: models.BackupOffsiteCopy, run_id: Any,
             "planned": True, "data_pools": True, "fulls": rolling["fulls"],
             "yearly": rolling["yearly"], "full_window_minutes": rolling["full_window_minutes"],
         })  # fmt: skip
+    # New fulls asked for after a post-quantum rekey go first (28.18).
+    rekey_offsite.apply_to_plan(db, copy, params)
     return params
 
 

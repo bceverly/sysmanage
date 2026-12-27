@@ -55,28 +55,10 @@ DEP002 = [
     "ldap3",             # external_idp_engine (LDAP / Active Directory)
     "authlib",           # external_idp_engine (OIDC)
     "python3-saml",      # external_idp_engine (SAML 2.0, imported as onelogin)
-    # OPEN (decision for Bryan, 2026-12-25): no importer anywhere in the
-    # server, the Pro+ engines or the server's scripts.  gevent, greenlet,
-    # zope.event and zope.interface are one set (gevent and its
-    # dependencies; SQLAlchemy is used without asyncio, so it needs no
-    # greenlet); itsdangerous, Jinja2, ujson, pydantic-settings and
-    # pydantic-extra-types are FastAPI's optional extras for features the
-    # server does not use; Babel and polib are used only by the i18n tests
-    # and scripts; platformdirs and sniffio only by development tools.
-    # Removing them shrinks every package, but gevent alone is wired into
-    # 14 packaging files (BSD runtimes, OpenBSD and FreeBSD ports, cross
-    # wheels, riscv64), so it is a packaging change, not a lint fix.
-    "gevent",
-    "greenlet",
-    "zope.event",
-    "zope.interface",
-    "itsdangerous",
-    "Jinja2",
-    "ujson",
-    "pydantic-settings",
-    "pydantic-extra-types",
-    "Babel",
-    "polib",
-    "platformdirs",
-    "sniffio",
+    # Removed 2026-12-26 (Bryan approved): gevent, greenlet, zope.event,
+    # zope.interface, itsdangerous, Jinja2, ujson, pydantic-settings,
+    # pydantic-extra-types, Babel, platformdirs and sniffio had no importer
+    # in the server, the Pro+ engines or the packaging, and nothing locked
+    # needs them; polib stays in requirements.txt for the i18n tests and
+    # scripts but no longer ships (update-requirements-prod.py DEV_PACKAGES).
 ]

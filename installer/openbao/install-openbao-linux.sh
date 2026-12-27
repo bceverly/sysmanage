@@ -33,7 +33,9 @@
 #   2. a package bundled under /opt/sysmanage/installer/openbao/ (air-gap)
 #   3. the pinned OpenBAO GitHub release package for this architecture,
 #      its sha256 verified against checksums-linux.txt from the SAME release
-#      (refused on a mismatch or a missing entry)
+#      AND against the SHA-256 and SHA-512 embedded below (refused on a
+#      mismatch or a missing entry; a release rewritten upstream, checksum
+#      file and all, no longer passes)
 #
 # Never pipes a download into a shell.  Exits nonzero when OpenBAO could not
 # be installed (callers in scriptlets add `|| true`: a network problem must
@@ -145,8 +147,71 @@ sha256_of() {
 	fi
 }
 
+sha512_of() {
+	if command -v sha512sum >/dev/null 2>&1; then
+		sha512sum "$1" | awk '{print $1}'
+	elif command -v openssl >/dev/null 2>&1; then
+		openssl dgst -sha512 -r "$1" | awk '{print $1}'
+	else
+		echo ""
+	fi
+}
+
+# The pinned release's packages: "SHA-256 SHA-512" (ROADMAP 28.28).  The
+# SHA-256 is upstream's (installer/openbao/bao-sha256.txt); the SHA-512 is
+# ours, of the same bytes (bao-sha512.txt).  tests/test_openbao_pins.py holds
+# this copy to both files.
+pinned_digests() {
+	case "$1" in
+		openbao_2.5.4_linux_amd64.deb)
+			echo "dd807d5adeb72552472f8b886a46fd59ff8836b299cc21df88f134527df15110 ae1a1a400435c97e026c9af9a52c058ba29ac30b6925e2850c276932589ec969c03ac104bc6d490f36384672457acfb7d0bb6fc187894d7f8bd9e5ed093a848b" ;;
+		openbao_2.5.4_linux_amd64.rpm)
+			echo "745af95f3bb6d159d074df0a74a0856e51aa677d6815c7a411067810d10f16e7 93cbbb27e273881d147b8cdc896467d2c71c56bf4a1efac24683110a89064abc989523b9cfd0d2c740e543e61122b52f4a7558108d94a5de6f3eaadff607c671" ;;
+		openbao_2.5.4_linux_arm64.deb)
+			echo "2101f3c79af7fabc6303dcdbce770c704b3ebd8e1872e0fbbe06a6a53d6e1276 b48026204e6ef721bc93ddc01ff8d373f6f26cef3b01b5acf7bb4dd0acdfc89e4e0e6dfef84f966b5bc6fae974b1d61bdcf23683f848dc6c1d02d9ee1ba5b021" ;;
+		openbao_2.5.4_linux_arm64.rpm)
+			echo "e57b3639f2161b3080905d47a91b44207ce45767d2f9af86d13a9faf43345d4b b7e1dc14945e551aa09a1f445d91424f103cfc25cc65c07d51baf65cde9a68fcb08eb199fba4fd5c5a4f7f44c3caeb0dd33b84fc6282a9625017b599623fcd20" ;;
+		openbao_2.5.4_linux_armv6.deb)
+			echo "55c2fbb77ea0af32ef735b60c4e7c194a7002981a9497d18bc966e79660bf00a bc9b27b09ec4520212a28dae5b1f8f2e7cd71faeed2b5e48dd6120a971043903a109053ce9c56375062695b307da6e7e332471284195d3102946b8e3b770c4fc" ;;
+		openbao_2.5.4_linux_armv6.rpm)
+			echo "acf7f46bcafdd196a929cb7e9bd2914c607d358571eafed1ed6a40f094107822 7f7e720a607ecf6c99aefae8672888d382cb42086f001fe3376680cc3a4040799e25aad7c6aee5cce53e8c26a0bc1b86f0b61fb51f076336a009bb7cdb2f677f" ;;
+		openbao_2.5.4_linux_ppc64le.deb)
+			echo "c52e5e5a07be3d4ad3bacbddfc8b2c4a91c0fca97bb28ede71fd76bccb0817f6 5e2f7b717b7c69974681b6e111fdcaacad2389ed583d6a282114bfbaa1e504aadf72a9676b9176f4931ccf56b638e54c8f3471f3613bd1e9f51dd2cd3f2a91d6" ;;
+		openbao_2.5.4_linux_ppc64le.rpm)
+			echo "9c4120a404dfb9e9326f38afb7b6f1d4559bd0586296b966a6ac8434f00e2c26 4137e9be48c1557d6c12059ac0458034fbd2f118a029d23e1318347f964e34f4cad113ad7fb43f18a46f35832543bab5e2a67878bb5c40af22883513fa9b8eda" ;;
+		openbao_2.5.4_linux_riscv64.deb)
+			echo "ab196384d6f0bc47505d5ed338ab5fbc92920496a375d12ff193bd3868fae7f4 77789ee6189dbd28eedc8acb7aad2e3c7bd76196b3d6fba03652fb74313f7853ff701d83f74138b03a750a1f328bc5a1ea2a518abb078d3daef9ac55c3cf04b2" ;;
+		openbao_2.5.4_linux_riscv64.rpm)
+			echo "d81e7616fc1133eb6b017fe33a7de9b52dd9407c81f21878751e9e6e9a7f2d06 14fe0b732a0e0418c8408aabccee371e35d97d21017ad0b4b176c188ef8d3a12650b21fe3b38e3512f23a795117fd38cddc7472890370e8856f67072753d6635" ;;
+		openbao_2.5.4_linux_s390x.deb)
+			echo "28f19d2afc55c0aef2a4742e636b7519c0579556243a56f483671bb2341c4ff3 a2cdc2b13065970a7dd29770b318b63b13e6d6e1028f855891a9e90f9a4e34a4b3405d78fd793888cd5d353f303bf3f511286e8af785c6f39b4bb53e7128e432" ;;
+		openbao_2.5.4_linux_s390x.rpm)
+			echo "5cc42ed5d5daea0930f3c531461da1f06f9d9d4902a151094555b3525b670c16 1f8c40a256df0480de6b0e92b66918d250a97fc8ac4b765e3d6ad943b8b94a91838d1660d1153bcf1797f1b69eeb5932836e71395f33df41b0c65162f6db360b" ;;
+		*) echo "" ;;
+	esac
+}
+
+# check_pins FILE -- a package of the pinned release must match both embedded
+# digests; any other file name passes (checksums-linux.txt still applies).
+check_pins() {
+	base="$(basename "$1")"
+	pins="$(pinned_digests "$base")"
+	[ -n "$pins" ] || return 0
+	want256="${pins%% *}"
+	want512="${pins#* }"
+	got256="$(sha256_of "$1")"
+	got512="$(sha512_of "$1")"
+	if [ "$got256" != "$want256" ] || [ "$got512" != "$want512" ]; then
+		warn "CHECKSUM MISMATCH for $base: its SHA-256 or SHA-512 is not the one pinned for OpenBAO ${OPENBAO_VERSION}; refusing to install it"
+		return 1
+	fi
+	say "Verified the pinned SHA-256 and SHA-512 of $base"
+	return 0
+}
+
 # verify FILE CHECKSUMS -- the entry for FILE's basename must exist in the
-# checksums file and match.  Returns nonzero (and says why) otherwise.
+# checksums file and match, and a pinned package must match its embedded
+# digests too.  Returns nonzero (and says why) otherwise.
 verify() {
 	file="$1"
 	sums="$2"
@@ -166,7 +231,7 @@ verify() {
 		return 1
 	fi
 	say "Verified sha256 of $base"
-	return 0
+	check_pins "$file"
 }
 
 # Echo the path of a package bundled for an offline install, if any.  A
@@ -179,6 +244,8 @@ find_bundled() {
 		[ -f "$candidate" ] || continue
 		if [ -f "$BUNDLE_DIR/checksums-linux.txt" ]; then
 			verify "$candidate" "$BUNDLE_DIR/checksums-linux.txt" >&2 || return 1
+		else
+			check_pins "$candidate" >&2 || return 1
 		fi
 		echo "$candidate"
 		return 0

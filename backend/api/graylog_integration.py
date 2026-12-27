@@ -28,6 +28,7 @@ from backend.i18n import _
 from backend.persistence import db, models
 from backend.persistence.partitions import iter_host_databases
 from backend.security.roles import SecurityRoles
+from backend.services import openbao_health
 from backend.services.audit_service import AuditService, EntityType
 from backend.services.vault_service import VaultError, VaultService
 from backend.utils.bounded_http import BoundedClient, ResponseTooLarge
@@ -247,8 +248,10 @@ def _store_graylog_api_token(session, api_token: str, req: Request):
         session.add(secret_entry)
 
     except VaultError as e:
+        down = openbao_health.outage_detail()
         raise HTTPException(
-            status_code=500, detail=_("Failed to securely store API token")
+            status_code=503 if down else 500,
+            detail=down or _("Failed to securely store API token"),
         ) from e
     return vault_token
 

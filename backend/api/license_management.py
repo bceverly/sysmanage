@@ -216,6 +216,19 @@ class EngineSwapEntry(BaseModel):
     pid: int
 
 
+class UnavailableEngineEntry(BaseModel):
+    """An entitled engine the license server has no build of for this server."""
+
+    code: str
+    reason: str = "no_build_for_platform"
+    message: str = ""  # the license server's English explanation (as logged)
+    platform: str = ""
+    architecture: str = ""
+    python_version: str = ""
+    # Whether an earlier build of it is loaded here (it stays in use).
+    installed: bool = False
+
+
 class ModuleCompatibilityResponse(BaseModel):
     """Pro+ modules that cannot load (or update) on this server's schema."""
 
@@ -227,6 +240,9 @@ class ModuleCompatibilityResponse(BaseModel):
     # Administrators only: engines swapped in (or refused) while the server
     # ran, newest build per engine (ROADMAP 28.x, live engine swap).
     engine_swaps: List[EngineSwapEntry] = Field(default_factory=list)
+    # Administrators only: entitled engines with no build for this server's
+    # platform and Python version on the license server (2026-12-26).
+    unavailable_engines: List[UnavailableEngineEntry] = Field(default_factory=list)
     # Administrators only (False / "" for everyone else): whether this host
     # has the restart helper a package installs (the "Restart SysManage now"
     # button works), whether a restart request is already waiting for it, and
@@ -234,6 +250,27 @@ class ModuleCompatibilityResponse(BaseModel):
     restart_helper_available: bool = False
     restart_requested: bool = False
     restart_command: str = ""
+
+
+def _unavailable_engines() -> List[UnavailableEngineEntry]:
+    """The entitled engines the last version check found no build of."""
+    # pylint: disable=import-outside-toplevel
+    from backend.licensing import engine_unavailable
+    from backend.licensing.module_loader import module_loader
+
+    path = module_loader._get_modules_path()  # pylint: disable=protected-access
+    return [
+        UnavailableEngineEntry(
+            code=entry["code"],
+            reason=str(entry.get("reason", "")),
+            message=str(entry.get("message", "")),
+            platform=str(entry.get("platform", "")),
+            architecture=str(entry.get("architecture", "")),
+            python_version=str(entry.get("python_version", "")),
+            installed=module_loader.is_module_loaded(entry["code"]),
+        )
+        for entry in engine_unavailable.load(path)
+    ]
 
 
 def _is_admin(session, current_user: str) -> bool:
@@ -308,6 +345,7 @@ def get_module_compatibility(
         engine_swaps=[
             EngineSwapEntry(**vars(item)) for item in (swap_records() if admin else [])
         ],
+        unavailable_engines=_unavailable_engines() if admin else [],
         restart_helper_available=admin and server_restart.helper_installed(),
         restart_requested=admin and server_restart.request_pending(),
         restart_command=server_restart.restart_command() if admin else "",

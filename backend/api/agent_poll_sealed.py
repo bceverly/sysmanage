@@ -41,6 +41,7 @@ from backend.api import (
     agent,
     agent_backup_key,
     agent_cloud_backup,
+    agent_helper_rebind,
     agent_offsite,
     agent_package_vouch,
     host,
@@ -198,6 +199,9 @@ SEALED_ROUTES = {
     ),
     "/api/agent/package-hashes": _credentialed(
         agent_package_vouch.agent_package_hashes, agent_package_vouch.HashRequest
+    ),
+    "/api/agent/helper-rebind": _credentialed(
+        agent_helper_rebind.agent_helper_rebind, agent_helper_rebind.RebindRequest
     ),
 }
 

@@ -36,6 +36,7 @@ import HostDetailHeader from '../Components/HostDetail/HostDetailHeader';
 import HeldCommandsBanner from '../Components/HostDetail/HeldCommandsBanner';
 import RefusedCommandsBanner from '../Components/HostDetail/RefusedCommandsBanner';
 import AgentLostInSelfUpdateAlert from '../Components/HostDetail/AgentLostInSelfUpdateAlert';
+import CertificateRefusedAlert from '../Components/HostDetail/CertificateRefusedAlert';
 import { useHeldAwareNotices, useHeldCommands } from '../Components/HostDetail/useHeldCommands';
 import HostDetailNavRail from '../Components/HostDetail/HostDetailNavRail';
 import HostDetailTabContent from '../Components/HostDetail/HostDetailTabContent';
@@ -609,6 +610,7 @@ const HostDetail = () => { // NOSONAR
                 handleUpdateAgent={handleUpdateAgent}
             />
 
+            <CertificateRefusedAlert host={host} />
             <AgentLostInSelfUpdateAlert host={host} />
             <PackageManagerRepairNotice host={host} />
             <DiskSpaceNotice host={host} />

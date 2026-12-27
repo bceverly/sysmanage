@@ -535,7 +535,12 @@ class TestSetDefaultMirrorAssignment:
         row = SimpleNamespace(id=uuid.uuid4(), mirror_id=None)
         db = _FakeSession(HostDefaultMirror=[row], MirrorRepository=[_mirror()])
         request = api.HostDefaultMirrorRequest(mirror_id=str(MIRROR_UUID))
-        with _licensed():
+        # The mirror URL lookup opened the real database (whatever the
+        # developer's sysmanage.yaml points at), so this test failed on any
+        # machine whose database lacked a newly added host column.
+        with _licensed(), patch(
+            f"{API}._resolve_mirror_url", return_value="http://m/mirror/x"
+        ):
             with patch(
                 f"{API}._dispatch_default_mirror_change",
                 return_value=[{"host_id": "h1", "message_id": "m1"}],

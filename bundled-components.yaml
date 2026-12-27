@@ -101,9 +101,9 @@ components:
       into /opt/sysmanage-agent/python, only where the release's OpenSSL is
       older than 3.5.
     pins:
-      - {repo: agent, file: installer/python/pinned_python.py, var: PBS_PYTHON, same: agent-pbs-python}
-      - {repo: agent, file: installer/python/pinned_python.py, var: PBS_TAG, same: agent-pbs-tag}
-      - {repo: agent, file: installer/python/pinned_python.py, var: PBS_OPENSSL}
+      - {repo: agent, file: installer/python/pinned_python.py, var: PBS_PYTHON, same: pbs-python}
+      - {repo: agent, file: installer/python/pinned_python.py, var: PBS_TAG, same: pbs-tag}
+      - {repo: agent, file: installer/python/pinned_python.py, var: PBS_OPENSSL, same: pbs-openssl}
     watch: .github/workflows/pinned-python.yml (scripts/pinned_python_refresh.py, group "agent")
     needed_by:
       - ubuntu 22.04 jammy
@@ -131,8 +131,8 @@ components:
       decide) and carries the pinned build only where that Python is older
       than 3.11 or links OpenSSL older than 3.5 (LibreSSL older than 4.3).
     pins:
-      - {repo: agent, file: installer/python/pinned_python.py, var: PBS_PYTHON, same: agent-pbs-python}
-      - {repo: agent, file: installer/python/pinned_python.py, var: PBS_TAG, same: agent-pbs-tag}
+      - {repo: agent, file: installer/python/pinned_python.py, var: PBS_PYTHON, same: pbs-python}
+      - {repo: agent, file: installer/python/pinned_python.py, var: PBS_TAG, same: pbs-tag}
       - {repo: agent, file: installer/python/venv-python.sh}
     watch: .github/workflows/pinned-python.yml (scripts/pinned_python_refresh.py, group "agent")
     needed_by:
@@ -159,8 +159,8 @@ components:
       4.3+, and otherwise installs the pinned build, downloaded at install
       time unless SYSMANAGE_PYTHON_BUNDLE points at it.
     pins:
-      - {repo: agent, file: installer/macos-python/install-python-macos.sh, var: PBS_PYTHON, same: agent-pbs-python}
-      - {repo: agent, file: installer/macos-python/install-python-macos.sh, var: PBS_TAG, same: agent-pbs-tag}
+      - {repo: agent, file: installer/macos-python/install-python-macos.sh, var: PBS_PYTHON, same: pbs-python}
+      - {repo: agent, file: installer/macos-python/install-python-macos.sh, var: PBS_TAG, same: pbs-tag}
     watch: .github/workflows/pinned-python.yml (scripts/pinned_python_refresh.py, group "agent")
     needed_by: [macos 15, macos 26, macos 27]
     system_python:
@@ -178,7 +178,7 @@ components:
       - {os: windows, releases: all, processors: [x64, arm64]}
     reason: Windows ships no Python; the MSI carries the pinned build so the install needs none.
     pins:
-      - {repo: agent, file: installer/python/pinned_python.py, var: PBS_PYTHON, same: agent-pbs-python}
+      - {repo: agent, file: installer/python/pinned_python.py, var: PBS_PYTHON, same: pbs-python}
     watch: .github/workflows/pinned-python.yml (scripts/pinned_python_refresh.py, group "agent")
     needed_by: [windows rolling]
 
@@ -237,7 +237,7 @@ components:
     reason: Linked into the private Python's sqlite3 module (the agent's local database); built with that Python.
     pins:
       - {repo: agent, file: installer/bsd-python/pins, var: SQLITE_VERSION}
-    watch: none (moved by hand, both digests together)
+    watch: .github/workflows/pinned-python.yml (scripts/pinned_source_refresh.py, SqliteWatcher)
     needed_by:
       - freebsd 14
       - freebsd 15 on riscv64,powerpc64le
@@ -255,7 +255,7 @@ components:
     reason: The private Python's ctypes and cffi need it; built with that Python.
     pins:
       - {repo: agent, file: installer/bsd-python/pins, var: LIBFFI_VERSION}
-    watch: none (moved by hand, both digests together)
+    watch: .github/workflows/pinned-python.yml (scripts/pinned_source_refresh.py, LibffiWatcher)
     needed_by:
       - freebsd 14
       - freebsd 15 on riscv64,powerpc64le
@@ -414,9 +414,9 @@ components:
       carries the archives in its vendor tarball).  Ubuntu 22.04 ships 3.10;
       Ubuntu 24.04, Debian 12, SLE 15 and openEuler 24.03 link OpenSSL 3.0-3.2.
     pins:
-      - {repo: server, file: installer/python/install-python-linux.sh, var: PBS_PYTHON, same: server-pbs-python}
-      - {repo: server, file: installer/python/install-python-linux.sh, var: PBS_TAG, same: server-pbs-tag}
-      - {repo: server, file: installer/python/install-python-linux.sh, var: PBS_OPENSSL}
+      - {repo: server, file: installer/python/install-python-linux.sh, var: PBS_PYTHON, same: pbs-python}
+      - {repo: server, file: installer/python/install-python-linux.sh, var: PBS_TAG, same: pbs-tag}
+      - {repo: server, file: installer/python/install-python-linux.sh, var: PBS_OPENSSL, same: pbs-openssl}
     watch: .github/workflows/pinned-python.yml (scripts/pinned_python_refresh.py, group "server-linux")
     needed_by: [ubuntu 22.04 jammy, ubuntu 24.04 noble, debian 12, sles 15.7, openeuler 24.03]
     unknowns:
@@ -436,9 +436,9 @@ components:
       installs the pinned build, downloaded at install time unless
       SYSMANAGE_PYTHON_BUNDLE points at it.
     pins:
-      - {repo: server, file: installer/python/install-python-macos.sh, var: PBS_PYTHON, same: server-pbs-python}
-      - {repo: server, file: installer/python/install-python-macos.sh, var: PBS_TAG, same: server-pbs-tag}
-      - {repo: server, file: installer/python/install-python-macos.sh, var: PBS_OPENSSL}
+      - {repo: server, file: installer/python/install-python-macos.sh, var: PBS_PYTHON, same: pbs-python}
+      - {repo: server, file: installer/python/install-python-macos.sh, var: PBS_TAG, same: pbs-tag}
+      - {repo: server, file: installer/python/install-python-macos.sh, var: PBS_OPENSSL, same: pbs-openssl}
     watch: .github/workflows/pinned-python.yml (scripts/pinned_python_refresh.py, group "server-linux")
     needed_by: [macos 15, macos 26, macos 27]
 
@@ -451,8 +451,8 @@ components:
     reason: Windows ships no Python; the MSI carries it so the install needs none.
     pins:
       - {repo: server, file: installer/windows/build-msi.ps1, var: $PythonVersion}
-      - {repo: server, file: installer/windows/build-msi.ps1, var: $PythonRelease}
-      - {repo: server, file: installer/windows/build-msi.ps1, var: $PythonOpenSSL}
+      - {repo: server, file: installer/windows/build-msi.ps1, var: $PythonRelease, same: pbs-tag}
+      - {repo: server, file: installer/windows/build-msi.ps1, var: $PythonOpenSSL, same: pbs-openssl}
     watch: .github/workflows/pinned-python.yml (scripts/pinned_python_refresh.py, group "server-windows")
     needed_by: [windows rolling]
 
@@ -532,7 +532,7 @@ components:
     reason: Linked into the private Python's sqlite3 module; built with that Python.
     pins:
       - {repo: server, file: installer/bsd-python/pins, var: SQLITE_VERSION}
-    watch: none (moved by hand, both digests together)
+    watch: .github/workflows/pinned-python.yml (scripts/pinned_source_refresh.py, SqliteWatcher)
     needed_by:
       - freebsd 14
       - freebsd 15 on riscv64,powerpc64le
@@ -550,7 +550,7 @@ components:
     reason: The private Python's ctypes and cffi need it; built with that Python.
     pins:
       - {repo: server, file: installer/bsd-python/pins, var: LIBFFI_VERSION}
-    watch: none (moved by hand, both digests together)
+    watch: .github/workflows/pinned-python.yml (scripts/pinned_source_refresh.py, LibffiWatcher)
     needed_by:
       - freebsd 14
       - freebsd 15 on riscv64,powerpc64le
@@ -591,7 +591,7 @@ components:
       powerpc64le have no packages to depend on.
     pins:
       - {repo: server, file: installer/cross/pins, var: PG_VERSION}
-    watch: none
+    watch: .github/workflows/pinned-python.yml (scripts/pinned_source_refresh.py, PostgresWatcher)
     needed_by:
       - freebsd 14 on aarch64,riscv64,powerpc64le
       - freebsd 15 on riscv64,powerpc64le
@@ -612,7 +612,7 @@ components:
     reason: Built static for the cross-compiled runtimes (no run path; no packages on FreeBSD riscv64 / powerpc64le).
     pins:
       - {repo: server, file: installer/cross/pins, var: JPEG_VERSION}
-    watch: none
+    watch: .github/workflows/pinned-python.yml (scripts/pinned_source_refresh.py, LibjpegWatcher)
     needed_by:
       - freebsd 14 on aarch64,riscv64,powerpc64le
       - freebsd 15 on riscv64,powerpc64le
@@ -631,7 +631,7 @@ components:
     reason: grpcio's own bundled c-ares has no NetBSD configuration; built static for the cross-compiled runtimes.
     pins:
       - {repo: server, file: installer/cross/pins, var: CARES_VERSION}
-    watch: none
+    watch: .github/workflows/pinned-python.yml (scripts/pinned_source_refresh.py, CaresWatcher)
     needed_by:
       - freebsd 14 on aarch64,riscv64,powerpc64le
       - freebsd 15 on riscv64,powerpc64le
@@ -722,7 +722,7 @@ components:
     pins:
       - {repo: server, file: installer/cross/pins, var: PG_VERSION}
       - {repo: server, file: installer/bsd-python/pins, var: OPENSSL_VERSION, same: bsd-openssl}
-    watch: none
+    watch: .github/workflows/pinned-python.yml (scripts/pinned_source_refresh.py, PostgresWatcher)
     needed_by:
       - freebsd 14 on riscv64,powerpc64le
       - freebsd 15 on riscv64,powerpc64le
@@ -944,6 +944,28 @@ build_tools:
     pins:
       - {repo: server, file: scripts/airgap_authenticode.sh, var: OSSLSIGNCODE_VERSION}
       - {repo: server, file: scripts/install-osslsigncode.sh, var: OSSLSIGNCODE_SRC_SHA256}
+    watch: none
+  - id: rcodesign
+    name: rcodesign (apple-codesign; macOS code signing and notarization on Linux)
+    product: agent
+    used_for: >-
+      Signing the agent's macOS package on Linux: the code signature of every
+      program in it, the installer signature, notarization by Apple and
+      stapling; never shipped.
+    pins:
+      - {repo: agent, file: installer/macos-linux/tools.sh, var: RCODESIGN_VERSION}
+      - {repo: agent, file: installer/macos-linux/tools.sh, var: RCODESIGN_SHA256_X86_64}
+      - {repo: agent, file: installer/macos-linux/tools.sh, var: RCODESIGN_SHA512_X86_64}
+    watch: none
+  - id: bomutils
+    name: bomutils mkbom (the macOS package's bill of materials on Linux)
+    product: agent
+    used_for: >-
+      Writing the file list (Bom) of the agent's macOS package when it is
+      built on Linux; built from pinned source, never shipped.
+    pins:
+      - {repo: agent, file: installer/macos-linux/tools.sh, var: BOMUTILS_COMMIT}
+      - {repo: agent, file: installer/macos-linux/tools.sh, var: BOMUTILS_SHA256}
     watch: none
   - id: komac
     name: Komac (winget manifest submission)

@@ -12,6 +12,7 @@ hold every copy to installer/openbao/bao-sha256.txt and to one version.
 import hashlib
 import importlib.util
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -52,6 +53,9 @@ INSTALLERS = {
     ],
     "scripts/verify-openbao-openbsd.sh": ["Openbsd_x86_64.tar.gz"],
 }
+
+
+VERIFY_SCRIPT = "scripts/verify-openbao-openbsd.sh"  # a dev tool: any version
 
 
 def _pins():
@@ -166,3 +170,57 @@ def test_the_bundle_builder_checks_both_digests():
     body = body[: body.index("\n}\n")]
     assert 'sha256sum "$dest"' in body and 'sha512sum "$dest"' in body
     assert "bao-sha512.txt" in text
+
+
+@pytest.mark.parametrize("installer", sorted(set(INSTALLERS) - {VERIFY_SCRIPT}))
+def test_each_installer_also_pins_our_sha512(installer):
+    """ROADMAP 28.28 (2026-12-26): each installer's embedded copy carries the
+    SHA-512 of the same archives too, and checks it."""
+    text = _openbao_text(installer)
+    pins512 = _pins().load_pins(str(PINS_512))
+    wanted = {pins512[f"bao_{VERSION}_{suffix}"] for suffix in INSTALLERS[installer]}
+    assert set(HEX128.findall(text)) == wanted
+    assert re.search(r"sha512|SHA512", text)
+
+
+LINUX_HELPER = ROOT / "installer" / "openbao" / "install-openbao-linux.sh"
+
+
+def _helper_functions():
+    """The deb/rpm helper's digest functions alone, to run in sh."""
+    text = LINUX_HELPER.read_text(encoding="utf-8")
+    start = text.index("sha256_of() {")
+    end = text.index("# verify FILE CHECKSUMS")
+    return 'say() { echo "$*"; }\nwarn() { echo "$*" >&2; }\n' + text[start:end]
+
+
+def test_the_linux_helper_embeds_both_digests_of_every_package():
+    """ROADMAP 28.28 (2026-12-26): the deb/rpm helper no longer trusts the
+    release's own checksums-linux.txt alone."""
+    text = LINUX_HELPER.read_text(encoding="utf-8")
+    module = _pins()
+    pins256 = module.load_pins()
+    pins512 = module.load_pins(str(PINS_512))
+    packages = sorted(name for name in pins256 if name.startswith("openbao_"))
+    assert len(packages) == 12
+    for name in packages:
+        assert f'{name})\n\t\t\techo "{pins256[name]} {pins512[name]}" ;;' in text
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="runs the helper in /bin/sh")
+def test_the_linux_helper_refuses_a_pinned_name_with_other_bytes(tmp_path):
+    script = tmp_path / "check.sh"
+    script.write_text(_helper_functions() + 'check_pins "$1"\n', encoding="utf-8")
+    forged = tmp_path / f"openbao_{VERSION}_linux_amd64.deb"
+    forged.write_bytes(b"not the release")
+    other = tmp_path / "something-else.deb"
+    other.write_bytes(b"not pinned")
+    refused = subprocess.run(  # noqa: S603 - fixed argv, test files
+        ["/bin/sh", str(script), str(forged)], capture_output=True, check=False
+    )
+    assert refused.returncode == 1
+    assert b"CHECKSUM MISMATCH" in refused.stderr
+    passed = subprocess.run(  # noqa: S603 - fixed argv, test files
+        ["/bin/sh", str(script), str(other)], capture_output=True, check=False
+    )
+    assert passed.returncode == 0

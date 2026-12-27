@@ -127,6 +127,10 @@ def get_tls_cert():
 class TransportPinResponse(BaseModel):
     statement: str
     signature: str
+    # The ML-DSA-87 signature beside it (28.18); absent where this server has
+    # no ML-DSA identity key.
+    pq_signature_algorithm: str | None = None
+    pq_signature: str | None = None
 
 
 # nosemgrep: sysmanage-route-without-auth -- public TLS keys, signed by the pinned cert

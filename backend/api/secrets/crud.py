@@ -37,6 +37,7 @@ from backend.licensing.module_loader import module_loader
 from backend.persistence.models.secret import Secret
 from backend.persistence.partitions import get_tenant_db
 from backend.security.roles import SecurityRoles
+from backend.services import openbao_health
 from backend.services.vault_service import VaultError, VaultService
 
 from .models import SecretCreate, SecretResponse, SecretUpdate, SecretWithContent
@@ -45,7 +46,6 @@ router = APIRouter()
 logger = logging.getLogger(__name__)
 
 _SECRET_NOT_FOUND = N_("Secret not found")
-_VAULT_UNAVAILABLE_SUFFIX = " - vault service may not be running"
 
 
 def _secret_or_404(db: Session, secret_id: str) -> Secret:
@@ -146,8 +146,9 @@ def get_secret_content(
         )
         raise HTTPException(
             status_code=503,
-            detail=_("Failed to retrieve secret content from vault")
-            + _VAULT_UNAVAILABLE_SUFFIX,
+            detail=openbao_health.explain(
+                _("Failed to retrieve secret content from vault")
+            ),
         ) from e
 
     result = secret.to_dict()
@@ -182,7 +183,7 @@ def create_secret(
         )
         raise HTTPException(
             status_code=503,
-            detail=_("Failed to store secret in vault") + _VAULT_UNAVAILABLE_SUFFIX,
+            detail=openbao_health.explain(_("Failed to store secret in vault")),
         ) from e
 
     username = current_user
@@ -243,8 +244,7 @@ def update_secret(
             )
             raise HTTPException(
                 status_code=503,
-                detail=_("Failed to update secret in vault")
-                + _VAULT_UNAVAILABLE_SUFFIX,
+                detail=openbao_health.explain(_("Failed to update secret in vault")),
             ) from e
 
     # Update metadata fields

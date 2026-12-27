@@ -58,12 +58,14 @@ _ABILITIES = (
     # restate 5.4 checks both of a dual-signed snapshot's signatures: the
     # signer's post-quantum public key is sent then (28.18).
     "dual_signatures",
+    # ...and this agent stores that key (agent 3.16.1.52): sent only then.
+    "trusted_pq_file",
     # restate 5.5 rekeys through the proxy and signs again what it rewrites:
     # the move onto the post-quantum key may be offered (backup_rekey).
     "rekey",
 )
 # Abilities whose arrival changes what the host's configure holds.
-_RESEND = ("offsite_read", "dual_signatures")
+_RESEND = ("offsite_read", "dual_signatures", "trusted_pq_file")
 
 
 def store_abilities(policy: Optional[models.BackupPolicy], found: Any) -> None:

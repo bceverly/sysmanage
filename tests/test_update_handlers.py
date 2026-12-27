@@ -52,6 +52,10 @@ class MockDB:
         mock_result.rowcount = 1
         return mock_result
 
+    def add(self, obj):
+        """A failed package with no pending request gets its own log."""
+        self.added = getattr(self, "added", []) + [obj]
+
     def commit(self):
         self.committed = True
 

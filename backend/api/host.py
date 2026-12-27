@@ -307,6 +307,7 @@ def get_host(host_id: str, current_user: str = Depends(get_current_user)):
             ),
             "status": host.status,
             "approval_status": host.approval_status,
+            **agent_mtls.refusal_fields(host),  # why connections are refused
             **_hardware_fields(host),
             **_self_update_fields(session, host),
             **reboot_context.livepatch(session, host),  # beside the reboot flag
@@ -390,6 +391,7 @@ def get_host_by_fqdn_endpoint(fqdn: str):
             ),
             "status": host.status,
             "approval_status": host.approval_status,
+            **agent_mtls.refusal_fields(host),  # why connections are refused
             **_hardware_fields(host),
             **_self_update_fields(session, host),
             "timezone": getattr(host, "timezone", None),
@@ -502,6 +504,7 @@ def _get_all_hosts_sync(tenant_id=None):
                 "status": host.status,
                 "approval_status": host.approval_status,
                 "certificate_status": agent_mtls.certificate_status(host),
+                **agent_mtls.refusal_fields(host),
                 **tls_posture.fields(host),  # post-quantum or not (28.18)
                 "held_commands": held.get(str(host.id), 0),
                 **_hardware_fields(host),

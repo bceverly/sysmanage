@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import api from '../Services/api';
 import EngineRestartControl from './EngineRestartControl';
 import EngineSwapNotices, { EngineSwapEntry, useSwapReason } from './EngineSwapNotices';
+import EngineUnavailableNotice, { UnavailableEngineEntry } from './EngineUnavailableNotice';
 
 interface ModuleCompatibilityEntry {
   module_code: string;
@@ -42,6 +43,8 @@ interface ModuleCompatibilityResponse {
   restart_pending?: EngineRestartEntry[];
   // Administrators only: engines swapped in (or refused) while SysManage ran.
   engine_swaps?: EngineSwapEntry[];
+  // Administrators only: entitled engines with no build for this server.
+  unavailable_engines?: UnavailableEngineEntry[];
   // Administrators only: the host's restart helper, a waiting request, and
   // the command to restart by hand (backend/services/server_restart.py).
   restart_helper_available?: boolean;
@@ -89,6 +92,7 @@ const MigrationCompatBanner: React.FC = () => {
   const [pending, setPending] = useState<PendingEngineUpdate[]>([]);
   const [restartPending, setRestartPending] = useState<EngineRestartEntry[]>([]);
   const [engineSwaps, setEngineSwaps] = useState<EngineSwapEntry[]>([]);
+  const [unavailable, setUnavailable] = useState<UnavailableEngineEntry[]>([]);
   const [swapNoticeTick, setSwapNoticeTick] = useState(0);
   const reasonText = useSwapReason();
   const [restartHelper, setRestartHelper] = useState<RestartHelperState>(NO_HELPER);
@@ -98,7 +102,11 @@ const MigrationCompatBanner: React.FC = () => {
   const tooNewEntries = entries.filter((e) => e.kind === 'server_too_old');
   const restartEntries = entries.filter((e) => e.kind === 'restart_needed');
   const visible =
-    entries.length > 0 || pending.length > 0 || restartPending.length > 0 || engineSwaps.length > 0;
+    entries.length > 0 ||
+    pending.length > 0 ||
+    restartPending.length > 0 ||
+    engineSwaps.length > 0 ||
+    unavailable.length > 0;
   const ref = useRef<HTMLDivElement>(null);
 
   // Reserve layout space so the fixed banner pushes content down instead of
@@ -113,7 +121,7 @@ const MigrationCompatBanner: React.FC = () => {
     }
     root.style.setProperty('--migration-banner-height', `${ref.current.offsetHeight}px`);
     return clear;
-  }, [entries, pending, restartPending, engineSwaps, swapNoticeTick, visible]);
+  }, [entries, pending, restartPending, engineSwaps, unavailable, swapNoticeTick, visible]);
 
   useEffect(() => {
     let canceled = false;
@@ -126,6 +134,7 @@ const MigrationCompatBanner: React.FC = () => {
           setPending([]);
           setRestartPending([]);
           setEngineSwaps([]);
+          setUnavailable([]);
         }
         return;
       }
@@ -138,6 +147,7 @@ const MigrationCompatBanner: React.FC = () => {
           setPending(response.data?.pending_updates ?? []);
           setRestartPending(response.data?.restart_pending ?? []);
           setEngineSwaps(response.data?.engine_swaps ?? []);
+          setUnavailable(response.data?.unavailable_engines ?? []);
           setRestartHelper({
             helperAvailable: response.data?.restart_helper_available ?? false,
             requested: response.data?.restart_requested ?? false,
@@ -151,6 +161,7 @@ const MigrationCompatBanner: React.FC = () => {
           setPending([]);
           setRestartPending([]);
           setEngineSwaps([]);
+          setUnavailable([]);
         }
       }
     };
@@ -249,6 +260,10 @@ const MigrationCompatBanner: React.FC = () => {
       )}
       <EngineSwapNotices
         swaps={engineSwaps}
+        onDismiss={() => setSwapNoticeTick((n) => n + 1)}
+      />
+      <EngineUnavailableNotice
+        engines={unavailable}
         onDismiss={() => setSwapNoticeTick((n) => n + 1)}
       />
       {restartEntries.length > 0 && (

@@ -6,8 +6,8 @@
 # .github/workflows/build-and-release.yml at publish time; do not
 # hand-edit when releasing.  The ``0.0.0`` literal below is the sentinel
 # sed-replace target.  The job also re-computes ``sha256sums=()`` against
-# the GitHub source tarball, regenerates .SRCINFO via makepkg, and SSH-
-# pushes to ssh://aur@aur.archlinux.org/sysmanage.git when
+# the GitHub source tarball (and ``sha512sums=()``), regenerates .SRCINFO via
+# makepkg, and SSH-pushes to ssh://aur@aur.archlinux.org/sysmanage.git when
 # ``aur_mode=publish`` AND the ``AUR_SSH_KEY`` repo secret is present.
 #
 # Python dependencies: NOT Arch's python-* packages.  That hand-written list
@@ -29,7 +29,7 @@
 #
 # OpenBAO, the secrets broker the default config enables: the pinned upstream
 # release every other SysManage package installs (2.5.4, its SHA-256 from
-# installer/openbao/bao-sha256.txt), a static binary, packaged here with a
+# installer/openbao/bao-sha256.txt, and our SHA-512), a static binary, packaged here with a
 # unit.  NOT Arch's openbao package: that is 2.7, which has no "file"
 # storage, so it refused SysManage's openbao.hcl and never started (container
 # proof, 2026-12-22).  Hence provides/conflicts openbao, and arch is no
@@ -57,10 +57,15 @@ makedepends=('nodejs' 'npm')
 backup=('etc/sysmanage.yaml' 'etc/nginx/conf.d/sysmanage-nginx.conf')
 source=("${pkgname}-${pkgver}.tar.gz::https://github.com/bceverly/sysmanage/archive/refs/tags/v${pkgver}.tar.gz")
 sha256sums=('SKIP')
+sha512sums=('SKIP')
 source_x86_64=("bao_${_baover}_Linux_x86_64.tar.gz::https://github.com/openbao/openbao/releases/download/v${_baover}/bao_${_baover}_Linux_x86_64.tar.gz")
 source_aarch64=("bao_${_baover}_Linux_arm64.tar.gz::https://github.com/openbao/openbao/releases/download/v${_baover}/bao_${_baover}_Linux_arm64.tar.gz")
 sha256sums_x86_64=('7690853adccaf9bc413768e6bfed4d0ac5222b67f808ba71af0930189f22f94f')
 sha256sums_aarch64=('05801b244f7a4fd8aac8b6e5d3b080bff95a2287e78ea601a60eb2cf2e1e99ab')
+# And our SHA-512 of the same bytes (installer/openbao/bao-sha512.txt,
+# ROADMAP 28.28): makepkg checks every array given.
+sha512sums_x86_64=('f9ba1302130212147c03d2e95d3f0ab9d19087405eaa5690dc71371cb643eabac20484842fe11164a504bdca73377601df794140e36c31b7b9d2f052fbfadcf9')
+sha512sums_aarch64=('cada2160a0ab181c8fffab93ad4f1564355af0ed66fa4d5ce8ede7dab9cc9f5a69c4d7cf329c5e97392b498b05e00850bee0447f8ca4dadc3cf0e4e969f4ebc9')
 # Enables the restart watcher ("Restart SysManage now" in the UI).
 install=sysmanage.install
 

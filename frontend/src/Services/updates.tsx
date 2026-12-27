@@ -41,6 +41,14 @@ export interface PackageUpdate {
   last_checked_at: string;
   // Sent to its host and not yet answered: what the host's agent is busy with.
   waiting?: UpdateWaiting;
+  // The newest update of this package on this host failed: the agent's reason.
+  last_failure?: UpdateFailure | null;
+}
+
+export interface UpdateFailure {
+  error: string;
+  at: string;
+  to_version: string;
 }
 
 export interface UpdateWaitingTask {

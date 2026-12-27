@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-24 12:56-0500\n"
+"POT-Creation-Date: 2026-12-27 07:34-0500\n"
 "Language: ko\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -14,23 +14,23 @@ msgid "Only a user who holds the Manage Tenants role can grant or remove it."
 msgstr ""
 "'테넌트 관리' 역할을 보유한 사용자만 이 역할을 부여하거나 제거할 수 있습니다."
 
-#: backend/security/command_keys.py:334
+#: backend/security/command_keys.py:361
 msgid "Rotate or replace this server's command-signing keys."
 msgstr "이 서버의 명령 서명 키를 교체하거나 대체합니다."
 
-#: backend/security/command_keys.py:340
+#: backend/security/command_keys.py:367
 msgid "routine rotation: the new key is used from tomorrow"
 msgstr "정기 교체: 새 키는 내일부터 사용됩니다"
 
-#: backend/security/command_keys.py:345
+#: backend/security/command_keys.py:372
 msgid "the key was lost or stolen: a new key is used at once"
 msgstr "키를 분실했거나 도난당함: 새 키를 즉시 사용합니다"
 
-#: backend/security/command_keys.py:349
+#: backend/security/command_keys.py:376
 msgid "This server's crypto library has no ML-DSA"
 msgstr "이 서버의 암호 라이브러리에는 ML-DSA가 없습니다"
 
-#: backend/security/command_keys.py:353
+#: backend/security/command_keys.py:380
 #, python-format
 msgid "New command-signing key %(kid)s, used from %(start)s"
 msgstr "새 명령 서명 키 %(kid)s, %(start)s부터 사용"
@@ -115,23 +115,23 @@ msgstr ""
 "이 호스트의 클라이언트 인증서가 만료되었습니다. 에이전트가 자동으로 새 인증서"
 "를 요청합니다."
 
-#: backend/security/agent_mtls.py:326
+#: backend/security/agent_mtls.py:386
 msgid "Unsupported elliptic curve in the request"
 msgstr "요청에 지원되지 않는 타원 곡선이 있습니다"
 
-#: backend/security/agent_mtls.py:330
+#: backend/security/agent_mtls.py:390
 msgid "RSA keys must be at least 2048 bits"
 msgstr "RSA 키는 2048비트 이상이어야 합니다"
 
-#: backend/security/agent_mtls.py:332
+#: backend/security/agent_mtls.py:392
 msgid "Unsupported key type in the request"
 msgstr "요청에 지원되지 않는 키 유형이 있습니다"
 
-#: backend/security/agent_mtls.py:345
+#: backend/security/agent_mtls.py:405
 msgid "The certificate request could not be read"
 msgstr "인증서 요청을 읽을 수 없습니다"
 
-#: backend/security/agent_mtls.py:347
+#: backend/security/agent_mtls.py:407
 msgid "The certificate request's signature is not valid"
 msgstr "인증서 요청의 서명이 유효하지 않습니다"
 
@@ -223,7 +223,7 @@ msgstr "호스트가 승인이 되지 않았습니다."
 #: backend/api/time_sync_resync.py:55 backend/api/time_sync_resync.py:181
 #: backend/api/config_mgmt_drift.py:192 backend/api/advisor.py:93
 #: backend/api/query_packs.py:119 backend/api/config_mgmt_inventories.py:110
-#: backend/api/config_mgmt_remediation.py:138 backend/api/backups_equip.py:177
+#: backend/api/config_mgmt_remediation.py:138 backend/api/backups_equip.py:181
 #: backend/api/hardware_health.py:230 backend/api/role_required.py:32
 #: backend/api/airgap_roles.py:30 backend/api/package_cleanup_policies.py:84
 #: backend/api/time_sync.py:66 backend/api/config_mgmt_jobs.py:175
@@ -376,11 +376,11 @@ msgstr "호스트 ID 형식이 잘못되었습니다"
 
 #: backend/api/certificates.py:104 backend/api/certificates.py:180
 #: backend/api/fips_actions.py:104 backend/api/fips_actions.py:201
-#: backend/api/graylog_integration.py:183 backend/api/package_handlers.py:62
+#: backend/api/graylog_integration.py:184 backend/api/package_handlers.py:62
 #: backend/api/package_handlers.py:558 backend/api/package_compliance.py:321
 #: backend/api/package_compliance.py:447 backend/api/config_mgmt_drift.py:169
 #: backend/api/config_mgmt_drift.py:204 backend/api/advisor.py:256
-#: backend/api/grafana_integration.py:387
+#: backend/api/grafana_integration.py:388
 #: backend/api/backups_fleet_restore.py:80
 #: backend/api/backups_fleet_restore.py:91
 #: backend/api/host_command_policy.py:60
@@ -414,9 +414,9 @@ msgstr "호스트를 찾을 수 없습니다"
 #: backend/api/certificates.py:171 backend/api/security_roles.py:162
 #: backend/api/security_roles.py:205 backend/api/auth_mfa.py:186
 #: backend/api/airgap_collection_schedule.py:144
-#: backend/api/graylog_integration.py:166 backend/api/broadcast.py:134
+#: backend/api/graylog_integration.py:167 backend/api/broadcast.py:134
 #: backend/api/queue.py:153 backend/api/airgap_collector_runs.py:95
-#: backend/api/access_groups.py:143 backend/api/grafana_integration.py:370
+#: backend/api/access_groups.py:143 backend/api/grafana_integration.py:371
 #: backend/api/opentelemetry/deployment.py:76
 #: backend/api/opentelemetry/deployment.py:239
 #: backend/api/opentelemetry/eligibility.py:95
@@ -731,7 +731,7 @@ msgstr "프로세스 상태 업데이트 처리에 실패했습니다"
 
 #: backend/api/handlers/user_access_handlers.py:205
 #: backend/api/handlers/user_access_handlers.py:213
-#: backend/api/update_handlers.py:167 backend/api/update_handlers.py:175
+#: backend/api/update_handlers.py:171 backend/api/update_handlers.py:179
 #: backend/api/error_constants.py:38
 msgid "Host not registered"
 msgstr "호스트가 등록되지 않음"
@@ -1329,47 +1329,47 @@ msgstr "복원 요청이 찾을 수 없습니다."
 msgid "This server cannot carry out this kind of request"
 msgstr "이 서버는 이 종류의 요청을 처리할 수 없습니다."
 
-#: backend/api/graylog_integration.py:172
+#: backend/api/graylog_integration.py:173
 msgid "Permission denied: ENABLE_GRAYLOG_INTEGRATION role required"
 msgstr "권한 거부: ENABLE_GRAYLOG_INTEGRATION 역할이 필요합니다"
 
-#: backend/api/graylog_integration.py:200
+#: backend/api/graylog_integration.py:201
 msgid "Selected host does not have Graylog server role"
 msgstr "선택한 호스트에 Graylog 서버 역할이 없습니다"
 
-#: backend/api/graylog_integration.py:251
+#: backend/api/graylog_integration.py:254
 msgid "Failed to securely store API token"
 msgstr "API 토큰을 안전하게 저장하지 못했습니다"
 
-#: backend/api/graylog_integration.py:325
+#: backend/api/graylog_integration.py:328
 msgid "Graylog integration settings updated successfully"
 msgstr "Graylog 통합 설정이 성공적으로 업데이트되었습니다"
 
-#: backend/api/graylog_integration.py:533
+#: backend/api/graylog_integration.py:536
 msgid "Connection timeout - Graylog server may be unreachable"
 msgstr "연결 시간 초과 - Graylog 서버에 연결할 수 없을 수 있습니다"
 
-#: backend/api/graylog_integration.py:541
+#: backend/api/graylog_integration.py:544
 msgid "Connection failed - Graylog server may be down or unreachable"
 msgstr "연결 실패 - Graylog 서버가 다운되었거나 연결할 수 없을 수 있습니다"
 
-#: backend/api/graylog_integration.py:549
+#: backend/api/graylog_integration.py:552
 msgid "Unexpected error checking Graylog health"
 msgstr "Graylog 상태 확인 중 예기치 않은 오류 발생"
 
-#: backend/api/graylog_integration.py:573
+#: backend/api/graylog_integration.py:576
 msgid "Graylog integration has not been configured"
 msgstr "Graylog 통합이 구성되지 않았습니다"
 
-#: backend/api/graylog_integration.py:577
+#: backend/api/graylog_integration.py:580
 msgid "Graylog integration is not enabled"
 msgstr "Graylog 통합이 활성화되지 않았습니다"
 
-#: backend/api/graylog_integration.py:584
+#: backend/api/graylog_integration.py:587
 msgid "Error retrieving Graylog URL"
 msgstr "Graylog URL 조회 중 오류가 발생했습니다"
 
-#: backend/api/graylog_integration.py:588
+#: backend/api/graylog_integration.py:591
 msgid "Graylog URL is not configured"
 msgstr "Graylog URL이 구성되지 않았습니다"
 
@@ -1626,6 +1626,11 @@ msgstr "OpenBAO 봉인 중 오류가 발생했습니다."
 msgid "An error occurred while unsealing OpenBAO"
 msgstr "OpenBAO 해제 중 오류가 발생했습니다."
 
+#: backend/api/server_settings.py:285
+#, python-format
+msgid "%(setting)s must be a whole number of at least %(minimum)d"
+msgstr "%(setting)s은(는) %(minimum)d 이상의 정수여야 합니다"
+
 #: backend/api/user_preferences.py:43
 msgid "Grid identifier is required"
 msgstr "그리드 식별자가 필요합니다"
@@ -1728,7 +1733,7 @@ msgstr "이러한 미러에 대한 추적된 이미지가 없습니다"
 msgid "Image capture dispatched"
 msgstr "이미지 캡처를 실행했습니다"
 
-#: backend/api/airgap_keys.py:78
+#: backend/api/airgap_keys.py:81
 msgid ""
 "No collector signing key found. Set this server's role to 'Air-Gap "
 "Collector' to generate one."
@@ -1736,15 +1741,15 @@ msgstr ""
 "수집 키가 없습니다. 이 서버의 역할을 '오프라인 수집기(Air-Gap Collector)'로 "
 "설정하여 하나를 생성하세요."
 
-#: backend/api/airgap_keys.py:110 backend/api/federation_identity.py:204
+#: backend/api/airgap_keys.py:118 backend/api/federation_identity.py:224
 msgid "Invalid public key"
 msgstr "잘못된 공개 키입니다"
 
-#: backend/api/airgap_keys.py:114 backend/api/federation_identity.py:208
+#: backend/api/airgap_keys.py:122 backend/api/federation_identity.py:228
 msgid "Could not write key to keyring"
 msgstr "키링에 키를 쓸 수 없습니다"
 
-#: backend/api/airgap_keys.py:127 backend/api/federation_identity.py:221
+#: backend/api/airgap_keys.py:135 backend/api/federation_identity.py:241
 msgid "Trusted key not found"
 msgstr "신뢰할 수 있는 키를 찾을 수 없습니다"
 
@@ -2535,11 +2540,11 @@ msgstr ""
 "이 호스트의 하이퍼바이저에서 다른 드릴이 실행 중입니다. 이 드릴을 시작하려면 "
 "그것이 완료되면 시작하세요"
 
-#: backend/api/federation_identity.py:93
+#: backend/api/federation_identity.py:97
 msgid "Could not load or generate the federation TLS certificate."
 msgstr "연방 TLS 인증서를 로드하거나 생성할 수 없습니다."
 
-#: backend/api/federation_identity.py:138
+#: backend/api/federation_identity.py:152
 msgid ""
 "This server cannot name the TLS certificate it serves: it is not served over "
 "HTTPS, or its federation key is unreadable."
@@ -2547,7 +2552,7 @@ msgstr ""
 "이 서버는 제공하는 TLS 인증서를 알릴 수 없습니다. HTTPS로 제공되지 않거나 연"
 "방 키를 읽을 수 없습니다."
 
-#: backend/api/federation_identity.py:178
+#: backend/api/federation_identity.py:194
 msgid "Could not load or generate the federation identity key."
 msgstr "연방 ID 키를 로드하거나 생성할 수 없습니다."
 
@@ -2665,7 +2670,7 @@ msgstr ""
 msgid "IdP provider not found"
 msgstr "IdP 공급자를 찾을 수 없습니다"
 
-#: backend/api/external_idp.py:297
+#: backend/api/external_idp.py:299
 msgid ""
 "The OIDC issuer URL must start with https://. SysManage checks the identity "
 "provider's signed tokens against keys it publishes over HTTPS, so a plain "
@@ -2675,57 +2680,57 @@ msgstr ""
 "토큰을 공급자가 HTTPS로 게시하는 키로 확인하므로 일반 http:// 발급자는 거부됩"
 "니다."
 
-#: backend/api/external_idp.py:306
+#: backend/api/external_idp.py:308
 msgid "The OIDC discovery URL must start with https://."
 msgstr "OIDC 검색 URL은 https://로 시작해야 합니다."
 
-#: backend/api/external_idp.py:369
+#: backend/api/external_idp.py:374
 msgid "IdP provider deleted"
 msgstr "IdP 공급자가 삭제되었습니다."
 
-#: backend/api/external_idp.py:419
+#: backend/api/external_idp.py:427
 msgid "A default-for-unmapped mapping already exists for this provider."
 msgstr "이 공급자에 이미 미매핑된 기본 매핑이 존재합니다."
 
-#: backend/api/external_idp.py:459
+#: backend/api/external_idp.py:467
 msgid "Role mapping not found"
 msgstr "역할 매핑이 없습니다"
 
-#: backend/api/external_idp.py:463
+#: backend/api/external_idp.py:471
 msgid "Role mapping deleted"
 msgstr "역할 매핑 삭제됨"
 
-#: backend/api/external_idp.py:519
+#: backend/api/external_idp.py:529
 msgid "Provider is not an OIDC provider."
 msgstr "공급자가 OIDC 공급자일 수 없습니다."
 
-#: backend/api/external_idp.py:522
+#: backend/api/external_idp.py:532
 msgid "OIDC provider is disabled."
 msgstr "OIDC 공급자가 비활성화되었습니다."
 
-#: backend/api/external_idp.py:550
+#: backend/api/external_idp.py:560
 #, python-format
 msgid "SAML sign-in failed: %s"
 msgstr "SAML 로그인 실패: %s"
 
-#: backend/api/external_idp.py:552
+#: backend/api/external_idp.py:562
 #, python-format
 msgid "OIDC sign-in failed: %s"
 msgstr "OIDC 로그인 실패: %s"
 
-#: backend/api/external_idp.py:606
+#: backend/api/external_idp.py:616
 msgid "Missing code or state in callback."
 msgstr "콜백에 코드 또는 상태가 누락되었습니다."
 
-#: backend/api/external_idp.py:610
+#: backend/api/external_idp.py:620
 msgid "Invalid OIDC state."
 msgstr "유효하지 않은 OIDC 상태."
 
-#: backend/api/external_idp.py:619
+#: backend/api/external_idp.py:629
 msgid "OIDC client secret could not be resolved."
 msgstr "OIDC 클라이언트 시크릿을 해결할 수 없습니다."
 
-#: backend/api/external_idp.py:643 backend/api/external_idp.py:903
+#: backend/api/external_idp.py:653 backend/api/external_idp.py:913
 msgid ""
 "No sysmanage account is linked to this IdP identity. Ask an administrator to "
 "provision your account first."
@@ -2733,33 +2738,33 @@ msgstr ""
 "이 IdP 인식에 연결된 SysManage 계정이 없습니다. 관리자에게 먼저 계정을 제공받"
 "으세요."
 
-#: backend/api/external_idp.py:648 backend/api/external_idp.py:908
+#: backend/api/external_idp.py:658 backend/api/external_idp.py:918
 msgid "Account is inactive."
 msgstr "계정이 비활성화되었습니다."
 
-#: backend/api/external_idp.py:791 backend/api/external_idp.py:813
+#: backend/api/external_idp.py:801 backend/api/external_idp.py:823
 msgid "Provider is not a SAML provider."
 msgstr "공급자가 SAML 공급자 아님."
 
-#: backend/api/external_idp.py:797
+#: backend/api/external_idp.py:807
 #, python-format
 msgid "Could not build SP metadata: %s"
 msgstr "SP 메타데이터를 생성할 수 없습니다: %s"
 
-#: backend/api/external_idp.py:816
+#: backend/api/external_idp.py:826
 msgid "SAML provider is disabled."
 msgstr "SAML 공급자가 비활성화됨."
 
-#: backend/api/external_idp.py:822
+#: backend/api/external_idp.py:832
 #, python-format
 msgid "Could not start SAML sign-in: %s"
 msgstr "SAML 로그인을 시작할 수 없습니다: %s"
 
-#: backend/api/external_idp.py:874
+#: backend/api/external_idp.py:884
 msgid "Missing SAMLResponse or RelayState."
 msgstr "SAMLResponse 또는 RelayState가 누락되었습니다."
 
-#: backend/api/external_idp.py:879
+#: backend/api/external_idp.py:889
 msgid "Invalid or expired SAML RelayState."
 msgstr "유효하지 않거나 만료된 SAML RelayState."
 
@@ -2833,53 +2838,53 @@ msgstr "어드바이저 규칙 팩을 찾을 수 없습니다"
 msgid "The advisor rule pack has no such rules"
 msgstr "어드바이저 규칙 팩에 해당 규칙이 없습니다"
 
-#: backend/api/grafana_integration.py:234
-#: backend/api/grafana_integration.py:238
+#: backend/api/grafana_integration.py:235
+#: backend/api/grafana_integration.py:239
 msgid "The CA certificate must be PEM."
 msgstr "CA 인증서는 PEM 형식이어야 합니다."
 
-#: backend/api/grafana_integration.py:376
+#: backend/api/grafana_integration.py:377
 msgid "Permission denied: ENABLE_GRAFANA_INTEGRATION role required"
 msgstr "퍼미션 denied: ENABLE_GRAFANA_INTEGRATION 역할 필요"
 
-#: backend/api/grafana_integration.py:404
+#: backend/api/grafana_integration.py:405
 msgid "Selected host does not have Grafana server role"
 msgstr "선택한 호스트는 Grafana 서버 역할을 가지고 있지 않습니다"
 
-#: backend/api/grafana_integration.py:458
+#: backend/api/grafana_integration.py:461
 msgid "Failed to securely store API key"
 msgstr "API 키를 안전하게 저장하는데 실패했습니다"
 
-#: backend/api/grafana_integration.py:556
+#: backend/api/grafana_integration.py:559
 msgid "Grafana integration settings updated successfully"
 msgstr "Grafana 통합 설정을 성공적으로 업데이트했습니다"
 
-#: backend/api/grafana_integration.py:650
+#: backend/api/grafana_integration.py:653
 msgid "Connection timeout - Grafana server may be unreachable"
 msgstr "연결 시간 초과 - Grafana 서버에 접근할 수 없습니다."
 
-#: backend/api/grafana_integration.py:658
+#: backend/api/grafana_integration.py:661
 msgid "Connection failed - Grafana server may be down or unreachable"
 msgstr "연결 실패 - Grafana 서버가 다운되었거나 접근할 수 없습니다."
 
-#: backend/api/grafana_integration.py:666
+#: backend/api/grafana_integration.py:669
 msgid "Unexpected error checking Grafana health"
 msgstr "Grafana 상태 확인 중 예상치 못한 오류"
 
-#: backend/api/grafana_integration.py:689
+#: backend/api/grafana_integration.py:692
 msgid "Grafana integration has not been configured"
 msgstr "Grafana 통합이 구성되어 있지 않습니다"
 
-#: backend/api/grafana_integration.py:694
+#: backend/api/grafana_integration.py:697
 #: backend/api/opentelemetry/eligibility.py:54
 msgid "Grafana integration is not enabled"
 msgstr "Grafana 통합이 활성화되어 있지 않습니다"
 
-#: backend/api/grafana_integration.py:702
+#: backend/api/grafana_integration.py:705
 msgid "Error retrieving Grafana URL"
 msgstr "Grafana URL 조회 중 오류가 발생했습니다"
 
-#: backend/api/grafana_integration.py:707
+#: backend/api/grafana_integration.py:710
 msgid "Grafana URL is not configured"
 msgstr "Grafana URL이 구성되어 있지 않습니다"
 
@@ -3851,7 +3856,7 @@ msgstr "연방 컨트롤러가 이 태그 정책을 관리합니다; 그곳에�
 msgid "%(field)s must be a whole number from 0 to %(max)d"
 msgstr "%(field)s은(는) 0부터 %(max)d까지의 정수여야 합니다"
 
-#: backend/api/backups_tag_policies.py:228 backend/api/backups_equip.py:203
+#: backend/api/backups_tag_policies.py:228 backend/api/backups_equip.py:207
 #: backend/services/cloud_backup_jobs.py:128
 #: backend/services/backup_targets.py:184
 msgid "Set up the backup target first"
@@ -3862,7 +3867,7 @@ msgstr "먼저 백업 대상을 설정하세요"
 msgid "A tag policy has that name"
 msgstr "같은 이름의 태그 정책이 이미 있습니다"
 
-#: backend/api/backups_tag_policies.py:318 backend/api/backups_rekey.py:93
+#: backend/api/backups_tag_policies.py:318 backend/api/backups_rekey.py:172
 msgid "This host has no backup policy"
 msgstr "이 호스트에는 백업 정책이 없습니다"
 
@@ -4066,17 +4071,17 @@ msgstr "먼저 이 계정에 앱 암호를 추가하세요"
 msgid "Choose the Mac that exports this account's notes"
 msgstr "이 계정의 메모를 내보낼 Mac을 선택하세요"
 
-#: backend/api/backups_equip.py:64
+#: backend/api/backups_equip.py:68
 msgid "This host can already run backups"
 msgstr "이 호스트는 이미 백업을 실행할 수 있습니다"
 
-#: backend/api/backups_equip.py:66
+#: backend/api/backups_equip.py:70
 msgid "This host's agent cannot install restate yet; upgrade the agent first"
 msgstr ""
 "이 호스트의 에이전트는 아직 restate를 설치할 수 없습니다. 먼저 에이전트를 업"
 "그레이드하세요"
 
-#: backend/api/backups_equip.py:69
+#: backend/api/backups_equip.py:73
 msgid ""
 "restate has no package the agent can install on this operating system; build "
 "and install it by hand (see restate's README)"
@@ -4084,16 +4089,16 @@ msgstr ""
 "이 운영 체제에는 에이전트가 설치할 수 있는 restate 패키지가 없습니다. 직접 빌"
 "드하여 설치하세요 (restate README 참조)"
 
-#: backend/api/backups_equip.py:72
+#: backend/api/backups_equip.py:76
 msgid "Equipping this host is already in progress"
 msgstr "이 호스트는 이미 백업 준비 중입니다"
 
-#: backend/api/backups_equip.py:73
+#: backend/api/backups_equip.py:77
 #, python-format
 msgid "This host cannot run backups: %s"
 msgstr "이 호스트는 백업을 실행할 수 없습니다: %s"
 
-#: backend/api/backups_equip.py:199
+#: backend/api/backups_equip.py:203
 msgid "This host's agent cannot check that yet; upgrade the agent first"
 msgstr ""
 "이 호스트의 에이전트는 아직 이를 확인할 수 없습니다. 먼저 에이전트를 업그레이"
@@ -4221,16 +4226,16 @@ msgstr "자동 설치에는 SysManage 엔터프라이즈 라이선스가 필요�
 msgid "The setting could not be saved"
 msgstr "설정을 저장할 수 없습니다"
 
-#: backend/api/backups_rekey.py:37 backend/services/backup_key_release.py:147
+#: backend/api/backups_rekey.py:48 backend/services/backup_key_release.py:147
 msgid "This host's backups are not encrypted"
 msgstr "이 호스트의 백업은 암호화되어 있지 않습니다"
 
-#: backend/api/backups_rekey.py:42
+#: backend/api/backups_rekey.py:53
 msgid ""
 "Moving backups onto a post-quantum key needs the Professional+ backup engine"
 msgstr "백업을 포스트 양자 키로 옮기려면 Professional+ 백업 엔진이 필요합니다"
 
-#: backend/api/backups_rekey.py:49
+#: backend/api/backups_rekey.py:60
 msgid ""
 "This host's current backup key is not a post-quantum one yet; rotate the key "
 "once every machine that writes its backups runs restate 5.1 or later"
@@ -4238,7 +4243,7 @@ msgstr ""
 "이 호스트의 현재 백업 키는 아직 포스트 양자 키가 아닙니다. 백업을 기록하는 모"
 "든 머신이 restate 5.1 이상을 실행하면 키를 교체하세요"
 
-#: backend/api/backups_rekey.py:57
+#: backend/api/backups_rekey.py:68
 msgid ""
 "This host's restate cannot move its backups onto the post-quantum key; "
 "upgrade it to 5.5.0.1 or later"
@@ -4246,11 +4251,11 @@ msgstr ""
 "이 호스트의 restate는 백업을 포스트 양자 키로 옮길 수 없습니다. 5.5.0.1 이상"
 "으로 업그레이드하세요"
 
-#: backend/api/backups_rekey.py:63
+#: backend/api/backups_rekey.py:74
 msgid "Moving backups onto the post-quantum key needs restate-proxy"
 msgstr "백업을 포스트 양자 키로 옮기려면 restate-proxy가 필요합니다"
 
-#: backend/api/backups_rekey.py:68
+#: backend/api/backups_rekey.py:79
 msgid ""
 "The storage host's restate or restate-proxy is too old to move backups onto "
 "the post-quantum key; upgrade both to 5.5.0.1 or later"
@@ -4258,11 +4263,11 @@ msgstr ""
 "스토리지 호스트의 restate 또는 restate-proxy가 너무 오래되어 백업을 포스트 양"
 "자 키로 옮길 수 없습니다. 둘 다 5.5.0.1 이상으로 업그레이드하세요"
 
-#: backend/api/backups_rekey.py:72
+#: backend/api/backups_rekey.py:83
 msgid "A step of this move is already under way"
 msgstr "이 이동의 단계가 이미 진행 중입니다"
 
-#: backend/api/backups_rekey.py:76
+#: backend/api/backups_rekey.py:87
 msgid ""
 "The undo journal can be removed only after the backups read back with the "
 "post-quantum key alone"
@@ -4270,9 +4275,81 @@ msgstr ""
 "실행 취소 저널은 백업을 포스트 양자 키만으로 다시 읽은 후에만 제거할 수 있습"
 "니다"
 
-#: backend/api/backups_rekey.py:80
+#: backend/api/backups_rekey.py:91
 msgid "This backup target has no storage host"
 msgstr "이 백업 대상에는 스토리지 호스트가 없습니다"
+
+#: backend/api/backups_rekey.py:95
+msgid ""
+"This host's backups are in an off-site cloud copy: confirm what moving them "
+"costs there before starting"
+msgstr ""
+"이 호스트의 백업은 오프사이트 클라우드 복사본에 있습니다. 시작하기 전에 그곳"
+"에서 이동하는 데 드는 비용을 확인하십시오"
+
+#: backend/api/backups_rekey.py:105
+msgid ""
+"A new off-site full can be asked for only after the backups read back with "
+"the post-quantum key alone"
+msgstr ""
+"새 오프사이트 전체 백업은 백업을 포스트 양자 키만으로 다시 읽은 후에만 요청"
+"할 수 있습니다"
+
+#: backend/api/backups_rekey.py:111
+msgid "No off-site cloud copy sends this host's backups"
+msgstr "이 호스트의 백업을 보내는 오프사이트 클라우드 복사본이 없습니다"
+
+#: backend/api/backups_rekey.py:117 backend/services/backup_offsite.py:80
+msgid ""
+"Setting up and running the off-site cloud copy needs Professional+; "
+"restoring from it and exporting its keys do not"
+msgstr ""
+"오프사이트 클라우드 복사본 설정 및 실행에는 Professional+가 필요합니다. 복원 "
+"및 키 내보내는 작업은 필요하지 않습니다."
+
+#: backend/api/backups_rekey.py:121
+msgid "A new off-site full is already on its way"
+msgstr "새 오프사이트 전체 백업이 이미 진행 중입니다"
+
+#: backend/api/backups_rekey.py:129
+msgid ""
+"The off-site copy can be brought across only after the backups read back "
+"with the post-quantum key alone"
+msgstr ""
+"오프사이트 사본은 백업을 포스트 양자 키만으로 다시 읽은 후에만 옮길 수 있습니"
+"다"
+
+#: backend/api/backups_rekey.py:136
+msgid ""
+"The storage host's restate cannot bring an off-site copy across; upgrade it "
+"to 6.0.0.10 or later"
+msgstr ""
+"스토리지 호스트의 restate는 오프사이트 사본을 옮길 수 없습니다. 6.0.0.10 이상"
+"으로 업그레이드하십시오"
+
+#: backend/api/backups_rekey.py:143
+msgid ""
+"The off-site storage host's restate or restate-proxy cannot take the rekey; "
+"upgrade both to 6.0.0.10 or later"
+msgstr ""
+"오프사이트 스토리지 호스트의 restate 또는 restate-proxy가 키 교체를 받을 수 "
+"없습니다. 둘 다 6.0.0.10 이상으로 업그레이드하십시오"
+
+#: backend/api/backups_rekey.py:149
+msgid "Bringing an off-site copy across needs restate-proxy"
+msgstr "오프사이트 사본을 옮기려면 restate-proxy가 필요합니다"
+
+#: backend/api/backups_rekey.py:151
+msgid "The off-site copy is not set up yet"
+msgstr "오프사이트 사본이 아직 설정되지 않았습니다"
+
+#: backend/api/backups_rekey.py:152
+msgid "The off-site copy is already being brought across"
+msgstr "오프사이트 사본을 이미 옮기는 중입니다"
+
+#: backend/api/backups_rekey.py:294 backend/services/backup_offsite.py:109
+msgid "No such off-site copy"
+msgstr "해당 오프사이트 복사본이 없습니다."
 
 #: backend/api/scim.py:59
 msgid "SCIM provisioning requires a SysManage Professional+ license."
@@ -4334,7 +4411,7 @@ msgstr "바ndl 파일은 더 이상 디스크에 존재하지 않습니다."
 msgid "Invalid or expired download token"
 msgstr "잘못된 또는 만료된 다운로드 토큰"
 
-#: backend/api/agent_certificate.py:87
+#: backend/api/agent_certificate.py:87 backend/api/agent_helper_rebind.py:144
 msgid "This host is not approved yet"
 msgstr "이 호스트는 아직 승인되지 않았습니다"
 
@@ -4593,15 +4670,15 @@ msgstr "정리 정책이 삭제되었습니다"
 msgid "Permission denied: VIEW_HOST_DETAILS role required"
 msgstr "퍼미션 denied: VIEW_HOST_DETAILS 역할 필요"
 
-#: backend/api/host.py:670
+#: backend/api/host.py:673
 msgid "Host already exists"
 msgstr "호스트가 이미 존재합니다"
 
-#: backend/api/host.py:777
+#: backend/api/host.py:780
 msgid "Registration absorbed: host was recently deleted"
 msgstr "등록 흡수: 호스트가 최근에 삭제되었습니다"
 
-#: backend/api/host.py:866
+#: backend/api/host.py:869
 #, python-format
 msgid "Host '%(fqdn)s' enrolled into tenant %(tenant_id)s via enrollment token"
 msgstr "'%(fqdn)s' 호스트가 '%(tenant_id)s' 테넌트로 등록됨 (등록 토큰 사용)"
@@ -4870,11 +4947,11 @@ msgstr "라이선스 검증에 실패했습니다"
 msgid "License installed successfully"
 msgstr "라이선스가 성공적으로 설치되었습니다"
 
-#: backend/api/license_management.py:332
+#: backend/api/license_management.py:370
 msgid "Administrator privileges required to restart SysManage"
 msgstr "SysManage를 다시 시작하려면 관리자 권한이 필요합니다"
 
-#: backend/api/license_management.py:340
+#: backend/api/license_management.py:378
 #, python-format
 msgid ""
 "This server has no restart helper installed. Restart SysManage on the server "
@@ -4883,15 +4960,15 @@ msgstr ""
 "이 서버에는 재시작 도우미가 설치되어 있지 않습니다. 서버에서 다음 명령으로 "
 "SysManage를 다시 시작하십시오: %(command)s"
 
-#: backend/api/license_management.py:348
+#: backend/api/license_management.py:386
 msgid "A restart of SysManage has already been requested."
 msgstr "SysManage 다시 시작이 이미 요청되었습니다."
 
-#: backend/api/license_management.py:354
+#: backend/api/license_management.py:392
 msgid "Could not request the restart; see the server log for details"
 msgstr "재시작을 요청할 수 없습니다. 자세한 내용은 서버 로그를 확인하세요"
 
-#: backend/api/license_management.py:393
+#: backend/api/license_management.py:431
 msgid "SysManage will restart within about a minute."
 msgstr "SysManage가 약 1분 이내에 다시 시작됩니다."
 
@@ -4922,7 +4999,7 @@ msgstr "알 수 없는 API 키 범위: %s. read 또는 full을 사용하세요."
 msgid "API key not found."
 msgstr "API 키가 없습니다."
 
-#: backend/api/update_handlers.py:262
+#: backend/api/update_handlers.py:266
 msgid "Failed to process update results"
 msgstr "업데이트 결과 처리에 실패했습니다"
 
@@ -5088,19 +5165,19 @@ msgstr "호스트 %(host)s의 볼륨 소유자 암호를 제거했습니다(계�
 msgid "Failed to get update summary"
 msgstr "업데이트 요약 조회에 실패했습니다"
 
-#: backend/api/updates/query_routes.py:246
+#: backend/api/updates/query_routes.py:250
 msgid "Failed to get host updates"
 msgstr "호스트 업데이트 조회에 실패했습니다"
 
-#: backend/api/updates/query_routes.py:350
+#: backend/api/updates/query_routes.py:358
 msgid "Failed to get updates"
 msgstr "업데이트 조회에 실패했습니다"
 
-#: backend/api/updates/query_routes.py:369
+#: backend/api/updates/query_routes.py:377
 msgid "Failed to get update results"
 msgstr "업데이트 결과 조회에 실패했습니다"
 
-#: backend/api/updates/query_routes.py:386
+#: backend/api/updates/query_routes.py:394
 msgid "Failed to fetch update status"
 msgstr "업데이트 상태를 가져오지 못했습니다"
 
@@ -5136,7 +5213,7 @@ msgstr "package_names는 비어 있을 수 없습니다."
 msgid "Failed to execute updates"
 msgstr "업데이트 실행에 실패했습니다"
 
-#: backend/api/updates/execution_routes.py:409
+#: backend/api/updates/execution_routes.py:412
 msgid "Failed to get execution log"
 msgstr "실행 로그 조회에 실패했습니다"
 
@@ -5173,7 +5250,7 @@ msgid "This host is not missing a tool SysManage can install"
 msgstr "이 호스트에는 SysManage가 설치할 수 있는 누락된 도구가 없습니다"
 
 #: backend/api/dynamic_secrets.py:135 backend/api/dynamic_secrets.py:198
-#: backend/services/dynamic_secrets.py:114
+#: backend/services/dynamic_secrets.py:115
 #, python-format
 msgid "Unknown kind: %(kind)s (allowed: %(allowed)s)"
 msgstr "알려지지 않은 종류: %(kind)s (허용된 값: %(allowed)s)"
@@ -5191,7 +5268,7 @@ msgstr ""
 msgid "Unknown status: %(status)s (allowed: %(allowed)s)"
 msgstr "알려지지 않은 상태: %(status)s (허용된 값: %(allowed)s)"
 
-#: backend/api/dynamic_secrets.py:220 backend/services/dynamic_secrets.py:299
+#: backend/api/dynamic_secrets.py:220 backend/services/dynamic_secrets.py:310
 msgid "Lease not found"
 msgstr "리스를 찾을 수 없습니다"
 
@@ -5472,18 +5549,18 @@ msgstr ""
 "이 백업은 SysManage가 보관하지 않는 비상용 에스크로 키로 암호화되어 있습니"
 "다. 서버 복구 런북에 설명된 대로 restate와 그 키를 사용해 직접 복원하세요."
 
-#: backend/api/backups.py:685 backend/api/backups_drift.py:109
+#: backend/api/backups.py:687 backend/api/backups_drift.py:109
 #: backend/api/backups_browse.py:66
 msgid "This host's restate cannot do this yet; upgrade restate"
 msgstr ""
 "이 호스트의 restate는 아직 이 작업을 할 수 없습니다. restate를 업그레이드하세"
 "요"
 
-#: backend/api/backups.py:697
+#: backend/api/backups.py:699
 msgid "This snapshot's repository is no longer kept"
 msgstr "이 스냅샷의 저장소는 더 이상 보관되지 않습니다"
 
-#: backend/api/backups.py:780 backend/api/backups.py:783
+#: backend/api/backups.py:782 backend/api/backups.py:785
 msgid "Backup run not found"
 msgstr "백업 작업을 찾을 수 없습니다"
 
@@ -5497,7 +5574,7 @@ msgstr ""
 "내지 않았습니다."
 
 #: backend/api/firewall_roles_helpers.py:63
-#: backend/services/agent_capability_service.py:368
+#: backend/services/agent_capability_service.py:398
 #: backend/services/observability_support.py:76
 #: backend/services/firewall_plan_bsd.py:355
 msgid "this host"
@@ -5626,6 +5703,28 @@ msgstr "OS 버전 업데이트가 요청되었습니다"
 msgid "Updates check requested"
 msgstr "업데이트 확인 요청됨"
 
+#: backend/api/agent_helper_rebind.py:137
+msgid "The old host id is not a valid host id"
+msgstr "이전 호스트 ID가 유효한 호스트 ID가 아닙니다"
+
+#: backend/api/agent_helper_rebind.py:147
+msgid "The root helper is already bound to this host"
+msgstr "루트 도우미가 이미 이 호스트에 바인딩되어 있습니다"
+
+#: backend/api/agent_helper_rebind.py:156
+msgid "The server could not check whether the old host still exists"
+msgstr "서버가 이전 호스트가 아직 존재하는지 확인할 수 없습니다"
+
+#: backend/api/agent_helper_rebind.py:163
+msgid ""
+"The host the root helper is bound to still exists on this server; delete it "
+"first, or run 'sysmanage-agent-helper reset-pin' as root on this host"
+msgstr "루트 도우미가 바인딩된 호스트가 이 서버에 아직 존재합니다. 먼저 해당 호스트를 삭제하거나 이 호스트에서 root로 'sysmanage-agent-helper reset-pin'을(를) 실행하십시오"
+
+#: backend/api/agent_helper_rebind.py:213
+msgid "This server cannot sign the rebind statement (no ML-DSA)"
+msgstr "이 서버는 재바인딩 진술서에 서명할 수 없습니다 (ML-DSA 없음)"
+
 #: backend/api/backups_gone.py:46
 msgid "A removal of these backups is already under way"
 msgstr "이 백업들의 제거가 이미 진행 중입니다"
@@ -5705,7 +5804,7 @@ msgstr "본인이 요청한 제거는 다른 사람이 승인해야 합니다"
 msgid "This removal request has expired; ask for it again"
 msgstr "이 제거 요청은 만료되었습니다. 다시 요청하세요"
 
-#: backend/api/secrets/crud.py:47 backend/api/error_constants.py:166
+#: backend/api/secrets/crud.py:48 backend/api/error_constants.py:166
 #: backend/services/vault_service.py:480
 msgid "Secret not found"
 msgstr "비밀이 존재하지 않습니다"
@@ -5718,15 +5817,16 @@ msgstr ""
 "시크릿 관리에는 SysManage Professional+ 라이선스가 필요합니다. 이 기능에 액세"
 "스하려면 업그레이드하세요."
 
-#: backend/api/secrets/crud.py:149
+#: backend/api/secrets/crud.py:150
 msgid "Failed to retrieve secret content from vault"
 msgstr "볼트에서 비밀 내용을 검색하지 못했습니다"
 
-#: backend/api/secrets/crud.py:185 backend/services/dynamic_secrets.py:185
+#: backend/api/secrets/crud.py:186 backend/services/dynamic_secrets.py:186
+#: backend/services/dynamic_secrets.py:282
 msgid "Failed to store secret in vault"
 msgstr "볼트에 비밀을 저장하지 못했습니다"
 
-#: backend/api/secrets/crud.py:246
+#: backend/api/secrets/crud.py:247
 msgid "Failed to update secret in vault"
 msgstr "볼트에서 비밀을 업데이트하지 못했습니다"
 
@@ -7338,7 +7438,11 @@ msgstr "메시지 프로세서가 중단됨"
 msgid "Server message queue manager initialized"
 msgstr "서버 메시지 큐 관리자가 초기화되었습니다"
 
-#: backend/startup/exception_handlers.py:193
+#: backend/startup/exception_handlers.py:91
+msgid "The secret store (OpenBAO) could not complete this request."
+msgstr "비밀 저장소(OpenBAO)가 이 요청을 완료하지 못했습니다."
+
+#: backend/startup/exception_handlers.py:227
 msgid "The server is busy. Try again in a few seconds."
 msgstr "서버가 사용 중입니다. 몇 초 후에 다시 시도하세요."
 
@@ -7354,7 +7458,7 @@ msgstr ""
 "너무 많은 호스트에 하나씩 명령을 보냈습니다. 이 요청은 승인을 기다릴 수 없으"
 "므로 거부되었습니다"
 
-#: backend/services/agent_capability_service.py:371
+#: backend/services/agent_capability_service.py:401
 #, python-brace-format
 msgid ""
 "The agent on {host} does not support '{command}'. It advertises a reduced "
@@ -7451,58 +7555,58 @@ msgstr ""
 msgid "Forwarding logs to Graylog is not supported on %s yet."
 msgstr "%s에서는 아직 Graylog로 로그를 전달하는 기능이 지원되지 않습니다."
 
-#: backend/services/backup_offsite_secrets.py:91
+#: backend/services/backup_offsite_secrets.py:93
 msgid "OpenBAO did not say where it stored the secret"
 msgstr "OpenBAO는 비밀을 저장한 위치를 명시하지 않았습니다."
 
-#: backend/services/backup_offsite_secrets.py:97
+#: backend/services/backup_offsite_secrets.py:100
 msgid "This off-site copy has no secret in OpenBAO"
 msgstr "이 오프사이트 복사본에는 OpenBAO에 비밀이 저장되어 있지 않습니다."
 
-#: backend/services/backup_offsite_secrets.py:100
-#: backend/services/backup_offsite_secrets.py:106
-#: backend/services/backup_keys_read.py:66
-#: backend/services/backup_keys_read.py:75
-#: backend/services/cloud_backup_secrets.py:141
+#: backend/services/backup_offsite_secrets.py:103
+#: backend/services/backup_offsite_secrets.py:109
+#: backend/services/backup_keys_read.py:71
+#: backend/services/backup_keys_read.py:80
+#: backend/services/cloud_backup_secrets.py:145
 #: backend/services/backup_breakglass.py:336
 msgid "This backup key belongs to another tenant and cannot be released"
 msgstr "이 백업 키는 다른 테넌트의 것이므로 전달할 수 없습니다"
 
-#: backend/services/backup_offsite_secrets.py:111
+#: backend/services/backup_offsite_secrets.py:117
 msgid "OpenBAO does not hold this off-site copy's secret"
 msgstr "OpenBAO는 이 오프사이트 복사본의 비밀을 가지고 있지 않습니다."
 
-#: backend/services/backup_offsite_secrets.py:140
-#: backend/services/backup_offsite_secrets.py:147
+#: backend/services/backup_offsite_secrets.py:148
+#: backend/services/backup_offsite_secrets.py:155
 msgid "The off-site credentials in OpenBAO are damaged"
 msgstr "오프사이트 자격증명이 손상되었습니다."
 
-#: backend/services/backup_offsite_secrets.py:169
-#: backend/services/backup_offsite_secrets.py:171
+#: backend/services/backup_offsite_secrets.py:177
+#: backend/services/backup_offsite_secrets.py:179
 msgid "The off-site key in OpenBAO is damaged"
 msgstr "오프사이트 키가 손상되었습니다."
 
-#: backend/services/backup_offsite_secrets.py:203
+#: backend/services/backup_offsite_secrets.py:211
 msgid "No such off-site run for this host"
 msgstr "해당 호스트에 대한 오프사이트 실행이 없습니다."
 
-#: backend/services/backup_offsite_secrets.py:209
+#: backend/services/backup_offsite_secrets.py:217
 msgid "This off-site run has already ended"
 msgstr "이 오프사이트 실행은 이미 종료되었습니다."
 
-#: backend/services/backup_offsite_secrets.py:211
+#: backend/services/backup_offsite_secrets.py:219
 msgid "This off-site run's secrets were already released"
 msgstr "이 오프사이트 실행의 비밀은 이미 공개되었습니다."
 
-#: backend/services/backup_offsite_secrets.py:216
+#: backend/services/backup_offsite_secrets.py:224
 msgid "This off-site run is too old"
 msgstr "이 오프사이트 실행은 너무 오래되었습니다."
 
-#: backend/services/backup_offsite_secrets.py:229
+#: backend/services/backup_offsite_secrets.py:237
 msgid "This off-site copy was removed"
 msgstr "이 오프사이트 복사본은 삭제되었습니다."
 
-#: backend/services/backup_offsite_secrets.py:232
+#: backend/services/backup_offsite_secrets.py:240
 msgid "The key this run needs is not held"
 msgstr "이 실행에 필요한 키가 저장되어 있지 않습니다."
 
@@ -7613,7 +7717,7 @@ msgid "Profile '%s' must contain a JSON array of DSC resources"
 msgstr "%s 프로필은 DSC 리소스의 JSON 배열을 포함해야 합니다."
 
 #: backend/services/malware_scan_jobs.py:152
-#: backend/services/malware_scans.py:201
+#: backend/services/malware_scans.py:219
 #: backend/services/malware_quarantine.py:148
 msgid "Malware detection is not available"
 msgstr "맬웨어 탐지를 사용할 수 없습니다"
@@ -7671,7 +7775,7 @@ msgstr ""
 "OpenBAO가 암호를 저장하지 못했습니다. OpenBAO가 실행 중인지 확인하십시오"
 
 #: backend/services/volume_owner_credentials.py:185
-#: backend/services/cloud_backup_secrets.py:118
+#: backend/services/cloud_backup_secrets.py:121
 msgid "OpenBAO did not say where it stored the password"
 msgstr "OpenBAO가 암호를 저장한 위치를 알려 주지 않았습니다"
 
@@ -7799,11 +7903,11 @@ msgstr ""
 "스토리지 풀의 백업이 다시 %(quota)s 할당량 중 %(used)s를 사용하고 있습니다. "
 "새 백업은 예정대로 실행됩니다."
 
-#: backend/services/backup_offsite_runs.py:78
+#: backend/services/backup_offsite_runs.py:76
 msgid "An off-site job for this copy is already queued or running"
 msgstr "이 오프사이트 작업은 이미 큐에 있거나 실행 중입니다."
 
-#: backend/services/backup_offsite_runs.py:104
+#: backend/services/backup_offsite_runs.py:102
 msgid "No such host"
 msgstr "해당 호스트가 없습니다."
 
@@ -7842,11 +7946,11 @@ msgstr "보류된 자산 태그 %s 적용됨"
 msgid "%(failed_count)d of %(total_count)d child host(s) failed to restart"
 msgstr "%(failed_count)d of %(total_count)d 자식 호스트 중 재시작 실패"
 
-#: backend/services/backup_keys_read.py:61
+#: backend/services/backup_keys_read.py:66
 msgid "This policy has no backup key in OpenBAO"
 msgstr "이 정책은 OpenBAO에 백업 키가 없습니다."
 
-#: backend/services/backup_keys_read.py:81
+#: backend/services/backup_keys_read.py:87
 msgid "OpenBAO does not hold this policy's backup key"
 msgstr "OpenBAO는 이 정책의 백업 키를 저장하지 않습니다."
 
@@ -7868,11 +7972,11 @@ msgstr "이 이메일을 받으셨다면 SMTP 구성이 올바르게 작동하�
 msgid "SysManage System"
 msgstr "SysManage 시스템"
 
-#: backend/services/malware_scans.py:204
+#: backend/services/malware_scans.py:222
 msgid "Choose at least one host to scan"
 msgstr "스캔할 호스트를 하나 이상 선택하세요"
 
-#: backend/services/malware_scans.py:207
+#: backend/services/malware_scans.py:225
 msgid "At most 500 hosts can be scanned in one request"
 msgstr "한 번의 요청으로 최대 500개의 호스트를 스캔할 수 있습니다"
 
@@ -8017,63 +8121,63 @@ msgstr ""
 "호스트가 자체 명령 정책에 따라 명령을 거부했습니다: %s(그곳에서는 %s 클래스 "
 "명령을 허용하지 않습니다)"
 
-#: backend/services/cloud_backup_secrets.py:88
+#: backend/services/cloud_backup_secrets.py:89
 msgid "Enter the Apple ID password"
 msgstr "Apple ID 암호를 입력하세요"
 
-#: backend/services/cloud_backup_secrets.py:97
+#: backend/services/cloud_backup_secrets.py:98
 msgid "Enter the app-specific password"
 msgstr "앱 암호를 입력하세요"
 
-#: backend/services/cloud_backup_secrets.py:138
+#: backend/services/cloud_backup_secrets.py:142
 msgid "This account has no password in OpenBAO"
 msgstr "이 계정에는 OpenBAO에 저장된 암호가 없습니다"
 
-#: backend/services/cloud_backup_secrets.py:146
+#: backend/services/cloud_backup_secrets.py:152
 msgid "OpenBAO does not hold this account's password"
 msgstr "OpenBAO에 이 계정의 암호가 없습니다"
 
-#: backend/services/cloud_backup_secrets.py:162
+#: backend/services/cloud_backup_secrets.py:169
 msgid "No such cloud backup run for this host"
 msgstr "이 호스트에 해당하는 클라우드 백업 실행이 없습니다"
 
-#: backend/services/cloud_backup_secrets.py:168
+#: backend/services/cloud_backup_secrets.py:175
 msgid "This cloud backup run does not sign in"
 msgstr "이 클라우드 백업 실행은 로그인하지 않습니다"
 
-#: backend/services/cloud_backup_secrets.py:170
+#: backend/services/cloud_backup_secrets.py:177
 msgid "This cloud backup run has already ended"
 msgstr "이 클라우드 백업 실행은 이미 끝났습니다"
 
-#: backend/services/cloud_backup_secrets.py:175
+#: backend/services/cloud_backup_secrets.py:182
 msgid "This cloud backup run is too old"
 msgstr "이 클라우드 백업 실행은 너무 오래되었습니다"
 
-#: backend/services/cloud_backup_secrets.py:185
+#: backend/services/cloud_backup_secrets.py:192
 msgid "This cloud backup account was deleted"
 msgstr "이 클라우드 백업 계정은 삭제되었습니다"
 
-#: backend/services/cloud_backup_secrets.py:233
+#: backend/services/cloud_backup_secrets.py:240
 msgid "This cloud backup run does not use that secret"
 msgstr "이 클라우드 백업 실행에서는 해당 시크릿을 사용하지 않습니다"
 
-#: backend/services/cloud_backup_secrets.py:236
+#: backend/services/cloud_backup_secrets.py:243
 msgid "This run's password was already released"
 msgstr "이 실행의 암호는 이미 전달되었습니다"
 
-#: backend/services/cloud_backup_secrets.py:265
+#: backend/services/cloud_backup_secrets.py:272
 msgid "This sign-in is not waiting for a code"
 msgstr "이 로그인은 코드를 기다리고 있지 않습니다"
 
-#: backend/services/cloud_backup_secrets.py:269
+#: backend/services/cloud_backup_secrets.py:276
 msgid "This sign-in waited too long; press Connect again"
 msgstr "이 로그인은 너무 오래 기다렸습니다. 연결을 다시 누르세요"
 
-#: backend/services/cloud_backup_secrets.py:282
+#: backend/services/cloud_backup_secrets.py:289
 msgid "This cloud backup run does not take a code"
 msgstr "이 클라우드 백업 실행은 코드를 받지 않습니다"
 
-#: backend/services/cloud_backup_secrets.py:287
+#: backend/services/cloud_backup_secrets.py:294
 msgid "No two-factor code was entered in time"
 msgstr "이중 인증 코드가 제시간에 입력되지 않았습니다"
 
@@ -8149,6 +8253,22 @@ msgid ""
 msgstr ""
 "에어갭 빌드 작업이 디스크 이미지 생성 없이 종료되었습니다. 서버 로그에 자세"
 "한 내용이 있습니다."
+
+#: backend/services/openbao_health.py:245
+msgid ""
+"The secret store (OpenBAO) is sealed, so this cannot be done now. Ask an "
+"administrator to unseal OpenBAO, then try again."
+msgstr ""
+"비밀 저장소(OpenBAO)가 봉인되어 있어 지금은 이 작업을 할 수 없습니다. 관리자"
+"에게 OpenBAO의 봉인을 해제하도록 요청한 후 다시 시도하세요."
+
+#: backend/services/openbao_health.py:249
+msgid ""
+"The secret store (OpenBAO) cannot be reached, so this cannot be done now. "
+"Ask an administrator to start OpenBAO, then try again."
+msgstr ""
+"비밀 저장소(OpenBAO)에 연결할 수 없어 지금은 이 작업을 할 수 없습니다. 관리자"
+"에게 OpenBAO를 시작하도록 요청한 후 다시 시도하세요."
 
 #: backend/services/cloud_backup_jobs.py:86
 msgid "An Apple ID is an e-mail address"
@@ -8263,18 +8383,18 @@ msgstr ""
 msgid "Snapshot signing is not turned on"
 msgstr "스냅샷 서명이 켜져 있지 않습니다"
 
-#: backend/services/ubuntu_pro_key_hold.py:57
+#: backend/services/ubuntu_pro_key_hold.py:58
 msgid ""
 "The key could not be kept in OpenBAO while the enrollment waits for a second "
 "approver"
 msgstr ""
 "등록이 두 번째 승인자를 기다리는 동안 키를 OpenBAO에 보관할 수 없습니다"
 
-#: backend/services/ubuntu_pro_key_hold.py:68
+#: backend/services/ubuntu_pro_key_hold.py:70
 msgid "This key belongs to another tenant"
 msgstr "이 키는 다른 테넌트의 것입니다"
 
-#: backend/services/ubuntu_pro_key_hold.py:80
+#: backend/services/ubuntu_pro_key_hold.py:84
 msgid "OpenBAO no longer holds the key of this enrollment"
 msgstr "OpenBAO에 이 등록의 키가 더 이상 없습니다"
 
@@ -8341,7 +8461,7 @@ msgstr "%d일 넘게 확인되지 않음"
 msgid "Backups of hosts that are gone"
 msgstr "사라진 호스트의 백업"
 
-#: backend/services/backup_tenant_key.py:59
+#: backend/services/backup_tenant_key.py:65
 msgid ""
 "This backup is encrypted to your organization's own backup key, which "
 "SysManage never holds. Restore it by hand with restate and that key, as the "
@@ -8351,12 +8471,12 @@ msgstr ""
 "지 않습니다. 테넌트 복원 런북에 설명된 대로 restate와 그 키를 사용해 직접 복"
 "원하십시오."
 
-#: backend/services/backup_tenant_key.py:136
-#: backend/services/backup_tenant_key.py:148
+#: backend/services/backup_tenant_key.py:150
+#: backend/services/backup_tenant_key.py:162
 msgid "Paste one public key"
 msgstr "공개 키 하나를 붙여 넣으십시오"
 
-#: backend/services/backup_tenant_key.py:140
+#: backend/services/backup_tenant_key.py:154
 msgid ""
 "That is a SECRET key. Paste only the PUBLIC key: SysManage must never hold "
 "the secret one"
@@ -8364,7 +8484,7 @@ msgstr ""
 "이것은 비밀(SECRET) 키입니다. 공개(PUBLIC) 키만 붙여 넣으십시오. SysManage는 "
 "비밀 키를 절대 보관해서는 안 됩니다"
 
-#: backend/services/backup_tenant_key.py:233
+#: backend/services/backup_tenant_key.py:280
 msgid ""
 "Confirm that you understand: if this key is lost, nobody, not even the "
 "operator, can restore these backups"
@@ -8372,31 +8492,31 @@ msgstr ""
 "이해했음을 확인하십시오. 이 키를 잃어버리면 운영자를 포함한 누구도 이 백업을 "
 "복원할 수 없습니다"
 
-#: backend/services/backup_tenant_key.py:270
+#: backend/services/backup_tenant_key.py:317
 msgid "Set your backup key first"
 msgstr "먼저 백업 키를 설정하십시오"
 
-#: backend/services/backup_tenant_key.py:275
+#: backend/services/backup_tenant_key.py:322
 msgid "Your own backup keys are for tenants of a multi-tenant server"
 msgstr "고유 백업 키는 다중 테넌트 서버의 테넌트를 위한 기능입니다"
 
-#: backend/services/backup_tenant_key.py:276
+#: backend/services/backup_tenant_key.py:323
 msgid "Your own backup keys need the Professional+ backup engine"
 msgstr "고유 백업 키에는 Professional+ 백업 엔진이 필요합니다"
 
-#: backend/services/backup_tenant_key.py:318
+#: backend/services/backup_tenant_key.py:365
 msgid "The operator has not set up an escrow key"
 msgstr "운영자가 에스크로 키를 설정하지 않았습니다"
 
-#: backend/services/backup_tenant_key.py:325
+#: backend/services/backup_tenant_key.py:372
 msgid "That copy is not sealed to the operator's escrow key"
 msgstr "이 사본은 운영자의 에스크로 키로 봉인되어 있지 않습니다"
 
-#: backend/services/backup_tenant_key.py:420
+#: backend/services/backup_tenant_key.py:492
 msgid "Your organization's backup key was removed"
 msgstr "조직의 백업 키가 제거되었습니다"
 
-#: backend/services/backup_tenant_key.py:421
+#: backend/services/backup_tenant_key.py:493
 #, python-format
 msgid ""
 "%(who)s stopped using your organization's own backup key (%(fingerprint)s) "
@@ -8409,11 +8529,11 @@ msgstr ""
 "다. 이미 사용자의 키로 암호화된 백업을 복원하려면 여전히 해당 비밀 키가 필요"
 "합니다. 예상하지 못한 변경이라면 즉시 감사 로그를 확인하십시오."
 
-#: backend/services/backup_tenant_key.py:427
+#: backend/services/backup_tenant_key.py:499
 msgid "Your organization's backup key was changed"
 msgstr "조직의 백업 키가 변경되었습니다"
 
-#: backend/services/backup_tenant_key.py:428
+#: backend/services/backup_tenant_key.py:500
 #, python-format
 msgid ""
 "%(who)s set a new backup key for your organization (%(fingerprint)s). New "
@@ -8537,65 +8657,65 @@ msgstr ""
 "이 승인이 요청된 후 일정이 변경되었습니다. 변경된 일정은 별도의 승인을 기다립"
 "니다"
 
-#: backend/services/malware_policies.py:241
+#: backend/services/malware_policies.py:246
 msgid "Too many paths"
 msgstr "경로가 너무 많습니다."
 
-#: backend/services/malware_policies.py:257
-#: backend/services/malware_policies.py:263
+#: backend/services/malware_policies.py:262
+#: backend/services/malware_policies.py:268
 #, python-format
 msgid "Each path must be absolute: %s"
 msgstr "경로는 절대 경로여야 합니다: %s"
 
-#: backend/services/malware_policies.py:270
+#: backend/services/malware_policies.py:275
 msgid "Choose all hosts, a tag or a host"
 msgstr "모든 호스트, 태그 또는 호스트를 선택하세요."
 
-#: backend/services/malware_policies.py:274
+#: backend/services/malware_policies.py:279
 msgid "Choose the tag or host"
 msgstr "태그 또는 호스트를 선택하세요."
 
-#: backend/services/malware_policies.py:283
+#: backend/services/malware_policies.py:288
 msgid "The schedule is not valid"
 msgstr "스케줄이 유효하지 않습니다."
 
-#: backend/services/malware_policies.py:303
+#: backend/services/malware_policies.py:308
 msgid "The time budget is a whole number of hours from 1 to 168"
 msgstr "시간 한도는 1에서 168 사이의 정수 시간입니다"
 
-#: backend/services/malware_policies.py:309
+#: backend/services/malware_policies.py:314
 msgid "The re-check period is a whole number of days from 1 to 365"
 msgstr "다시 검사 기간은 1에서 365 사이의 정수 일수입니다"
 
-#: backend/services/malware_policies.py:317
+#: backend/services/malware_policies.py:322
 msgid "Give the policy a name"
 msgstr "정책에 이름을 지정하세요."
 
-#: backend/services/malware_policies.py:320
+#: backend/services/malware_policies.py:325
 msgid "A policy is a schedule or an exclusion"
 msgstr "정책은 스케줄 또는 배제입니다."
 
-#: backend/services/malware_policies.py:322
+#: backend/services/malware_policies.py:327
 msgid "A policy's kind cannot be changed"
 msgstr "정책의 종류는 변경할 수 없습니다."
 
-#: backend/services/malware_policies.py:331
+#: backend/services/malware_policies.py:336
 msgid "Name at least one path to leave out"
 msgstr "제외할 경로 중 하나 이상을 지정하세요."
 
-#: backend/services/malware_policies.py:373
+#: backend/services/malware_policies.py:378
 msgid "Policy not found"
 msgstr "정책이 발견되지 않았습니다."
 
-#: backend/services/malware_policies.py:410
+#: backend/services/malware_policies.py:415
 msgid "Switch it off for a host or a tag"
 msgstr "호스트 또는 태그에 대해 비활성화하세요."
 
-#: backend/services/malware_policies.py:437
+#: backend/services/malware_policies.py:442
 msgid "Override not found"
 msgstr "찾지 못함이 무시되었습니다."
 
-#: backend/services/malware_policies.py:453
+#: backend/services/malware_policies.py:458
 msgid "Only a schedule starts scans"
 msgstr "스케줄만 스캔을 시작합니다."
 
@@ -8757,11 +8877,11 @@ msgstr "정리 정책 '%(policy)s'이(가) 플릿 '%(fleet)s' 이후로 재개�
 msgid "Cleanup policy '%(policy)s' canceled"
 msgstr "정리 정책 '%(policy)s' 취소됨"
 
-#: backend/services/dynamic_secrets.py:118
+#: backend/services/dynamic_secrets.py:119
 msgid "A backend role is required"
 msgstr "백엔드 역할이 필요합니다"
 
-#: backend/services/dynamic_secrets.py:124
+#: backend/services/dynamic_secrets.py:125
 #, python-format
 msgid "The time to live must be between %(min)d and %(max)d seconds"
 msgstr "유효 기간은 %(min)d초에서 %(max)d초 사이여야 합니다"
@@ -8840,18 +8960,6 @@ msgstr "알 수 없는 발견 사항 상태: %s"
 #, python-format
 msgid "That decision cannot be made here: %s"
 msgstr "여기서는 해당 결정을 내릴 수 없습니다: %s"
-
-#: backend/services/backup_offsite.py:80
-msgid ""
-"Setting up and running the off-site cloud copy needs Professional+; "
-"restoring from it and exporting its keys do not"
-msgstr ""
-"오프사이트 클라우드 복사본 설정 및 실행에는 Professional+가 필요합니다. 복원 "
-"및 키 내보내는 작업은 필요하지 않습니다."
-
-#: backend/services/backup_offsite.py:109
-msgid "No such off-site copy"
-msgstr "해당 오프사이트 복사본이 없습니다."
 
 #: backend/services/backup_offsite.py:124
 msgid "No such backup target"
@@ -8963,11 +9071,11 @@ msgstr ""
 "%(host)s 재부팅이 연기되었습니다: 그곳에서 실행 중인 백업 작업(%(job)s)이 끝"
 "날 때까지 최대 %(deadline)s까지 기다립니다"
 
-#: backend/services/backup_replicas.py:777
+#: backend/services/backup_replicas.py:802
 msgid "This host has no off-site copy"
 msgstr "이 호스트는 오프사이트 복사본이 없습니다."
 
-#: backend/services/backup_replicas.py:779
+#: backend/services/backup_replicas.py:804
 msgid ""
 "The off-site copy cannot be read yet: its storage host has not been told "
 "this host's read token"
@@ -8975,23 +9083,33 @@ msgstr ""
 "오프사이트 복사본을 아직 읽을 수 없습니다: 해당 스토리지 호스트가 이 호스트"
 "의 읽기 토큰을 아직 전달받지 못했습니다"
 
-#: backend/services/backup_replicas.py:782
+#: backend/services/backup_replicas.py:807
 msgid "That snapshot is not in the off-site copy"
 msgstr "그 스냅샷은 오프사이트 복사본에 없습니다."
 
-#: backend/services/backup_replicas.py:784
+#: backend/services/backup_replicas.py:809
 msgid "This host's agent cannot read its off-site copy yet; upgrade the agent"
 msgstr ""
 "이 호스트의 에이전트는 아직 오프사이트 복사본을 읽을 수 없습니다; 에이전트를 "
 "업그레이드하십시오."
 
-#: backend/services/backup_rekey.py:355
+#: backend/services/backup_rekey.py:398
 msgid ""
 "The rekey left files for the storage host to put in place, but this backup "
 "has no storage host"
 msgstr ""
 "키 재설정이 스토리지 호스트가 적용할 파일을 남겼지만, 이 백업에는 스토리지 호"
 "스트가 없습니다"
+
+#: backend/services/backup_rekey.py:529
+msgid ""
+"After a move onto the post-quantum key, this keyless check reports the moved "
+"packs as damaged until restate writes their new checksums; their data reads "
+"back whole with the post-quantum key"
+msgstr ""
+"포스트 양자 키로 이동한 후에는 restate가 새 체크섬을 쓰기 전까지 이 키 없는 "
+"검사가 이동한 팩을 손상된 것으로 보고합니다. 해당 데이터는 포스트 양자 키로 "
+"온전히 다시 읽을 수 있습니다"
 
 #: backend/services/auto_update_rollout.py:149
 #, python-format
@@ -9055,29 +9173,29 @@ msgstr ""
 "가 엔진에 필요한 것보다 오래되었습니다. 데이터베이스 마이그레이션을 실행한 다"
 "음 SysManage 서버를 다시 시작하십시오."
 
-#: backend/licensing/validator.py:71
+#: backend/licensing/validator.py:72
 msgid "This is not a valid license key: it could not be read."
 msgstr "잘못된 라이선스 키입니다: 읽을 수 없습니다."
 
-#: backend/licensing/validator.py:73
+#: backend/licensing/validator.py:74
 msgid ""
 "This license key is signed with an algorithm this server does not accept."
 msgstr ""
 "이 라이선스 키는 이 서버에서 허용하지 않는 알고리즘으로 서명되었습니다."
 
-#: backend/licensing/validator.py:75
+#: backend/licensing/validator.py:76
 msgid "This license key's signature is not valid."
 msgstr "라이선스 키의 서명이 유효하지 않습니다."
 
-#: backend/licensing/validator.py:76
+#: backend/licensing/validator.py:77
 msgid "This license key's contents are not valid."
 msgstr "라이선스 키의 내용은 유효하지 않습니다."
 
-#: backend/licensing/validator.py:77
+#: backend/licensing/validator.py:78
 msgid "This license has expired beyond its grace period."
 msgstr "이 라이선스는 만료 기간을 지나서 만료되었습니다."
 
-#: backend/licensing/validator.py:79
+#: backend/licensing/validator.py:80
 msgid "The license key could not be checked. The server log has the details."
 msgstr "라이선스 키 확인에 실패했습니다. 서버 로그에 자세한 내용이 있습니다."
 

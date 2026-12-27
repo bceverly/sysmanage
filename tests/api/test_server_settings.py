@@ -9,6 +9,7 @@ Exercises GET (effective values) and PUT (persist to the DB, read back),
 using a real signed token so JWTBearer + get_current_user both pass.
 """
 
+import json
 from types import SimpleNamespace
 
 from fastapi import FastAPI
@@ -239,3 +240,108 @@ def test_ipapi_fallback_is_off_by_default_and_editable(engine):
     )
     by_key = {s["key"]: s["value"] for s in put.json()["settings"]}
     assert by_key["geo_lookup_ipapi_fallback_enabled"] is True
+
+
+# -- Pro+ live engine update settings (2026-12-26: out of sysmanage.yaml) ---------
+
+ENGINE_KEYS = {
+    "engine_swap_check_minutes": 3,
+    "engine_swap_drain_seconds": 600,
+    "engine_recycle_mb": 64,
+    "engine_recycle_hours": 24,
+    "engine_recycle_quiet_minutes": 30,
+    "engine_recycle": True,
+}
+
+
+def _values(resp):
+    return {s["key"]: s["value"] for s in resp.json()["settings"]}
+
+
+def test_engine_update_settings_are_listed_with_their_defaults(engine):
+    resp = _client().get("/api/v1/settings", headers=_auth())
+    groups = {s["key"]: s["group"] for s in resp.json()["settings"]}
+    values = _values(resp)
+    for key, default in ENGINE_KEYS.items():
+        assert groups[key] == "engine_updates"
+        assert values[key] == default
+
+
+def test_engine_update_settings_fall_back_to_the_yaml(engine):
+    from unittest.mock import patch  # pylint: disable=import-outside-toplevel
+
+    yaml = {"engine_recycle_mb": 128, "engine_recycle": False}
+
+    def from_yaml(path):
+        return yaml.get(path[1]) if path[0] == "license" else None
+
+    with patch.object(server_settings, "_yaml_value", from_yaml):
+        values = _values(_client().get("/api/v1/settings", headers=_auth()))
+    assert values["engine_recycle_mb"] == 128
+    assert values["engine_recycle"] is False
+
+
+def test_engine_update_settings_save_and_win_over_the_yaml(engine):
+    from unittest.mock import patch  # pylint: disable=import-outside-toplevel
+
+    from backend.licensing import (  # pylint: disable=import-outside-toplevel
+        engine_settings,
+    )
+
+    client = _client()
+    put = client.put(
+        "/api/v1/settings",
+        json={"settings": {"engine_recycle_hours": 6, "engine_recycle": False}},
+        headers=_auth(),
+    )
+    assert put.status_code == 200
+    yaml = {"license": {"engine_recycle_hours": 48, "engine_recycle": True}}
+    with patch.object(engine_settings, "get_config", return_value=yaml):
+        assert engine_settings.number("engine_recycle_hours") == 6
+        assert engine_settings.recycle_enabled() is False
+
+
+def test_a_value_below_the_minimum_is_refused_and_nothing_is_saved(engine):
+    client = _client()
+    resp = client.put(
+        "/api/v1/settings",
+        json={"settings": {"heartbeat_timeout": 9, "engine_recycle_mb": 0}},
+        headers=_auth(),
+    )
+    assert resp.status_code == 422
+    assert "engine_recycle_mb" in resp.json()["detail"]
+    values = _values(client.get("/api/v1/settings", headers=_auth()))
+    assert values["engine_recycle_mb"] == 64
+    assert values["heartbeat_timeout"] != 9
+
+
+def test_a_change_is_audited(engine):
+    from sqlalchemy.orm import (  # pylint: disable=import-outside-toplevel
+        sessionmaker,
+    )
+
+    from backend.persistence.models import (  # pylint: disable=import-outside-toplevel
+        AuditLog,
+    )
+
+    client = _client()
+    assert (
+        client.put(
+            "/api/v1/settings",
+            json={"settings": {"engine_swap_check_minutes": 7}},
+            headers=_auth(),
+        ).status_code
+        == 200
+    )
+    with sessionmaker(bind=engine)() as session:
+        rows = (
+            session.query(AuditLog)
+            .filter(AuditLog.entity_name == "Configuration")
+            .all()
+        )
+    assert rows, "no audit entry for the settings change"
+    assert "engine_swap_check_minutes" in rows[-1].description
+    details = rows[-1].details
+    if isinstance(details, str):
+        details = json.loads(details)
+    assert details["changed"]["engine_swap_check_minutes"]["to"] == 7

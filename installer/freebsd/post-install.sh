@@ -377,20 +377,24 @@ if ! command -v bao >/dev/null 2>&1 && [ ! -x /usr/local/bin/bao ]; then
     if [ ! -x /usr/local/bin/bao ]; then
         OPENBAO_VERSION="2.5.4"
         # SHA-256 from upstream's checksums-freebsd.txt for this release
-        # (installer/openbao/bao-sha256.txt); a mismatch is refused.
+        # (installer/openbao/bao-sha256.txt) and our SHA-512 of the same
+        # bytes (bao-sha512.txt); an archive that misses either is refused.
         case "$(uname -m)" in
             amd64) BAO_ARCH="x86_64"
-                BAO_SHA256="220885ea069e0eade4640b08a64a7b2b471705732354f526c33129e7d919347c" ;;
+                BAO_SHA256="220885ea069e0eade4640b08a64a7b2b471705732354f526c33129e7d919347c"
+                BAO_SHA512="60309edcd3ba7bcda0fba1b6e85c9a007ccdecc8434a05ba735fd3464c6d77e38c22bf1f6921df846c4e85bfb8c359d1b13911bbb20fda5de5339e2b86964725" ;;
             arm64|aarch64) BAO_ARCH="arm64"
-                BAO_SHA256="e372320f60bd7ebf7b6cd6168ead68837e5961cd6976baf1229bbc7c94cad7a4" ;;
+                BAO_SHA256="e372320f60bd7ebf7b6cd6168ead68837e5961cd6976baf1229bbc7c94cad7a4"
+                BAO_SHA512="28d709ba79b2cebd71bacee07aa1418a31eadbd685b99a4b7f89de47b85725adcf1da6f5547dcd4c072fbd4ad32a2253e3335277333dcf0e8c66b186d5d42733" ;;
             *) BAO_ARCH="" ;;
         esac
         if [ -n "$BAO_ARCH" ] && fetch -o /tmp/bao.tgz "https://github.com/openbao/openbao/releases/download/v${OPENBAO_VERSION}/bao_${OPENBAO_VERSION}_Freebsd_${BAO_ARCH}.tar.gz" 2>/dev/null; then
             GOT="$(sha256 -q /tmp/bao.tgz)"
-            if [ "$GOT" = "$BAO_SHA256" ]; then
+            GOT512="$(sha512 -q /tmp/bao.tgz)"
+            if [ "$GOT" = "$BAO_SHA256" ] && [ "$GOT512" = "$BAO_SHA512" ]; then
                 tar -xzf /tmp/bao.tgz -C /usr/local/bin bao 2>/dev/null
             else
-                echo "[!] OpenBAO download refused: SHA-256 $GOT does not match the pinned $BAO_SHA256."
+                echo "[!] OpenBAO download refused: its SHA-256 ($GOT) or SHA-512 ($GOT512) does not match the pinned one."
             fi
         fi
         rm -f /tmp/bao.tgz
