@@ -66,7 +66,7 @@ const HostDetailHeader: React.FC<HostDetailHeaderProps> = ({
                 {t('common.back')}
             </Button>
 
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0, flexWrap: 'wrap', gap: 1 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                     <Typography variant="h4" sx={{ display: 'flex', alignItems: 'center' }}>
                         <ComputerIcon sx={{ mr: 2, fontSize: '2rem' }} />
@@ -107,7 +107,7 @@ const HostDetailHeader: React.FC<HostDetailHeaderProps> = ({
                         </Button>
                     )}
                 </Box>
-                <Box sx={{ display: 'flex', gap: 1 }}>
+                <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                     {/* Image-mode hosts get their OS as an immutable image, so the
                         per-package update / available-packages flows do not apply. */}
                     {!host.is_image_mode && (

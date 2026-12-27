@@ -192,8 +192,10 @@ jobs:
     - name: Install Python dependencies
       run: |
         python -m pip install --require-hashes -r requirements-lock-pip.txt
+        # pytest, pytest-cov, pytest-asyncio and alembic come from
+        # requirements.txt, pinned by constraints-test.txt (a second, bare
+        # `pip install pytest ...` was an unpinned-dependency finding).
         pip install -c constraints-test.txt -r requirements.txt
-        pip install -c constraints-test.txt pytest pytest-cov pytest-asyncio
 
     - name: Create test config
       run: |
@@ -1425,13 +1427,15 @@ jobs:
         npm ci --legacy-peer-deps
 
     - name: Install Artillery for load testing
-      # zizmor: ignore[adhoc-packages] -- one exact version of a CLI tool
-      # The load test drives HTTP and WebSockets, never a browser; and
-      # Playwright has no Chromium for Ubuntu 26.04 (ubuntu-latest).
+      # From tools/artillery/package-lock.json (every package hash-pinned;
+      # Scorecard Pinned-Dependencies), not `npm install -g`.  The load test
+      # drives HTTP and WebSockets, never a browser; and Playwright has no
+      # Chromium for Ubuntu 26.04 (ubuntu-latest).
       env:
         PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
       run: |
-        npm install -g artillery@2.0.29
+        npm ci --prefix tools/artillery --no-audit --no-fund
+        echo "$GITHUB_WORKSPACE/tools/artillery/node_modules/.bin" >> "$GITHUB_PATH"
 
     # playwright's --with-deps shells out to apt-get itself, so there is no
     # flag we can pass it; apt has to be configured on the machine first.
@@ -1942,8 +1946,8 @@ jobs:
           pip install -c constraints-test.txt -r requirements.txt
         fi
 
-        pip install -c constraints-test.txt pytest pytest-cov pytest-asyncio
-        pip install -c constraints-test.txt alembic
+        # pytest, pytest-cov, pytest-asyncio and alembic come from
+        # requirements.txt above, pinned by constraints-test.txt.
         pip list | grep -i alembic || echo "Alembic not found in pip list"
       shell: bash
 
@@ -2171,12 +2175,15 @@ jobs:
         cache: 'npm'
         cache-dependency-path: frontend/package-lock.json
 
-    - name: Install Artillery globally
-      # zizmor: ignore[adhoc-packages] -- one exact version of a CLI tool
-      # HTTP/WebSocket load only: no browser (and none exists for Ubuntu 26.04).
+    - name: Install Artillery
+      # From tools/artillery/package-lock.json (hash-pinned), not
+      # `npm install -g`.  HTTP/WebSocket load only: no browser.
       env:
         PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
-      run: npm install -g artillery@2.0.29
+      shell: bash
+      run: |
+        npm ci --prefix tools/artillery --no-audit --no-fund
+        echo "$GITHUB_WORKSPACE/tools/artillery/node_modules/.bin" >> "$GITHUB_PATH"
 
     - name: Install Python dependencies
       run: |

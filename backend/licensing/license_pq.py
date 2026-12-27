@@ -45,7 +45,6 @@ license server had its ML-DSA key never gains it).
 from __future__ import annotations
 
 import base64
-import binascii
 import hashlib
 import json
 from typing import Any, List, Optional
@@ -167,7 +166,7 @@ def _trusted_keys() -> Optional[list]:
             keys.append(found[1].MLDSA87PublicKey.from_public_bytes(raw))
         except UnsupportedAlgorithm:
             return None
-        except (ValueError, binascii.Error) as exc:
+        except ValueError as exc:  # binascii.Error is a ValueError
             # A bad anchor is a build error; one bad entry must not disable a
             # good one beside it during a rotation.
             logger.error("Ignoring unusable ML-DSA license key: %s", exc)
@@ -182,7 +181,7 @@ def _parse_layer(layer: Any) -> bytes:
         raise LicensePQError("its post-quantum signature entry is malformed")
     try:
         signature = _b64url(sig)
-    except (ValueError, binascii.Error) as exc:
+    except ValueError as exc:  # binascii.Error is a ValueError
         raise LicensePQError("its post-quantum signature is not base64url") from exc
     if len(signature) != _MLDSA87_SIGNATURE_BYTES:
         raise LicensePQError("its post-quantum signature has the wrong length")

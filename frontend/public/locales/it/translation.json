@@ -4522,6 +4522,7 @@
       "smSec003": "Account diverso da root con ID utente 0",
       "smSec004": "Servizi in ascolto su tutte le interfacce con il firewall dell'host disattivato",
       "smSec005": "Certificato in scadenza entro 30 giorni",
+      "smSec006": "Vulnerabilità critica o di gravità alta che richiede un kernel più recente",
       "smStab001": "Deriva della configurazione non risolta da oltre 7 giorni",
       "smStabF01": "La versione di OpenSSL differisce da quella eseguita dagli host simili",
       "pmNetDiscovery": "I dispositivi delle tue reti vengono rilevati",

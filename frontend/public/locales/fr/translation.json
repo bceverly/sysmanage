@@ -4522,6 +4522,7 @@
       "smSec003": "Compte autre que root avec l'ID utilisateur 0",
       "smSec004": "Services à l'écoute sur toutes les interfaces alors que le pare-feu de l'hôte est désactivé",
       "smSec005": "Certificat expirant dans les 30 jours",
+      "smSec006": "Vulnérabilité critique ou de gravité élevée qui nécessite un noyau plus récent",
       "smStab001": "Dérive de configuration non résolue depuis plus de 7 jours",
       "smStabF01": "La version d'OpenSSL diffère de celle de ses pairs",
       "pmNetDiscovery": "Les appareils de vos réseaux sont découverts",

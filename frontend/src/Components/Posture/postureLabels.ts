@@ -183,6 +183,7 @@ export const ruleTitle = (t: TFunction, key: string, fallback?: string | null): 
         'SM-SEC-003': t('advisor.curated.smSec003', 'Account other than root with user ID 0'),
         'SM-SEC-004': t('advisor.curated.smSec004', 'Services listening on all interfaces while the host firewall is off'),
         'SM-SEC-005': t('advisor.curated.smSec005', 'Certificate expiring within 30 days'),
+        'SM-SEC-006': t('advisor.curated.smSec006', 'Critical or high vulnerability that needs a newer kernel'),
         'SM-PERF-001': t('advisor.curated.smPerf001', 'Filesystem more than 90% full'),
         'SM-AVAIL-001': t('advisor.curated.smAvail001', 'Security updates pending'),
         'SM-AVAIL-002': t('advisor.curated.smAvail002', 'Reboot required'),

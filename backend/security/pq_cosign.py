@@ -43,7 +43,6 @@ strict reader), mode 0600, beside the Ed25519 private key it pairs with.
 from __future__ import annotations
 
 import base64
-import binascii
 import hashlib
 import os
 import re
@@ -165,7 +164,7 @@ def _blocks(text) -> List[Tuple[str, bytes, str]]:
         elif label is not None and line == f"-----END {label}-----":
             try:
                 der = base64.b64decode("".join(body), validate=True)
-            except (ValueError, binascii.Error):
+            except ValueError:  # binascii.Error is a ValueError
                 der = None
             if der is not None:
                 block = "\n".join([f"-----BEGIN {label}-----", *body, line])
@@ -247,7 +246,7 @@ def _decode_signature(signature_b64) -> bytes:
         raise PQSignatureError("its post-quantum signature is not a string")
     try:
         signature = base64.b64decode(signature_b64.encode("ascii"), validate=True)
-    except (ValueError, binascii.Error) as exc:
+    except ValueError as exc:  # binascii.Error is a ValueError
         raise PQSignatureError("its post-quantum signature is not base64") from exc
     if len(signature) != SIGNATURE_BYTES:
         raise PQSignatureError("its post-quantum signature has the wrong length")

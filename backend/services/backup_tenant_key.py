@@ -251,7 +251,7 @@ def _move(db: Session, policy, row: models.BackupTenantKey) -> bool:
     try:
         engine().tenant_key_encryption(db, policy, host, _engine_key(row), True)
     except Exception as refused:  # pylint: disable=broad-except
-        logger.error(
+        logger.exception(
             "Backups of host %s stay on the earlier tenant key: %s", host.id, refused
         )
         return False
@@ -348,7 +348,9 @@ def operator_escrow() -> Optional[Dict[str, Any]]:
             "key_ids": sorted(sealed_copy.encryption_key_ids(public)),
         }
     except (OSError, TenantKeyRefused, sealed_copy.SealedCopyRefused) as failed:
-        logger.error("The operator's escrow key %s cannot be used: %s", path, failed)
+        logger.exception(
+            "The operator's escrow key %s cannot be used: %s", path, failed
+        )
         return None
     _OPERATOR_CACHE.update(stamp=stamp, value=found)
     return found

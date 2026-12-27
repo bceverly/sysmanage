@@ -2079,6 +2079,7 @@ ar	424baa45d7af48d2	model
 ar	4263cf6a044f2626	model
 ar	426a83ec55808b96	model
 ar	4277d643de9ea62a	model
+ar	427c4d80b9a7f4e0	human hand-translated 2026-12-27, matches smSec001/002 terminology
 ar	427fc4c0a7fd5e6b	model
 ar	42870d7cfd26568e	model
 ar	428e8f9c931aabe4	model
@@ -10668,6 +10669,7 @@ de	5aa9edafa3b530d1	model
 de	5aad730aed36ab1d	model
 de	5ab2e8154683882d	model
 de	5ab6913f6dc5d98a	model
+de	5ab8bed766dd9695	human hand-translated 2026-12-27, matches smSec001/002 terminology
 de	5ac02b5c8c7674f5	model
 de	5ad00c032d87c54a	model
 de	5ae2f3e4891ac84a	model
@@ -20822,6 +20824,7 @@ es	a681c213dccffba6	model
 es	a6862db8295119a3	model
 es	a68840c725a3b4ad	model
 es	a68aac7a95974f29	model
+es	a691dfd3208575e0	human hand-translated 2026-12-27, matches smSec001/002 terminology
 es	a69d2003ebcdc874	model
 es	a6a47b02de5dcb40	model
 es	a6adba79d4df9f48	model
@@ -25488,6 +25491,7 @@ fr	3f805d5152a6801c	human hand translation for backups of hosts that are gone, r
 fr	3f8a889f13a47513	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 fr	3f9735e1a59f01db	model
 fr	3faa75acc24f1938	model
+fr	3fac873c746ae17a	human hand-translated 2026-12-27, matches smSec001/002 terminology
 fr	3fb14343bc186391	model
 fr	3fbb852e4595bf07	model
 fr	3fcfbae862c1439f	model
@@ -32260,6 +32264,7 @@ hi	1d48687959cd3376	model
 hi	1d49ee0e3a869ee3	model
 hi	1d4f88baa4ff3900	model
 hi	1d5e436d4bed3649	model
+hi	1d6c78c5ac8eb57f	human hand-translated 2026-12-27, matches smSec001/002 terminology
 hi	1d6f49d3bfc50396	model
 hi	1d7dbb470ae19079	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 hi	1d7f495c15afc4c7	model
@@ -39890,6 +39895,7 @@ it	15bbc71a48f7a3d0	model
 it	15cffcf9c00a4618	model
 it	15d3b756e70ed294	model
 it	15d7bea77b00ace1	model
+it	15df2ede4e5a10ce	human hand-translated 2026-12-27, matches smSec001/002 terminology
 it	15e13e7331a68ddf	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 it	15e6318cf5639fab	model
 it	15e7c7fd15ac6331	human hand-translated 2026-12-21 (OpenBAO banner)
@@ -49606,6 +49612,7 @@ ja	5408b26d0316ac7e	model
 ja	540bfd98ac37a0eb	model
 ja	540ddd39a09bc7ec	model
 ja	54116d0b85d2b40f	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
+ja	541984be1cd053f3	human hand-translated 2026-12-27, matches smSec001/002 terminology
 ja	542056ad8aac0b90	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 ja	546288d2fd7b1b42	model
 ja	54631a4ed1924d68	model
@@ -56533,6 +56540,7 @@ ko	35034a82790358d0	model
 ko	35062e118e141cb0	model
 ko	351a335fd41a729a	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 ko	351e56e5ac00e3bd	model
+ko	35276e8aceadeba0	human hand-translated 2026-12-27, matches smSec001/002 terminology
 ko	3530520e49c0c31a	model
 ko	3533fb53d9882431	model
 ko	3543cb65681ce04e	model
@@ -64148,6 +64156,7 @@ nl	30971b21d02dd5e6	model
 nl	30a33899e97d0d5c	model
 nl	30a52dc7d5e9faaa	model
 nl	30c03b2d7eacfc77	model
+nl	30ca5b60d2140b55	human hand-translated 2026-12-27, matches smSec001/002 terminology
 nl	30ddfaf113a9421d	model
 nl	30ee37ad4f8be17a	model
 nl	30efc4a416a5b65d	model
@@ -73401,6 +73410,7 @@ pt	63601ad0fa8f867b	model
 pt	636191a446231429	model
 pt	6366a8dacbee72a6	model
 pt	636dc3e861538b26	model
+pt	636e51e7983b95b3	human hand-translated 2026-12-27, matches smSec001/002 terminology
 pt	636ed8249e5618f9	model
 pt	63764c56f86f0b8f	model
 pt	637d77365796d7c0	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
@@ -85863,6 +85873,7 @@ ru	f6357894f83a75c6	model
 ru	f6466e8ae8a7b3d3	model
 ru	f64835f815738734	model
 ru	f64a9c7922d354a2	model
+ru	f64fcb140641b556	human hand-translated 2026-12-27, matches smSec001/002 terminology
 ru	f66a7486d1accc6a	model
 ru	f68155701ee15a3f	model
 ru	f689ebf5ee87065f	model
@@ -88743,6 +88754,7 @@ zh_CN	532668dd327ec317	model
 zh_CN	53385ff8532e5245	model
 zh_CN	533aa15c305a8b3d	model
 zh_CN	536dcaf53b1fe76b	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
+zh_CN	5373d18e55c98043	human hand-translated 2026-12-27, matches smSec001/002 terminology
 zh_CN	538a3aa590af9bfd	model
 zh_CN	53902deeea5483ca	model
 zh_CN	5391c1b493ab6133	model
@@ -93944,6 +93956,7 @@ zh_CN	fe499d5a56d97c79	model
 zh_CN	fe5020ff32db7a6a	model
 zh_CN	fe50728f9bf64ff0	human hand-translated for child host sizing (28.32)
 zh_CN	fe6695f30f0e65ff	model
+zh_CN	fe68312b496c7fef	human hand-translated 2026-12-27, matches smSec001/002 terminology
 zh_CN	fe72fb02108993e3	model
 zh_CN	fe73b434ed5a7ea9	model
 zh_CN	fe75064c97c419c9	model
@@ -100122,6 +100135,7 @@ zh_TW	c8f260495caed4f1	model
 zh_TW	c901798216ed8b77	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 zh_TW	c901a95adccb32fc	model
 zh_TW	c9108641ecbe7b1b	model
+zh_TW	c9157be62385f825	human hand-translated 2026-12-27, matches smSec001/002 terminology
 zh_TW	c92338eaadc457d8	model
 zh_TW	c92bb040c70e5b60	model
 zh_TW	c92d3fd3543e6ac2	model

@@ -91,6 +91,23 @@ def test_the_release_job_can_write_it_with_the_stdlib_alone(tmp_path):
     assert out.read_bytes() == fda.unsigned_profile()
 
 
+def test_the_cli_writes_only_a_mobileconfig_file(tmp_path):
+    def run(target):
+        return subprocess.run(  # nosec B603  # our own script
+            [sys.executable, "-I", str(REPO / "backend/services/macos_fda_profile.py"),
+             "--write", str(target)],
+            capture_output=True, text=True, check=False, timeout=60,
+        )  # fmt: skip
+
+    assert run(tmp_path / "x.txt").returncode != 0
+    assert run(tmp_path / "missing" / "x.mobileconfig").returncode != 0
+    real = tmp_path / "real.mobileconfig"
+    real.write_bytes(b"old")
+    link = tmp_path / "link.mobileconfig"
+    link.symlink_to(real)
+    assert run(link).returncode != 0 and real.read_bytes() == b"old"
+
+
 def test_download_is_an_attachment_that_says_whether_it_is_signed(monkeypatch):
     monkeypatch.setattr(fda, "SIGNED_PROFILE", "/nonexistent/profile")
     answer = api.download_profile(None)

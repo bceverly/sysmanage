@@ -41,7 +41,7 @@ from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from backend.persistence import models
-from backend.services import host_facts
+from backend.services import advisor_fix_kind, host_facts
 
 logger = logging.getLogger(__name__)
 
@@ -90,9 +90,17 @@ def _vuln(db: Session, host) -> Tuple[Any, List[Dict[str, Any]]]:
             finding.fixed_version,
             finding.severity,
             finding.cvss_score,
+            finding.fix_state,
         ).filter(finding.scan_id == scan.id)
     )
-    return scan.scanned_at, rows
+    # What each fix needs (advisor_fix_kind): the rules recommend an upgrade
+    # only where the host's repositories offer one.
+    kernels = (
+        advisor_fix_kind.kernels_by_host(db, [host]).get(str(host.id), [])
+        if advisor_fix_kind.needs_kernels(rows)
+        else []
+    )
+    return scan.scanned_at, advisor_fix_kind.annotate(rows, kernels)
 
 
 def _compliance(db: Session, host) -> Tuple[Any, List[Dict[str, Any]]]:

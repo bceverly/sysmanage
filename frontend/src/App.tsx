@@ -258,10 +258,13 @@ function App() {
           // (German/French/Spanish), so a fixed/nowrap button clips the text
           // or pushes past its container.  Let the button grow to its content
           // and wrap onto a second line instead, capped at the container width
-          // so it can never overflow horizontally.
+          // so it can never overflow horizontally.  break-word, not anywhere:
+          // "anywhere" lets a button in a crowded row shrink until it splits
+          // mid-word (host details, 2026-12-27); break-word keeps whole words
+          // and breaks one only when it alone is wider than the container.
           root: {
             whiteSpace: 'normal',
-            overflowWrap: 'anywhere',
+            overflowWrap: 'break-word',
             maxWidth: '100%',
             lineHeight: 1.3,
           },

@@ -241,6 +241,27 @@ def test_refresh_is_never_held_and_sends_the_five_reads(
     )
 
 
+def test_refresh_leaves_out_a_read_the_host_cannot_run(
+    session, ops_engine, setting, queued
+):
+    """One host without check_virtualization_support used to fail the whole
+    refresh (production nextcloud, 2026-12-27)."""
+    hosts = _hosts(session, 2)
+    cannot = str(hosts[0].id)
+
+    def supports(host, command):
+        if str(host.id) == cannot and command == "check_virtualization_support":
+            return False
+        return None
+
+    with patch.object(admin.agent_capability_service, "host_supports", supports):
+        out = admin.refresh_hosts(_body([str(h.id) for h in hosts]), session, NOBODY)
+    assert out["sent"] == 2 and not out["skipped"]
+    assert (cannot, "check_virtualization_support") not in queued
+    assert (cannot, "get_system_info") in queued
+    assert (str(hosts[1].id), "check_virtualization_support") in queued
+
+
 def test_the_kinds_are_registered_with_the_per_host_roles():
     """Delete is held; host_approve is registered only so a request of it
     still pending can be decided."""

@@ -20,6 +20,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 from sqlalchemy import and_, func
 
 from backend.persistence import models
+from backend.services import advisor_fix_kind
 
 CHUNK_HOSTS = 250
 
@@ -52,21 +53,30 @@ def _grouped(query, key="host_id") -> Dict[str, List[Dict[str, Any]]]:
     return grouped
 
 
-def _vuln(db, host_ids):
+def _vuln(db, hosts):
     scans = _newest(db, models.HostVulnerabilityScan,
-                    models.HostVulnerabilityScan.scanned_at, host_ids)  # fmt: skip
+                    models.HostVulnerabilityScan.scanned_at,
+                    [h.id for h in hosts])  # fmt: skip
     finding = models.HostVulnerabilityFinding
     by_scan = _grouped(
         db.query(finding.scan_id, finding.vulnerability_id, finding.package_name,
                  finding.installed_version, finding.fixed_version, finding.severity,
-                 finding.cvss_score)
+                 finding.cvss_score, finding.fix_state)
         .filter(finding.scan_id.in_([s.id for s in scans.values()])),
         key="scan_id",
     )  # fmt: skip
+    rows = {hid: by_scan.get(str(scan.id), []) for hid, scan in scans.items()}
+    # Installed kernels only for the hosts whose findings need them, in one
+    # query (advisor_fix_kind.kernels_by_host).
+    kernels = advisor_fix_kind.kernels_by_host(
+        db,
+        [h for h in hosts if advisor_fix_kind.needs_kernels(rows.get(str(h.id), []))],
+    )
     return {
-        hid: (scan.scanned_at, by_scan.get(str(scan.id), []))
+        hid: (scan.scanned_at,
+              advisor_fix_kind.annotate(rows[hid], kernels.get(hid, [])))
         for hid, scan in scans.items()
-    }
+    }  # fmt: skip
 
 
 def _compliance(db, host_ids):
@@ -172,7 +182,7 @@ class Chunk:
     def __init__(self, db, hosts, domains):
         ids = [h.id for h in hosts]
         loaders = {
-            "vuln": lambda: _vuln(db, ids),
+            "vuln": lambda: _vuln(db, hosts),
             "compliance": lambda: _compliance(db, ids),
             "drift": lambda: _drift(db, ids),
             "updates": lambda: _updates(db, ids, hosts),

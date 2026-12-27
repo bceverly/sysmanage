@@ -291,6 +291,35 @@ class TestHostDataUpdates:
                 assert mock_queue.enqueue_message.call_count == 2
 
     @pytest.mark.asyncio
+    async def test_request_system_info_skips_an_unsupported_check(
+        self, mock_config, mock_host
+    ):
+        """An agent without check_virtualization_support still gets
+        get_system_info; the refusal used to fail the whole request."""
+        from backend.api.host_data_updates import request_system_info
+
+        with patch("backend.api.host_data_updates.queue_ops") as mock_queue, patch(
+            "backend.api.host_data_updates.agent_capability_service.host_supports",
+            return_value=False,
+        ):
+            mock_session = MagicMock()
+            mock_session.query.return_value.filter.return_value.first.return_value = (
+                mock_host
+            )
+            with patch(
+                "backend.api.host_data_updates.request_sessionmaker"
+            ) as mock_sessionmaker:
+                mock_sessionmaker.return_value = create_mock_session_context(
+                    mock_session
+                )
+                result = request_system_info(str(mock_host.id))
+
+        assert result["result"] is True
+        assert mock_queue.enqueue_message.call_count == 1
+        sent = mock_queue.enqueue_message.call_args.kwargs["message_data"]
+        assert sent["data"]["command_type"] == "get_system_info"
+
+    @pytest.mark.asyncio
     async def test_request_user_access_update_success(self, mock_config, mock_host):
         """Test requesting user access update successfully."""
         from backend.api.host_data_updates import request_user_access_update

@@ -84,7 +84,7 @@ def _clear(modules_path: str) -> None:
     try:
         os.remove(_path(modules_path))
     except FileNotFoundError:
-        pass
+        logger.debug("No list of unavailable Pro+ engines to clear")
     except OSError as exc:
         logger.warning("Could not clear the unavailable Pro+ engines: %s", exc)
 

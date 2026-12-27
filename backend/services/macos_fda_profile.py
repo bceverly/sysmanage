@@ -166,9 +166,29 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     parser.add_argument("--write", required=True, help="the file to write")
     args = parser.parse_args(argv)
-    with open(args.write, "wb") as handle:
+    target = _output_path(args.write)
+    if target is None:
+        parser.error(
+            "--write must name a new or regular .mobileconfig file in an existing "
+            "directory (no symbolic link)"
+        )
+    with open(target, "wb") as handle:
         handle.write(unsigned_profile())
     return 0
+
+
+def _output_path(given: str) -> Optional[str]:
+    """The file --write may create: a ``.mobileconfig`` in a directory that
+    exists, never a symbolic link or a non-regular file (a build-time tool,
+    but its argument is still checked rather than trusted)."""
+    if not given.endswith(".mobileconfig") or os.path.islink(given):
+        return None
+    target = os.path.realpath(given)
+    if not os.path.isdir(os.path.dirname(target)):
+        return None
+    if os.path.exists(target) and not os.path.isfile(target):
+        return None
+    return target
 
 
 if __name__ == "__main__":

@@ -4522,6 +4522,7 @@
       "smSec003": "Konto außer root mit Benutzer-ID 0",
       "smSec004": "Dienste lauschen auf allen Schnittstellen, während die Host-Firewall aus ist",
       "smSec005": "Zertifikat läuft innerhalb von 30 Tagen ab",
+      "smSec006": "Kritische Schwachstelle oder Schwachstelle mit hohem Schweregrad, die einen neueren Kernel erfordert",
       "smStab001": "Konfigurationsabweichung seit mehr als 7 Tagen ungelöst",
       "smStabF01": "OpenSSL-Version weicht von der Version vergleichbarer Hosts ab",
       "pmNetDiscovery": "Geräte in Ihren Netzwerken werden erkannt",

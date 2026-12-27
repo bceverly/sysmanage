@@ -20,8 +20,10 @@ beyond the banner and the alert (tests/test_openbao_health.py):
 import asyncio
 import logging
 from contextlib import contextmanager
+from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import polib
 import pytest
 from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
@@ -47,10 +49,27 @@ UNREACHABLE_EN = (
 )
 
 
+SOURCE_LOCALES = Path(i18n.__file__).parent / "locales"
+
+
+@pytest.fixture(scope="module")
+def compiled_catalogs(tmp_path_factory):
+    """The catalogs compiled from the .po files: the .mo files are not in
+    the repository (*.mo is ignored), so CI has none unless a test builds
+    them -- these tests passed on a developer machine and failed in CI."""
+    root = tmp_path_factory.mktemp("locales")
+    for po_path in SOURCE_LOCALES.glob("*/LC_MESSAGES/messages.po"):
+        target = root / po_path.parent.relative_to(SOURCE_LOCALES)
+        target.mkdir(parents=True)
+        polib.pofile(str(po_path)).save_as_mofile(str(target / "messages.mo"))
+    return root
+
+
 @pytest.fixture(autouse=True)
-def _fresh():
+def _fresh(compiled_catalogs, monkeypatch):
     oh.reset_cache()
     watch.reset()
+    monkeypatch.setattr(i18n, "_locale_dir", lambda: str(compiled_catalogs))
     # Real catalogs: another test file can leave a mocked translation in
     # the shared cache (it patches gettext.translation while it is filled).
     with patch.dict(i18n.TRANSLATIONS, clear=True):

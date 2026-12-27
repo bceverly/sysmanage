@@ -46,7 +46,12 @@ from backend.i18n import _
 from backend.persistence import models
 from backend.persistence.partitions import get_tenant_db
 from backend.security.roles import SecurityRoles
-from backend.services import fleet_four_eyes, fleet_rate_hold, host_removal
+from backend.services import (
+    agent_capability_service,
+    fleet_four_eyes,
+    fleet_rate_hold,
+    host_removal,
+)
 from backend.websocket.messages import create_command_message
 from backend.websocket.queue_enums import QueueDirection
 from backend.websocket.queue_operations import QueueOperations
@@ -151,6 +156,10 @@ def refresh_hosts(
             skipped.append(_skip(str(host.id), host.fqdn, _("Host is not approved")))
             continue
         for command in REFRESH_COMMANDS:
+            # A command this host's agent says it cannot run is left out:
+            # its refusal used to fail the whole fleet refresh (2026-12-27).
+            if agent_capability_service.host_supports(host, command) is False:
+                continue
             queue_ops.enqueue_message(
                 message_type="command",
                 message_data=create_command_message(

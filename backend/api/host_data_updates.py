@@ -22,6 +22,7 @@ from backend.auth.auth_bearer import JWTBearer
 from backend.i18n import _
 from backend.persistence import models
 from backend.persistence.partitions import request_sessionmaker
+from backend.services import agent_capability_service
 from backend.websocket.messages import create_command_message
 from backend.websocket.queue_enums import QueueDirection
 from backend.websocket.queue_operations import QueueOperations
@@ -251,18 +252,22 @@ def request_system_info(host_id: str):
         )
 
         # Also request virtualization support check for child host capabilities
-        # This includes WSL support on Windows, LXD on Linux, etc.
-        virtualization_command = create_command_message(
-            command_type="check_virtualization_support", parameters={}
-        )
-
-        queue_ops.enqueue_message(
-            message_type="command",
-            message_data=virtualization_command,
-            direction=QueueDirection.OUTBOUND,
-            host_id=host_id,
-            db=session,
-        )
+        # This includes WSL support on Windows, LXD on Linux, etc.  Only from
+        # an agent that can run it: a refusal here used to fail the whole
+        # request, system info included (production nextcloud, 2026-12-27).
+        if (
+            agent_capability_service.host_supports(host, "check_virtualization_support")
+            is not False
+        ):
+            queue_ops.enqueue_message(
+                message_type="command",
+                message_data=create_command_message(
+                    command_type="check_virtualization_support", parameters={}
+                ),
+                direction=QueueDirection.OUTBOUND,
+                host_id=host_id,
+                db=session,
+            )
 
         # Commit the session to persist the queued messages
         session.commit()

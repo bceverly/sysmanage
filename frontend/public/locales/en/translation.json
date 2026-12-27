@@ -4522,6 +4522,7 @@
       "smSec003": "Account other than root with user ID 0",
       "smSec004": "Services listening on all interfaces while the host firewall is off",
       "smSec005": "Certificate expiring within 30 days",
+      "smSec006": "Critical or high vulnerability that needs a newer kernel",
       "smStab001": "Configuration drift unresolved for more than 7 days",
       "smStabF01": "OpenSSL version differs from the version its peers run",
       "pmNetDiscovery": "Devices on your networks are being discovered",

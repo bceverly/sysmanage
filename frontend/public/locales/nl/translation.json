@@ -4522,6 +4522,7 @@
       "smSec003": "Ander account dan root met gebruikers-ID 0",
       "smSec004": "Services luisteren op alle interfaces terwijl de hostfirewall uit staat",
       "smSec005": "Certificaat verloopt binnen 30 dagen",
+      "smSec006": "Kritieke kwetsbaarheid of kwetsbaarheid met hoge ernst waarvoor een nieuwere kernel nodig is",
       "smStab001": "Configuratieafwijking al meer dan 7 dagen onopgelost",
       "smStabF01": "OpenSSL-versie wijkt af van de versie op vergelijkbare hosts",
       "pmNetDiscovery": "Apparaten in uw netwerken worden gedetecteerd",
