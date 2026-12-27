@@ -14,6 +14,7 @@
 
 # Lockfiles: sha512 "integrity" values are base64 hashes npm verifies itself.
 frontend/package-lock.json entropy npm lockfile integrity hashes
+tools/artillery/package-lock.json entropy npm lockfile integrity hashes (Artillery, the CI load-test tool)
 packaging/freebsd-ports/sysutils/sysmanage/files/packagejsons/frontend/package-lock.json entropy copy of frontend/package-lock.json for the FreeBSD port
 
 # Data

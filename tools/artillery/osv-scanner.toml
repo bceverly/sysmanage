@@ -1,0 +1,74 @@
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+#
+# OSV-Scanner's reviewed exceptions for this directory's lockfile: the scanner
+# reads the osv-scanner.toml beside each lockfile, not the repository root's.
+# Same rules as the root file: a reason and an effectiveUntil date each.
+
+# Artillery, the load-test CLI that only CI runs (tools/artillery/package-lock.json):
+
+[[IgnoredVulns]]
+id = "GHSA-2xp8-p559-r942"
+effectiveUntil = 2027-03-31
+reason = "css-what 6.2.2, a CSS selector parser (cheerio, for HTML capture we never use), in Artillery's dependency tree (tools/artillery/package-lock.json): the load-test CLI only CI runs, against a throwaway server the same job starts; nothing here ships. The fix is only in a new major release that Artillery 2.0.34 (the newest) does not accept. Our scenarios (scripts/generate_artillery_config.py) use JSON capture only, no HTML selectors and no CSV payload files, and every input is our own. Reviewed 2026-12-27; drop when Artillery moves on."
+
+[[IgnoredVulns]]
+id = "GHSA-42h4-gpjh-8xhf"
+effectiveUntil = 2027-03-31
+reason = "domutils 3.2.2, HTML DOM helpers (cheerio, for HTML capture we never use), in Artillery's dependency tree (tools/artillery/package-lock.json): the load-test CLI only CI runs, against a throwaway server the same job starts; nothing here ships. The fix is only in a new major release that Artillery 2.0.34 (the newest) does not accept. Our scenarios (scripts/generate_artillery_config.py) use JSON capture only, no HTML selectors and no CSV payload files, and every input is our own. Reviewed 2026-12-27; drop when Artillery moves on."
+
+[[IgnoredVulns]]
+id = "GHSA-4x64-245j-54h4"
+effectiveUntil = 2027-03-31
+reason = "css-what 6.2.2, a CSS selector parser (cheerio, for HTML capture we never use), in Artillery's dependency tree (tools/artillery/package-lock.json): the load-test CLI only CI runs, against a throwaway server the same job starts; nothing here ships. The fix is only in a new major release that Artillery 2.0.34 (the newest) does not accept. Our scenarios (scripts/generate_artillery_config.py) use JSON capture only, no HTML selectors and no CSV payload files, and every input is our own. Reviewed 2026-12-27; drop when Artillery moves on."
+
+[[IgnoredVulns]]
+id = "GHSA-5pwf-qwq7-cwxj"
+effectiveUntil = 2027-03-31
+reason = "domutils 3.2.2, HTML DOM helpers (cheerio, for HTML capture we never use), in Artillery's dependency tree (tools/artillery/package-lock.json): the load-test CLI only CI runs, against a throwaway server the same job starts; nothing here ships. The fix is only in a new major release that Artillery 2.0.34 (the newest) does not accept. Our scenarios (scripts/generate_artillery_config.py) use JSON capture only, no HTML selectors and no CSV payload files, and every input is our own. Reviewed 2026-12-27; drop when Artillery moves on."
+
+[[IgnoredVulns]]
+id = "GHSA-67qx-9g9r-35qr"
+effectiveUntil = 2027-03-31
+reason = "domutils 3.2.2, HTML DOM helpers (cheerio, for HTML capture we never use), in Artillery's dependency tree (tools/artillery/package-lock.json): the load-test CLI only CI runs, against a throwaway server the same job starts; nothing here ships. The fix is only in a new major release that Artillery 2.0.34 (the newest) does not accept. Our scenarios (scripts/generate_artillery_config.py) use JSON capture only, no HTML selectors and no CSV payload files, and every input is our own. Reviewed 2026-12-27; drop when Artillery moves on."
+
+[[IgnoredVulns]]
+id = "GHSA-8cw4-87c7-c6xx"
+effectiveUntil = 2027-03-31
+reason = "csv-parse 4.16.3, a CSV parser for payload files, which our scenarios do not use, in Artillery's dependency tree (tools/artillery/package-lock.json): the load-test CLI only CI runs, against a throwaway server the same job starts; nothing here ships. The fix is only in a new major release that Artillery 2.0.34 (the newest) does not accept. Our scenarios (scripts/generate_artillery_config.py) use JSON capture only, no HTML selectors and no CSV payload files, and every input is our own. Reviewed 2026-12-27; drop when Artillery moves on."
+
+[[IgnoredVulns]]
+id = "GHSA-9j36-46c5-8qff"
+effectiveUntil = 2027-03-31
+reason = "css-what 6.2.2, a CSS selector parser (cheerio, for HTML capture we never use), in Artillery's dependency tree (tools/artillery/package-lock.json): the load-test CLI only CI runs, against a throwaway server the same job starts; nothing here ships. The fix is only in a new major release that Artillery 2.0.34 (the newest) does not accept. Our scenarios (scripts/generate_artillery_config.py) use JSON capture only, no HTML selectors and no CSV payload files, and every input is our own. Reviewed 2026-12-27; drop when Artillery moves on."
+
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+effectiveUntil = 2027-03-31
+reason = "minimatch 10.2.6, a glob matcher for Artillery's own plugin and file globs, never untrusted patterns, in Artillery's dependency tree (tools/artillery/package-lock.json): the load-test CLI only CI runs, against a throwaway server the same job starts; nothing here ships. The fix is only in a new major release that Artillery 2.0.34 (the newest) does not accept. Our scenarios (scripts/generate_artillery_config.py) use JSON capture only, no HTML selectors and no CSV payload files, and every input is our own. Reviewed 2026-12-27; drop when Artillery moves on."
+
+[[IgnoredVulns]]
+id = "GHSA-f3vc-4w2g-4762"
+effectiveUntil = 2027-03-31
+reason = "domutils 3.2.2, HTML DOM helpers (cheerio, for HTML capture we never use), in Artillery's dependency tree (tools/artillery/package-lock.json): the load-test CLI only CI runs, against a throwaway server the same job starts; nothing here ships. The fix is only in a new major release that Artillery 2.0.34 (the newest) does not accept. Our scenarios (scripts/generate_artillery_config.py) use JSON capture only, no HTML selectors and no CSV payload files, and every input is our own. Reviewed 2026-12-27; drop when Artillery moves on."
+
+[[IgnoredVulns]]
+id = "GHSA-g3hv-75wg-m249"
+effectiveUntil = 2027-03-31
+reason = "minimatch 10.2.6, a glob matcher for Artillery's own plugin and file globs, never untrusted patterns, in Artillery's dependency tree (tools/artillery/package-lock.json): the load-test CLI only CI runs, against a throwaway server the same job starts; nothing here ships. The fix is only in a new major release that Artillery 2.0.34 (the newest) does not accept. Our scenarios (scripts/generate_artillery_config.py) use JSON capture only, no HTML selectors and no CSV payload files, and every input is our own. Reviewed 2026-12-27; drop when Artillery moves on."
+
+[[IgnoredVulns]]
+id = "GHSA-pvqx-4ghw-x6gp"
+effectiveUntil = 2027-03-31
+reason = "domutils 3.2.2, HTML DOM helpers (cheerio, for HTML capture we never use), in Artillery's dependency tree (tools/artillery/package-lock.json): the load-test CLI only CI runs, against a throwaway server the same job starts; nothing here ships. The fix is only in a new major release that Artillery 2.0.34 (the newest) does not accept. Our scenarios (scripts/generate_artillery_config.py) use JSON capture only, no HTML selectors and no CSV payload files, and every input is our own. Reviewed 2026-12-27; drop when Artillery moves on."
+
+[[IgnoredVulns]]
+id = "GHSA-qx47-vpjg-465w"
+effectiveUntil = 2027-03-31
+reason = "domutils 3.2.2, HTML DOM helpers (cheerio, for HTML capture we never use), in Artillery's dependency tree (tools/artillery/package-lock.json): the load-test CLI only CI runs, against a throwaway server the same job starts; nothing here ships. The fix is only in a new major release that Artillery 2.0.34 (the newest) does not accept. Our scenarios (scripts/generate_artillery_config.py) use JSON capture only, no HTML selectors and no CSV payload files, and every input is our own. Reviewed 2026-12-27; drop when Artillery moves on."
+
+[[IgnoredVulns]]
+id = "GHSA-wp8c-jm64-5g84"
+effectiveUntil = 2027-03-31
+reason = "parse5 7.3.0, an HTML parser (cheerio, for HTML capture we never use), in Artillery's dependency tree (tools/artillery/package-lock.json): the load-test CLI only CI runs, against a throwaway server the same job starts; nothing here ships. The fix is only in a new major release that Artillery 2.0.34 (the newest) does not accept. Our scenarios (scripts/generate_artillery_config.py) use JSON capture only, no HTML selectors and no CSV payload files, and every input is our own. Reviewed 2026-12-27; drop when Artillery moves on."

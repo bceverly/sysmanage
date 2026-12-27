@@ -4,6 +4,6 @@
   "description": "Artillery for the CI load test, installed with npm ci from the lockfile beside it (hash-pinned; Scorecard Pinned-Dependencies).",
   "license": "AGPL-3.0-only",
   "dependencies": {
-    "artillery": "2.0.29"
+    "artillery": "2.0.34"
   }
 }
