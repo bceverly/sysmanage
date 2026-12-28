@@ -42,7 +42,7 @@
     "stylis": "^4.4.0",
     "stylis-plugin-rtl": "^2.1.1",
     "typescript": "^5.9.3",
-    "web-vitals": "^2.1.4",
+    "web-vitals": "^6.2.3",
     "yaml": "^2.9.1"
   },
   "scripts": {
