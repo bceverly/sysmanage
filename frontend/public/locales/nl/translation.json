@@ -5127,7 +5127,8 @@
       "noScanner": "geen scanner geïnstalleerd",
       "timeout": "time-out",
       "notPrivileged": "de controleur heeft root-toegang nodig en de agent mag het niet uitvoeren (het agentpakket bijwerken)",
-      "notSupported": "de agent is te oud om het uit te voeren"
+      "notSupported": "de agent is te oud om het uit te voeren",
+      "tooManyFiles": "de lijst met te scannen bestanden werd groter dan een kwart van de vrije schijfruimte; scan minder bestanden tegelijk"
     },
     "refusal": {
       "busy": "er wordt al een scan uitgevoerd",

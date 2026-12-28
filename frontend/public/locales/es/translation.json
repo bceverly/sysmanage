@@ -5127,7 +5127,8 @@
       "noScanner": "no hay ningún escáner instalado",
       "timeout": "se agotó el tiempo de espera",
       "notPrivileged": "el verificador requiere permisos de superusuario y el agente no puede ejecutarlo (actualice el paquete del agente)",
-      "notSupported": "el agente es demasiado antiguo para ejecutarlo"
+      "notSupported": "el agente es demasiado antiguo para ejecutarlo",
+      "tooManyFiles": "la lista de archivos que se van a analizar superó una cuarta parte del espacio libre en disco; analiza menos archivos a la vez"
     },
     "refusal": {
       "busy": "ya hay un escaneo en curso",

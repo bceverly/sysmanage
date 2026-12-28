@@ -5127,7 +5127,8 @@
       "noScanner": "nenhum verificador instalado",
       "timeout": "tempo esgotado",
       "notPrivileged": "o verificador precisa de privilégios de root e o agente pode não executá-lo (atualize o pacote do agente)",
-      "notSupported": "o agente é muito antigo para executá-lo"
+      "notSupported": "o agente é muito antigo para executá-lo",
+      "tooManyFiles": "a lista de arquivos a verificar ultrapassou um quarto do espaço livre em disco; verifique menos arquivos de cada vez"
     },
     "refusal": {
       "busy": "uma verificação já está em execução",

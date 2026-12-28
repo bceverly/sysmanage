@@ -5127,7 +5127,8 @@
       "noScanner": "nessuno scanner installato",
       "timeout": "tempo scaduto",
       "notPrivileged": "il verificatore richiede privilegi di root e l'agente potrebbe non eseguirlo (aggiorna il pacchetto dell'agente)",
-      "notSupported": "l'agente è troppo vecchio per eseguirlo"
+      "notSupported": "l'agente è troppo vecchio per eseguirlo",
+      "tooManyFiles": "l'elenco dei file da analizzare ha superato un quarto dello spazio libero su disco; analizza meno file alla volta"
     },
     "refusal": {
       "busy": "una scansione è già in corso",

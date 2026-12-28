@@ -5127,7 +5127,8 @@
       "noScanner": "no scanner installed",
       "timeout": "timed out",
       "notPrivileged": "the checker needs root and the agent may not run it (update the agent package)",
-      "notSupported": "the agent is too old to run it"
+      "notSupported": "the agent is too old to run it",
+      "tooManyFiles": "the list of files to scan outgrew a quarter of the free disk space; scan fewer files at a time"
     },
     "refusal": {
       "busy": "a scan is already running",

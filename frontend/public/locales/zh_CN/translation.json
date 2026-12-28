@@ -5127,7 +5127,8 @@
       "noScanner": "未安装扫描程序",
       "timeout": "已超时",
       "notPrivileged": "检查器需要根权限，代理可能无法运行它（更新代理包）",
-      "notSupported": "该代理太过陈旧，无法运行它"
+      "notSupported": "该代理太过陈旧，无法运行它",
+      "tooManyFiles": "要扫描的文件列表超过了可用磁盘空间的四分之一；请每次扫描更少的文件"
     },
     "refusal": {
       "busy": "已有扫描正在运行",

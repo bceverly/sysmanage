@@ -5127,7 +5127,8 @@
       "noScanner": "aucun analyseur installé",
       "timeout": "délai dépassé",
       "notPrivileged": "Le vérificateur a besoin de privilèges root et l'agent ne peut pas l'exécuter (mettez à jour le paquet de l'agent)",
-      "notSupported": "L'agent est trop ancien pour l'exécuter"
+      "notSupported": "L'agent est trop ancien pour l'exécuter",
+      "tooManyFiles": "la liste des fichiers à analyser a dépassé un quart de l'espace disque libre ; analysez moins de fichiers à la fois"
     },
     "refusal": {
       "busy": "une analyse est déjà en cours",

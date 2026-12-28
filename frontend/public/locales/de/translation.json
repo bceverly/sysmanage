@@ -5127,7 +5127,8 @@
       "noScanner": "kein Scanner installiert",
       "timeout": "Zeitüberschreitung",
       "notPrivileged": "Der Prüfer benötigt Root-Rechte und der Agent darf sie nicht verwenden (aktualisiere das Agenten-Paket)",
-      "notSupported": "Der Agent ist zu alt, um es auszuführen"
+      "notSupported": "Der Agent ist zu alt, um es auszuführen",
+      "tooManyFiles": "die Liste der zu prüfenden Dateien wurde größer als ein Viertel des freien Speicherplatzes; prüfe weniger Dateien auf einmal"
     },
     "refusal": {
       "busy": "ein Scan läuft bereits",

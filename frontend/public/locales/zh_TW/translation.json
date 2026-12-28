@@ -5127,7 +5127,8 @@
       "noScanner": "未安裝掃描程式",
       "timeout": "已逾時",
       "notPrivileged": "檢查器需要根權限，但代理可能沒有（更新代理套件）",
-      "notSupported": "代理過舊無法執行此操作"
+      "notSupported": "代理過舊無法執行此操作",
+      "tooManyFiles": "要掃描的檔案清單超過了可用磁碟空間的四分之一；請每次掃描較少的檔案"
     },
     "refusal": {
       "busy": "已有掃描正在執行",

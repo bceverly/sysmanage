@@ -7614,6 +7614,7 @@ ar	f389df30918232df	model
 ar	f392ce11eb32ae4a	human hand-translated by Claude, reviewed against the English (2026-11-13)
 ar	f39450251d45ed55	model
 ar	f39ae0d84c2ab94d	model
+ar	f39fd9974ad852e7	model
 ar	f3a0d018344ecee9	model
 ar	f3a5c33ff033a2a1	model
 ar	f3b7d44b9a223231	model
@@ -15214,6 +15215,7 @@ de	ea020128a93981cb	model
 de	ea043ce2930045d4	human hand-translated 2026-12-21 (OpenBAO banner)
 de	ea12fa1473e820f8	human hand translation, reviewed (reboot deferral + interrupted retry, 2026-12-20)
 de	ea1cb391652221c4	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
+de	ea235204695299ca	model
 de	ea2a762141d18c40	model
 de	ea2a7e118dcf811c	model
 de	ea5893fa672ba0b1	model
@@ -20525,6 +20527,7 @@ es	9735c7d1af07d970	model
 es	973ee636b91fe490	human Hand-translated (post-quantum browser page), reviewed for meaning, product names and version numbers
 es	97475046156b3895	model
 es	974e3fec7cbe0dcd	model
+es	9758c4a495cb722a	model
 es	975b9a84101e688f	model
 es	9763cc5cb5032708	model
 es	9770e823e8da94f2	model
@@ -30827,6 +30830,7 @@ fr	e65100107ed61390	model
 fr	e657856109e6adc5	model
 fr	e65ba27724b69ac1	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
 fr	e66029b287c23adf	model
+fr	e677e5436ed03280	model
 fr	e67818271e1f8bf1	human Standard
 fr	e6864a170324ccc0	model
 fr	e689e34f54a8d752	model
@@ -38025,6 +38029,7 @@ hi	cf6751cfbd931a10	human hand translation, reviewed (reboot deferral + interrup
 hi	cf7f1ab83d3d1b89	model
 hi	cf80c8dde409b4bf	model
 hi	cf83594f2fe69758	model
+hi	cf84915f551ebcf2	model
 hi	cf8533fbfc20d0bb	model
 hi	cf89bd26c9796dfb	model
 hi	cf918ea2e3c563e5	model
@@ -44721,6 +44726,7 @@ it	a65b5c7eb53238a0	model
 it	a65c626a58b03877	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 it	a65dd57f955d0f42	model
 it	a66e274de68d1b34	model
+it	a670bce4a78c8136	model
 it	a677439f3fb907ec	model
 it	a6784cf442b74549	model
 it	a67973818d7adb8f	model
@@ -54591,6 +54597,7 @@ ja	e57db62907659caf	model
 ja	e57e164c79e65e46	model
 ja	e58184d5336b778e	model
 ja	e59560c1e2d549fe	model
+ja	e59bba5146d61637	model
 ja	e5a006c3891e5493	model
 ja	e5b7523c21b2994a	model
 ja	e5b885e562e703b9	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
@@ -61796,6 +61803,7 @@ ko	cfc18871869320b7	model
 ko	cfc6e92d994ae724	model
 ko	cfc87fdbc1cbbc94	model
 ko	cfd02bbec3932242	model
+ko	cfd0c89db994945a	model
 ko	cfdddb72c68cf11f	model
 ko	cfe4e1b1ae7cd169	model
 ko	d00a4a73c5ee82eb	model
@@ -65077,6 +65085,7 @@ nl	3be14ddc902d2133	model
 nl	3be5cd6100c5577c	model
 nl	3be67dfe844201b2	human Hand-translated 2026-12-11 (banner now shows the post-quantum count)
 nl	3be6c6df0c859532	model
+nl	3bf02e516d04e971	model
 nl	3bf0d07283ff3a05	human hand-translated for ROADMAP 28.16 platform parity (G1/G8/G11/G22/G26), reviewed
 nl	3c0bf240041b8296	model
 nl	3c0fdac2fda7061a	model
@@ -73120,6 +73129,7 @@ pt	4392d2eb7c03b55c	model
 pt	4396ee549836d306	model
 pt	43a43f2e36ec8593	model
 pt	43a8a73b68dfeaca	model
+pt	43b7023eedc2bbd3	model
 pt	43b9707d769b9d7e	model
 pt	43bf2727bf4f3cc6	model
 pt	43c0cbbf736a93f2	model
@@ -86300,6 +86310,7 @@ ru	eb61473397e6ddb3	human Hand-translated (clone to a virtual machine), reviewed
 ru	eb6ab50e15cdc157	model
 ru	eb6c21954d296697	model
 ru	eb8292e8e453768e	model
+ru	eb8a22d4529d0a8d	model
 ru	eb8a6597498d1798	model
 ru	eb8b6e95c76a1e53	model
 ru	eb9227237141a31d	model
@@ -87737,6 +87748,7 @@ zh_CN	1870dce2121f0bd4	model
 zh_CN	1874a182a18b76b8	model
 zh_CN	18848330f45ea94d	model
 zh_CN	188d2740f4eea150	model
+zh_CN	18a5b9b475f379c1	model
 zh_CN	18b6469e94bba21e	model
 zh_CN	18ba41eaa60f0f7a	model
 zh_CN	18cbbc3d47601290	model
@@ -98889,6 +98901,7 @@ zh_TW	8286b1c90277670a	model
 zh_TW	828791f8ea9e6f93	model
 zh_TW	828d1e71e2429a42	model
 zh_TW	82940f23c57b7da5	model
+zh_TW	829dce24875c9bd2	model
 zh_TW	82a07f2843482fc0	model
 zh_TW	82a219c1e30e1457	model
 zh_TW	82aa9c52aab3b15f	model
