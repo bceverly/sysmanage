@@ -275,7 +275,7 @@ jobs:
           test -s ../sbom/frontend-sbom.json || { echo "::error::no frontend SBOM"; exit 1; }
 
       - name: Upload the frontend build
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-frontend-build
           path: |
@@ -443,7 +443,7 @@ jobs:
           echo "Size: $(du -h "$DEB_FILE" | cut -f1)"
 
       - name: Upload .deb as artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-server-deb
           path: |
@@ -453,7 +453,7 @@ jobs:
             installer/dist/sysmanage-canary_*.deb.sha256
 
       - name: Upload SBOM files as artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-sbom
           path: |
@@ -531,7 +531,7 @@ jobs:
           cat "sysmanage-openbsd-port-${VERSION}.tar.gz.sha256"
 
       - name: Upload OpenBSD port tarball as artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-openbsd-port
           path: |
@@ -646,7 +646,7 @@ jobs:
             cp distinfo "$GITHUB_WORKSPACE/distinfo"
 
       - name: Upload libs distfile + distinfo
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-openbsd-libs
           path: |
@@ -833,7 +833,7 @@ jobs:
           ls -lh "$GITHUB_WORKSPACE/${FILE}"
 
       - name: Upload npm distfile
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-freebsd-npm-distfile
           path: |
@@ -924,7 +924,7 @@ jobs:
           cat "${PKG}.sha256"
 
       - name: Upload OpenBSD ${{ matrix.openbsd-version }} ${{ matrix.arch }} package
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-openbsd-${{ matrix.openbsd-version }}${{ matrix.arch != 'amd64' && format('-{0}', matrix.arch) || '' }}-pkg
           path: |
@@ -1083,7 +1083,7 @@ jobs:
           make installer-rpm-centos
 
       - name: Upload CentOS RPM as artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-centos-rpm
           path: |
@@ -1264,7 +1264,7 @@ jobs:
           done
 
       - name: Upload the RPM as artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-${{ matrix.dist }}-rpm-${{ matrix.arch }}
           path: |
@@ -1426,7 +1426,7 @@ jobs:
           done
 
       - name: Upload OpenSUSE RPM as artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-opensuse-rpm
           path: |
@@ -1640,7 +1640,7 @@ jobs:
           key: ${{ steps.cache.outputs.cache-primary-key }}
 
       - name: Upload the runtime
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-server-python-${{ matrix.name }}-amd64
           # The choice always; the runtime only where it was built.
@@ -1935,7 +1935,7 @@ jobs:
           key: ${{ steps.cache.outputs.cache-primary-key }}
 
       - name: Upload the runtime
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-server-python-${{ matrix.name }}-${{ matrix.arch }}
           path: |
@@ -2100,7 +2100,7 @@ jobs:
 
       - name: Upload FreeBSD package as artifact
         if: steps.runtime.outcome == 'success'
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-${{ matrix.name }}${{ matrix.arch != 'amd64' && format('-{0}', matrix.arch) || '' }}-pkg
           path: |
@@ -2358,7 +2358,7 @@ jobs:
           done
 
       - name: Upload macOS package as artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-macos-pkg
           path: |
@@ -2667,7 +2667,7 @@ jobs:
 
       - name: Upload NetBSD package as artifact
         if: steps.runtime.outcome == 'success'
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-${{ matrix.name }}${{ matrix.runtime != 'amd64' && format('-{0}', matrix.runtime) || '' }}-pkg
           path: |
@@ -2811,7 +2811,7 @@ jobs:
           Write-Host "[OK] canary MSI installs, validates, loads libpq and uninstalls"
 
       - name: Upload Windows MSI (x64) as artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-windows-msi-x64
           path: |
@@ -3062,7 +3062,7 @@ jobs:
           Write-Host "[OK] canary MSI installs, validates, loads libpq and uninstalls"
 
       - name: Upload Windows MSI (ARM64) as artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-windows-msi-arm64
           path: |
@@ -3316,7 +3316,7 @@ jobs:
           ls -la sbom/
 
       - name: Upload Alpine ${{ matrix.alpine-version }} package
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-alpine-${{ matrix.alpine-version }}-${{ matrix.arch }}
           path: |
@@ -3325,7 +3325,7 @@ jobs:
           if-no-files-found: error
 
       - name: Upload Alpine SBOM
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-alpine-sbom-${{ matrix.alpine-version }}-${{ matrix.arch }}
           path: sbom/
@@ -3487,7 +3487,7 @@ jobs:
           ls -l
 
       - name: Upload the packages
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-nginx-${{ matrix.name }}
           path: nginx-pkgs/*
@@ -3639,7 +3639,7 @@ jobs:
           ls -l
 
       - name: Upload the package
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-nginx-${{ matrix.os }}
           path: nginx-pkgs/*
@@ -3768,7 +3768,7 @@ jobs:
           ls -l cross-pkgs
 
       - name: Upload the packages
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-cross-components-${{ matrix.name }}-${{ matrix.arch }}
           path: cross-pkgs/*
@@ -3840,7 +3840,7 @@ jobs:
           ls -l
 
       - name: Upload the package
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-nginx-openbsd-${{ matrix.openbsd-version }}
           path: nginx-pkgs/*
@@ -5738,7 +5738,7 @@ jobs:
 
       - name: Keep the report
         if: always() && steps.gather.outputs.prev != ''
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: behavior-gate
           path: |
@@ -5891,7 +5891,7 @@ jobs:
 
       - name: Keep the report
         if: always() && steps.fetch.outputs.prev != ''
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: behavior-diff
           path: ${{ runner.temp }}/mal/behavior-diff.md
@@ -6457,7 +6457,7 @@ jobs:
       # The tarball the check above read, for the source-tarball-check job.
       - name: Keep the published source tarball
         if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: published-source-launchpad-${{ matrix.release }}
           path: /tmp/sysmanage_*+ppa1~${{ matrix.release }}1.tar.*
@@ -6849,7 +6849,7 @@ jobs:
       # commit before anything is published.
       - name: Keep the published source tarball
         if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: published-source-obs
           path: /tmp/sysmanage-${{ steps.version.outputs.version }}.tar.gz
@@ -7274,7 +7274,7 @@ jobs:
       # commit before anything is published.
       - name: Keep the published source tarball
         if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: published-source-copr
           path: /tmp/sysmanage-${{ steps.version.outputs.version }}.tar.gz
@@ -8551,7 +8551,7 @@ jobs:
           tar -tzf "/tmp/sysmanage-v${VERSION}-freebsd-port.tar.gz"
 
       - name: Upload FreeBSD port-tree artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-freebsd-port
           path: /tmp/sysmanage-v*-freebsd-port.tar.gz
@@ -8666,7 +8666,7 @@ jobs:
           tar -tzf "/tmp/sysmanage-v${VERSION}-openbsd-port.tar.gz"
 
       - name: Upload OpenBSD port-tree artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-openbsd-port-phase11.8
           path: /tmp/sysmanage-v*-openbsd-port.tar.gz
@@ -8801,7 +8801,7 @@ jobs:
           tar -tzf "/tmp/sysmanage-v${VERSION}-netbsd-pkgsrc.tar.gz"
 
       - name: Upload NetBSD pkgsrc artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-netbsd-pkgsrc
           path: /tmp/sysmanage-v*-netbsd-pkgsrc.tar.gz
