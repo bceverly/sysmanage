@@ -9,7 +9,9 @@ touches the network.
 """
 
 import argparse
+import importlib
 import importlib.util
+import sys
 import json
 import textwrap
 from pathlib import Path
@@ -37,6 +39,9 @@ def _load():
 
 
 MOD = _load()
+MOD_LIVE = sys.modules.get("os_freshness_live") or importlib.import_module(
+    "os_freshness_live"
+)
 _REAL_BACKEND_SLUGS = MOD._backend_slugs
 
 OS_BLOCK = """
@@ -270,6 +275,66 @@ def test_freebsd_newest_point_per_major(tmp_path):
     ]  # branch cycle filtered
 
 
+def test_freebsd_point_per_major_takes_the_built_point_release(tmp_path):
+    """FreeBSD 15 is built on its oldest supported point release (15.1) and
+    14 on its newest (14.5 here 14.4): any supported point release of a
+    branch covers it (2026-12-28: the audit failed on 15.2 for a deliberate
+    15.1 build)."""
+    cycles = dict(CYCLES)
+    cycles["freebsd"] = [
+        {"cycle": "15.2", "releaseDate": "2026-12-01", "eol": "2027-09-30"},
+        {"cycle": "15.1", "releaseDate": "2026-06-16", "eol": "2027-03-31"},
+        {"cycle": "15", "releaseDate": "2025-12-02", "eol": "2029-12-31"},
+        {"cycle": "14.4", "releaseDate": "2026-03-10", "eol": "2026-12-31"},
+    ]
+    chans = """
+    - id: server-freebsd
+      product: server
+      kind: workflow
+      title: FreeBSD packages (server)
+      os: freebsd
+      targets: ["14.4", "15.1"]
+    """
+    old = OS_BLOCK
+    try:
+        globals()["OS_BLOCK"] = OS_BLOCK.replace(
+            "rule: newest_point_per_major", "rule: point_per_major"
+        )
+        status, report = _run(tmp_path, chans, _answers(cycles), live=False)
+    finally:
+        globals()["OS_BLOCK"] = old
+    assert not [t for t in _titles(report) if "15.2" in t], report.render()
+    assert status == 0, report.render()
+
+
+def test_point_per_major_asks_for_the_newest_of_an_unbuilt_branch(tmp_path):
+    cycles = dict(CYCLES)
+    cycles["freebsd"] = [
+        {"cycle": "15.2", "releaseDate": "2026-12-01", "eol": "2027-09-30"},
+        {"cycle": "15.1", "releaseDate": "2026-06-16", "eol": "2027-03-31"},
+        {"cycle": "14.4", "releaseDate": "2026-03-10", "eol": "2026-12-31"},
+    ]
+    chans = """
+    - id: server-freebsd
+      product: server
+      kind: workflow
+      title: FreeBSD packages (server)
+      os: freebsd
+      targets: ["14.4"]
+    """
+    old = OS_BLOCK
+    try:
+        globals()["OS_BLOCK"] = OS_BLOCK.replace(
+            "rule: newest_point_per_major", "rule: point_per_major"
+        )
+        status, report = _run(tmp_path, chans, _answers(cycles), live=False)
+    finally:
+        globals()["OS_BLOCK"] = old
+    assert status == 1
+    _find(report, "FreeBSD 15.2 is supported but the server")
+    assert not [t for t in _titles(report) if "15.1" in t], report.render()
+
+
 def test_ubuntu_lts_rule_resolves_codenames(tmp_path):
     chans = """
     - id: agent-launchpad
@@ -464,6 +529,39 @@ def test_obs_arch_missing_with_credentials(tmp_path):
     assert not [
         t for t in _titles(report) if "openSUSE_Tumbleweed" in t
     ]  # disabled for the package
+
+
+def test_obs_project_level_disable_counts(tmp_path):
+    """i586 switched off for the whole project (red circle with a slash in the
+    web UI) is not built, so it is not "an undeclared architecture"
+    (2026-12-28: the audit reported Tumbleweed i586, which was disabled)."""
+    project = """<project name="home:bryaneverly">
+  <build><disable arch="i586"/></build>
+  <repository name="16.0"><arch>x86_64</arch><arch>aarch64</arch><arch>s390x</arch></repository>
+  <repository name="openSUSE_Tumbleweed"><arch>x86_64</arch><arch>i586</arch></repository>
+</project>"""
+    package = """<package name="sysmanage" project="home:bryaneverly">
+  <build><enable repository="16.0" arch="s390x"/></build>
+</package>"""
+    chan = OBS_CHANNEL.replace(
+        '    "16.0": {archs: [x86_64, aarch64, s390x], covers: ["opensuse 16.0"]}',
+        '    "16.0": {archs: [x86_64, aarch64, s390x], covers: ["opensuse 16.0"]}\n'
+        '    "openSUSE_Tumbleweed": {archs: [x86_64], covers: ["opensuse tumbleweed"]}',
+    )
+    answers = _answers(**{OBS_META: project, OBS_PKG.format("sysmanage"): package})
+    env = {"OBS_USERNAME": "u", "OBS_PASSWORD": "p"}
+    _, report = _run(tmp_path, chan, answers, env=env, live=True)
+    assert not [t for t in _titles(report) if "i586" in t], report.render()
+    assert not [t for t in _titles(report) if "does not build s390x" in t]
+
+
+def test_obs_package_enable_overrides_project_disable():
+    live = MOD_LIVE._apply_disables(
+        {"r": {"x86_64", "i586"}},
+        "<project><build><disable/></build></project>",
+        '<package><build><enable arch="x86_64"/></build></package>',
+    )
+    assert live == {"r": {"x86_64"}}
 
 
 def test_obs_without_credentials_reads_public_mirror(tmp_path):

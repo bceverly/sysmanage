@@ -388,7 +388,7 @@ components:
       reach PyPI, so packages carry the wheels (deb/rpm vendor/, Alpine, the
       BSD runtimes, the snap, the Flatpak).
     pins:
-      - {repo: agent, file: requirements-prod.txt}
+      - {repo: agent, file: requirements-lock.txt}
     watch: .github/dependabot.yml (pip, weekly; security updates at once)
     needed_by: always
     always_reason: No supported operating system packages every pinned dependency at its pinned version.

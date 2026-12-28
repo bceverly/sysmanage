@@ -326,8 +326,9 @@ class Lifecycle:
     def _newness(rec):
         return (str(rec.get("releaseDate") or ""), version_key(rec.get("cycle")))
 
-    def required(self):
-        """Cycles the OS rule says must be built (records)."""
+    def required(self, built=()):
+        """Cycles the OS rule says must be built (records).  ``built``: the
+        cycles the channels already build (point_per_major only)."""
         rule = self.cfg.get("rule", "all_supported")
         sup = self.supported()
         if rule == "all_supported":
@@ -336,12 +337,22 @@ class Lifecycle:
             return [r for r in sup if r.get("lts")]
         if rule == "newest":
             return sup[: int(self.cfg.get("count", 2))]
-        if rule == "newest_point_per_major":
-            best: Dict[str, dict] = {}
-            for rec in sup:
-                best.setdefault(major_of(rec["cycle"]), rec)
-            return list(best.values())
+        if rule in ("newest_point_per_major", "point_per_major"):
+            return self._point_per_major(sup, rule, {str(c) for c in built})
         return []
+
+    @staticmethod
+    def _point_per_major(sup, rule, built):
+        """One point release per supported branch: the newest; or, for
+        point_per_major, the one already built when it is still supported."""
+        best: Dict[str, dict] = {}
+        for rec in sup:  # newest first
+            best.setdefault(major_of(rec["cycle"]), rec)
+        if rule == "point_per_major":
+            for rec in sup:
+                if str(rec["cycle"]) in built:
+                    best[major_of(rec["cycle"])] = rec
+        return list(best.values())
 
     def rule_text(self):
         """The rule in plain words."""
@@ -351,6 +362,10 @@ class Lifecycle:
             "lts": "every LTS release that is not past end of life",
             "newest": f"the {self.cfg.get('count', 2)} newest releases",
             "newest_point_per_major": "the newest point release of every supported branch",
+            "point_per_major": (
+                "a supported point release of every supported branch (FreeBSD "
+                "15 builds on the oldest, 15.1, and smoke-tests on the newest)"
+            ),
             "pinned": "a pinned base: only its own end of life is checked",
             ROLLING: "rolling, no release numbers",
         }

@@ -6472,7 +6472,10 @@ jobs:
     # reviewers approve (28.6; Settings -> Environments -> release).
     environment: release
     timeout-minutes: 100  # includes waiting for the OBS build
-    needs: [release]
+    # build-riscv64-wheels: the ppc64le and s390x wheels PyPI lacks (see
+    # "Fetch the ppc64le and s390x wheels").  Its failure costs only those
+    # two processors' OBS builds, never the upload.
+    needs: [release, build-riscv64-wheels]
     # !cancelled(): the implicit success() also looks at every job above
     # release, optional ones included (see the release job).
     if: ${{ !cancelled() && needs.release.result == 'success' && startsWith(github.ref, 'refs/tags/') }}
@@ -6632,6 +6635,21 @@ jobs:
           echo "Frontend build directory verified"
           echo "Build directory size: $(du -sh frontend/dist)"
 
+      # OBS builds ppc64le and s390x with no network, and PyPI has no wheels
+      # at the locked versions for part of the lock there (bcrypt, Pillow,
+      # xmlsec, argon2-cffi-bindings ...; cryptography, lxml and MarkupSafe
+      # on s390x too): Leap 16 died at "No matching distribution found for
+      # aiohttp" (2026-12-24).  The jammy sets of build-riscv64-wheels are
+      # complete sets built with the pinned Python 3.12 the spec bundles on
+      # those processors.  A missing set fails only its processor's build.
+      - name: Fetch the ppc64le and s390x wheels
+        id: foreign
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: "*-wheels-jammy"
+          path: foreign-wheels
+
       - name: Update package files
         env:
           VERSION: ${{ steps.version.outputs.version }}
@@ -6766,9 +6784,27 @@ jobs:
           # wheel against requirements-lock-pip.txt.
           python3 "$WORKSPACE"/scripts/requirements_lock.py verify /tmp/vendor "$WORKSPACE"/requirements-lock.txt "$WORKSPACE"/requirements-lock-pip.txt
           # The pinned Python's archives, each checked against the helper's
-          # pinned sha256 (ROADMAP 28.18).
-          for MACH in x86_64 aarch64; do
+          # pinned sha256 (ROADMAP 28.18).  ppc64le and s390x always build on
+          # it: their wheels below are for it.
+          for MACH in x86_64 aarch64 ppc64le s390x; do
             sh "$WORKSPACE"/installer/python/install-python-linux.sh --fetch-archive /tmp/vendor/python --arch "$MACH"
+          done
+          # The ppc64le and s390x wheels (riscv64-wheels.yml, jammy), each in
+          # vendor/<arch>-wheels.  The spec installs them with the lock plus
+          # the built wheels' digests (requirements_lock.py local-lock); made
+          # here too, so a wheel that is not a locked project at its locked
+          # version fails the release, not the OBS build.
+          for ARCH in ppc64le s390x; do
+            SRC="$WORKSPACE/foreign-wheels/$ARCH-wheels-jammy"
+            if [ -z "$(find "$SRC" -name '*.whl' 2>/dev/null)" ]; then
+              echo "::warning::No $ARCH wheels (build-riscv64-wheels); OBS's $ARCH builds will fail"
+              continue
+            fi
+            mkdir -p /tmp/vendor/"$ARCH"-wheels
+            cp "$SRC"/*.whl /tmp/vendor/"$ARCH"-wheels/
+            python3 -I "$WORKSPACE"/scripts/requirements_lock.py local-lock /tmp/vendor/"$ARCH"-wheels \
+              "$RUNNER_TEMP/$ARCH-lock.txt" "$WORKSPACE"/requirements-lock.txt
+            echo "$ARCH: $(find /tmp/vendor/"$ARCH"-wheels -name '*.whl' | wc -l) wheels"
           done
 
           echo ""

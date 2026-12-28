@@ -1,5 +1,5 @@
 Name:           sysmanage
-Version:        3.16.1.57
+Version:        3.16.1.58
 Release:        1
 Summary:        Centralized system management server with web-based interface
 
@@ -210,6 +210,16 @@ SM_BUILD_PYTHON=%{suse_python_bin}
 if [ "$(command -v %{suse_python_bin} 2>/dev/null)" != "/usr/bin/%{suse_python_bin}" ]; then
     SM_BUILD_PYTHON=/nonexistent/python-not-on-the-target
 fi
+%ifarch ppc64le s390x
+# PyPI has no wheels at the locked versions for part of the lock on these
+# processors (bcrypt, Pillow, xmlsec, argon2-cffi-bindings ...; cryptography,
+# lxml and MarkupSafe on s390x too), and OBS has no network: Leap 16 died at
+# "No matching distribution found for aiohttp" (2026-12-24).  The vendor
+# tarball's <arch>-wheels/ is the set CI built for them (riscv64-wheels.yml,
+# its jammy set), for the pinned Python 3.12: bundle it on every release,
+# whatever the system's own Python can do.
+SM_BUILD_PYTHON=/nonexistent/wheels-are-for-the-pinned-python
+%endif
 SYSMANAGE_PYTHON=$(SYSMANAGE_PYTHON_BUNDLE=%{_builddir}/vendor/python \
     /bin/sh installer/python/install-python-linux.sh \
     --prefix %{buildroot}/opt/sysmanage/python --python "$SM_BUILD_PYTHON") \
@@ -223,7 +233,21 @@ rm -f %{buildroot}/opt/sysmanage/.venv/.gitignore
 # Install from vendor directory (offline installation - no network required),
 # hash-pinned (ROADMAP 28.28): the release checked every vendored file
 # against both digests of requirements-lock.txt, and pip holds each to it.
+%ifarch ppc64le s390x
+# The wheels CI built have no published digest: the lock with their SHA-256
+# and SHA-512 added (as the .deb's debian/rules does), and a wheel that is
+# not a locked project at its locked version fails the build here.  Only
+# this processor's set, which is complete: PyPI's wheels among it keep their
+# published digests.
+SM_WHEELS=%{_builddir}/vendor/%{_arch}-wheels
+test -n "$(find "$SM_WHEELS" -name '*.whl' 2>/dev/null)" || \
+    { echo "$SM_WHEELS is empty: the release's build-riscv64-wheels job made no %{_arch} wheels" >&2; exit 1; }
+"%{buildroot}/opt/sysmanage/.venv/bin/python3" -I scripts/requirements_lock.py local-lock "$SM_WHEELS" \
+    %{_builddir}/requirements-lock-wheels.txt requirements-lock.txt
+%{buildroot}/opt/sysmanage/.venv/bin/pip install --require-hashes --no-index --find-links="$SM_WHEELS" -r %{_builddir}/requirements-lock-wheels.txt
+%else
 %{buildroot}/opt/sysmanage/.venv/bin/pip install --require-hashes --no-index --find-links=%{_builddir}/vendor -r requirements-lock.txt
+%endif
 
 # Fix virtualenv paths to use final installation directory instead of buildroot
 sed -i 's|%{buildroot}||g' %{buildroot}/opt/sysmanage/.venv/pyvenv.cfg
@@ -265,22 +289,19 @@ install -m 644 installer/openbao/sysmanage-openbao-init.service %{buildroot}/usr
 install -d %{buildroot}/etc/nginx/conf.d
 install -m 644 installer/opensuse/sysmanage-nginx.conf %{buildroot}/etc/nginx/conf.d/
 
-# Install SBOM (Software Bill of Materials) if present
-if [ -f sbom/backend-sbom.json ] || [ -f sbom/frontend-sbom.json ]; then
-    install -d %{buildroot}/usr/share/doc/sysmanage/sbom
-    [ -f sbom/backend-sbom.json ] && install -m 644 sbom/backend-sbom.json %{buildroot}/usr/share/doc/sysmanage/sbom/ || true
-    [ -f sbom/frontend-sbom.json ] && install -m 644 sbom/frontend-sbom.json %{buildroot}/usr/share/doc/sysmanage/sbom/ || true
-fi
+# Install SBOM (Software Bill of Materials) if present.  The directory is
+# made either way: an empty %files -f list is an error to rpm 4.18
+# (openEuler 24.03: "Empty %files file .../sbom-files.list", 2026-12-21),
+# and the OBS source tarball carries no sbom/.
+install -d %{buildroot}/usr/share/doc/sysmanage/sbom
+[ -f sbom/backend-sbom.json ] && install -m 644 sbom/backend-sbom.json %{buildroot}/usr/share/doc/sysmanage/sbom/ || true
+[ -f sbom/frontend-sbom.json ] && install -m 644 sbom/frontend-sbom.json %{buildroot}/usr/share/doc/sysmanage/sbom/ || true
 
-# Generate file list for SBOM files (if they exist)
-# Create empty file list - will populate only if SBOM files exist
-> %{_builddir}/sbom-files.list
-if [ -d %{buildroot}/usr/share/doc/sysmanage/sbom ]; then
-    echo "%dir /usr/share/doc/sysmanage" >> %{_builddir}/sbom-files.list
-    echo "%dir /usr/share/doc/sysmanage/sbom" >> %{_builddir}/sbom-files.list
-    find %{buildroot}/usr/share/doc/sysmanage/sbom -type f | \
-        sed "s|%{buildroot}||g" >> %{_builddir}/sbom-files.list
-fi
+# The SBOM file list: the two directories always, the files when present.
+echo "%dir /usr/share/doc/sysmanage" > %{_builddir}/sbom-files.list
+echo "%dir /usr/share/doc/sysmanage/sbom" >> %{_builddir}/sbom-files.list
+find %{buildroot}/usr/share/doc/sysmanage/sbom -type f | \
+    sed "s|%{buildroot}||g" >> %{_builddir}/sbom-files.list
 
 # sysmanage-canary (Phase 22.9): its own library, launcher, unit and example.
 install -d %{buildroot}/usr/lib/sysmanage-canary %{buildroot}/usr/share/sysmanage-canary %{buildroot}/usr/bin

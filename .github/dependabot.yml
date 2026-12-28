@@ -33,12 +33,16 @@ updates:
     # are hash-pinned tools kept identical in
     # sysmanage and sysmanage-agent; constraints-test.txt must match in all
     # three Python repos and moves when the latest-deps canary is green.
+    # Every requirements-lock*.txt is generated (make lock-requirements) or
+    # a shared hash-pinned tool list; a Dependabot edit there cannot pass
+    # lint-requirements-lock (it writes no SHA-512 lines and breaks the
+    # derive line's caps: setuptools 84 in requirements-lock-build.txt,
+    # 2026-12-28).  python-lock.yml refreshes them weekly instead, and
+    # tests/test_dependabot_generated_locks.py keeps this list complete.
     exclude-paths:
-      - "requirements-lock.txt"
+      - "requirements-lock*.txt"
       - "requirements-prod.txt"
       - "requirements-sbom.txt"
-      - "requirements-lock-tools.txt"
-      - "requirements-lock-pip.txt"
       - "requirements-copr.txt"
       - "requirements-release-tools.txt"
       - "constraints-test.txt"
@@ -79,6 +83,18 @@ updates:
       - dependency-name: "safety-schemas"
       - dependency-name: "typer"
         versions: [">=0.26"]
+      # semgrep 1.189/1.190 requires boltons~=21.0 and peewee~=3.14: a bump
+      # past them makes the semgrep venv uninstallable (pip
+      # ResolutionImpossible; PRs #673 and #675, 2026-12-28).  Lift each when
+      # semgrep lifts its cap.  filelock is NOT ignored although safety 3.8.1
+      # requires filelock<4.0 in requirements-safety.txt: the application's
+      # own floor (requirements.txt, filelock>=4.5.3) must keep getting
+      # security updates, so close a filelock 4+ PR against the safety file
+      # (like #674) by hand.
+      - dependency-name: "boltons"
+        versions: [">=22"]
+      - dependency-name: "peewee"
+        versions: [">=4"]
       # The semgrep pin must move with the digest-pinned semgrep container in
       # the workflows (ci_security_matrix.py checks they agree): by hand.
       - dependency-name: "semgrep"

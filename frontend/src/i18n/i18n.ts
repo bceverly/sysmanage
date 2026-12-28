@@ -6,6 +6,7 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import Backend from 'i18next-http-backend';
+import { catalogFor } from './catalog';
 
 // Injected by Vite at build time (see vite.config.ts ``define``).  Falls back
 // to a constant so unit tests / non-Vite contexts don't break.
@@ -25,13 +26,14 @@ void i18n
   .use(initReactI18next)
   .init({
     fallbackLng: 'en',
-    // Catalogs are stored per BASE language (/locales/en/, /locales/fr/).  The
-    // default `load: 'all'` also requests the region code a browser reports --
-    // /locales/en-US/translation.json -- which serves index.html, fails to
-    // parse, and logs an error on every single boot for no benefit.  Note the
-    // zh_CN / zh_TW locales use an underscore, so they are untouched by this
-    // (i18next splits region codes on '-').
-    load: 'languageOnly',
+    // Catalogs are stored per base language (/locales/en/, /locales/fr/) plus
+    // zh_CN and zh_TW.  The default `load: 'all'` also requests the region
+    // code a browser reports (/locales/en-US/, which serves index.html and
+    // fails to parse), and `load: 'languageOnly'` cut zh_CN and zh_TW to 'zh',
+    // whose folder does not exist, so Chinese never loaded.  So: load the
+    // language as set, which the detector (convertDetectedLanguage) and
+    // loadPath both map to a real catalog folder with catalogFor().
+    load: 'currentOnly',
     debug: false,
     
     interpolation: {
@@ -39,7 +41,10 @@ void i18n
     },
 
     backend: {
-      loadPath: '/locales/{{lng}}/{{ns}}.json',
+      // A function, so any code a caller passes (changeLanguage('en-US'))
+      // still fetches a catalog that exists.
+      loadPath: (lngs: readonly string[]) =>
+        `/locales/${catalogFor(lngs[0])}/{{ns}}.json`,
       // Cache-bust so a redeploy after `make translate` re-fetches the current
       // catalog instead of the browser's stale copy.
       queryStringParams: { v: localeBuildId },
@@ -48,6 +53,7 @@ void i18n
     detection: {
       order: ['localStorage', 'navigator', 'htmlTag'],
       caches: ['localStorage'],
+      convertDetectedLanguage: catalogFor,
     },
 
     react: {
@@ -77,7 +83,7 @@ i18n.on('failedLoading', (lng, ns, msg) => {
   // eslint-disable-next-line no-console
   console.error(
     `[i18n] FAILED to load ${lng}/${ns} from ` +
-      `${(i18n.options.backend as { loadPath?: string } | undefined)?.loadPath} -- ` +
+      `/locales/${catalogFor(lng)}/${ns}.json -- ` +
       `every string in ${lng} will silently fall back to English. Cause: ${msg}`,
   );
 });
@@ -108,14 +114,12 @@ export const installCatalogGuard = (instance: typeof i18n) => {
 
   /** Fetch <lng>'s catalog if the backend never actually delivered it.
    *
-   * Catalogs are stored per BASE language (/locales/en/…, /locales/fr/…), but
-   * a browser reports a region code -- 'en-US'.  Asking for en-US fetches
-   * index.html and fails to parse, which is a wasted request and a console
-   * error on every boot, so resolve to the base and treat either form as
-   * already delivered. */
+   * A browser reports a region code ('en-US') that has no folder of its own,
+   * so resolve it with catalogFor() (keeping zh_CN / zh_TW) and treat either
+   * form as already delivered. */
   const ensureCatalogFor = async (full: string) => {
     if (!full) return;
-    const lng = full.split('-')[0];
+    const lng = catalogFor(full);
     if (delivered.has(full) || delivered.has(lng)) return;
     // Record first: reloadResources emits 'loaded' again, and without this a
     // concurrent call would fetch the same catalog twice.

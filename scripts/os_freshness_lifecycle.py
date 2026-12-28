@@ -191,7 +191,8 @@ def _check_missing(config, lifecycles, report):
         for chan, _ in pairs:
             if chan not in channels:
                 channels.append(chan)
-        for rec in lc.required():
+        built = [t.cycle for _, t in pairs]
+        for rec in lc.required(built):
             if id(rec) not in have:
                 _missing(config, lc, product, os_id, rec, channels, report)
 

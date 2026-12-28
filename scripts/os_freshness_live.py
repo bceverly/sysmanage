@@ -267,19 +267,46 @@ def _parse_project_meta(text):
     return repos
 
 
-def _apply_disables(repos, text):
-    root = ElementTree.fromstring(text)
-    out = {name: set(archs) for name, archs in repos.items()}
-    build = root.find("build")
-    for flag in (build.findall("disable") if build is not None else []):
-        repo, arch = flag.get("repository"), flag.get("arch")
-        for name in list(out):
-            if repo not in (None, name):
+def _build_flags(text):
+    """[(state, repository or None, arch or None)] of a _meta's <build> flags."""
+    if not text:
+        return []
+    build = ElementTree.fromstring(text).find("build")
+    if build is None:
+        return []
+    return [
+        (flag.tag, flag.get("repository"), flag.get("arch"))
+        for flag in build
+        if flag.tag in ("enable", "disable")
+    ]
+
+
+def _builds(flag_sets, repo, arch):
+    """Whether OBS builds repo/arch: the project's flags, then the package's
+    (which override them); within one _meta the most specific flag wins
+    (repository and arch, then one of them, then neither), disable on a tie.
+    The web UI shows a disabled one as a red circle with a slash."""
+    state = "enable"
+    for flags in flag_sets:
+        best = None
+        for tag, frepo, farch in flags:
+            if frepo not in (None, repo) or farch not in (None, arch):
                 continue
-            if arch is None:
-                out[name] = set()
-            else:
-                out[name].discard(arch)
+            rank = (frepo is not None) + (farch is not None), tag == "disable"
+            if best is None or rank > best[0]:
+                best = (rank, tag)
+        if best is not None:
+            state = best[1]
+    return state == "enable"
+
+
+def _apply_disables(repos, project_text, package_text=None):
+    """The repository -> architectures OBS actually builds for a package."""
+    flag_sets = [_build_flags(project_text), _build_flags(package_text)]
+    out = {
+        name: {arch for arch in archs if _builds(flag_sets, name, arch)}
+        for name, archs in repos.items()
+    }
     return {k: v for k, v in out.items() if v}
 
 
@@ -293,7 +320,7 @@ def _obs_api(project, chans, fetch, auth, report):
     for chan in chans:
         purl = f"{OBS_API}/source/{project}/{chan.package}/_meta"
         ptext = fetch.text(purl, auth=auth)
-        live = _apply_disables(repos, ptext) if ptext else repos
+        live = _apply_disables(repos, text, ptext)
         _obs_diff(
             chan.id,
             f"{project}/{chan.package}",

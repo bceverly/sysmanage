@@ -53,7 +53,9 @@ vendors:
       announced 2026-12-03 as an aim, not a promise ("We do not have a
       specific timeline to announce"); timing depends on root programs and
       browsers.  Clients will need ACME profiles, ML-DSA keys and landmark
-      relative certificates.
+      relative certificates.  Since 2026-12-15 Staging offers an
+      "mtcshortlived" profile (6-day MTCs, ML-DSA keys only), "for test use
+      only"; production does not.
     issuer_patterns: ["Let's Encrypt", "ISRG"]
     sources:
       - url: https://letsencrypt.org/feed.xml
@@ -69,7 +71,7 @@ vendors:
         kind: page
         match: "(?i)mtc|merkle|ml-dsa|february|timeline"
         watch: the February 2027 aim being changed or confirmed
-    last_reviewed: 2026-12-14
+    last_reviewed: 2026-12-28
 
   - id: google_trust_services
     name: Google Trust Services
@@ -104,11 +106,13 @@ vendors:
     trust: public
     status: announced
     products: public Merkle Tree Certificates (DigiCert is in the MTC pilot)
-    target_date: 2028-12-31
+    target_date: 2027-08-31
     target_note: >-
-      "Public trust follows with Merkle Tree Certificates (MTCs), expected to
-      go live at the end of 2028" (2026-12-03).  CertCentral does not issue
-      public certificates with ML-DSA today.
+      "General availability, mid-2027" ("How to prepare for Merkle Tree
+      Certificates", 2026-12-17; earlier "the end of 2028"), with "We can't
+      set this date ourselves".  "As of December 2026, there are no publicly
+      trusted post-quantum certificate authorities"; early-access MTCs are
+      test certificates only.
     issuer_patterns: ["DigiCert", "GeoTrust", "Thawte", "RapidSSL"]
     sources:
       - url: https://docs.digicert.com/en/platform-overview/digicert-solutions-for-post-quantum-computing.html
@@ -120,7 +124,7 @@ vendors:
         match: "(?i)merkle|mtc|ml-dsa|quantum-ready|post-quantum (tls|certificate)|pqc certificate"
         scope: title
         watch: posts about public MTC or ML-DSA availability
-    last_reviewed: 2026-12-14
+    last_reviewed: 2026-12-28
 
   - id: digicert_private_ca
     name: DigiCert Private CA
@@ -155,7 +159,7 @@ vendors:
         kind: page
         match: "(?i)ml-dsa|experimental|available|quantum"
         watch: Private PQC becoming generally available
-    last_reviewed: 2026-12-14
+    last_reviewed: 2026-12-28
 
   - id: globalsign
     name: GlobalSign
@@ -172,7 +176,7 @@ vendors:
         kind: page
         match: "(?i)quantum|pqc|ml-dsa|merkle|mtc"
         watch: news of post-quantum certificate availability
-    last_reviewed: 2026-12-14
+    last_reviewed: 2026-12-28
 
   - id: entrust_pkiaas
     name: Entrust PKIaaS
@@ -236,15 +240,16 @@ vendors:
       - url: https://github.com/MicrosoftDocs/windowsserverdocs/commits/main/WindowsServerDocs/identity/ad-cs/ml-dsa-overview.md.atom
         kind: feed
         watch: edits to the AD CS ML-DSA page
-    last_reviewed: 2026-12-14
+    last_reviewed: 2026-12-28
 
   - id: smallstep
     name: Smallstep step-ca
     trust: private
     status: unknown
     products: >-
-      the smallstep crypto library supports ML-DSA (v0.90.0); step-ca release
-      notes do not yet say it issues ML-DSA certificates
+      the smallstep crypto library supports ML-DSA; step-ca v0.31.0
+      (2026-12-16) accepts ML-DSA ACME account keys and ML-DSA SSH keys, but
+      its release notes do not say it issues ML-DSA X.509 certificates
     issuer_patterns: []
     sources:
       - url: https://github.com/smallstep/certificates/releases.atom
@@ -255,7 +260,7 @@ vendors:
         kind: feed
         match: "(?i)ml-dsa|mldsa|quantum"
         watch: library changes step-ca builds on
-    last_reviewed: 2026-12-14
+    last_reviewed: 2026-12-28
 
   - id: hashicorp_vault_pki
     name: HashiCorp Vault PKI

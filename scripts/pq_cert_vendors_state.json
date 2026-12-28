@@ -5,7 +5,7 @@
       "kind": "feed",
       "entries": [],
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "recorded": "2026-12-14"
+      "recorded": "2026-12-28"
     },
     "aws_acm https://docs.aws.amazon.com/acm/latest/userguide/acm-certificate-characteristics.html": {
       "kind": "page",
@@ -31,7 +31,7 @@
         "For help choosing an algorithm, see the AWS blog post How to evaluate and use ECDSA certificates in AWS Certificate Manager ."
       ],
       "sha256": "1fea6bf0dd78b754d354d27c0d18d5fcdcc85849b2ef1543c8c35d4d59e1affd",
-      "recorded": "2026-12-14"
+      "recorded": "2026-12-28"
     },
     "aws_private_ca https://docs.aws.amazon.com/privateca/latest/APIReference/API_CertificateAuthorityConfiguration.html": {
       "kind": "page",
@@ -43,7 +43,7 @@
         "Valid Values: SHA256WITHECDSA | SHA384WITHECDSA | SHA512WITHECDSA | SHA256WITHRSA | SHA384WITHRSA | SHA512WITHRSA | SHA256WITHRSA_PSS | SHA384WITHRSA_PSS | SHA512WITHRSA_PSS | SM3WITHSM2 | ML_DSA_44 | ML_DSA_65 | ML_DSA_87"
       ],
       "sha256": "ef89d57b0beefaaafcf13ee61f7e7b66c93be796a7f2afdff1ccd0a328678b2b",
-      "recorded": "2026-12-14"
+      "recorded": "2026-12-28"
     },
     "digicert https://docs.digicert.com/en/platform-overview/digicert-solutions-for-post-quantum-computing.html": {
       "kind": "page",
@@ -63,7 +63,7 @@
         "Publication date :"
       ],
       "sha256": "679df9f17d8ca66ac25d0d6128306a3e4581c2ee81aef7206e9e8272a86d2fa0",
-      "recorded": "2026-12-14"
+      "recorded": "2026-12-28"
     },
     "digicert https://www.digicert.com/blog/feed": {
       "kind": "feed",
@@ -79,11 +79,6 @@
           "link": "https://www.digicert.com/blog/google-merkle-tree-certificates"
         },
         {
-          "id": "https://www.digicert.com/blog/digicert-mtc-playground",
-          "title": "Inside DigiCert\u2019s MTC Playground | DigiCert",
-          "link": "https://www.digicert.com/blog/digicert-mtc-playground"
-        },
-        {
           "id": "https://www.digicert.com/blog/do-pqc-certificates-require-quantum-safe-hsms",
           "title": "Do PQC Certificates Require Quantum-Safe HSMs? | DigiCert",
           "link": "https://www.digicert.com/blog/do-pqc-certificates-require-quantum-safe-hsms"
@@ -92,10 +87,15 @@
           "id": "https://www.digicert.com/blog/what-are-merkle-tree-certificates",
           "title": "What are Merkle Tree certificates? | DigiCert",
           "link": "https://www.digicert.com/blog/what-are-merkle-tree-certificates"
+        },
+        {
+          "id": "https://www.digicert.com/blog/how-to-prepare-for-merkle-tree-certificates",
+          "title": "How to prepare for Merkle Tree Certificates | DigiCert",
+          "link": "https://www.digicert.com/blog/how-to-prepare-for-merkle-tree-certificates"
         }
       ],
-      "sha256": "4ea7b4cd6883aeaa9e1f0c83f94b7a8127a21703a2a3ac97393ff222b6a7d215",
-      "recorded": "2026-12-14"
+      "sha256": "92dc7521f9f22e02ea5bf8945c96eb7681ec6c4889b490c651b55b38dcb18642",
+      "recorded": "2026-12-28"
     },
     "digicert_private_ca https://docs.digicert.com/en/platform-overview/digicert-solutions-for-post-quantum-computing.html": {
       "kind": "page",
@@ -130,7 +130,7 @@
         "DigiCert\u00ae Private CA supports PQC key encapsulation with the following key sizes:"
       ],
       "sha256": "882f24b72e1c64de88c60ac7269f30facac50f932652dd8afa04fba870ca872d",
-      "recorded": "2026-12-14"
+      "recorded": "2026-12-28"
     },
     "ejbca https://docs.keyfactor.com/ejbca/latest/composite-certificates": {
       "kind": "page",
@@ -178,7 +178,7 @@
         "For conceptual background on post-quantum cryptography and composite signatures, see Post-Quantum Cryptography Keys and Signatures , and for a list of supported composite algorithms, see Interoperability and Certifications ."
       ],
       "sha256": "7e7de57efedaef164a7d6f821d9ddbf971f82a268e00569348cdbdc5aa866614",
-      "recorded": "2026-12-14"
+      "recorded": "2026-12-28"
     },
     "ejbca https://github.com/Keyfactor/ejbca-ce/releases.atom": {
       "kind": "feed",
@@ -200,13 +200,13 @@
         }
       ],
       "sha256": "e38d0e46c379916c8813903b31b52287c511a51259967efccf2ad7cebe8db4db",
-      "recorded": "2026-12-14"
+      "recorded": "2026-12-28"
     },
     "entrust_pkiaas https://docs.pkiaas.entrust.com/index.xml": {
       "kind": "feed",
       "entries": [],
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "recorded": "2026-12-14"
+      "recorded": "2026-12-28"
     },
     "globalsign https://www.globalsign.com/en/blog/preparing-for-the-post-quantum-shift": {
       "kind": "page",
@@ -220,17 +220,18 @@
         "Plan the longer journey . Start with your most critical assets and expect MTCs to play an important role in post-quantum authentication on the public web."
       ],
       "sha256": "9cd1bc3fb1603b95baa68f6e7f88a0d4624e3d0f8a0b6347bfc5d221d51bd773",
-      "recorded": "2026-12-14"
+      "recorded": "2026-12-28"
     },
     "globalsign https://www.globalsign.com/en/company/news-events/news": {
       "kind": "page",
       "lines": [
         "Post Quantum Computing",
+        "Post-Quantum Shift Accelerates: Leading Certificate Authority Gives Customers Five Steps to Manage the Transition with Confidence",
         "GMO GlobalSign Marks 30 Years by Expanding CLM and PQC Readiness Capabilities",
         "Preparing for What's Next: The Post-Quantum Shift you need to know"
       ],
-      "sha256": "5270ee39c1e5244eff0d22bd8c11d2bbff4e8703d4ac4aa0ecd71f43e97516b7",
-      "recorded": "2026-12-14"
+      "sha256": "84acbd1a57e73bdbecb459f9170da186b765f73172ea8f3ba6ea707a0466a97b",
+      "recorded": "2026-12-28"
     },
     "google_trust_services https://blog.google/security/rss/": {
       "kind": "feed",
@@ -252,7 +253,7 @@
         }
       ],
       "sha256": "6529f49ed13c46259d5fbca5244f42ac3edec57af3064b0a923a868ab427a599",
-      "recorded": "2026-12-14"
+      "recorded": "2026-12-28"
     },
     "google_trust_services https://developers.google.com/public-key-infrastructure/updates": {
       "kind": "page",
@@ -260,7 +261,7 @@
         "December 2026: Post-Quantum ML-DSA ACME Account Keys"
       ],
       "sha256": "21095e711520f29c771f27b54bc7df5dc6a28a4203c72fa904fa6392c35a0e5e",
-      "recorded": "2026-12-14"
+      "recorded": "2026-12-28"
     },
     "google_trust_services https://developers.google.com/public-key-infrastructure/updates/december2026-issuing-ca-defaults": {
       "kind": "page",
@@ -278,7 +279,7 @@
         "the January 2027 MTC test endpoint and deployment timelines for the new ECDSA"
       ],
       "sha256": "44e71faf9dee4f7f1792247fa19e1010d0f5bb111069df0dbf0239453a5d8444",
-      "recorded": "2026-12-14"
+      "recorded": "2026-12-28"
     },
     "hashicorp_vault_pki https://github.com/hashicorp/vault/releases.atom": {
       "kind": "feed",
@@ -295,7 +296,7 @@
         }
       ],
       "sha256": "485f053909a208515b13c146b1152f275b7ad6d891a6a736b49af16eda9b037c",
-      "recorded": "2026-12-14"
+      "recorded": "2026-12-28"
     },
     "letsencrypt https://letsencrypt.org/2026/12/03/crypto-algorithms.html": {
       "kind": "page",
@@ -305,13 +306,16 @@
         "We recommend that all ACME client developers implement support for MTCs. This includes adding support for profiles , ensuring ML-DSA is a supported algorithm, and adding support for acquiring landmark relative certificates . ACME client users should make sure to upgrade to the latest version."
       ],
       "sha256": "8d6888d82fc87328aafef0793ca6ca9ea3f0c6df3a09f4412638da0ace0e8dcc",
-      "recorded": "2026-12-14"
+      "recorded": "2026-12-28"
     },
     "letsencrypt https://letsencrypt.org/docs/profiles/": {
       "kind": "page",
-      "lines": [],
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "recorded": "2026-12-14"
+      "lines": [
+        "mtcshortlived",
+        "The mtcshortlived profile issues a Merkle Tree Certificate with a 6-day lifetime. It only signs certificates with ML-DSA public keys."
+      ],
+      "sha256": "b183fe3389e60422f9a7886cbbf72662678a79c92afcd7e86b30a3a886f4063e",
+      "recorded": "2026-12-28"
     },
     "letsencrypt https://letsencrypt.org/feed.xml": {
       "kind": "feed",
@@ -338,11 +342,16 @@
         }
       ],
       "sha256": "b11c58a4c2676f8bcb72f3fa37ea8beb41a9f0ff7b66d7b19b53169cb3ea5eb6",
-      "recorded": "2026-12-14"
+      "recorded": "2026-12-28"
     },
     "microsoft_adcs https://github.com/MicrosoftDocs/windowsserverdocs/commits/main/WindowsServerDocs/identity/ad-cs/ml-dsa-overview.md.atom": {
       "kind": "feed",
       "entries": [
+        {
+          "id": "tag:github.com,2008:Grit::Commit/9691ddd7f561d7dabed3ccb09f832d132b212290",
+          "title": "Add Windows 11 26H2 to ML-DSA requirements",
+          "link": "https://github.com/MicrosoftDocs/windowsserverdocs/commit/9691ddd7f561d7dabed3ccb09f832d132b212290"
+        },
         {
           "id": "tag:github.com,2008:Grit::Commit/69afd8ec5796d9a3db8cabcb47d8d94303ec3333",
           "title": "Apply suggestions from PR review",
@@ -389,8 +398,8 @@
           "link": "https://github.com/MicrosoftDocs/windowsserverdocs/commit/fbb2ab48c423c3377f72fc146054f070e8721eab"
         }
       ],
-      "sha256": "30d97c52d2ecaac3464f67eedd99722c4144658ac8d88306aaa29983c8a8a1ca",
-      "recorded": "2026-12-14"
+      "sha256": "838008db612caee98e64b26a92e0262a8675e1977caa79e8bff02f3d00793bed",
+      "recorded": "2026-12-28"
     },
     "microsoft_adcs https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/post-quantum-cryptography-overview": {
       "kind": "page",
@@ -404,12 +413,13 @@
         "Planned (Phase 2)",
         "Composite ML-DSA",
         "Composite ML-KEM",
+        "Ready to get started with post-quantum certificates in AD CS? Explore ML-DSA support in AD CS for supported scenarios and step-by-step guidance on configuring certification authorities, issuing ML-DSA certificates, and configuring Online Responders.",
         "PQC support in AD CS depends on the following prerequisites. These requirements apply to all PQC algorithms as they become available.",
         "What is ML-DSA support in AD CS?",
         "FIPS 204: ML-DSA Digital Signature Standard"
       ],
-      "sha256": "881f573d55868066ca945b058303f6ebec375c59b95883fad8796a3393987743",
-      "recorded": "2026-12-14"
+      "sha256": "f74d42288d55f8ed00b2b92326c2983ae31f4b97d7d0bec5cf002ae500aa701c",
+      "recorded": "2026-12-28"
     },
     "openbao_pki https://github.com/openbao/openbao/releases.atom": {
       "kind": "feed",
@@ -431,7 +441,7 @@
         }
       ],
       "sha256": "9e5e640cc74e1947d6256cf47b47bdeefce2ff844aa442b97f8323e9373a82c7",
-      "recorded": "2026-12-14"
+      "recorded": "2026-12-28"
     },
     "sectigo https://www.sectigo.com/enterprise-solutions/certificate-manager/private-pqc": {
       "kind": "page",
@@ -440,6 +450,7 @@
         "Quantum computing puts digital trust at risk",
         "Over the next decade, progress in quantum computing is expected to weaken today\u2019s widely used encryption methods, including RSA (Rivest\u2013Shamir\u2013Adleman) and ECC (Elliptic Curve Cryptography). National security systems have already begun adopting quantum-safe approaches, signaling that organizations m",
         "The risk goes beyond future systems. Encrypted data captured today can be decrypted later as quantum capabilities mature. The looming risk of \" harvest now, decrypt later \" is why many organizations have started evaluating post-quantum cryptography early, giving teams time to evaluate impact, trade-",
+        "The PQC Digest \u00b7 Your weekly quantum update",
         "By 2030, advances in quantum computing are predicted to make the use of conventional asymmetric cryptography insecure. This has resulted in a mandate for national security systems to begin adopting secure algorithms for quantum computing, indicating the urgency of the threat and highlighting that ma",
         "Justify, Build and Launch a Post-Quantum Response (ID G00818124).",
         "Best Practices for Quantum-Safe Networks (ID G00839731)",
@@ -459,8 +470,8 @@
         "Explore our latest quantum insights",
         "Whether you\u2019re a seasoned cryptography expert or simply curious about what quantum means for security, our knowledge hub brings together practical insights to help you navigate the road ahead."
       ],
-      "sha256": "7f70491b9146a6b01b1e75e01d88bd0d52861a038f3b017acfca007cd55f5065",
-      "recorded": "2026-12-14"
+      "sha256": "21f337188905e83dc6ae76e7ba3b3b25d7f36031105c776e3c44b593660ac9d2",
+      "recorded": "2026-12-28"
     },
     "sectigo https://www.sectigo.com/resource-library/sectigo-statement-pqc-news-crypto-agility": {
       "kind": "page",
@@ -471,6 +482,7 @@
         "Listen to the Root Causes Podcast episode: \u201c Episode 696: NSA Says Move to Post-Quantum Cryptography Now ,\u201d where Sectigo\u2019s Jason Soroko and Microsoft\u2019s Tim Callan share their perspective on the news at large.",
         "Sectigo has been actively involved in advancing conversations around PQC and crypto agility for years, from early discussions on our Root Causes podcast in 2019 and 2020 , to contributing to industry standards development, including work with Chrome\u2019s Merkle Tree Certificates (MTCs) test program and",
         "Over the last two years, we've moved beyond education and awareness to help organizations take practical steps toward post-quantum preparedness. Sectigo PQC Labs gives teams a sandbox to test PQC. Sectigo Quantum Ready\u2122, currently in early access with general availability in Q1 2027, supports crypto",
+        "The PQC Digest \u00b7 Your weekly quantum update",
         "Replace weaker cryptography : Some changes already have deadlines. Google has announced that beginning March 15, 2027, Chrome will stop trusting certificate chains that contain a CA key using ECDSA P-256, and visitors to affected sites will see a full-page security warning. Inspect the full certific",
         "Our goal is to help customers move to post-quantum cryptography at the pace the industry allows, starting with the places it will affect them first: the public web, internal infrastructure, and email.",
         "For public websites and services , we'll offer a bundled public PKI option in 2027. It's designed to help organizations evaluate their readiness for Merkle Tree Certificates and adopt them as quickly as industry and browser support allows.",
@@ -482,18 +494,29 @@
         "Root Causes Episode 696: NSA Says Move to Post-Quantum Cryptography Now",
         "Post-quantum cryptography (PQC) Crypto agility"
       ],
-      "sha256": "397999505715476609a15f34dc84dae8cd4b4c9831cd2f8500634c0ecd1bb4bf",
-      "recorded": "2026-12-14"
+      "sha256": "3073befd3ad7f415f85fe61386c167ab02574038bcea6d157e1b18b323c9e5d1",
+      "recorded": "2026-12-28"
     },
     "smallstep https://github.com/smallstep/certificates/releases.atom": {
       "kind": "feed",
-      "entries": [],
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "recorded": "2026-12-14"
+      "entries": [
+        {
+          "id": "tag:github.com,2008:Repository/155658556/v0.31.0-rc1",
+          "title": "Step CA v0.31.0-rc1 (26-12-15)",
+          "link": "https://github.com/smallstep/certificates/releases/tag/v0.31.0-rc1"
+        }
+      ],
+      "sha256": "a45db681c448aa001537caf08fa224b6e5b512e54bea90d79e7e40952a38587f",
+      "recorded": "2026-12-28"
     },
     "smallstep https://github.com/smallstep/crypto/releases.atom": {
       "kind": "feed",
       "entries": [
+        {
+          "id": "tag:github.com,2008:Repository/285380450/v0.96.0",
+          "title": "Release v0.96.0",
+          "link": "https://github.com/smallstep/crypto/releases/tag/v0.96.0"
+        },
         {
           "id": "tag:github.com,2008:Repository/285380450/v0.93.0",
           "title": "Release v0.93.0",
@@ -508,20 +531,10 @@
           "id": "tag:github.com,2008:Repository/285380450/v0.90.0",
           "title": "Release v0.90.0",
           "link": "https://github.com/smallstep/crypto/releases/tag/v0.90.0"
-        },
-        {
-          "id": "tag:github.com,2008:Repository/285380450/v0.90.0-rc2",
-          "title": "Release v0.90.0-rc2",
-          "link": "https://github.com/smallstep/crypto/releases/tag/v0.90.0-rc2"
-        },
-        {
-          "id": "tag:github.com,2008:Repository/285380450/v0.90.0-rc1",
-          "title": "Release v0.90.0-rc1",
-          "link": "https://github.com/smallstep/crypto/releases/tag/v0.90.0-rc1"
         }
       ],
-      "sha256": "0beb384a24c68cc409cb4c427a880ff1dd65a4ccbc18432d8fb27c9a7a73e2bb",
-      "recorded": "2026-12-14"
+      "sha256": "e9899deb4124f253986897c5647b90f433a25246a828ead4fcdc8c3b2c6d715b",
+      "recorded": "2026-12-28"
     }
   }
 }

@@ -37,8 +37,7 @@ import CircularProgress from "@mui/material/CircularProgress";
 
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import "leaflet.markercluster";
-import "leaflet.markercluster/dist/MarkerCluster.css";
+import { MarkerClusterGroup } from "leaflet.markercluster";
 import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 
 import { doGetHostGeolocations, HostGeolocation } from "../Services/geolocations";
@@ -240,15 +239,11 @@ const MapView: React.FC = () => {
     };
     container.addEventListener("click", onContainerClick);
 
-    // leaflet.markercluster is statically imported at the top of this
-    // file, so ``L.markerClusterGroup`` is available synchronously.
-    // Fall back to a plain layer group if the plugin isn't present
-    // (defensive -- shouldn't happen in a normal build).
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const clusterFactory = (L as any).markerClusterGroup;
-    const group: L.LayerGroup = clusterFactory
-      ? clusterFactory()
-      : L.layerGroup();
+    // leaflet.markercluster 2 is an ES module that exports the class and
+    // sets no ``L.markerClusterGroup`` global (its MarkerCluster.css is gone
+    // too: animations are done in code).  Its types are written for
+    // Leaflet 2, hence the cast to our Leaflet 1.9 LayerGroup.
+    const group = new MarkerClusterGroup() as unknown as L.LayerGroup;
     group.addTo(map);
     clusterGroupRef.current = group;
 

@@ -48,8 +48,16 @@ def _sorted(values):
     return sorted(values, key=version_key)
 
 
+def _without_digest(value):
+    """'alpine:3.22@sha256:...' -> 'alpine:3.22'.  Workflows pin container
+    images to a digest (hardening, 2026-12-28); build-targets.yaml names the
+    release, and a digest is a build detail, not a different release."""
+    return str(value).split("@sha256:", 1)[0]
+
+
 def matrix_values(workflow, src):
-    """Values of src['key'] in the job's strategy.matrix (None: no such job)."""
+    """Values of src['key'] in the job's strategy.matrix (None: no such job),
+    with any image digest removed."""
     job = (workflow.get("jobs") or {}).get(src["job"])
     if job is None:
         return None
@@ -58,12 +66,12 @@ def matrix_values(workflow, src):
     where = src.get("where") or {}
     top = matrix.get(src["key"])
     if isinstance(top, list) and not where:
-        values.extend(str(v) for v in top)
+        values.extend(_without_digest(v) for v in top)
     for entry in matrix.get("include") or []:
         if not isinstance(entry, dict) or src["key"] not in entry:
             continue
         if all(str(entry.get(k)) == str(v) for k, v in where.items()):
-            values.append(str(entry[src["key"]]))
+            values.append(_without_digest(entry[src["key"]]))
     return values
 
 

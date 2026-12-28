@@ -74,13 +74,15 @@ vi.mock("leaflet", () => {
       b.pad = vi.fn(() => b);
       return b;
     }),
-    markerClusterGroup: vi.fn(() => chain()),
   };
   return { default: L, ...L };
 });
 vi.mock("leaflet/dist/leaflet.css", () => ({}));
-vi.mock("leaflet.markercluster", () => ({}));
-vi.mock("leaflet.markercluster/dist/MarkerCluster.css", () => ({}));
+vi.mock("leaflet.markercluster", () => ({
+  MarkerClusterGroup: vi.fn(function MarkerClusterGroup() {
+    return chain();
+  }),
+}));
 vi.mock("leaflet.markercluster/dist/MarkerCluster.Default.css", () => ({}));
 
 vi.mock("../../Services/geolocations", () => ({

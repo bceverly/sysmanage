@@ -110,9 +110,15 @@ operating_systems:
   freebsd:
     name: FreeBSD
     eol_product: freebsd
-    rule: newest_point_per_major
+    rule: point_per_major
     # endoflife.date lists both branches (15) and point releases (15.1);
-    # packages are built on point-release VMs.
+    # packages are built on point-release VMs.  Each branch is built on ONE
+    # supported point release: 15 on the oldest (15.1), as FreeBSD's own
+    # package builders do, so one package runs on every 15.x, and the
+    # bsd-runtime legs smoke-test it on the newest (newest: in
+    # build-and-release.yml, 2026-12-16).  A branch with no supported point
+    # release built asks for its newest; a built one past end of life is an
+    # error as for every OS.
     cycle_pattern: '^\d+\.\d+$'
   openbsd:
     name: OpenBSD
@@ -518,7 +524,7 @@ channels:
     targets:
       core22: {archs: [amd64], covers: ["ubuntu 22.04"]}
     sources:
-      - {repo: server, file: snapcraft.yaml, key: base}
+      - {repo: server, file: installer/snap/snapcraft.yaml, key: base}
     remove_steps:
       - "Edit sysmanage/snapcraft.yaml: move base: {native} to a newer core (core24 = Ubuntu 24.04) and rebuild with make snap."
 

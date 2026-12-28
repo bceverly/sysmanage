@@ -283,3 +283,22 @@ def test_the_real_targets_file_has_server_agent_parity():
     report = MOD.Report()
     PARITY.check_parity(MOD.load_config(_REPO / "build-targets.yaml"), report)
     assert not report.findings, report.render()
+
+
+def test_a_digest_pinned_matrix_image_matches_its_release():
+    """Workflows pin images to a digest; build-targets.yaml names the release
+    (the 2026-12-28 audit called alpine:3.22@sha256:... a different image)."""
+    workflow = {
+        "jobs": {
+            "build": {
+                "strategy": {
+                    "matrix": {
+                        "image": ["alpine:3.22@sha256:" + "4" * 64, "almalinux:8"],
+                        "include": [{"image": "ubuntu:22.04@sha256:" + "f" * 64}],
+                    }
+                }
+            }
+        }
+    }
+    got = SOURCES.matrix_values(workflow, {"job": "build", "key": "image"})
+    assert got == ["alpine:3.22", "almalinux:8", "ubuntu:22.04"]

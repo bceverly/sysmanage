@@ -67,7 +67,10 @@ def check_cross_targets(lifecycles, repo, report):
         lc = lifecycles.get(os_id)
         if lc is None:
             continue
-        for rec in lc.required():
+        built = [
+            r for (o, _), leg in legs.items() if o == os_id for r in leg["releases"]
+        ]
+        for rec in lc.required(built):
             cycle = str(rec.get("cycle"))
             leg = legs.get((os_id, cycle.split(".")[0]))
             if leg is None:
