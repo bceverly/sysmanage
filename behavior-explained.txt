@@ -28,6 +28,8 @@
 *tests/services/test_malware_recheck.py impact/remote_access/reverse_shell malware recheck test names a webshell rule
 *scripts/vm-wait-network.sh evasion/file/location/pidfile lab VM helper keeps its unbound pid in /tmp
 *tests/test_macos_signing.py credential/keychain signing test names the login keychain path
+*tests/test_airgap_release_trust.py anti-static/xor/terms air-gap trust test: sha256/sha512 digests and checksum-list data, no XOR obfuscation
+*tests/test_airgap_release_trust.py c2/tool_transfer/python air-gap trust test writes and chmods a local curl stub that serves files from tmp_path, no network
 
 # The EL9 rpm carries the full server tree (the same /opt/sysmanage the .deb ships)
 # only since after v3.16.1.22, the release v3.16.1.52's gate compared it with.  Each

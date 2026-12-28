@@ -38,6 +38,7 @@ from backend.persistence.models import (
     UserSecurityRole,
 )
 from backend.security import link_tokens
+from backend.security.login_security import login_security
 from backend.security.roles import SecurityRoles
 
 HASHER = PasswordHasher()
@@ -60,12 +61,23 @@ def real_client(engine, db_session, mock_config):
     original = app.router.lifespan_context
     app.router.lifespan_context = no_lifespan
     app.dependency_overrides[db_module.get_db] = override_get_db
+    # The login rate limiter is process-wide and every TestClient signs in
+    # from "testclient": failed sign-ins of earlier tests in the same worker
+    # turned a wrong password's 401 into a 429 (latest-deps canary 2026-12-28).
+    _reset_login_limits()
     try:
         with TestClient(app) as test_client:
             yield test_client
     finally:
         app.dependency_overrides.pop(db_module.get_db, None)
         app.router.lifespan_context = original
+        _reset_login_limits()
+
+
+def _reset_login_limits():
+    login_security.failed_attempts.clear()
+    login_security.successful_logins.clear()
+    login_security.blocked_ips.clear()
 
 
 def _user(db_session, userid="ops@example.com", *, admin=False, roles=()):
