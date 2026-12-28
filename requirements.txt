@@ -84,7 +84,7 @@ SQLAlchemy==2.1.10
 starlette>=1.3.1
 tomlkit==0.15.3
 typing_extensions>=4.12.2
-uvicorn==0.57.0
+uvicorn==0.58.0
 watchfiles==1.3.0
 websockets==17.4
 polib>=1.2.0  # PO file parsing for backend i18n validation
