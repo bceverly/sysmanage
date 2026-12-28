@@ -364,7 +364,7 @@ jobs:
     # cleans the work tree (git clean -ffdx), which deleted coverage.xml,
     # so SonarCloud had no file and Codecov got nothing (2026-12-17).
     - name: Upload backend coverage to Codecov
-      uses: codecov/codecov-action@57e3a136b779b570ffcdbf80b3bdc90e7fab3de2 # v6.0.0
+      uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
       with:
         token: ${{ secrets.CODECOV_TOKEN }}
         files: ./coverage.xml
@@ -798,7 +798,7 @@ jobs:
     # the work tree (git clean -ffdx), which deleted frontend/coverage
     # (2026-12-17).
     - name: Upload frontend coverage to Codecov
-      uses: codecov/codecov-action@57e3a136b779b570ffcdbf80b3bdc90e7fab3de2 # v6.0.0
+      uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
       with:
         token: ${{ secrets.CODECOV_TOKEN }}
         directory: ./frontend/coverage
