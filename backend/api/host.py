@@ -464,6 +464,7 @@ def _get_all_hosts_sync(tenant_id=None):
         # Update counts in one grouped query (Phase 22.7) -- not every host's
         # update rows loaded one host at a time.
         update_counts = update_counts_by_host(session)
+        os_upgrades = host_counts.os_upgrade_counts_by_host(session)
         # Asset tags live on the machine (Phase 23.2): one query for all of
         # them, keyed by machine id.
         machine_ids = {h.machine_id for h in hosts if h.machine_id}
@@ -528,6 +529,7 @@ def _get_all_hosts_sync(tenant_id=None):
                 "security_updates_count": security_updates_count,
                 "system_updates_count": system_updates_count,
                 "total_updates_count": total_updates_count,
+                "os_upgrades_count": os_upgrades.get(host.id, 0),
                 "tags": [
                     {
                         "id": str(tag.id),

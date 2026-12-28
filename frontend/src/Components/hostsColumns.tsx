@@ -279,7 +279,7 @@ export function buildHostColumns({
                                 />
                             );
                         })()}
-                        {(row.os_upgrades_count && row.os_upgrades_count > 0) && (
+                        {(row.os_upgrades_count ?? 0) > 0 && (
                             <Chip
                                 label={t('hosts.osUpgrade', 'OS Upgrade')}
                                 color="info"

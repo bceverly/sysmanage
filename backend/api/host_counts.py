@@ -53,6 +53,19 @@ def update_counts_by_host(session, host_ids=None) -> dict:
     }
 
 
+def os_upgrade_counts_by_host(session) -> dict:
+    """``{host_id: n}`` pending OS release upgrades (netbsd-upgrade,
+    ubuntu-release...), the rows ``update_counts_by_host`` leaves out: the
+    host list shows them as "OS Upgrade", not "SW Updates" (2026-12-28)."""
+    update = models.PackageUpdate
+    query = (
+        session.query(update.host_id, func.count(update.id))
+        .filter(update.package_manager.in_(OS_UPGRADE_PACKAGE_MANAGERS))
+        .group_by(update.host_id)
+    )
+    return {host_id: int(count) for host_id, count in query}
+
+
 def host_summary(session) -> dict:
     """The dashboard's host numbers in one aggregate query: how many hosts,
     how many approved, approved and up / down, and approved hosts that need a

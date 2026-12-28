@@ -5,7 +5,7 @@
 """Phase 22.7: the dashboard's host counts come from one aggregate query
 (``/hosts/summary``), and the host list counts updates in the database."""
 
-from backend.api.host_counts import update_counts_by_host
+from backend.api.host_counts import os_upgrade_counts_by_host, update_counts_by_host
 from backend.persistence import models
 
 
@@ -132,3 +132,12 @@ class TestUpdateCountsByHost:
 
         _update(session, bsd, "pkgin-1", "security", "pkgin")
         assert update_counts_by_host(session)[bsd.id] == (1, 0, 1)
+
+    def test_os_release_upgrades_are_counted_on_their_own(self, session):
+        """The host list shows these as "OS Upgrade", not "SW Updates"."""
+        bsd = _host(session, "bsd.example.com")
+        _host(session, "none.example.com")
+        _update(session, bsd, "NetBSD 11.0", "system", "netbsd-upgrade")
+        _update(session, bsd, "pkgin-1", "security", "pkgin")
+
+        assert os_upgrade_counts_by_host(session) == {bsd.id: 1}
