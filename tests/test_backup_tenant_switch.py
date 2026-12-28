@@ -23,6 +23,7 @@ from backend.services import backup_key_host as key_host
 from backend.services import backup_key_host_runs as runs
 from backend.services import backup_rekey as rekey
 from backend.services import backup_tenant_key as tenant_key
+from backend.services import backup_tenant_rewrap as rewrap
 from backend.services import backup_tenant_switch as switch
 from tests.services.test_backup_results import _host, _result, _setup
 from tests.test_backup_tenant_key import saas  # noqa: F401
@@ -110,7 +111,8 @@ def test_a_moved_host_waits_for_the_confirmed_switch(session, sent, inplace):
     assert not inplace.calls  # no fresh repository either
     offers = switch.offers(session)
     assert offers == [{"host_id": str(s.host.id), "fqdn": s.host.fqdn,
-                       "reason": "key_host"}]  # fmt: skip
+                       "reason": "key_host", "rewrap": False,
+                       "rewrap_version": rewrap.RESTATE_REWRAP_VERSION}]  # fmt: skip
 
 
 def test_an_openpgp_tenant_key_cannot_switch_in_place(session, sent, inplace):

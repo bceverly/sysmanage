@@ -35,7 +35,11 @@ administrator (Manage Backups) from the host's Encryption panel:
 3. A good rekey is followed by ``rekey_check``: a full-read check on the
    host with the post-quantum key ALONE (backup_key_release), so any file
    still wrapped to RSA fails it.  A good check sets ``rekey_checked_at``
-   and the rekey leaves the grant again (the proxy's own advice).
+   and the rekey leaves the grant again (the proxy's own advice).  A
+   repository switched onto the tenant's own key with ``rekey --rewrap``
+   (restate 6.0.0.15, backup_tenant_rewrap) is read back on the tenant's
+   key host, then the storage host's du must name the tenant's key id alone
+   and its metadata-only check must pass before the read-back counts.
 4. The proxy kept every key packet it replaced in its undo journal, which
    still holds the RSA-wrapped session keys.  The operator is asked to
    remove it (``drop-undo``); the storage host runs restate's ``drop_undo``,
@@ -78,6 +82,7 @@ from backend.services import backup_rekey_offsite as rekey_offsite
 from backend.services import backup_rekey_replica as rekey_replica
 from backend.services import backup_rekey_sums as rekey_sums
 from backend.services import backup_signing
+from backend.services import backup_tenant_rewrap as rewrap
 from backend.websocket.messages import CommandType
 
 logger = logging.getLogger(__name__)
@@ -182,7 +187,7 @@ def _result(run: Optional[models.BackupRun]) -> Optional[Dict[str, Any]]:
             "signed_snapshots", "resigned", "unkeyed_openpgp",
             "unkeyed_post_quantum", "ages", "oldest", "newest", "removed",
             "staged", "already", "pruned", "signatures_dropped",
-            "stopped")  # fmt: skip
+            "stopped", "rewrap", "rewrapped")  # fmt: skip
     return {key: data[key] for key in keep if key in data}
 
 
@@ -213,6 +218,11 @@ def _undo_phase(db: Session, policy: models.BackupPolicy) -> str:
 def _run_phase(db: Session, policy: models.BackupPolicy) -> str:
     """Once started: the grant, the host's run, then the read-back."""
     since = policy.rekey_requested_at
+    # A move onto the tenant's key is confirmed on the storage host after
+    # the key host's read-back (backup_tenant_rewrap): du, then check.
+    confirming = rewrap.phase(db, policy, CHECKING, CHECK_FAILED)
+    if confirming is not None:
+        return confirming
     check = _latest(db, policy, CHECK, since)
     if check is not None:
         return CHECKING if _pending(check) else CHECK_FAILED
@@ -261,6 +271,12 @@ def state(db: Session, policy: Optional[models.BackupPolicy]) -> Dict[str, Any]:
         # again on the storage host; and each off-site copy brought across.
         # Moved onto the tenant's own key (28.5): read back on its key host.
         "tenant_switch": getattr(policy, "tenant_switch_at", None) is not None,
+        # restate 6.0.0.15 ``rekey --rewrap``: files on SysManage's
+        # post-quantum key move too, and the storage host confirms only the
+        # tenant's key is left (backup_tenant_rewrap).
+        "rewrap": rewrap.wanted(policy),
+        "confirm": rewrap.view(db, policy),
+        "rewrap_version": rewrap.RESTATE_REWRAP_VERSION,
         "checksums": rekey_sums.view(db, policy),
         "replicas": rekey_replica.view(db, policy),
     })  # fmt: skip
@@ -298,6 +314,13 @@ def _require_available(db: Session, policy: Optional[models.BackupPolicy]) -> No
         raise RekeyRefused(why)
 
 
+def _rewrap(policy: models.BackupPolicy) -> Dict[str, Any]:
+    """``rewrap`` for a repository switched onto the tenant's key where
+    every machine takes it (restate 6.0.0.15): the old post-quantum secret
+    comes with the run's keys (``needs_key``), never in the command."""
+    return {"rewrap": True} if rewrap.wanted(policy) else {}
+
+
 def _host(db: Session, policy: models.BackupPolicy) -> Optional[models.Host]:
     return db.query(models.Host).filter(models.Host.id == policy.host_id).first()
 
@@ -309,7 +332,8 @@ def preview(db: Session, policy: models.BackupPolicy, actor: str) -> models.Back
         raise RekeyRefused("busy")
     return jobs._queue(  # pylint: disable=protected-access
         db, policy, policy.host_id, PREVIEW, CommandType.BACKUP_RUN,
-        {"policy_id": str(policy.id), "action": REKEY, "dry_run": True}, actor,
+        {"policy_id": str(policy.id), "action": REKEY, "dry_run": True,
+         **_rewrap(policy)}, actor,
     )  # fmt: skip
 
 
@@ -362,12 +386,13 @@ def tick(db: Session, policy: models.BackupPolicy) -> bool:
     if (policy.storage_acked_version or 0) < policy.config_version:
         return False  # the grant with the rekey has not reached the proxy yet
     busy = ("capture", jobs.VERIFY, CHECK, APPLY) + tuple(jobs.STORAGE_ACTIONS)
+    busy += rewrap.ACTIONS
     if any(jobs.pending(db, policy.id, action) for action in busy):
         return False
     jobs._queue(  # pylint: disable=protected-access
         db, policy, policy.host_id, REKEY, CommandType.BACKUP_RUN,
-        {"policy_id": str(policy.id), "action": REKEY, "needs_key": True},
-        jobs.SYSTEM_ACTOR,
+        {"policy_id": str(policy.id), "action": REKEY, "needs_key": True,
+         **_rewrap(policy)}, jobs.SYSTEM_ACTOR,
     )  # fmt: skip
     logger.info("Backup policy %s: rekey onto post-quantum key %s queued on host %s",
                 policy.id, target_key_id(policy), policy.host_id)  # fmt: skip
@@ -424,6 +449,7 @@ def _after_rekey(db: Session, run: models.BackupRun, policy, result) -> None:
     """A good rekey is read back with the post-quantum key alone -- after
     the storage host has put in place what the proxy staged, if anything."""
     if run.status != "ok":
+        rewrap.explain(run, result)
         logger.error("Backup policy %s: rekey on host %s ended %s: %s",
                      policy.id, run.host_id, run.status, run.message)  # fmt: skip
         return
@@ -457,13 +483,18 @@ def _after_apply(db: Session, run: models.BackupRun, policy, result) -> None:
     )  # fmt: skip
 
 
-def _after_check(_db: Session, run: models.BackupRun, policy, _result) -> None:
+def _after_check(db: Session, run: models.BackupRun, policy, _result) -> None:
     if run.status != "ok":
         logger.error(
             "Backup policy %s: the rekeyed repository did not read back with the "
             "post-quantum key alone (%s: %s); its undo journal is kept",
             policy.id, run.status, run.message,
         )  # fmt: skip
+        return
+    if rewrap.wanted(policy):
+        # Read back with the tenant's key alone; now the storage host proves
+        # no other key is named (du) and the repository is whole (check).
+        rewrap.queue_confirm(db, policy)
         return
     policy.rekey_checked_at = jobs.now()
     policy.config_version += 1  # the rekey leaves the grant
@@ -501,6 +532,7 @@ AFTER = {
     CHECK: _after_check,
     DROP_UNDO: _after_drop,
     **rekey_sums.AFTER,
+    **rewrap.AFTER,
 }
 
 

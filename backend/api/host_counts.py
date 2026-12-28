@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import case, func
 from sqlalchemy.orm import sessionmaker
 
+from backend.api.updates.constants import OS_UPGRADE_PACKAGE_MANAGERS
 from backend.services import disk_space
 from backend.auth.auth_bearer import JWTBearer
 from backend.persistence import db, models
@@ -37,6 +38,12 @@ def update_counts_by_host(session, host_ids=None) -> dict:
         func.sum(case((update.update_type == "security", 1), else_=0)),
         func.sum(case((update.update_type == "system", 1), else_=0)),
         func.count(update.id),
+    ).filter(
+        # OS release upgrades (netbsd-upgrade, ubuntu-release...) have their
+        # own page; the Updates page leaves them out, so the host list's
+        # "SW Updates" counted rows nobody could find there (2026-12-28,
+        # a NetBSD host with only a release upgrade pending).
+        ~update.package_manager.in_(OS_UPGRADE_PACKAGE_MANAGERS)
     )
     if host_ids is not None:
         query = query.filter(update.host_id.in_(host_ids))

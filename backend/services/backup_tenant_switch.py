@@ -22,10 +22,16 @@ existing rekey (backup_rekey) instead of a fresh repository:
 4. the undo journal is dropped on the administrator's word, and the keys
    SysManage held are retired: no restore asks for them again.
 
-restate rekeys OpenPGP-sealed files onto post-quantum keys only, so this is
-offered where the tenant's key is a post-quantum one and the repository's
-files are sealed with OpenPGP keys SysManage holds; anything else starts a
-fresh repository on the tenant's key as before (backup_tenant_key).
+restate rekeys onto post-quantum keys only, so this is offered where the
+tenant's key is a post-quantum one and the repository's files are sealed
+with keys SysManage holds: OpenPGP ones (restate 5.5 rekey), or SysManage's
+own post-quantum key, which ``rekey --rewrap`` (restate
+6.0.0.15) moves where the host,
+its storage host's restate and its restate-proxy all take it
+(backup_tenant_rewrap; until then ``restate_too_old_for_rewrap``).  An
+OpenPGP tenant key still starts a fresh repository (backup_tenant_key).  A
+switch waits while an earlier rekey's undo journal is kept: an undo
+restores the oldest entry the proxy's journal holds.
 
 While a move is under way the policy is never switched (its copy would no
 longer match), and once moved a policy that can be switched in place waits
@@ -44,6 +50,7 @@ from backend.services import backup_key_kinds
 from backend.services import backup_moves as moves
 from backend.services import backup_proxy as proxy
 from backend.services import backup_tenant_key as tenant_key
+from backend.services import backup_tenant_rewrap as rewrap
 
 logger = logging.getLogger(__name__)
 
@@ -81,8 +88,10 @@ def _static(db: Session, policy: models.BackupPolicy) -> Optional[str]:
         return "key_not_post_quantum"
     if not jobs.encrypted(policy) or not policy.encrypt_key_ref:
         return "not_encrypted"
-    if backup_key_kinds.is_pq_public(policy.encrypt_public_key):
-        return "repository_post_quantum"
+    if policy.encrypt_fingerprint == key.fingerprint:
+        return "already"
+    # A post-quantum repository moves by ``rekey --rewrap`` (restate
+    # 6.0.0.15); whether every machine takes it is unavailable()'s question.
     return None
 
 
@@ -111,6 +120,11 @@ def unavailable(db: Session, policy: models.BackupPolicy) -> Optional[str]:
         return "no_proxy"
     if STORAGE_ABILITY not in jobs.storage_abilities(policy):
         return "storage_restate"
+    why = rewrap.refusal(policy, _engine())
+    if why is not None:
+        return why
+    if rewrap.stale_journal(policy):
+        return rewrap.JOURNAL_PENDING  # an undo would restore the older move's
     if key_host.reason(db, "verify") is not None:
         return "key_host"  # only it can read the moved repository back
     return None
@@ -119,12 +133,18 @@ def unavailable(db: Session, policy: models.BackupPolicy) -> Optional[str]:
 def holds(db: Session, policy: models.BackupPolicy) -> bool:
     """backup_tenant_key.encrypt_first leaves this policy as it is: a move of
     it is under way, or it was moved and can be switched in place (that
-    waits for an administrator's confirmation)."""
+    waits for an administrator's confirmation; a post-quantum repository
+    only once every machine takes ``rekey --rewrap``)."""
     if not getattr(policy, "id", None):
         return False
     if moves.under_way(db, policy):
         return True
-    return moved(db, policy) and _static(db, policy) is None
+    if not moved(db, policy) or _static(db, policy) is not None:
+        return False
+    # A post-quantum repository waits only where the rewrap can run now;
+    # elsewhere it starts afresh on the tenant's key, as it did before
+    # restate 6.0.0.15.
+    return rewrap.refusal(policy, _engine()) is None
 
 
 def offers(db: Session) -> List[Dict[str, Any]]:
@@ -137,7 +157,10 @@ def offers(db: Session) -> List[Dict[str, Any]]:
         host = db.get(models.Host, policy.host_id)
         out.append({"host_id": str(policy.host_id),
                     "fqdn": getattr(host, "fqdn", None),
-                    "reason": unavailable(db, policy)})  # fmt: skip
+                    "reason": unavailable(db, policy),
+                    # Sealed to SysManage's post-quantum key: a rewrap.
+                    "rewrap": rewrap.pq_repository(policy),
+                    "rewrap_version": rewrap.RESTATE_REWRAP_VERSION})  # fmt: skip
     return out
 
 
@@ -150,11 +173,13 @@ def switch(db: Session, policy: models.BackupPolicy, who: str) -> None:
     host = db.get(models.Host, policy.host_id)
     key = tenant_key.current(db)
     assert key is not None and host is not None  # unavailable() checked both
+    extra = {"rewrap": True} if rewrap.pq_repository(policy) else {}
     try:
         _engine().tenant_key_in_place(
             db, policy, host,
             {"public_key": key.public_key, "fingerprint": key.fingerprint,
              "kind": key.key_kind},
+            **extra,
         )  # fmt: skip
     except Exception as refused:  # pylint: disable=broad-except
         logger.exception("Host %s stays on its current key: %s", host.id, refused)

@@ -63,6 +63,9 @@ _ABILITIES = (
     # restate 5.5 rekeys through the proxy and signs again what it rewrites:
     # the move onto the post-quantum key may be offered (backup_rekey).
     "rekey",
+    # restate 6.0.0.15 ``rekey --rewrap``: files sealed to another
+    # post-quantum key move too (a tenant's own key in place, 28.5).
+    "rekey_rewrap",
 )
 # Abilities whose arrival changes what the host's configure holds.
 _RESEND = ("offsite_read", "dual_signatures", "trusted_pq_file")

@@ -81,4 +81,21 @@ describe("BackupKeyHostSection", () => {
     fireEvent.click(screen.getAllByText("Switch to my key").at(-1) as HTMLElement);
     await waitFor(() => expect(switchToTenantKey).toHaveBeenCalledWith("w1"));
   });
+
+  test("a post-quantum repository says what the rewrap needs, then explains it", () => {
+    render(<BackupKeyHostSection canManage save={vi.fn()} status={status({
+      switch_offers: [
+        { host_id: "p1", fqdn: "pq.example.com", reason: "restate_too_old_for_rewrap",
+          rewrap: true, rewrap_version: "9.9.9.9" },
+        { host_id: "p2", fqdn: "j.example.com", reason: "undo_journal_pending", rewrap: true },
+        { host_id: "p3", fqdn: "e.example.com", reason: "engine_too_old_for_rewrap", rewrap: true },
+        { host_id: "p4", fqdn: "ok.example.com", reason: null, rewrap: true },
+      ],
+    })} />);
+    expect(screen.getByText(/needs restate 9.9.9.9 or later on this host/)).toBeTruthy();
+    expect(screen.getByText(/still keeps its undo journal/)).toBeTruthy();
+    expect(screen.getByText(/newer Professional\+ backup engine/)).toBeTruthy();
+    fireEvent.click(screen.getByText("Switch to my key"));
+    expect(screen.getByText(/reopens each file's header with that key/)).toBeTruthy();
+  });
 });

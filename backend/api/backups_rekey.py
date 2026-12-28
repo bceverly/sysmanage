@@ -39,6 +39,7 @@ from backend.services import backup_rekey as rekey
 from backend.services import backup_rekey_offsite as rekey_offsite
 from backend.services import backup_rekey_replica as rekey_replica
 from backend.services import backup_replicas as replicas
+from backend.services import backup_tenant_rewrap as rewrap
 from backend.services import backup_tick
 from backend.services.audit_service import EntityType
 
@@ -143,6 +144,15 @@ _REPLICA_REFUSALS: Dict[str, Tuple[int, Callable[[], str]]] = {
             "The off-site storage host's restate or restate-proxy cannot take "
             "the rekey; upgrade both to 6.0.0.10 or later"
         ),
+    ),
+    "replica_rewrap": (
+        409,
+        lambda: _(
+            "The off-site storage host's restate or restate-proxy cannot move "
+            "files from one post-quantum key to another; upgrade both to "
+            "%(version)s or later"
+        )
+        % {"version": rewrap.RESTATE_REWRAP_VERSION},
     ),
     "no_proxy": (
         409,

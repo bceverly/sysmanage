@@ -429,9 +429,9 @@ def storage_configuration(
     return out
 
 
-# Every ability the storage agent reports that the server acts on; one missing
-# here is silently dropped (until 2026-11-20 keep_snapshot: no legal hold, and
-# proxy_bandwidth: no bandwidth rule ever reached a grant; found in the lab).
+# Every ability the storage agent reports that the server acts on; one missing here
+# is silently dropped (keep_snapshot, proxy_bandwidth until 2026-11-20; rekey_sums,
+# copy_rewrap until 2026-12-28: those steps were never offered).
 STORAGE_ABILITIES = (
     "keep_yearly",
     "keep_snapshot",
@@ -451,10 +451,10 @@ STORAGE_ABILITIES = (
     # Backups of hosts that are gone (28.24): its restate lists every
     # repository under a path (``repos``) and removes a whole one
     # (``destroy``); backup_gone_runs asks only then.
-    "repo_list",
-    "repo_destroy",
+    "repo_list", "repo_destroy",
     "key_host_grant",  # a read grant for the tenant's key host (28.5)
-)
+    "rekey_sums", "copy_rewrap", "rekey_rewrap",  # restate 6.0.0.10 / rekey --rewrap
+)  # fmt: skip
 
 
 # Abilities whose arrival changes what the storage host's configure holds.

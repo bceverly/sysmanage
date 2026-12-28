@@ -41,6 +41,7 @@ from backend.services import backup_jobs as jobs
 from backend.services import backup_key_host as key_host
 from backend.services import backup_key_host_ops as ops
 from backend.services import backup_tenant_key as tenant_key
+from backend.services import backup_tenant_rewrap as rewrap
 from backend.services import backup_tenant_switch as tenant_switch
 from backend.services import backup_views as views
 from backend.services.audit_service import EntityType
@@ -71,9 +72,20 @@ def _switch_text(code: str) -> str:
             "This repository is not on keys SysManage holds; it moves to a new "
             "repository on your key instead"
         ),
-        "repository_post_quantum": lambda: _(
-            "This repository's files are sealed to a post-quantum key already; "
-            "it moves to a new repository on your key instead"
+        "restate_too_old_for_rewrap": lambda: _(
+            "This repository's files are sealed to a post-quantum key: moving "
+            "them onto yours in place needs restate %(version)s or later on "
+            "this host and restate and restate-proxy %(version)s or later on "
+            "its storage host"
+        )
+        % {"version": rewrap.RESTATE_REWRAP_VERSION},
+        "engine_too_old_for_rewrap": lambda: _(
+            "This repository's files are sealed to a post-quantum key: moving "
+            "them onto yours in place needs a newer Professional+ backup engine"
+        ),
+        "undo_journal_pending": lambda: _(
+            "An earlier move of this repository still keeps its undo journal: "
+            "finish that move and delete its undo journal first"
         ),
         "moving": lambda: _("Wait until the move of this host's backups is done"),
         "key_host": lambda: _(

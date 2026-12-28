@@ -37,11 +37,15 @@ const reasonText = (t: TFunction, reason: string | null | undefined, fqdn: strin
     return texts[reason ?? ''] ?? '';
 };
 
-const switchReason = (t: TFunction, reason: string): string => {
+const switchReason = (t: TFunction, reason: string, version: string): string => {
     const texts: Record<string, string> = {
         key_not_post_quantum: t('backups.keyHost.switchNeedsPq', 'Needs a post-quantum backup key.'),
         not_encrypted: t('backups.keyHost.switchNotHeld', 'Not on a key the service holds: it moves to a new repository instead.'),
-        repository_post_quantum: t('backups.keyHost.switchAlreadyPq', 'Already sealed to a post-quantum key: it moves to a new repository instead.'),
+        restate_too_old_for_rewrap: t('backups.keyHost.switchRestateRewrap',
+            'Sealed to a post-quantum key: needs restate {{version}} or later on this host, and restate and restate-proxy {{version}} or later on its storage host.',
+            { version }),
+        engine_too_old_for_rewrap: t('backups.keyHost.switchEngineRewrap', 'Sealed to a post-quantum key: needs a newer Professional+ backup engine.'),
+        undo_journal_pending: t('backups.keyHost.switchJournal', 'An earlier move still keeps its undo journal: delete that journal first.'),
         moving: t('backups.keyHost.switchMoving', 'Its move is still under way.'),
         key_host: t('backups.keyHost.switchNeedsKeyHost', 'Needs a ready key host first, to read it back with your key.'),
     };
@@ -65,6 +69,12 @@ const SwitchDialog: React.FC<{ offer: SwitchOffer | null; onClose: () => void; s
                         {t('backups.keyHost.switchBody',
                             'New backups of this host are sealed to your key from its next backup. Its older backups stay on the keys the service holds until you move them: open the host, Encryption, preview the rekey and start it. The rekey is read back on your key host with your key alone; once you drop its undo journal, the keys the service held are retired.')}
                     </Typography>
+                    {offer.rewrap && (
+                        <Typography variant="body2">
+                            {t('backups.keyHost.switchRewrapBody',
+                                'This host\'s backups are sealed to a post-quantum key the service holds. The rekey reopens each file\'s header with that key and seals it to yours; the data is not rewritten. Its preview counts the files it rewraps. Afterwards the storage host confirms that only your key is named before you are asked to delete the undo journal.')}
+                        </Typography>
+                    )}
                     <Alert severity="info">
                         {t('backups.keyHost.switchOffsite',
                             'An off-site copy of this host keeps the older keys until it is brought across or copied again; the host\'s Encryption panel shows what each costs before you start it.')}
@@ -94,7 +104,7 @@ const SwitchOffers: React.FC<{ offers: SwitchOffer[]; canManage: boolean; save: 
                 <Stack key={offer.host_id} direction="row" spacing={2} alignItems="center">
                     <Typography variant="body2" sx={{ minWidth: 200 }}>{offer.fqdn ?? offer.host_id}</Typography>
                     {offer.reason
-                        ? <Typography variant="body2" color="text.secondary">{switchReason(t, offer.reason)}</Typography>
+                        ? <Typography variant="body2" color="text.secondary">{switchReason(t, offer.reason, offer.rewrap_version ?? '')}</Typography>
                         : canManage && <Button size="small" variant="outlined" onClick={() => setOpen(offer)}>
                             {t('backups.keyHost.switchButton', 'Switch to my key')}
                         </Button>}

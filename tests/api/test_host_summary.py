@@ -19,14 +19,14 @@ def _host(session, fqdn, approval="approved", status="up", reboot=False):
     return host
 
 
-def _update(session, host, name, update_type):
+def _update(session, host, name, update_type, package_manager="apt"):
     session.add(
         models.PackageUpdate(
             host_id=host.id,
             package_name=name,
             current_version="1.0",
             available_version="1.1",
-            package_manager="apt",
+            package_manager=package_manager,
             update_type=update_type,
             status="available",
         )
@@ -120,3 +120,15 @@ class TestUpdateCountsByHost:
         _update(session, two, "b-0", "security")
 
         assert set(update_counts_by_host(session, [one.id])) == {one.id}
+
+    def test_an_os_release_upgrade_is_not_a_package_update(self, session):
+        """The Updates page leaves OS release upgrades out (their own page),
+        so the host list's SW Updates must too: a NetBSD host with only
+        netbsd-upgrade pending showed SW Updates and an empty Updates page."""
+        bsd = _host(session, "netbsd.example.com")
+        _update(session, bsd, "NetBSD 11.0", "system", "netbsd-upgrade")
+
+        assert bsd.id not in update_counts_by_host(session)
+
+        _update(session, bsd, "pkgin-1", "security", "pkgin")
+        assert update_counts_by_host(session)[bsd.id] == (1, 0, 1)

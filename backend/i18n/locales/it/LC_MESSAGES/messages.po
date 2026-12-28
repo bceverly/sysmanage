@@ -4,8 +4,8 @@
 #
 msgid ""
 msgstr ""
-"Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-27 07:34-0500\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-28 08:24-0500\n"
 "Language: it\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -75,7 +75,8 @@ msgstr "Troppi tentativi falliti per questo utente"
 msgid "Login attempt allowed"
 msgstr "Accesso consentito"
 
-#: backend/security/pending_cap.py:112 backend/api/message_handlers_core.py:217
+#: backend/security/pending_cap.py:112
+#: backend/api/message_handlers_core.py:217
 msgid ""
 "Too many hosts are waiting for approval. Try again later, or ask an "
 "administrator to approve or remove pending hosts."
@@ -156,15 +157,16 @@ msgstr ""
 
 #: backend/security/agent_pq_auth.py:185
 msgid "Cleared. The host enrolls its new key when it next connects."
-msgstr "Cancellata. L'host registra la nuova chiave alla prossima connessione."
+msgstr ""
+"Cancellata. L'host registra la nuova chiave alla prossima connessione."
 
 #: backend/security/agent_pq_auth.py:187
 msgid "That host has no post-quantum identity key on record."
 msgstr ""
 "Per quell'host non è registrata alcuna chiave d'identità post-quantistica."
 
-#: backend/security/session_binding.py:86 backend/api/agent_poll.py:172
-#: backend/api/agent_poll.py:189
+#: backend/security/session_binding.py:86 backend/api/agent_poll.py:178
+#: backend/api/agent_poll.py:195
 msgid "Invalid or expired connection token"
 msgstr "Token di connessione non valido o scaduto"
 
@@ -200,22 +202,22 @@ msgstr "Utente non trovato."
 msgid "You do not have access to the selected account."
 msgstr "Non hai accesso all'account selezionato."
 
-#: backend/api/host_bulk_admin.py:77 backend/api/host_approval.py:406
+#: backend/api/host_bulk_admin.py:82 backend/api/host_approval.py:406
 #: backend/api/host_approval.py:535
 msgid "Permission denied: APPROVE_HOST_REGISTRATION role required"
 msgstr "Accesso negato: richiesta del ruolo APPROVE_HOST_REGISTRATION"
 
-#: backend/api/host_bulk_admin.py:80 backend/api/host.py:240
+#: backend/api/host_bulk_admin.py:85 backend/api/host.py:240
 msgid "Permission denied: DELETE_HOST role required"
 msgstr "Accesso negato: richiesta del ruolo DELETE_HOST"
 
-#: backend/api/host_bulk_admin.py:113 backend/api/host_approval.py:426
+#: backend/api/host_bulk_admin.py:118 backend/api/host_approval.py:426
 #: backend/api/host_approval.py:482
 msgid "Host is not in pending status"
 msgstr "L'host non è in stato di attesa"
 
-#: backend/api/host_bulk_admin.py:151 backend/api/certificates.py:107
-#: backend/api/host_utils.py:48 backend/api/host_data_updates.py:130
+#: backend/api/host_bulk_admin.py:156 backend/api/certificates.py:107
+#: backend/api/host_utils.py:48 backend/api/host_data_updates.py:131
 msgid "Host is not approved"
 msgstr "Il sistema host non è approvato"
 
@@ -232,7 +234,7 @@ msgstr "Il sistema host non è approvato"
 #: backend/api/airgap_roles.py:30 backend/api/package_cleanup_policies.py:84
 #: backend/api/time_sync.py:66 backend/api/config_mgmt_jobs.py:175
 #: backend/api/config_mgmt_jobs.py:579 backend/api/first_boot_snippets.py:127
-#: backend/api/malware_policies.py:71 backend/api/posture.py:375
+#: backend/api/malware_policies.py:82 backend/api/posture.py:375
 #: backend/api/package_manager_repair.py:79
 #: backend/api/updates/volume_owner_routes.py:50 backend/api/backups.py:147
 #: backend/api/config_mgmt_profiles.py:143 backend/api/backups_gone.py:289
@@ -334,7 +336,8 @@ msgstr "Nessun agente trovato per la piattaforma %s"
 #: backend/api/fleet.py:654
 #, python-brace-format
 msgid ""
-"Hosts that get the command once they are approved (not approved yet): {count}"
+"Hosts that get the command once they are approved (not approved yet): "
+"{count}"
 msgstr ""
 "Host che ricevono il comando una volta approvati (non ancora approvati): "
 "{count}"
@@ -394,20 +397,20 @@ msgstr "Formato di ID host non valido"
 #: backend/api/host_graylog.py:208 backend/api/hardware_health.py:88
 #: backend/api/hardware_health.py:91 backend/api/tag.py:515
 #: backend/api/tag.py:679 backend/api/airgap_repository_buckets.py:65
-#: backend/api/malware_policies.py:238 backend/api/host_data_updates.py:121
+#: backend/api/malware_policies.py:249 backend/api/host_data_updates.py:122
 #: backend/api/updates/os_upgrade_routes.py:58
 #: backend/api/updates/volume_owner_routes.py:60
 #: backend/api/updates/volume_owner_routes.py:62
 #: backend/api/updates/query_routes.py:162
 #: backend/api/updates/execution_routes.py:365
 #: backend/api/updates/release_upgrade_routes.py:99
-#: backend/api/updates/release_upgrade_routes.py:154 backend/api/backups.py:159
-#: backend/api/backups.py:162 backend/api/auto_updates.py:243
-#: backend/api/auto_updates.py:322 backend/api/diagnostics.py:111
-#: backend/api/diagnostics.py:244 backend/api/error_constants.py:33
-#: backend/api/antivirus_status.py:258 backend/api/child_host_utils.py:110
-#: backend/api/packages.py:430 backend/api/backups_recovery.py:277
-#: backend/api/lifecycle_actions.py:133
+#: backend/api/updates/release_upgrade_routes.py:154
+#: backend/api/backups.py:159 backend/api/backups.py:162
+#: backend/api/auto_updates.py:243 backend/api/auto_updates.py:322
+#: backend/api/diagnostics.py:111 backend/api/diagnostics.py:244
+#: backend/api/error_constants.py:33 backend/api/antivirus_status.py:258
+#: backend/api/child_host_utils.py:110 backend/api/packages.py:430
+#: backend/api/backups_recovery.py:277 backend/api/lifecycle_actions.py:133
 #: backend/api/repository_mirroring_setup.py:214
 #: backend/api/repository_mirroring_setup.py:278
 #: backend/api/scripts/routes_executions.py:68
@@ -429,10 +432,11 @@ msgstr "Host non trovato"
 #: backend/api/opentelemetry/grafana_connection.py:204
 #: backend/api/cve_refresh_settings.py:77 backend/api/scim.py:263
 #: backend/api/scim.py:273 backend/api/packages_operations.py:72
-#: backend/api/packages_operations.py:256 backend/api/license_management.py:109
-#: backend/api/secrets/permissions.py:39 backend/api/error_constants.py:22
-#: backend/api/child_host_utils.py:33 backend/api/child_host_utils.py:67
-#: backend/api/passkey_admin.py:262 backend/api/passkey_admin.py:265
+#: backend/api/packages_operations.py:256
+#: backend/api/license_management.py:109 backend/api/secrets/permissions.py:39
+#: backend/api/error_constants.py:22 backend/api/child_host_utils.py:33
+#: backend/api/child_host_utils.py:67 backend/api/passkey_admin.py:262
+#: backend/api/passkey_admin.py:265
 msgid "User not found"
 msgstr "Utente non trovato"
 
@@ -665,8 +669,8 @@ msgstr "Directory degli snapshot"
 #: backend/api/backups_targets.py:137
 #, python-format
 msgid ""
-"%s must be a plain absolute path (letters, digits, '_', '.', '-' and '/'; no "
-"trailing '/')"
+"%s must be a plain absolute path (letters, digits, '_', '.', '-' and '/'; no"
+" trailing '/')"
 msgstr ""
 "%s deve essere un percorso assoluto semplice (lettere, cifre, '_', '.', '-' "
 "e '/'; senza '/' finale)"
@@ -674,7 +678,8 @@ msgstr ""
 #: backend/api/backups_targets.py:145
 msgid "The snapshot directory must be outside the storage path"
 msgstr ""
-"La directory degli snapshot deve trovarsi fuori dal percorso di archiviazione"
+"La directory degli snapshot deve trovarsi fuori dal percorso di "
+"archiviazione"
 
 #: backend/api/backups_targets.py:273
 msgid "Remove the hosts' backup policies before the target"
@@ -683,7 +688,8 @@ msgstr "Rimuovi i criteri di backup degli host prima della destinazione"
 #: backend/api/backups_targets.py:278
 msgid "A tag policy sends its hosts to this target; change it first"
 msgstr ""
-"Una policy di tag invia i suoi host a questo target; modifica prima la policy"
+"Una policy di tag invia i suoi host a questo target; modifica prima la "
+"policy"
 
 #: backend/api/backups_targets.py:283
 msgid "Make another target the default before deleting this one"
@@ -702,7 +708,8 @@ msgstr "Questo spostamento non è più in corso"
 
 #: backend/api/handlers/hostname_handler.py:64
 msgid "Hostname changed message received without host_id"
-msgstr "Messaggio di modifica del nome host ricevuto senza ID del sistema host"
+msgstr ""
+"Messaggio di modifica del nome host ricevuto senza ID del sistema host"
 
 #: backend/api/handlers/hostname_handler.py:75
 #, python-format
@@ -963,8 +970,8 @@ msgid ""
 "No more codes can be sent for this sign-in. Use the last code you received, "
 "or sign in again."
 msgstr ""
-"Non è possibile inviare altri codici per questo accesso. Usa l'ultimo codice "
-"ricevuto o accedi di nuovo."
+"Non è possibile inviare altri codici per questo accesso. Usa l'ultimo codice"
+" ricevuto o accedi di nuovo."
 
 #: backend/api/auth_mfa.py:652
 msgid ""
@@ -1048,9 +1055,9 @@ msgid ""
 "A FreeBSD repository needs a signature type (pubkey or fingerprints) and a "
 "key path, or must be explicitly marked as an unsigned internal repository"
 msgstr ""
-"Un repository FreeBSD richiede un tipo di firma (pubkey o fingerprints) e un "
-"percorso della chiave, oppure deve essere contrassegnato esplicitamente come "
-"repository interno non firmato"
+"Un repository FreeBSD richiede un tipo di firma (pubkey o fingerprints) e un"
+" percorso della chiave, oppure deve essere contrassegnato esplicitamente "
+"come repository interno non firmato"
 
 #: backend/api/third_party_repos.py:282
 #: backend/api/content_lifecycle_promotion.py:619
@@ -1115,8 +1122,8 @@ msgstr "Impossibile mettere in coda la disabilitazione del repository"
 
 #: backend/api/reports/endpoints.py:84
 msgid ""
-"Report generation requires a SysManage Professional+ license. Please upgrade "
-"to access this feature."
+"Report generation requires a SysManage Professional+ license. Please upgrade"
+" to access this feature."
 msgstr ""
 "La generazione di report richiede una licenza SysManage Professional+. "
 "Effettuare l'upgrade per accedere a questa funzionalità."
@@ -1246,8 +1253,8 @@ msgid ""
 "This passkey was refused because a copy of it appears to exist, and it has "
 "been disabled. Sign in another way and tell your administrator."
 msgstr ""
-"Questa passkey è stata rifiutata perché sembra che ne esista una copia, ed è "
-"stata disabilitata. Accedi in un altro modo e avvisa il tuo amministratore."
+"Questa passkey è stata rifiutata perché sembra che ne esista una copia, ed è"
+" stata disabilitata. Accedi in un altro modo e avvisa il tuo amministratore."
 
 #: backend/api/passkey_login.py:173 backend/api/passkeys.py:138
 msgid "The passkey could not be verified. Try again."
@@ -1308,8 +1315,8 @@ msgstr ""
 
 #: backend/api/host_registration.py:508
 msgid ""
-"This host already belongs to a tenant. Re-register with its enrollment token "
-"instead of registering server-scoped."
+"This host already belongs to a tenant. Re-register with its enrollment token"
+" instead of registering server-scoped."
 msgstr ""
 "Questa istanza appartiene già a un tenant. Ri-registrare con il token di "
 "iscrizione invece di registrare al livello del server."
@@ -1368,7 +1375,8 @@ msgstr "Impostazioni di integrazione Graylog aggiornate con successo"
 #: backend/api/graylog_integration.py:536
 msgid "Connection timeout - Graylog server may be unreachable"
 msgstr ""
-"Timeout della connessione - Il server Graylog potrebbe essere irraggiungibile"
+"Timeout della connessione - Il server Graylog potrebbe essere "
+"irraggiungibile"
 
 #: backend/api/graylog_integration.py:544
 msgid "Connection failed - Graylog server may be down or unreachable"
@@ -1415,16 +1423,17 @@ msgstr ""
 
 #: backend/api/post_quantum_settings.py:186
 msgid ""
-"This server runs in FIPS mode. Its validated TLS library has no post-quantum "
-"key exchange yet, so connections to it stay classical and post-quantum "
+"This server runs in FIPS mode. Its validated TLS library has no post-quantum"
+" key exchange yet, so connections to it stay classical and post-quantum "
 "cannot be required. FIPS mode and post-quantum key exchange cannot both be "
 "on until validated modules include ML-KEM."
 msgstr ""
-"Questo server funziona in modalità FIPS. La sua libreria TLS convalidata non "
-"supporta ancora lo scambio di chiavi post-quantico, quindi le connessioni a "
-"esso rimangono classiche e non è possibile richiedere chiavi post-quantiche. "
-"Non è possibile avere sia la modalità FIPS che lo scambio di chiavi post-"
-"quantico attivati fino a quando i moduli convalidati non includono ML-KEM."
+"Questo server funziona in modalità FIPS. La sua libreria TLS convalidata non"
+" supporta ancora lo scambio di chiavi post-quantico, quindi le connessioni a"
+" esso rimangono classiche e non è possibile richiedere chiavi post-"
+"quantiche. Non è possibile avere sia la modalità FIPS che lo scambio di "
+"chiavi post-quantico attivati fino a quando i moduli convalidati non "
+"includono ML-KEM."
 
 #: backend/api/post_quantum_settings.py:190
 msgid ""
@@ -1433,8 +1442,8 @@ msgid ""
 "exchange are then outside the FIPS boundary."
 msgstr ""
 "Per consentirlo comunque, impostare security.post_quantum_in_fips: true in "
-"sysmanage.yaml e riavviare SysManage. Le connessioni che usano lo scambio di "
-"chiavi post-quantistico sono quindi al di fuori del perimetro FIPS."
+"sysmanage.yaml e riavviare SysManage. Le connessioni che usano lo scambio di"
+" chiavi post-quantistico sono quindi al di fuori del perimetro FIPS."
 
 #: backend/api/post_quantum_settings.py:204
 #, python-format
@@ -1444,8 +1453,8 @@ msgid ""
 "later (or LibreSSL 4.3 or later) first."
 msgstr ""
 "Il nginx di questo server usa %s, che non può offrire uno scambio di chiavi "
-"post-quantistico. Aggiornare prima il sistema operativo del server o nginx a "
-"una versione con OpenSSL 3.5 o successivo (o LibreSSL 4.3 o successivo)."
+"post-quantistico. Aggiornare prima il sistema operativo del server o nginx a"
+" una versione con OpenSSL 3.5 o successivo (o LibreSSL 4.3 o successivo)."
 
 #: backend/api/post_quantum_settings.py:214
 msgid ""
@@ -1453,9 +1462,9 @@ msgid ""
 "cannot tell that this server offers it. Upgrade an agent and wait for it to "
 "report first."
 msgstr ""
-"Nessun host si è ancora connesso con uno scambio di chiavi post-quantistico, "
-"quindi SysManage non può sapere se questo server lo offre. Aggiornare prima "
-"un agente e attendere che lo segnali."
+"Nessun host si è ancora connesso con uno scambio di chiavi post-quantistico,"
+" quindi SysManage non può sapere se questo server lo offre. Aggiornare prima"
+" un agente e attendere che lo segnali."
 
 #: backend/api/post_quantum_settings.py:224
 #, python-format
@@ -1496,8 +1505,8 @@ msgstr ""
 
 #: backend/api/post_quantum_settings.py:295
 msgid ""
-"No host has connected through the post-quantum channel yet. Upgrade an agent "
-"and wait for it to connect first."
+"No host has connected through the post-quantum channel yet. Upgrade an agent"
+" and wait for it to connect first."
 msgstr ""
 "Nessun host si è ancora connesso tramite il canale post-quantistico. "
 "Aggiornare prima un agente e attendere che si connetta."
@@ -1511,7 +1520,8 @@ msgid ""
 msgstr ""
 "%d host non si connettono ancora tramite il canale post-quantistico. Una "
 "volta reso obbligatorio, riceveranno solo l'aggiornamento dell'agente e i "
-"loro report non verranno salvati finché i loro agenti non saranno aggiornati."
+"loro report non verranno salvati finché i loro agenti non saranno "
+"aggiornati."
 
 #: backend/api/post_quantum_settings.py:332
 #, python-format
@@ -1519,8 +1529,8 @@ msgid ""
 "SysManage could not write %s. Check that the SysManage service can write to "
 "that directory."
 msgstr ""
-"SysManage non è riuscito a scrivere %s. Verificare che il servizio SysManage "
-"possa scrivere in quella directory."
+"SysManage non è riuscito a scrivere %s. Verificare che il servizio SysManage"
+" possa scrivere in quella directory."
 
 #: backend/api/post_quantum_settings.py:350
 msgid "Only an administrator can check the server certificate again."
@@ -1677,7 +1687,8 @@ msgstr "Impossibile aggiornare le preferenze delle colonne"
 
 #: backend/api/user_preferences.py:250
 msgid "Column preferences reset to defaults"
-msgstr "Le preferenze delle colonne sono state resettate ai valori predefiniti"
+msgstr ""
+"Le preferenze delle colonne sono state resettate ai valori predefiniti"
 
 #: backend/api/user_preferences.py:252
 msgid "No preferences found to delete"
@@ -1786,8 +1797,8 @@ msgid ""
 "This is the last active administrator. Make another user an administrator "
 "first."
 msgstr ""
-"Questo è l'ultimo amministratore attivo. Rendi prima amministratore un altro "
-"utente."
+"Questo è l'ultimo amministratore attivo. Rendi prima amministratore un altro"
+" utente."
 
 #: backend/api/user.py:104
 msgid "Only an administrator can change an administrator's account."
@@ -1889,12 +1900,12 @@ msgstr "Formato di nome host non valido"
 msgid "Hostname change requested"
 msgstr "Richiesta di modifica del nome host"
 
-#: backend/api/backups_restore_flow.py:52 backend/api/backups_legal_hold.py:50
-#: backend/api/backups_legal_hold.py:135 backend/api/backups_browse.py:81
+#: backend/api/backups_restore_flow.py:54 backend/api/backups_legal_hold.py:50
+#: backend/api/backups_legal_hold.py:135 backend/api/backups_browse.py:83
 msgid "Snapshot not found"
 msgstr "Snapshot non trovato"
 
-#: backend/api/backups_restore_flow.py:60 backend/api/backups_recovery.py:62
+#: backend/api/backups_restore_flow.py:62 backend/api/backups_recovery.py:62
 msgid "This snapshot is not signed; confirm to restore it anyway"
 msgstr "Questo snapshot non è firmato; conferma per ripristinarlo comunque"
 
@@ -1921,7 +1932,8 @@ msgstr "Invito revocato"
 #: backend/api/invitations.py:265
 msgid "Failed to send invitation email. Please check email configuration."
 msgstr ""
-"Invio dell'e-mail di invito non riuscito. Controlla la configurazione e-mail."
+"Invio dell'e-mail di invito non riuscito. Controlla la configurazione "
+"e-mail."
 
 #: backend/api/invitations.py:269
 #, python-brace-format
@@ -2284,14 +2296,14 @@ msgid ""
 "Air-gap collection runs require a SysManage Professional+ license with the "
 "air-gap collector engine. Please upgrade to access this feature."
 msgstr ""
-"Le raccolte di air-gap richiedono una licenza SysManage Professional+ con il "
-"motore del collector air-gap. Si prega di aggiornare per accedere a questa "
+"Le raccolte di air-gap richiedono una licenza SysManage Professional+ con il"
+" motore del collector air-gap. Si prega di aggiornare per accedere a questa "
 "funzionalità."
 
 #: backend/api/airgap_collector_runs.py:229
 msgid ""
-"Air-gap collection runs require the repository_mirroring_engine module to be "
-"loaded -- the collector reads each target's bundle from a snapshot of its "
+"Air-gap collection runs require the repository_mirroring_engine module to be"
+" loaded -- the collector reads each target's bundle from a snapshot of its "
 "mirror tree."
 msgstr ""
 "Le raccolte di air-gap richiedono che il modulo repository_mirroring_engine "
@@ -2315,8 +2327,8 @@ msgid ""
 "Edit the mirror and pick a version from the dropdown."
 msgstr ""
 "Lo specchio %r non ha un known_version_id impostato; le esecuzioni di "
-"raccolta Opzione-B necessitano che lo specchio sia legato a una versione del "
-"catalogo in modo da poter derivare distribuzione / versione. Modifica lo "
+"raccolta Opzione-B necessitano che lo specchio sia legato a una versione del"
+" catalogo in modo da poter derivare distribuzione / versione. Modifica lo "
 "specchio e seleziona una versione dalla lista a discesa."
 
 #: backend/api/airgap_collector_runs.py:329
@@ -2381,8 +2393,8 @@ msgstr ""
 
 #: backend/api/airgap_collector_runs.py:689
 msgid ""
-"ISO file no longer on disk; the staging volume may have been cleaned. Re-run "
-"the collection to rebuild."
+"ISO file no longer on disk; the staging volume may have been cleaned. Re-run"
+" the collection to rebuild."
 msgstr ""
 "Il file ISO non è più presente sul disco; il volume di staging potrebbe "
 "essere stato pulito. Eseguire nuovamente la raccolta per ricostruirlo."
@@ -2395,8 +2407,8 @@ msgstr "File ISO non trovato."
 #, python-format
 msgid "Disc %(disc)d not found for this run.  Available discs: %(available)s"
 msgstr ""
-"Disco (disc) %(disc)d non trovato per questa esecuzione. Dischi disponibili: "
-"%(available)s"
+"Disco (disc) %(disc)d non trovato per questa esecuzione. Dischi disponibili:"
+" %(available)s"
 
 #: backend/api/airgap_collector_runs.py:813
 msgid "Invalid or expired download token."
@@ -2410,11 +2422,11 @@ msgstr "Questa esecuzione non è in attesa di un disco vuoto (stato: %s)."
 #: backend/api/airgap_collector_runs.py:858
 #, python-format
 msgid ""
-"Loaded a blank disc for disc %(disc)d of %(count)d of air-gap collection run "
-"'%(iso_label)s'"
+"Loaded a blank disc for disc %(disc)d of %(count)d of air-gap collection run"
+" '%(iso_label)s'"
 msgstr ""
-"Caricato un disco vuoto per il disco %(disc)d di %(count)d della sessione di "
-"raccolta air-gap '%(iso_label)s'"
+"Caricato un disco vuoto per il disco %(disc)d di %(count)d della sessione di"
+" raccolta air-gap '%(iso_label)s'"
 
 #: backend/api/airgap_collector_runs.py:902
 #, python-format
@@ -2437,8 +2449,8 @@ msgstr "Profilo di pacchetto non trovato"
 
 #: backend/api/package_compliance.py:75
 msgid ""
-"Package compliance profiles require a SysManage Professional license. Please "
-"upgrade to access this feature."
+"Package compliance profiles require a SysManage Professional license. Please"
+" upgrade to access this feature."
 msgstr ""
 "I profili di conformità dei pacchetti richiedono una licenza SysManage "
 "Professional. Aggiorna per accedere a questa funzionalità."
@@ -2604,8 +2616,8 @@ msgstr "Impossibile caricare o generare il certificato TLS federazione."
 
 #: backend/api/federation_identity.py:152
 msgid ""
-"This server cannot name the TLS certificate it serves: it is not served over "
-"HTTPS, or its federation key is unreadable."
+"This server cannot name the TLS certificate it serves: it is not served over"
+" HTTPS, or its federation key is unreadable."
 msgstr ""
 "Questo server non può indicare il certificato TLS che presenta: non è "
 "servito tramite HTTPS oppure la sua chiave di federazione non è leggibile."
@@ -2791,8 +2803,8 @@ msgstr "Impossibile risolvere il segreto del client OIDC."
 
 #: backend/api/external_idp.py:653 backend/api/external_idp.py:913
 msgid ""
-"No sysmanage account is linked to this IdP identity. Ask an administrator to "
-"provision your account first."
+"No sysmanage account is linked to this IdP identity. Ask an administrator to"
+" provision your account first."
 msgstr ""
 "Nessun account SysManage è collegato a questa identità IdP. Chiedi "
 "all'amministratore di configurare il tuo account prima."
@@ -2968,7 +2980,8 @@ msgid "At most %d hosts can be restored in one job"
 msgstr "Al massimo %d host possono essere ripristinati in un processo"
 
 #: backend/api/backups_fleet_restore.py:105 backend/api/backups_recovery.py:78
-msgid "Rebuilds need the Enterprise backup operations and provisioning engines"
+msgid ""
+"Rebuilds need the Enterprise backup operations and provisioning engines"
 msgstr ""
 "Le ricostruzioni richiedono i motori Enterprise per le operazioni di backup "
 "e il provisioning"
@@ -3007,7 +3020,8 @@ msgstr ""
 #: backend/api/backups_fleet_restore.py:250
 msgid "This fleet rebuild request has expired; ask for it again"
 msgstr ""
-"Questa richiesta di ricostruzione della flotta è scaduta; richiedila di nuovo"
+"Questa richiesta di ricostruzione della flotta è scaduta; richiedila di "
+"nuovo"
 
 #: backend/api/proplus_routes_stubs.py:69
 msgid ""
@@ -3049,8 +3063,8 @@ msgstr "Impossibile recuperare la copertura di OpenTelemetry"
 #: backend/api/opentelemetry/deployment.py:171
 #: backend/api/opentelemetry/eligibility.py:45
 msgid ""
-"OpenTelemetry deployment requires the Pro+ observability_engine to be loaded "
-"on the server."
+"OpenTelemetry deployment requires the Pro+ observability_engine to be loaded"
+" on the server."
 msgstr ""
 "La distribuzione OpenTelemetry richiede che l'engine observability_engine "
 "Pro+ sia caricato sul server."
@@ -3087,8 +3101,8 @@ msgstr "Impossibile distribuire OpenTelemetry"
 
 #: backend/api/opentelemetry/deployment.py:285
 msgid ""
-"OpenTelemetry removal requires the Pro+ observability_engine to be loaded on "
-"the server."
+"OpenTelemetry removal requires the Pro+ observability_engine to be loaded on"
+" the server."
 msgstr ""
 "La rimozione di OpenTelemetry richiede che l'engine observability_engine "
 "Pro+ sia caricato sul server."
@@ -3193,8 +3207,8 @@ msgstr "Impossibile disconnettere OpenTelemetry da Grafana"
 
 #: backend/api/content_lifecycle.py:70
 msgid ""
-"Content lifecycle management requires a SysManage Professional+ (Enterprise) "
-"license. Please upgrade to access this feature."
+"Content lifecycle management requires a SysManage Professional+ (Enterprise)"
+" license. Please upgrade to access this feature."
 msgstr ""
 "La gestione del ciclo di vita dei contenuti richiede una licenza SysManage "
 "Professional+ (Enterprise). Per accedere a questa funzionalità, effettua "
@@ -3243,7 +3257,8 @@ msgstr "Vista di contenuto non trovata"
 #: backend/api/content_lifecycle.py:336
 msgid "Each content-view member needs a mirror or component CV"
 msgstr ""
-"Ogni membro della vista di contenuto deve avere un mirror o una componente CV"
+"Ogni membro della vista di contenuto deve avere un mirror o una componente "
+"CV"
 
 #: backend/api/content_lifecycle.py:381
 #, python-format
@@ -3384,8 +3399,8 @@ msgstr ""
 #: backend/api/cve_refresh_settings.py:496
 msgid "CVE refresh failed; see the server log for details"
 msgstr ""
-"L'aggiornamento delle CVE non è riuscito; consultare il log del server per i "
-"dettagli"
+"L'aggiornamento delle CVE non è riuscito; consultare il log del server per i"
+" dettagli"
 
 #: backend/api/cve_refresh_settings.py:501
 msgid "Failed to trigger CVE refresh"
@@ -3420,7 +3435,8 @@ msgstr "Comando di riavvio del firewall inviato con successo"
 msgid "Firewall deploy command sent successfully"
 msgstr "Comando di distribuzione firewall inviato con successo"
 
-#: backend/api/default_repositories.py:279 backend/api/antivirus_defaults.py:67
+#: backend/api/default_repositories.py:279
+#: backend/api/antivirus_defaults.py:67
 #: backend/api/enabled_package_managers.py:112
 msgid "OS name is required"
 msgstr "È richiesto un nome di sistema operativo"
@@ -3571,8 +3587,8 @@ msgstr "Iscrizione del sistema host in sospeso per approvazione"
 #: backend/api/message_handlers_core.py:568
 msgid "Host auto-approved via child host creation"
 msgstr ""
-"Il sistema host è stato approvato automaticamente tramite la creazione di un "
-"sistema figlio"
+"Il sistema host è stato approvato automaticamente tramite la creazione di un"
+" sistema figlio"
 
 #: backend/api/message_handlers_core.py:692
 msgid "Agent registered and connected successfully"
@@ -3594,7 +3610,8 @@ msgid "Target '%(t)s' is not valid for %(f)s"
 msgstr "La destinazione '%(t)s' non è valida per %(f)s"
 
 #: backend/api/logging_settings.py:134
-msgid "Remote syslog forwarding requires a Professional license (LOG_ROUTING)."
+msgid ""
+"Remote syslog forwarding requires a Professional license (LOG_ROUTING)."
 msgstr ""
 "Il forwarding syslog remoto richiede una licenza Professional (LOG_ROUTING)."
 
@@ -3651,8 +3668,8 @@ msgid ""
 "set for the whole parent host in .wslconfig; they cannot be set per "
 "distribution"
 msgstr ""
-"Le distribuzioni WSL condividono un'unica macchina virtuale i cui processori "
-"e la cui memoria sono impostati per l'intero host padre in .wslconfig; non "
+"Le distribuzioni WSL condividono un'unica macchina virtuale i cui processori"
+" e la cui memoria sono impostati per l'intero host padre in .wslconfig; non "
 "possono essere impostati per singola distribuzione"
 
 #: backend/api/child_host_sizing.py:293
@@ -3695,8 +3712,8 @@ msgstr ""
 #: backend/api/child_host_sizing.py:341
 #, python-format
 msgid ""
-"Disk size must be between %(min)d GiB and %(max)d GiB for this distribution; "
-"got %(value)d GiB"
+"Disk size must be between %(min)d GiB and %(max)d GiB for this distribution;"
+" got %(value)d GiB"
 msgstr ""
 "La dimensione del disco deve essere compresa tra %(min)d GiB e %(max)d GiB "
 "per questa distribuzione; ricevuto %(value)d GiB"
@@ -3707,8 +3724,8 @@ msgid ""
 "The virtual disk (%(size)d GiB) is larger than the free space the parent "
 "host reports for %(path)s (%(free)d GiB)"
 msgstr ""
-"Il disco virtuale (%(size)d GiB) è più grande dello spazio libero che l'host "
-"padre segnala per %(path)s (%(free)d GiB)"
+"Il disco virtuale (%(size)d GiB) è più grande dello spazio libero che l'host"
+" padre segnala per %(path)s (%(free)d GiB)"
 
 # LXD Container Management strings
 #: backend/api/child_host_virtualization.py:184
@@ -3778,8 +3795,8 @@ msgid ""
 "Child host creation requested. This may take several minutes. The host will "
 "be automatically approved when it connects."
 msgstr ""
-"Creazione del host figlio richiesta. Il host verrà automaticamente approvato "
-"al momento della connessione."
+"Creazione del host figlio richiesta. Il host verrà automaticamente approvato"
+" al momento della connessione."
 
 #: backend/api/child_host_virtualization.py:730
 msgid "Child host creation requested. This may take several minutes."
@@ -3974,7 +3991,8 @@ msgstr "Configura prima la destinazione di backup"
 msgid "A tag policy has that name"
 msgstr "Esiste già un criterio per tag con questo nome"
 
-#: backend/api/backups_tag_policies.py:318 backend/api/backups_rekey.py:172
+#: backend/api/backups_tag_policies.py:318 backend/api/backups_rekey.py:206
+#: backend/api/backups_key_host.py:162
 msgid "This host has no backup policy"
 msgstr "Questo host non ha un criterio di backup"
 
@@ -3985,7 +4003,8 @@ msgstr "Questo host segue già il suo criterio per tag"
 #: backend/api/backups_tag_policies.py:321
 msgid "No tag policy covers this host; there is nothing to switch to"
 msgstr ""
-"Nessun criterio per tag si applica a questo host; non c'è nulla a cui passare"
+"Nessun criterio per tag si applica a questo host; non c'è nulla a cui "
+"passare"
 
 #: backend/api/image_mode_actions.py:81
 msgid ""
@@ -4100,8 +4119,8 @@ msgstr ""
 #: backend/api/backups_clone.py:78
 msgid ""
 "That snapshot is sealed to a post-quantum key, which the installer a clone "
-"boots cannot read yet: clone a snapshot taken before the host's key became a "
-"post-quantum one"
+"boots cannot read yet: clone a snapshot taken before the host's key became a"
+" post-quantum one"
 msgstr ""
 "Quello snapshot è sigillato con una chiave post-quantistica, che il "
 "programma di installazione con cui si avvia un clone non sa ancora leggere: "
@@ -4207,8 +4226,8 @@ msgstr ""
 
 #: backend/api/backups_equip.py:73
 msgid ""
-"restate has no package the agent can install on this operating system; build "
-"and install it by hand (see restate's README)"
+"restate has no package the agent can install on this operating system; build"
+" and install it by hand (see restate's README)"
 msgstr ""
 "restate non ha un pacchetto che l'agente possa installare su questo sistema "
 "operativo; compilalo e installalo a mano (vedi il README di restate)"
@@ -4237,7 +4256,8 @@ msgstr "Il nome del sistema operativo deve essere lungo 100 caratteri o meno"
 
 #: backend/api/antivirus_defaults.py:82
 msgid "Antivirus package name must be 255 characters or less"
-msgstr "Il nome del pacchetto antivirus deve essere lungo 255 caratteri o meno"
+msgstr ""
+"Il nome del pacchetto antivirus deve essere lungo 255 caratteri o meno"
 
 #: backend/api/antivirus_defaults.py:107
 msgid "Failed to retrieve antivirus defaults"
@@ -4299,8 +4319,8 @@ msgstr "Indicate al massimo 25 regole di larghezza di banda"
 
 #: backend/api/backups_transport.py:123
 msgid ""
-"A bandwidth rule is a rate (512KiB/s, 2MiB/s, 1GiB/s or unlimited), or hours "
-"and a rate (08-18 2MiB/s)"
+"A bandwidth rule is a rate (512KiB/s, 2MiB/s, 1GiB/s or unlimited), or hours"
+" and a rate (08-18 2MiB/s)"
 msgstr ""
 "Una regola di larghezza di banda è una velocità (512KiB/s, 2MiB/s, 1GiB/s o "
 "unlimited), oppure delle ore e una velocità (08-18 2MiB/s)"
@@ -4348,27 +4368,27 @@ msgstr "L'installazione automatica richiede una licenza SysManage Enterprise."
 msgid "The setting could not be saved"
 msgstr "Impossibile salvare l'impostazione"
 
-#: backend/api/backups_rekey.py:48 backend/services/backup_key_release.py:147
+#: backend/api/backups_rekey.py:49 backend/services/backup_key_release.py:150
 msgid "This host's backups are not encrypted"
 msgstr "I backup di questo host non sono cifrati"
 
-#: backend/api/backups_rekey.py:53
+#: backend/api/backups_rekey.py:54
 msgid ""
 "Moving backups onto a post-quantum key needs the Professional+ backup engine"
 msgstr ""
 "Spostare i backup su una chiave post-quantistica richiede il motore di "
 "backup di Professional+"
 
-#: backend/api/backups_rekey.py:60
+#: backend/api/backups_rekey.py:61
 msgid ""
-"This host's current backup key is not a post-quantum one yet; rotate the key "
-"once every machine that writes its backups runs restate 5.1 or later"
+"This host's current backup key is not a post-quantum one yet; rotate the key"
+" once every machine that writes its backups runs restate 5.1 or later"
 msgstr ""
 "La chiave di backup attuale di questo host non è ancora post-quantistica; "
-"ruota la chiave quando ogni macchina che scrive i suoi backup esegue restate "
-"5.1 o successivo"
+"ruota la chiave quando ogni macchina che scrive i suoi backup esegue restate"
+" 5.1 o successivo"
 
-#: backend/api/backups_rekey.py:68
+#: backend/api/backups_rekey.py:69
 msgid ""
 "This host's restate cannot move its backups onto the post-quantum key; "
 "upgrade it to 5.5.0.1 or later"
@@ -4376,11 +4396,12 @@ msgstr ""
 "Il restate di questo host non può spostare i suoi backup sulla chiave post-"
 "quantistica; aggiornalo alla 5.5.0.1 o successiva"
 
-#: backend/api/backups_rekey.py:74
+#: backend/api/backups_rekey.py:75
 msgid "Moving backups onto the post-quantum key needs restate-proxy"
-msgstr "Spostare i backup sulla chiave post-quantistica richiede restate-proxy"
+msgstr ""
+"Spostare i backup sulla chiave post-quantistica richiede restate-proxy"
 
-#: backend/api/backups_rekey.py:79
+#: backend/api/backups_rekey.py:80
 msgid ""
 "The storage host's restate or restate-proxy is too old to move backups onto "
 "the post-quantum key; upgrade both to 5.5.0.1 or later"
@@ -4389,11 +4410,11 @@ msgstr ""
 "per spostare i backup sulla chiave post-quantistica; aggiorna entrambi alla "
 "5.5.0.1 o successiva"
 
-#: backend/api/backups_rekey.py:83
+#: backend/api/backups_rekey.py:84
 msgid "A step of this move is already under way"
 msgstr "Un passaggio di questo spostamento è già in corso"
 
-#: backend/api/backups_rekey.py:87
+#: backend/api/backups_rekey.py:88
 msgid ""
 "The undo journal can be removed only after the backups read back with the "
 "post-quantum key alone"
@@ -4401,11 +4422,11 @@ msgstr ""
 "Il registro di annullamento può essere rimosso solo dopo che i backup si "
 "rileggono con la sola chiave post-quantistica"
 
-#: backend/api/backups_rekey.py:91
+#: backend/api/backups_rekey.py:92
 msgid "This backup target has no storage host"
 msgstr "Questa destinazione di backup non ha un host di archiviazione"
 
-#: backend/api/backups_rekey.py:95
+#: backend/api/backups_rekey.py:96
 msgid ""
 "This host's backups are in an off-site cloud copy: confirm what moving them "
 "costs there before starting"
@@ -4413,7 +4434,7 @@ msgstr ""
 "I backup di questo host sono in una copia fuori sede nel cloud: conferma "
 "quanto costa spostarli lì prima di iniziare"
 
-#: backend/api/backups_rekey.py:105
+#: backend/api/backups_rekey.py:106
 msgid ""
 "A new off-site full can be asked for only after the backups read back with "
 "the post-quantum key alone"
@@ -4421,11 +4442,11 @@ msgstr ""
 "Un nuovo backup completo fuori sede può essere richiesto solo dopo che i "
 "backup sono stati riletti con la sola chiave post-quantistica"
 
-#: backend/api/backups_rekey.py:111
+#: backend/api/backups_rekey.py:112
 msgid "No off-site cloud copy sends this host's backups"
 msgstr "Nessuna copia fuori sede nel cloud invia i backup di questo host"
 
-#: backend/api/backups_rekey.py:117 backend/services/backup_offsite.py:80
+#: backend/api/backups_rekey.py:118 backend/services/backup_offsite.py:80
 msgid ""
 "Setting up and running the off-site cloud copy needs Professional+; "
 "restoring from it and exporting its keys do not"
@@ -4433,11 +4454,11 @@ msgstr ""
 "Configurare ed eseguire la copia fuori sede nel cloud richiede "
 "Professional+; ripristinare da essa ed esportarne le chiavi no"
 
-#: backend/api/backups_rekey.py:121
+#: backend/api/backups_rekey.py:122
 msgid "A new off-site full is already on its way"
 msgstr "Un nuovo backup completo fuori sede è già in corso"
 
-#: backend/api/backups_rekey.py:129
+#: backend/api/backups_rekey.py:130
 msgid ""
 "The off-site copy can be brought across only after the backups read back "
 "with the post-quantum key alone"
@@ -4445,7 +4466,7 @@ msgstr ""
 "La copia fuori sede può essere allineata solo dopo che i backup sono stati "
 "riletti con la sola chiave post-quantistica"
 
-#: backend/api/backups_rekey.py:136
+#: backend/api/backups_rekey.py:137
 msgid ""
 "The storage host's restate cannot bring an off-site copy across; upgrade it "
 "to 6.0.0.10 or later"
@@ -4453,7 +4474,7 @@ msgstr ""
 "restate sull'host di archiviazione non può allineare una copia fuori sede; "
 "aggiornarlo alla versione 6.0.0.10 o successiva"
 
-#: backend/api/backups_rekey.py:143
+#: backend/api/backups_rekey.py:144
 msgid ""
 "The off-site storage host's restate or restate-proxy cannot take the rekey; "
 "upgrade both to 6.0.0.10 or later"
@@ -4462,19 +4483,42 @@ msgstr ""
 "accettare il rinnovo delle chiavi; aggiornare entrambi alla versione "
 "6.0.0.10 o successiva"
 
-#: backend/api/backups_rekey.py:149
+#: backend/api/backups_rekey.py:151
+#, python-format
+msgid ""
+"The off-site storage host's restate or restate-proxy cannot move files from "
+"one post-quantum key to another; upgrade both to %(version)s or later"
+msgstr ""
+"restate o restate-proxy sull'host di archiviazione fuori sede non può "
+"spostare file da una chiave post-quantistica a un'altra; aggiorna entrambi a"
+" %(version)s o successivo"
+
+#: backend/api/backups_rekey.py:159
 msgid "Bringing an off-site copy across needs restate-proxy"
 msgstr "Allineare una copia fuori sede richiede restate-proxy"
 
-#: backend/api/backups_rekey.py:151
+#: backend/api/backups_rekey.py:161
 msgid "The off-site copy is not set up yet"
 msgstr "La copia fuori sede non è ancora configurata"
 
-#: backend/api/backups_rekey.py:152
+#: backend/api/backups_rekey.py:162
 msgid "The off-site copy is already being brought across"
 msgstr "La copia fuori sede è già in fase di allineamento"
 
-#: backend/api/backups_rekey.py:294 backend/services/backup_offsite.py:109
+#: backend/api/backups_rekey.py:166
+msgid ""
+"This off-site copy can be brought across, which sends only each file's new "
+"header: do that instead of copying it all again"
+msgstr ""
+"Questa copia fuori sede può essere allineata, inviando solo la nuova "
+"intestazione di ciascun file: fai questo invece di copiarla di nuovo per "
+"intero"
+
+#: backend/api/backups_rekey.py:193
+msgid "Confirm what this costs first: the estimate is shown with it"
+msgstr "Conferma prima quanto costa: la stima viene mostrata insieme"
+
+#: backend/api/backups_rekey.py:332 backend/services/backup_offsite.py:109
 msgid "No such off-site copy"
 msgstr "Nessuna copia fuori sede di questo tipo"
 
@@ -4497,7 +4541,8 @@ msgstr "Impossibile ottenere la configurazione email"
 #: backend/api/email.py:108
 msgid "Email service is disabled. Enable it in Settings > Configuration."
 msgstr ""
-"Il servizio email è disabilitato. Abilitalo in Impostazioni > Configurazione."
+"Il servizio email è disabilitato. Abilitalo in Impostazioni > "
+"Configurazione."
 
 #: backend/api/email.py:118
 #, python-brace-format
@@ -4549,8 +4594,8 @@ msgid ""
 "This host already has a valid certificate; present it to renew, or wait "
 "until it is close to expiry"
 msgstr ""
-"Questo host ha già un certificato valido; presentarlo per rinnovarlo, oppure "
-"attendere che sia prossimo alla scadenza"
+"Questo host ha già un certificato valido; presentarlo per rinnovarlo, oppure"
+" attendere che sia prossimo alla scadenza"
 
 #: backend/api/agent_certificate.py:142
 msgid ""
@@ -4620,8 +4665,8 @@ msgid ""
 "Without email integration, new users cannot receive password setup "
 "instructions and will be unable to log in."
 msgstr ""
-"Abilita le email nel file di configurazione YAML e configura le impostazioni "
-"SMTP. Senza integrazione email, i nuovi utenti non possono ricevere le "
+"Abilita le email nel file di configurazione YAML e configura le impostazioni"
+" SMTP. Senza integrazione email, i nuovi utenti non possono ricevere le "
 "istruzioni per l'impostazione della password e non potranno accedere."
 
 #: backend/api/security.py:171
@@ -4677,10 +4722,12 @@ msgstr ""
 "Il salt della password utilizza il valore predefinito ma il segreto JWT è "
 "stato modificato. Esegui: {command}"
 
-#: backend/api/ubuntu_pro_settings.py:95 backend/api/ubuntu_pro_settings.py:339
+#: backend/api/ubuntu_pro_settings.py:95
+#: backend/api/ubuntu_pro_settings.py:339
 msgid "Ubuntu Pro key must start with 'C' for contract-based keys"
 msgstr ""
-"Per le chiavi basate su contratto, la chiave Ubuntu Pro deve iniziare con 'C'"
+"Per le chiavi basate su contratto, la chiave Ubuntu Pro deve iniziare con "
+"'C'"
 
 #: backend/api/ubuntu_pro_settings.py:99
 msgid "Ubuntu Pro key appears to be too short"
@@ -4823,23 +4870,25 @@ msgstr "Registrazione assorbita: l'host è stato recentemente eliminato"
 
 #: backend/api/host.py:869
 #, python-format
-msgid "Host '%(fqdn)s' enrolled into tenant %(tenant_id)s via enrollment token"
+msgid ""
+"Host '%(fqdn)s' enrolled into tenant %(tenant_id)s via enrollment token"
 msgstr ""
-"Host '%(fqdn)s' iscritto nel tenant %(tenant_id)s tramite token di iscrizione"
+"Host '%(fqdn)s' iscritto nel tenant %(tenant_id)s tramite token di "
+"iscrizione"
 
-#: backend/api/agent_poll.py:149
+#: backend/api/agent_poll.py:155
 msgid "Missing agent connection token"
 msgstr "Manca il token di connessione dell'agente"
 
-#: backend/api/agent_poll.py:217
+#: backend/api/agent_poll.py:223
 msgid "Host authentication failed for this poll"
 msgstr "Autenticazione dell'host non riuscita per questo polling"
 
-#: backend/api/agent_poll.py:256
+#: backend/api/agent_poll.py:262
 msgid "Tenant routing is temporarily unavailable"
 msgstr "Il routing dei tenant è temporaneamente non disponibile"
 
-#: backend/api/agent_poll.py:329 backend/api/agent.py:102
+#: backend/api/agent_poll.py:335 backend/api/agent.py:102
 msgid "Rate limit exceeded"
 msgstr "Limite di velocità superato"
 
@@ -4970,7 +5019,7 @@ msgstr "Snippet di iscrizione di primo avvio generati"
 msgid "Copied a first-boot enrollment snippet"
 msgstr "Snippet di iscrizione di primo avvio copiato"
 
-#: backend/api/malware_policies.py:181
+#: backend/api/malware_policies.py:192
 msgid "The policy covers no host that can be scanned now"
 msgstr "La politica non copre nessun host attualmente scannabile"
 
@@ -5006,7 +5055,8 @@ msgstr "Non sono stati specificati pacchetti da installare"
 
 #: backend/api/packages_operations.py:185
 #, python-format
-msgid "Queued installation of %(package_count)d packages on host %(host_fqdn)s"
+msgid ""
+"Queued installation of %(package_count)d packages on host %(host_fqdn)s"
 msgstr ""
 "Installazione in coda di %(package_count)d pacchetti sull'host %(host_fqdn)s"
 
@@ -5044,15 +5094,15 @@ msgstr "In coda %d pacchetti per la rimozione con successo"
 msgid "Failed to queue package uninstallation"
 msgstr "Impossibile mettere in coda la disinstallazione del pacchetto"
 
-#: backend/api/host_data_updates.py:90 backend/api/host_data_updates.py:153
+#: backend/api/host_data_updates.py:91 backend/api/host_data_updates.py:154
 msgid "Hardware update requested"
 msgstr "Aggiornamento hardware richiesto"
 
-#: backend/api/host_data_updates.py:216
+#: backend/api/host_data_updates.py:217
 msgid "User access update requested"
 msgstr "Aggiornamento accesso utenti richiesto"
 
-#: backend/api/host_data_updates.py:270
+#: backend/api/host_data_updates.py:275
 msgid "System info update requested"
 msgstr "Richiesta di aggiornamento delle informazioni del sistema"
 
@@ -5103,8 +5153,8 @@ msgstr "Per riavviare SysManage sono necessari i privilegi di amministratore"
 #: backend/api/license_management.py:378
 #, python-format
 msgid ""
-"This server has no restart helper installed. Restart SysManage on the server "
-"with: %(command)s"
+"This server has no restart helper installed. Restart SysManage on the server"
+" with: %(command)s"
 msgstr ""
 "Su questo server non è installato l'helper di riavvio. Riavviare SysManage "
 "sul server con: %(command)s"
@@ -5186,8 +5236,8 @@ msgstr "Nome utente o password non validi"
 
 #: backend/api/auth.py:414
 msgid ""
-"Multi-factor authentication is required for this account. Please enroll from "
-"your profile page before signing in."
+"Multi-factor authentication is required for this account. Please enroll from"
+" your profile page before signing in."
 msgstr ""
 "L'autenticazione a più fattori è richiesta per questo account. Per favore, "
 "registrati dalla tua pagina profilo prima di accedere."
@@ -5227,8 +5277,8 @@ msgstr "Password modificata con successo"
 
 #: backend/api/profile.py:261
 msgid ""
-"Profile images cannot be uploaded on this server: it runs Python 3.10, where "
-"the image library still has security issues that are fixed only for Python "
+"Profile images cannot be uploaded on this server: it runs Python 3.10, where"
+" the image library still has security issues that are fixed only for Python "
 "3.11 and later. Move the server to Python 3.11 or later (Ubuntu 24.04 or "
 "newer) to upload images."
 msgstr ""
@@ -5282,7 +5332,8 @@ msgstr "Nessun aggiornamento OS disponibile per questo host"
 
 #: backend/api/updates/os_upgrade_routes.py:388
 #, python-format
-msgid "Initiated OS upgrade on host %(fqdn)s with %(upgrade_count)d upgrade(s)"
+msgid ""
+"Initiated OS upgrade on host %(fqdn)s with %(upgrade_count)d upgrade(s)"
 msgstr ""
 "Iniziato aggiornamento OS sull'host %(fqdn)s con %(upgrade_count)d "
 "aggiornamenti"
@@ -5429,7 +5480,8 @@ msgstr "Tipo sconosciuto: %(kind)s (consentiti: %(allowed)s)"
 #: backend/api/dynamic_secrets.py:159
 #, python-format
 msgid ""
-"Issued dynamic secret '%(name)s' (kind=%(kind)s, role=%(role)s, ttl=%(ttl)ds)"
+"Issued dynamic secret '%(name)s' (kind=%(kind)s, role=%(role)s, "
+"ttl=%(ttl)ds)"
 msgstr ""
 "Emissione segreto dinamico '%(name)s' (kind=%(kind)s, role=%(role)s, "
 "ttl=%(ttl)ds)"
@@ -5496,7 +5548,8 @@ msgstr "Inizializzazione VMM richiesta"
 
 #: backend/api/child_host_virtualization_enable.py:306
 msgid ""
-"VMM initialization requested. The agent will enable and start the vmd daemon."
+"VMM initialization requested. The agent will enable and start the vmd "
+"daemon."
 msgstr ""
 "Inizializzazione VMM richiesta. L'agente abiliterà e avvierà il daemon vmd."
 
@@ -5520,7 +5573,8 @@ msgstr ""
 #: backend/api/child_host_virtualization_enable.py:411
 msgid "Agent must be running with root privileges to initialize bhyve"
 msgstr ""
-"L'agente deve essere in esecuzione con privilegi root per inizializzare bhyve"
+"L'agente deve essere in esecuzione con privilegi root per inizializzare "
+"bhyve"
 
 #: backend/api/child_host_virtualization_enable.py:425
 msgid "bhyve initialization requested"
@@ -5528,11 +5582,11 @@ msgstr "Inizializzazione bhyve richiesta"
 
 #: backend/api/child_host_virtualization_enable.py:433
 msgid ""
-"bhyve initialization requested. The agent will load vmm.ko and configure the "
-"system for bhyve virtual machines."
+"bhyve initialization requested. The agent will load vmm.ko and configure the"
+" system for bhyve virtual machines."
 msgstr ""
-"Inizializzazione bhyve richiesta. L'agente caricherà vmm.ko e configurerà il "
-"sistema per le macchine virtuali bhyve."
+"Inizializzazione bhyve richiesta. L'agente caricherà vmm.ko e configurerà il"
+" sistema per le macchine virtuali bhyve."
 
 #: backend/api/child_host_virtualization_enable.py:474
 msgid "Agent must be running with root privileges to disable bhyve"
@@ -5549,14 +5603,14 @@ msgid ""
 "configuration. This will fail if any VMs are running."
 msgstr ""
 "Disabilitazione bhyve richiesta. L'agente discaricherà vmm.ko e aggiusterà "
-"la configurazione del sistema. Questa operazione fallirà se ci sono macchine "
-"virtuali in esecuzione."
+"la configurazione del sistema. Questa operazione fallirà se ci sono macchine"
+" virtuali in esecuzione."
 
 #: backend/api/child_host_virtualization_enable.py:536
 msgid "Agent must be running with root privileges to enable KVM modules"
 msgstr ""
-"L'agente deve essere in esecuzione con privilegi root per abilitare i moduli "
-"KVM"
+"L'agente deve essere in esecuzione con privilegi root per abilitare i moduli"
+" KVM"
 
 #: backend/api/child_host_virtualization_enable.py:550
 msgid "KVM modules enable requested"
@@ -5564,8 +5618,8 @@ msgstr "Moduli KVM abilitano richiesti"
 
 #: backend/api/child_host_virtualization_enable.py:558
 msgid ""
-"KVM modules enable requested. The agent will load the KVM kernel modules via "
-"modprobe."
+"KVM modules enable requested. The agent will load the KVM kernel modules via"
+" modprobe."
 msgstr ""
 "I moduli KVM sono abilitati. L'agente caricherà i moduli del nucleo KVM "
 "tramite modprobe."
@@ -5585,8 +5639,8 @@ msgid ""
 "KVM modules disable requested. The agent will unload the KVM kernel modules "
 "via modprobe -r. This will fail if any VMs are running."
 msgstr ""
-"Disabilitazione dei moduli KVM richiesta. L'agente discaricherà i moduli del "
-"kernel KVM tramite modprobe -r. Questo fallirá se sono in esecuzione "
+"Disabilitazione dei moduli KVM richiesta. L'agente discaricherà i moduli del"
+" kernel KVM tramite modprobe -r. Questo fallirá se sono in esecuzione "
 "qualsiasi VM."
 
 # KVM Networking Configuration strings
@@ -5615,7 +5669,8 @@ msgstr "Configurazione di rete KVM richiesta: modalità %s"
 msgid ""
 "KVM networking configuration requested. The agent will configure the %s "
 "network."
-msgstr "Configurazione di rete KVM richiesta. L'agente configurerà la rete %s."
+msgstr ""
+"Configurazione di rete KVM richiesta. L'agente configurerà la rete %s."
 
 #: backend/api/child_host_virtualization_enable.py:778
 msgid "KVM networks are only available on Linux hosts"
@@ -5656,7 +5711,7 @@ msgstr ""
 "iniziali o finali e senza # iniziale"
 
 #: backend/api/backups.py:226 backend/api/backups_drift.py:98
-#: backend/api/backups_browse.py:96
+#: backend/api/backups_browse.py:98
 msgid "The snapshot name is not valid"
 msgstr "Il nome dello snapshot non è valido"
 
@@ -5698,8 +5753,8 @@ msgstr "Nessun criterio di backup"
 
 #: backend/api/backups.py:456
 msgid ""
-"This host's backup target still uses NFS, which SysManage no longer supports "
-"for backups. Switch the target to restate-proxy."
+"This host's backup target still uses NFS, which SysManage no longer supports"
+" for backups. Switch the target to restate-proxy."
 msgstr ""
 "La destinazione di backup di questo host usa ancora NFS, che SysManage non "
 "supporta più per i backup. Passa la destinazione a restate-proxy."
@@ -5714,8 +5769,8 @@ msgid ""
 "This host's backup target is on restate-proxy, which is not set up yet: "
 "choose the storage host that runs restate-proxy"
 msgstr ""
-"La destinazione di backup di questo host usa restate-proxy, che non è ancora "
-"configurato: scegli l'host di archiviazione che esegue restate-proxy"
+"La destinazione di backup di questo host usa restate-proxy, che non è ancora"
+" configurato: scegli l'host di archiviazione che esegue restate-proxy"
 
 #: backend/api/backups.py:484
 msgid "This host's backup is not configured yet"
@@ -5745,11 +5800,11 @@ msgid ""
 "recovery runbook describes."
 msgstr ""
 "Questo backup è cifrato con la tua chiave di deposito di emergenza, che "
-"SysManage non possiede mai. Ripristinalo a mano con restate e quella chiave, "
-"come descrive la procedura di ripristino del server."
+"SysManage non possiede mai. Ripristinalo a mano con restate e quella chiave,"
+" come descrive la procedura di ripristino del server."
 
 #: backend/api/backups.py:687 backend/api/backups_drift.py:109
-#: backend/api/backups_browse.py:66
+#: backend/api/backups_browse.py:68
 msgid "This host's restate cannot do this yet; upgrade restate"
 msgstr "Il restate di questo host non può ancora farlo; aggiorna restate"
 
@@ -5780,8 +5835,8 @@ msgstr "questo host"
 #: backend/api/firewall_roles_helpers.py:163
 msgid "Port number must be between 0 and 65535 (0 means any port)"
 msgstr ""
-"Il numero di porta deve essere compreso tra 0 e 65535 (0 significa qualsiasi "
-"porta)"
+"Il numero di porta deve essere compreso tra 0 e 65535 (0 significa qualsiasi"
+" porta)"
 
 #: backend/api/firewall_roles_helpers.py:172
 msgid "At least one protocol (TCP or UDP) must be selected"
@@ -5806,8 +5861,8 @@ msgstr "Il nome del ruolo di firewall non può essere vuoto"
 
 #: backend/api/passkeys.py:119
 msgid ""
-"Passkeys cannot be used with this server's address. Browsers allow them only "
-"over HTTPS with a host name (or on localhost); ask an administrator to set "
+"Passkeys cannot be used with this server's address. Browsers allow them only"
+" over HTTPS with a host name (or on localhost); ask an administrator to set "
 "the console's public address."
 msgstr ""
 "Le passkey non possono essere usate con l'indirizzo di questo server. I "
@@ -5915,17 +5970,23 @@ msgstr "L'helper di root è già associato a questo host"
 
 #: backend/api/agent_helper_rebind.py:156
 msgid "The server could not check whether the old host still exists"
-msgstr "Il server non è riuscito a verificare se l'host precedente esiste ancora"
+msgstr ""
+"Il server non è riuscito a verificare se l'host precedente esiste ancora"
 
 #: backend/api/agent_helper_rebind.py:163
 msgid ""
 "The host the root helper is bound to still exists on this server; delete it "
 "first, or run 'sysmanage-agent-helper reset-pin' as root on this host"
-msgstr "L'host a cui è associato l'helper di root esiste ancora su questo server; eliminalo prima, oppure esegui 'sysmanage-agent-helper reset-pin' come root su questo host"
+msgstr ""
+"L'host a cui è associato l'helper di root esiste ancora su questo server; "
+"eliminalo prima, oppure esegui 'sysmanage-agent-helper reset-pin' come root "
+"su questo host"
 
 #: backend/api/agent_helper_rebind.py:213
 msgid "This server cannot sign the rebind statement (no ML-DSA)"
-msgstr "Questo server non può firmare la dichiarazione di riassociazione (nessun ML-DSA)"
+msgstr ""
+"Questo server non può firmare la dichiarazione di riassociazione (nessun ML-"
+"DSA)"
 
 #: backend/api/backups_gone.py:46
 msgid "A removal of these backups is already under way"
@@ -6100,7 +6161,8 @@ msgstr ""
 "Aggiorna per accedere a questa funzionalità."
 
 #: backend/api/reboot_orchestration.py:138
-msgid "No running child hosts found. Use the standard reboot endpoint instead."
+msgid ""
+"No running child hosts found. Use the standard reboot endpoint instead."
 msgstr ""
 "Nessun host figlio in esecuzione trovato. Utilizzare l'endpoint di riavvio "
 "standard."
@@ -6120,8 +6182,8 @@ msgstr "Profilo di aggiornamento non trovato"
 
 #: backend/api/upgrade_profiles.py:78
 msgid ""
-"Scheduled upgrade profiles require a SysManage Professional+ license. Please "
-"upgrade to access this feature."
+"Scheduled upgrade profiles require a SysManage Professional+ license. Please"
+" upgrade to access this feature."
 msgstr ""
 "I profili di aggiornamento pianificati richiedono una licenza SysManage "
 "Professional+. Esegui l'upgrade per accedere a questa funzionalità."
@@ -6179,7 +6241,8 @@ msgstr "Tutte le politiche di aggiornamento automatico sospese: %s"
 
 #: backend/api/auto_updates.py:154
 msgid "Released the hold on every automatic update policy"
-msgstr "Sospensione di tutte le politiche di aggiornamento automatico revocata"
+msgstr ""
+"Sospensione di tutte le politiche di aggiornamento automatico revocata"
 
 #: backend/api/auto_updates.py:185
 msgid "Changed the automatic update settings"
@@ -6442,7 +6505,8 @@ msgstr "Iniziativa dell'installazione antivirus per tutti i %d host"
 #: backend/api/antivirus_status.py:296
 #, python-format
 msgid ""
-"Antivirus deployment initiated for %(success_count)d of %(total_count)d hosts"
+"Antivirus deployment initiated for %(success_count)d of %(total_count)d "
+"hosts"
 msgstr ""
 "Iniziativa della distribuzione antivirus per %(success_count)d di "
 "%(total_count)d host"
@@ -6525,7 +6589,7 @@ msgstr "Valore dell'impostazione non valido."
 msgid "The drift timeline needs the Professional+ backup engine"
 msgstr "La cronologia del drift richiede il motore di backup di Professional+"
 
-#: backend/api/backups_drift.py:78 backend/api/backups_browse.py:98
+#: backend/api/backups_drift.py:78 backend/api/backups_browse.py:100
 msgid "The path must be absolute"
 msgstr "Il percorso deve essere assoluto"
 
@@ -6591,6 +6655,96 @@ msgstr "Nessuna versione pubblicata %s da esportare"
 #: backend/api/content_lifecycle_export.py:149
 msgid "ensure ISO output dir exists"
 msgstr "assicurarsi che la directory di output ISO esista"
+
+#: backend/api/backups_key_host.py:68
+msgid ""
+"restate moves a repository onto post-quantum keys only: set a post-quantum "
+"backup key to switch in place"
+msgstr ""
+"restate sposta un repository solo su chiavi post-quantistiche: imposta una "
+"chiave di backup post-quantistica per cambiarla sul posto"
+
+#: backend/api/backups_key_host.py:72
+msgid ""
+"This repository is not on keys SysManage holds; it moves to a new repository"
+" on your key instead"
+msgstr ""
+"Questo repository non è su chiavi custodite da SysManage; passa invece a un "
+"nuovo repository con la tua chiave"
+
+#: backend/api/backups_key_host.py:76
+#, python-format
+msgid ""
+"This repository's files are sealed to a post-quantum key: moving them onto "
+"yours in place needs restate %(version)s or later on this host and restate "
+"and restate-proxy %(version)s or later on its storage host"
+msgstr ""
+"I file di questo repository sono sigillati con una chiave post-quantistica: "
+"spostarli sul posto sulla tua richiede restate %(version)s o successivo su "
+"questo host, e restate e restate-proxy %(version)s o successivi sul suo host"
+" di archiviazione"
+
+#: backend/api/backups_key_host.py:83
+msgid ""
+"This repository's files are sealed to a post-quantum key: moving them onto "
+"yours in place needs a newer Professional+ backup engine"
+msgstr ""
+"I file di questo repository sono sigillati con una chiave post-quantistica: "
+"spostarli sul posto sulla tua richiede un motore di backup Professional+ più"
+" recente"
+
+#: backend/api/backups_key_host.py:87
+msgid ""
+"An earlier move of this repository still keeps its undo journal: finish that"
+" move and delete its undo journal first"
+msgstr ""
+"Uno spostamento precedente di questo repository conserva ancora il suo "
+"registro di annullamento: completa quello spostamento ed elimina prima il "
+"suo registro di annullamento"
+
+#: backend/api/backups_key_host.py:90
+msgid "Wait until the move of this host's backups is done"
+msgstr "Attendi che lo spostamento dei backup di questo host sia completato"
+
+#: backend/api/backups_key_host.py:92
+msgid ""
+"Set up a key host first: only it can read the repository back with your key "
+"before the old keys go"
+msgstr ""
+"Configura prima un host della chiave: solo esso può rileggere il repository "
+"con la tua chiave prima che le vecchie chiavi vengano rimosse"
+
+#: backend/api/backups_key_host.py:95
+msgid "This host's backups are on your key already"
+msgstr "I backup di questo host sono già sulla tua chiave"
+
+#: backend/api/backups_key_host.py:100
+msgid "This host's backups cannot be switched to your key in place now"
+msgstr ""
+"I backup di questo host non possono essere passati sul posto alla tua chiave"
+" ora"
+
+#: backend/api/backups_key_host.py:129 backend/api/backups_key_host.py:144
+msgid "No key host is set"
+msgstr "Nessun host della chiave impostato"
+
+#: backend/api/backups_key_host.py:148
+msgid ""
+"No host's backups are on your key yet, so there is nothing to check the key "
+"host against"
+msgstr ""
+"I backup di nessun host sono ancora sulla tua chiave, quindi non c'è nulla "
+"con cui verificare l'host della chiave"
+
+#: backend/api/backups_key_host.py:179
+msgid "This host's backups are not on your organization's own key"
+msgstr ""
+"I backup di questo host non sono sulla chiave propria della tua "
+"organizzazione"
+
+#: backend/api/backups_key_host.py:207
+msgid "Confirm the switch to your organization's key"
+msgstr "Conferma il passaggio alla chiave della tua organizzazione"
 
 #: backend/api/packages.py:118
 msgid "Failed to retrieve package managers"
@@ -6752,9 +6906,9 @@ msgstr ""
 
 #: backend/api/backups_recovery.py:63
 msgid ""
-"This host still reports in: rebuilding it as itself on another machine would "
-"put two live machines on one host. Shut it down first, or migrate it with a "
-"new name"
+"This host still reports in: rebuilding it as itself on another machine would"
+" put two live machines on one host. Shut it down first, or migrate it with a"
+" new name"
 msgstr ""
 "Questo host comunica ancora con il server: ricostruirlo come se stesso su "
 "un'altra macchina metterebbe due macchine attive su un solo host. Spegnilo "
@@ -6789,8 +6943,8 @@ msgstr ""
 #: backend/api/backups_recovery.py:75
 msgid "The old host must still report in to be rebooted into PXE"
 msgstr ""
-"Il vecchio host deve ancora comunicare con il server per essere riavviato in "
-"PXE"
+"Il vecchio host deve ancora comunicare con il server per essere riavviato in"
+" PXE"
 
 #: backend/api/backups_recovery.py:76
 msgid ""
@@ -6802,7 +6956,8 @@ msgstr ""
 
 #: backend/api/backups_recovery.py:163
 msgid "Confirm that every file of the host restored onto is replaced"
-msgstr "Conferma che ogni file dell'host su cui si ripristina viene sostituito"
+msgstr ""
+"Conferma che ogni file dell'host su cui si ripristina viene sostituito"
 
 #: backend/api/backups_recovery.py:291 backend/api/backups_recovery.py:294
 msgid "Recovery not found"
@@ -6821,7 +6976,8 @@ msgstr ""
 #: backend/api/backups_recovery.py:327
 msgid "A rebuild you asked for must be approved by someone else"
 msgstr ""
-"Una ricostruzione che hai richiesto deve essere approvata da un'altra persona"
+"Una ricostruzione che hai richiesto deve essere approvata da un'altra "
+"persona"
 
 #: backend/api/backups_recovery.py:328
 msgid "Only the person who asked for this rebuild can withdraw it"
@@ -6932,11 +7088,11 @@ msgstr "Configurazione della piattaforma non trovata"
 
 #: backend/api/repository_mirroring_helpers.py:37
 msgid ""
-"Disabled after repeated sync failures. Fix the cause, then enable the mirror "
-"again."
+"Disabled after repeated sync failures. Fix the cause, then enable the mirror"
+" again."
 msgstr ""
-"Disabilitato dopo fallimenti di sincronizzazione ripetuti. Risolvi la causa, "
-"quindi riattiva lo specchio."
+"Disabilitato dopo fallimenti di sincronizzazione ripetuti. Risolvi la causa,"
+" quindi riattiva lo specchio."
 
 #: backend/api/repository_mirroring_helpers.py:39
 msgid "This mirror's package manager is not supported."
@@ -6947,8 +7103,8 @@ msgid ""
 "The sync could not be sent to the mirror host. The server log has the "
 "details."
 msgstr ""
-"La sincronizzazione non è riuscita a essere inviata all'host dello specchio. "
-"I dettagli sono nel log del server."
+"La sincronizzazione non è riuscita a essere inviata all'host dello specchio."
+" I dettagli sono nel log del server."
 
 #: backend/api/repository_mirroring_helpers.py:62
 msgid ""
@@ -6978,7 +7134,8 @@ msgstr ""
 #: backend/api/repository_mirroring_setup.py:141
 msgid "Could not build the mirror tools install plan"
 msgstr ""
-"Impossibile generare il piano di installazione degli strumenti dello specchio"
+"Impossibile generare il piano di installazione degli strumenti dello "
+"specchio"
 
 #: backend/api/repository_mirroring_setup.py:209
 #: backend/api/repository_mirroring_setup.py:274
@@ -6995,8 +7152,8 @@ msgstr "Una configurazione di piattaforma per %s su questo host esiste già"
 #, python-format
 msgid "Platform config still owns %d mirror(s); delete those first"
 msgstr ""
-"La configurazione della piattaforma possiede ancora %d specchio/i; eliminare "
-"quelli prima"
+"La configurazione della piattaforma possiede ancora %d specchio/i; eliminare"
+" quelli prima"
 
 #: backend/api/first_admin.py:89
 msgid ""
@@ -7141,7 +7298,8 @@ msgstr "Il server host di servizio non ha indirizzi risolvibili"
 #: backend/api/content_lifecycle_promotion.py:632
 msgid "Repository mirroring is required to repoint a host"
 msgstr ""
-"È richiesta la sincronizzazione del repository per riorientare il server host"
+"È richiesta la sincronizzazione del repository per riorientare il server "
+"host"
 
 #: backend/api/content_lifecycle_promotion.py:666
 msgid "Snap store proxy is required to repoint a host's snaps"
@@ -7173,7 +7331,8 @@ msgstr "Accesso negato: richiesta del ruolo ADD_ENABLED_PACKAGE_MANAGER"
 #: backend/api/enabled_package_managers.py:303
 #, python-format
 msgid ""
-"Package manager '%(package_manager)s' is already enabled for OS '%(os_name)s'"
+"Package manager '%(package_manager)s' is already enabled for OS "
+"'%(os_name)s'"
 msgstr ""
 "Il gestore dei pacchetti '%(package_manager)s' è già abilitato per OS "
 "'%(os_name)s'"
@@ -7370,11 +7529,11 @@ msgstr ""
 msgid "Machine link decided for host %s"
 msgstr "Link della macchina deciso per l'host %s"
 
-#: backend/api/backups_browse.py:140
+#: backend/api/backups_browse.py:152
 msgid "What changed compares with the current repository only"
 msgstr "Cosa è cambiato confronta solo con il repository attuale"
 
-#: backend/api/backups_browse.py:146
+#: backend/api/backups_browse.py:158
 msgid "A check of what changed is already running"
 msgstr "È già in corso una verifica delle modifiche"
 
@@ -7394,7 +7553,8 @@ msgstr "Tipo di messaggio sconosciuto nella coda: %s"
 #: backend/websocket/message_router.py:201
 #, python-format
 msgid "Error routing message type %(message_type)s: %(error)s"
-msgstr "Errore nella routing del tipo di messaggio %(message_type)s: %(error)s"
+msgstr ""
+"Errore nella routing del tipo di messaggio %(message_type)s: %(error)s"
 
 #: backend/websocket/queue_enqueue_guards.py:55
 #, python-brace-format
@@ -7490,8 +7650,8 @@ msgid ""
 "Host %(host_id)s (FQDN: %(fqdn)s) no longer approved (status: %(status)s), "
 "deleting all its messages from queue"
 msgstr ""
-"L'host %(host_id)s (FQDN: %(fqdn)s) non è più approvato (stato: %(status)s), "
-"eliminando tutti i suoi messaggi dalla coda"
+"L'host %(host_id)s (FQDN: %(fqdn)s) non è più approvato (stato: %(status)s),"
+" eliminando tutti i suoi messaggi dalla coda"
 
 #: backend/websocket/inbound_processor.py:418
 #, python-format
@@ -7517,7 +7677,8 @@ msgstr "Messaggio %s manca di hostname e host_id, eliminando"
 #, python-format
 msgid "Error processing NULL host_id message %(message_id)s: %(error)s"
 msgstr ""
-"Errore nel processamento del messaggio NULL host_id %(message_id)s: %(error)s"
+"Errore nel processamento del messaggio NULL host_id %(message_id)s: "
+"%(error)s"
 
 #: backend/websocket/inbound_processor.py:675
 #, python-format
@@ -7558,7 +7719,8 @@ msgstr ""
 #, python-format
 msgid "Could not mark SYSTEM_INFO message %s as processing"
 msgstr ""
-"Impossibile contrassegnare il messaggio SYSTEM_INFO '%s' come in elaborazione"
+"Impossibile contrassegnare il messaggio SYSTEM_INFO '%s' come in "
+"elaborazione"
 
 #: backend/websocket/inbound_processor.py:833
 #, python-format
@@ -7590,8 +7752,8 @@ msgstr "Marcato messaggio come in elaborazione: %s"
 #, python-format
 msgid "Failed to mark message %(message_id)s as processing: %(error)s"
 msgstr ""
-"Impossibile contrassegnare il messaggio %(message_id)s come in elaborazione: "
-"%(error)s"
+"Impossibile contrassegnare il messaggio %(message_id)s come in elaborazione:"
+" %(error)s"
 
 # Message acknowledgment strings
 #: backend/websocket/queue_operations.py:508
@@ -7656,8 +7818,9 @@ msgid ""
 "Message %(message_id)s failed (attempt %(attempt)d/%(max_retries)d), "
 "scheduled for retry in %(backoff)d seconds"
 msgstr ""
-"Il messaggio %(message_id)s ha fallito (tentativo %(attempt)d/"
-"%(max_retries)d), pianificato per ripetizione in %(backoff)d secondi"
+"Il messaggio %(message_id)s ha fallito (tentativo "
+"%(attempt)d/%(max_retries)d), pianificato per ripetizione in %(backoff)d "
+"secondi"
 
 #: backend/websocket/queue_operations.py:842
 #, python-format
@@ -7721,6 +7884,22 @@ msgid ""
 msgstr ""
 "Hai inviato comandi a troppi host uno alla volta; questa richiesta non può "
 "attendere un'approvazione, quindi è stata rifiutata"
+
+#: backend/services/malware_default_settings.py:84
+msgid "Hours must be whole numbers from 0 to 23"
+msgstr "Le ore devono essere numeri interi da 0 a 23"
+
+#: backend/services/malware_default_settings.py:96
+msgid "Scan every 1 to 90 days"
+msgstr "Scansiona ogni 1-90 giorni"
+
+#: backend/services/malware_default_settings.py:105
+msgid "Enabled must be true or false"
+msgstr "Attivato deve essere vero o falso"
+
+#: backend/services/malware_default_settings.py:111
+msgid "The night hours must not start and end at the same hour"
+msgstr "Le ore notturne non possono iniziare e finire alla stessa ora"
 
 #: backend/services/agent_capability_service.py:401
 #, python-brace-format
@@ -7792,6 +7971,65 @@ msgstr ""
 msgid "That message is not encrypted to a public key"
 msgstr "Quel messaggio non è cifrato con una chiave pubblica"
 
+#: backend/services/backup_tenant_rewrap.py:172
+msgid ""
+"Not every file of the repository is sealed to a post-quantum key and "
+"readable, so its undo journal is kept"
+msgstr ""
+"Non tutti i file del repository sono sigillati con una chiave post-"
+"quantistica e leggibili, quindi il suo registro di annullamento viene "
+"conservato"
+
+#: backend/services/backup_tenant_rewrap.py:176
+#, python-format
+msgid ""
+"The storage host's restate did not list the keys the repository is sealed "
+"to; upgrade it to %(version)s or later"
+msgstr ""
+"restate sull'host di archiviazione non ha elencato le chiavi con cui è "
+"sigillato il repository; aggiornalo a %(version)s o successivo"
+
+#: backend/services/backup_tenant_rewrap.py:185
+msgid ""
+"The repository still names keys other than your backup key, so its undo "
+"journal is kept"
+msgstr ""
+"Il repository nomina ancora chiavi diverse dalla tua chiave di backup, "
+"quindi il suo registro di annullamento viene conservato"
+
+#: backend/services/backup_tenant_rewrap.py:214
+msgid "This backup has no storage host to confirm the move on"
+msgstr ""
+"Questo backup non ha un host di archiviazione su cui confermare lo "
+"spostamento"
+
+#: backend/services/backup_tenant_rewrap.py:333
+#, python-format
+msgid ""
+"The storage host's restate-proxy is too old to take a rewrap, so nothing was"
+" changed; upgrade restate and restate-proxy there to %(version)s or later, "
+"then start the move again"
+msgstr ""
+"restate-proxy sull'host di archiviazione è troppo vecchio per accettare un "
+"riavvolgimento, quindi non è stato cambiato nulla; aggiorna lì restate e "
+"restate-proxy a %(version)s o successivi, poi avvia di nuovo lo spostamento"
+
+#: backend/services/backup_tenant_rewrap.py:339
+msgid ""
+"Some files are sealed to a key that was not handed over for this move, so "
+"nothing was changed for them"
+msgstr ""
+"Alcuni file sono sigillati con una chiave che non è stata consegnata per "
+"questo spostamento, quindi per loro non è stato cambiato nulla"
+
+#: backend/services/backup_tenant_rewrap.py:344
+msgid ""
+"restate was not given the secret key the files are sealed to now, so nothing"
+" was changed"
+msgstr ""
+"restate non ha ricevuto la chiave segreta con cui i file sono sigillati ora,"
+" quindi non è stato cambiato nulla"
+
 #: backend/services/observability_support.py:92
 #, python-format
 msgid "OpenTelemetry deployment is not supported on %s yet."
@@ -7803,16 +8041,16 @@ msgid ""
 "%s forwards logs to Graylog with its own syslogd, which cannot send GELF; "
 "choose syslog over TCP or UDP."
 msgstr ""
-"%s inoltra i log a Graylog con il proprio syslogd, che non può inviare GELF; "
-"scegliere syslog su TCP o UDP."
+"%s inoltra i log a Graylog con il proprio syslogd, che non può inviare GELF;"
+" scegliere syslog su TCP o UDP."
 
 #: backend/services/observability_support.py:127
 msgid ""
 "On Windows, logs reach Graylog only through the Graylog Sidecar; choose the "
 "Windows Sidecar mechanism."
 msgstr ""
-"Su Windows i log raggiungono Graylog solo tramite Graylog Sidecar; scegliere "
-"il meccanismo Windows Sidecar."
+"Su Windows i log raggiungono Graylog solo tramite Graylog Sidecar; scegliere"
+" il meccanismo Windows Sidecar."
 
 #: backend/services/observability_support.py:135
 #, python-format
@@ -7895,8 +8133,8 @@ msgid ""
 "the escrow key"
 msgstr ""
 "Questo host è il server SysManage. Usa «Esegui il backup di questo server "
-"SysManage», che mantiene in esecuzione il suo database, esclude la chiave di "
-"unseal di OpenBAO e cifra con la chiave di deposito"
+"SysManage», che mantiene in esecuzione il suo database, esclude la chiave di"
+" unseal di OpenBAO e cifra con la chiave di deposito"
 
 #: backend/services/backup_server.py:181
 msgid ""
@@ -7914,18 +8152,13 @@ msgstr "L'accesso a iCloud scade presto: accedi di nuovo"
 #: backend/services/cloud_backup_tick.py:383
 #, python-format
 msgid ""
-"The iCloud sign-in for %(account)s ends around %(date)s. After that, "
-"SysManage cannot download its photos until someone signs in again.\n"
+"The iCloud sign-in for %(account)s ends around %(date)s. After that, SysManage cannot download its photos until someone signs in again.\n"
 "\n"
-"Open Backups, then Cloud backup, and press Connect on this account. You will "
-"need the Apple ID's two-factor code."
+"Open Backups, then Cloud backup, and press Connect on this account. You will need the Apple ID's two-factor code."
 msgstr ""
-"L'accesso a iCloud per %(account)s scade intorno al %(date)s. Dopo quella "
-"data SysManage non potrà scaricare le sue foto finché qualcuno non accederà "
-"di nuovo.\n"
+"L'accesso a iCloud per %(account)s scade intorno al %(date)s. Dopo quella data SysManage non potrà scaricare le sue foto finché qualcuno non accederà di nuovo.\n"
 "\n"
-"Apri Backup, poi Backup cloud, e premi Connetti su questo account. Servirà "
-"il codice a due fattori dell'ID Apple."
+"Apri Backup, poi Backup cloud, e premi Connetti su questo account. Servirà il codice a due fattori dell'ID Apple."
 
 #: backend/services/passkey_alerts.py:31
 msgid "SysManage security alert: a passkey was refused"
@@ -7934,22 +8167,13 @@ msgstr "Avviso di sicurezza SysManage: una passkey è stata rifiutata"
 #: backend/services/passkey_alerts.py:33
 #, python-format
 msgid ""
-"A sign-in to the account %(account)s used the passkey \"%(passkey)s\", but "
-"its signature counter went backwards. That happens when a copy of the key "
-"exists, so the sign-in was refused and the passkey has been disabled.\n"
+"A sign-in to the account %(account)s used the passkey \"%(passkey)s\", but its signature counter went backwards. That happens when a copy of the key exists, so the sign-in was refused and the passkey has been disabled.\n"
 "\n"
-"If you did not copy this key, treat the account as at risk: change its "
-"password, check its other passkeys and sign-in methods, and review the audit "
-"log."
+"If you did not copy this key, treat the account as at risk: change its password, check its other passkeys and sign-in methods, and review the audit log."
 msgstr ""
-"Un accesso all'account %(account)s ha usato la passkey \"%(passkey)s\", ma "
-"il suo contatore di firme è tornato indietro. Questo accade quando esiste "
-"una copia della chiave, quindi l'accesso è stato rifiutato e la passkey è "
-"stata disabilitata.\n"
+"Un accesso all'account %(account)s ha usato la passkey \"%(passkey)s\", ma il suo contatore di firme è tornato indietro. Questo accade quando esiste una copia della chiave, quindi l'accesso è stato rifiutato e la passkey è stata disabilitata.\n"
 "\n"
-"Se non hai copiato questa chiave, considera l'account a rischio: cambia la "
-"password, controlla le altre passkey e gli altri metodi di accesso, ed "
-"esamina il registro di controllo."
+"Se non hai copiato questa chiave, considera l'account a rischio: cambia la password, controlla le altre passkey e gli altri metodi di accesso, ed esamina il registro di controllo."
 
 #: backend/services/fleet_four_eyes.py:215
 #: backend/services/fleet_rate_hold.py:453
@@ -8016,7 +8240,8 @@ msgstr "Il tuo codice di verifica SysManage è:"
 #, python-format
 msgid "This code expires in %(minutes)d minutes and can only be used once."
 msgstr ""
-"Questo codice scade tra %(minutes)d minuti e può essere usato una sola volta."
+"Questo codice scade tra %(minutes)d minuti e può essere usato una sola "
+"volta."
 
 #: backend/services/mfa_service.py:431
 msgid "If you did not request this code, you can ignore this email."
@@ -8024,15 +8249,16 @@ msgstr "Se non hai richiesto questo codice, puoi ignorare questa email."
 
 #: backend/services/federation_policy_apply_service.py:53
 msgid ""
-"The policy could not be applied on this site. The server log has the details."
+"The policy could not be applied on this site. The server log has the "
+"details."
 msgstr ""
 "La politica non è riuscita ad essere applicata su questo sito. I dettagli "
 "sono nel log del server."
 
 #: backend/services/volume_owner_credentials.py:83
 msgid ""
-"Enter the account name of a volume owner on this Mac (letters, digits, dots, "
-"hyphens and underscores)"
+"Enter the account name of a volume owner on this Mac (letters, digits, dots,"
+" hyphens and underscores)"
 msgstr ""
 "Inserite il nome account di un proprietario del volume di questo Mac "
 "(lettere, cifre, punti, trattini e trattini bassi)"
@@ -8042,7 +8268,8 @@ msgid "Enter the volume owner's password"
 msgstr "Inserite la password del proprietario del volume"
 
 #: backend/services/volume_owner_credentials.py:97
-msgid "The password cannot be longer than 1024 characters or hold a line break"
+msgid ""
+"The password cannot be longer than 1024 characters or hold a line break"
 msgstr "La password non può superare i 1024 caratteri né contenere un a capo"
 
 #: backend/services/volume_owner_credentials.py:178
@@ -8096,6 +8323,27 @@ msgstr "L'host non ha mai segnalato il risultato"
 msgid "Automatic reboot of %(host)s after policy '%(policy)s'"
 msgstr "Riavvio automatico di %(host)s dopo la politica '%(policy)s'"
 
+#: backend/services/backup_key_host_runs.py:140
+msgid "This backup has no storage target any more"
+msgstr "Questo backup non ha più una destinazione di archiviazione"
+
+#: backend/services/backup_key_host_runs.py:163
+#, python-format
+msgid "The storage host did not grant the key host a read: %(why)s"
+msgstr ""
+"L'host di archiviazione non ha concesso una lettura all'host della chiave: "
+"%(why)s"
+
+#: backend/services/backup_key_host_runs.py:183
+msgid "The storage host did not answer in time"
+msgstr "L'host di archiviazione non ha risposto in tempo"
+
+#: backend/services/backup_key_host_runs.py:186
+msgid "The storage host did not grant the key host a read in time"
+msgstr ""
+"L'host di archiviazione non ha concesso in tempo una lettura all'host della "
+"chiave"
+
 #: backend/services/backup_quota.py:186
 msgid ""
 "The backup storage is over its quota and the grace period has ended: new "
@@ -8103,13 +8351,14 @@ msgid ""
 "key export still work."
 msgstr ""
 "Lo spazio di backup ha superato la sua quota e il periodo di tolleranza è "
-"terminato: i nuovi backup sono bloccati finché l'utilizzo non torna sotto la "
-"quota. Ripristino, consultazione ed esportazione delle chiavi continuano a "
+"terminato: i nuovi backup sono bloccati finché l'utilizzo non torna sotto la"
+" quota. Ripristino, consultazione ed esportazione delle chiavi continuano a "
 "funzionare."
 
 #: backend/services/backup_quota.py:218
 #, python-format
-msgid "The plan keeps at least %d snapshots; Snapshots to keep cannot be lower"
+msgid ""
+"The plan keeps at least %d snapshots; Snapshots to keep cannot be lower"
 msgstr ""
 "Il piano conserva almeno %d snapshot; \"Snapshot da conservare\" non può "
 "essere inferiore"
@@ -8126,8 +8375,8 @@ msgstr ""
 msgid ""
 "This target is the operator's backup storage pool; the operator removes it"
 msgstr ""
-"Questa destinazione è il pool di archiviazione dei backup dell'operatore; la "
-"rimuove l'operatore"
+"Questa destinazione è il pool di archiviazione dei backup dell'operatore; la"
+" rimuove l'operatore"
 
 #: backend/services/backup_quota.py:302
 msgid "Backup storage nearly full"
@@ -8382,7 +8631,8 @@ msgstr "Questo invito scadrà tra 7 giorni."
 msgid "If you did not expect this email, you can ignore it."
 msgstr "Se non ti aspettavi questa email, puoi ignorarla."
 
-#: backend/services/account_emails.py:93 backend/services/account_emails.py:113
+#: backend/services/account_emails.py:93
+#: backend/services/account_emails.py:113
 msgid "Hello,"
 msgstr "Salve,"
 
@@ -8393,19 +8643,13 @@ msgstr "Avviso di sicurezza di SysManage: è stato usato un codice di backup"
 #: backend/services/passkey_backup_codes.py:116
 #, python-format
 msgid ""
-"A backup code was used to confirm a sign-in or a security change for the "
-"account %(account)s instead of its passkey. Backup codes left: %(left)s.\n"
+"A backup code was used to confirm a sign-in or a security change for the account %(account)s instead of its passkey. Backup codes left: %(left)s.\n"
 "\n"
-"If this was not the account's owner, treat the account as at risk: change "
-"its password, check its passkeys and review the audit log."
+"If this was not the account's owner, treat the account as at risk: change its password, check its passkeys and review the audit log."
 msgstr ""
-"È stato usato un codice di backup al posto della passkey per confermare un "
-"accesso o una modifica di sicurezza dell'account %(account)s. Codici di "
-"backup rimasti: %(left)s.\n"
+"È stato usato un codice di backup al posto della passkey per confermare un accesso o una modifica di sicurezza dell'account %(account)s. Codici di backup rimasti: %(left)s.\n"
 "\n"
-"Se non è stato il titolare dell'account, considera l'account a rischio: "
-"cambia la sua password, controlla le sue passkey ed esamina il registro di "
-"controllo."
+"Se non è stato il titolare dell'account, considera l'account a rischio: cambia la sua password, controlla le sue passkey ed esamina il registro di controllo."
 
 #: backend/services/command_policy_refusals.py:96
 #, python-format
@@ -8413,8 +8657,8 @@ msgid ""
 "The host refused a command by its own command policy: %s (%s commands are "
 "not accepted there)"
 msgstr ""
-"L'host ha rifiutato un comando in base alla propria politica dei comandi: %s "
-"(lì i comandi della classe %s non sono accettati)"
+"L'host ha rifiutato un comando in base alla propria politica dei comandi: %s"
+" (lì i comandi della classe %s non sono accettati)"
 
 #: backend/services/cloud_backup_secrets.py:89
 msgid "Enter the Apple ID password"
@@ -8531,8 +8775,8 @@ msgstr "Uno o più ruoli di sicurezza non esistono"
 
 #: backend/services/airgap_bundle_builder.py:39
 msgid ""
-"The air-gap build script is not installed on this server. The server log has "
-"the details."
+"The air-gap build script is not installed on this server. The server log has"
+" the details."
 msgstr ""
 "Lo script di costruzione air-gap non è installato su questo server. I "
 "dettagli sono nel log del server."
@@ -8598,12 +8842,13 @@ msgid ""
 "Another backup target already uses that storage path on that storage host, "
 "or one inside it or around it"
 msgstr ""
-"Un altro target di backup usa già questo percorso di archiviazione su questo "
-"host di archiviazione, oppure un percorso al suo interno o che lo contiene"
+"Un altro target di backup usa già questo percorso di archiviazione su questo"
+" host di archiviazione, oppure un percorso al suo interno o che lo contiene"
 
 #: backend/services/backup_targets.py:43
 msgid "Another backup target already uses that host mount point"
-msgstr "Un altro target di backup usa già questo punto di montaggio sugli host"
+msgstr ""
+"Un altro target di backup usa già questo punto di montaggio sugli host"
 
 #: backend/services/backup_targets.py:62
 msgid ""
@@ -8641,58 +8886,58 @@ msgid "Off-site copies need a newer backup operations engine"
 msgstr ""
 "Le copie fuori sede richiedono un motore di operazioni di backup più recente"
 
-#: backend/services/backup_key_release.py:104
-#: backend/services/backup_key_release.py:237
+#: backend/services/backup_key_release.py:107
+#: backend/services/backup_key_release.py:240
 msgid "No such backup run for this host"
 msgstr "Nessun processo di backup di questo tipo per questo host"
 
-#: backend/services/backup_key_release.py:110
+#: backend/services/backup_key_release.py:113
 msgid "This backup run does not need a key"
 msgstr "Questo processo di backup non richiede una chiave"
 
-#: backend/services/backup_key_release.py:112
+#: backend/services/backup_key_release.py:115
 msgid "This backup run has already ended"
 msgstr "Questo processo di backup è già terminato"
 
-#: backend/services/backup_key_release.py:114
+#: backend/services/backup_key_release.py:117
 msgid "This backup run's key was already released"
 msgstr "La chiave di questo processo di backup è già stata consegnata"
 
-#: backend/services/backup_key_release.py:121
+#: backend/services/backup_key_release.py:124
 msgid "This backup run is too old to release its key"
 msgstr "Questo processo di backup è troppo vecchio per consegnarne la chiave"
 
-#: backend/services/backup_key_release.py:167
+#: backend/services/backup_key_release.py:170
 msgid "The backup key could not be read; see the server log for details"
 msgstr ""
 "Impossibile leggere la chiave di backup; consultare il log del server per i "
 "dettagli"
 
-#: backend/services/backup_key_release.py:192
+#: backend/services/backup_key_release.py:195
 msgid "This host's backups have no post-quantum key"
 msgstr "I backup di questo host non hanno una chiave post-quantistica"
 
-#: backend/services/backup_key_release.py:210
-#: backend/services/backup_key_release.py:244
+#: backend/services/backup_key_release.py:213
+#: backend/services/backup_key_release.py:247
 msgid "Signed backups need the Professional+ backup engine"
 msgstr "I backup firmati richiedono il motore di backup Professional+"
 
-#: backend/services/backup_key_release.py:224
-#: backend/services/backup_key_release.py:267
+#: backend/services/backup_key_release.py:227
+#: backend/services/backup_key_release.py:270
 msgid ""
 "The snapshot signing key could not be read; see the server log for details"
 msgstr ""
-"Impossibile leggere la chiave di firma degli snapshot; consultare il log del "
-"server per i dettagli"
+"Impossibile leggere la chiave di firma degli snapshot; consultare il log del"
+" server per i dettagli"
 
-#: backend/services/backup_key_release.py:235
+#: backend/services/backup_key_release.py:238
 msgid "Snapshot signing is not turned on"
 msgstr "La firma degli snapshot non è attiva"
 
 #: backend/services/ubuntu_pro_key_hold.py:58
 msgid ""
-"The key could not be kept in OpenBAO while the enrollment waits for a second "
-"approver"
+"The key could not be kept in OpenBAO while the enrollment waits for a second"
+" approver"
 msgstr ""
 "Non è stato possibile conservare la chiave in OpenBAO mentre la "
 "registrazione attende un secondo approvatore"
@@ -8708,6 +8953,108 @@ msgstr "OpenBAO non conserva più la chiave di questa registrazione"
 #: backend/services/malware_quarantine.py:151
 msgid "Unknown action"
 msgstr "Azione sconosciuta"
+
+#: backend/services/backup_key_host.py:142
+msgid ""
+"This backup is encrypted to your organization's own backup key, which "
+"SysManage never holds. Choose a key host (Backups, Storage) to read it in "
+"the app, or restore it by hand with restate and that key, as the tenant "
+"restore runbook describes."
+msgstr ""
+"Questo backup è cifrato con la chiave di backup della tua organizzazione, "
+"che SysManage non possiede mai. Scegli un host della chiave (Backup, "
+"Archiviazione) per leggerlo nell'app, oppure ripristinalo a mano con restate"
+" e quella chiave, come descrive il runbook di ripristino per i tenant."
+
+#: backend/services/backup_key_host.py:148
+#, python-format
+msgid ""
+"Your key host %(host)s is offline. Bring it back, choose another key host, "
+"or restore by hand with restate and your key."
+msgstr ""
+"Il tuo host della chiave %(host)s è offline. Rimettilo in linea, scegli un "
+"altro host della chiave oppure esegui il ripristino a mano con restate e la "
+"tua chiave."
+
+#: backend/services/backup_key_host.py:153
+#, python-format
+msgid ""
+"Your key host %(host)s has not reported its key yet; check it again from "
+"Backups, Storage."
+msgstr ""
+"Il tuo host della chiave %(host)s non ha ancora segnalato la sua chiave; "
+"controllalo di nuovo da Backup, Archiviazione."
+
+#: backend/services/backup_key_host.py:158
+#, python-format
+msgid ""
+"Your key host %(host)s does not hold a usable secret key in "
+"/etc/restate/tenant-key; install it there as root, as the tenant restore "
+"runbook describes."
+msgstr ""
+"Il tuo host della chiave %(host)s non contiene una chiave segreta "
+"utilizzabile in /etc/restate/tenant-key; installala lì come root, come "
+"descrive il runbook di ripristino per i tenant."
+
+#: backend/services/backup_key_host.py:164
+#, python-format
+msgid ""
+"The secret key on your key host %(host)s is not safely kept: it must be "
+"owned by root and readable by no one else."
+msgstr ""
+"La chiave segreta sul tuo host della chiave %(host)s non è conservata in "
+"modo sicuro: deve essere di proprietà di root e non leggibile da nessun "
+"altro."
+
+#: backend/services/backup_key_host.py:169
+#, python-format
+msgid ""
+"Your key host %(host)s holds a different key than your current backup key; "
+"install the current one there."
+msgstr ""
+"Il tuo host della chiave %(host)s contiene una chiave diversa dalla tua "
+"chiave di backup attuale; installa lì quella attuale."
+
+#: backend/services/backup_key_host.py:174
+#, python-format
+msgid ""
+"The restate or agent on your key host %(host)s cannot do this yet; upgrade "
+"them."
+msgstr ""
+"restate o l'agente sul tuo host della chiave %(host)s non possono ancora "
+"farlo; aggiornali."
+
+#: backend/services/backup_key_host.py:179
+msgid ""
+"This backup's storage host cannot grant your key host a read yet; upgrade "
+"its agent and restate."
+msgstr ""
+"L'host di archiviazione di questo backup non può ancora concedere una "
+"lettura al tuo host della chiave; aggiornane l'agente e restate."
+
+#: backend/services/backup_key_host.py:194
+#, python-format
+msgid ""
+"A restore decrypted on your key host %(host)s lands in its staging "
+"directory; only the key host's own backups can be restored into place."
+msgstr ""
+"Un ripristino decifrato sul tuo host della chiave %(host)s finisce nella sua"
+" directory di staging; solo i backup dell'host della chiave stesso possono "
+"essere ripristinati sul posto."
+
+#: backend/services/backup_key_host.py:200
+msgid "A package restore cannot run through the key host"
+msgstr ""
+"Un ripristino di pacchetti non può essere eseguito tramite l'host della "
+"chiave"
+
+#: backend/services/backup_key_host.py:204
+msgid "This host has no snapshot to test yet"
+msgstr "Questo host non ha ancora uno snapshot da testare"
+
+#: backend/services/backup_key_host.py:208
+msgid "A restore drill on the key host is already running"
+msgstr "Una prova di ripristino sull'host della chiave è già in corso"
 
 #: backend/services/cloud_backup_kinds.py:119
 msgid "Unknown kind of iCloud data"
@@ -8778,7 +9125,8 @@ msgid ""
 msgstr ""
 "Questo backup è cifrato con la chiave di backup propria della tua "
 "organizzazione, che SysManage non possiede mai. Ripristinalo a mano con "
-"restate e quella chiave, come descrive il runbook di ripristino per i tenant."
+"restate e quella chiave, come descrive il runbook di ripristino per i "
+"tenant."
 
 #: backend/services/backup_tenant_key.py:150
 #: backend/services/backup_tenant_key.py:162
@@ -8815,19 +9163,19 @@ msgid "Your own backup keys need the Professional+ backup engine"
 msgstr ""
 "Le chiavi di backup proprie richiedono il motore di backup Professional+"
 
-#: backend/services/backup_tenant_key.py:365
+#: backend/services/backup_tenant_key.py:367
 msgid "The operator has not set up an escrow key"
 msgstr "L'operatore non ha configurato una chiave di deposito"
 
-#: backend/services/backup_tenant_key.py:372
+#: backend/services/backup_tenant_key.py:374
 msgid "That copy is not sealed to the operator's escrow key"
 msgstr "Quella copia non è sigillata con la chiave di deposito dell'operatore"
 
-#: backend/services/backup_tenant_key.py:492
+#: backend/services/backup_tenant_key.py:515
 msgid "Your organization's backup key was removed"
 msgstr "La chiave di backup della tua organizzazione è stata rimossa"
 
-#: backend/services/backup_tenant_key.py:493
+#: backend/services/backup_tenant_key.py:516
 #, python-format
 msgid ""
 "%(who)s stopped using your organization's own backup key (%(fingerprint)s) "
@@ -8836,16 +9184,16 @@ msgid ""
 "restore. If you did not expect this, check the audit log at once."
 msgstr ""
 "%(who)s ha smesso di usare la chiave di backup propria della tua "
-"organizzazione (%(fingerprint)s) per i nuovi backup. I backup dei nuovi host "
-"sono ora cifrati con chiavi custodite dal servizio. I backup già cifrati con "
-"la tua chiave richiedono ancora la sua chiave segreta per il ripristino. Se "
-"non te lo aspettavi, controlla subito il registro di audit."
+"organizzazione (%(fingerprint)s) per i nuovi backup. I backup dei nuovi host"
+" sono ora cifrati con chiavi custodite dal servizio. I backup già cifrati "
+"con la tua chiave richiedono ancora la sua chiave segreta per il ripristino."
+" Se non te lo aspettavi, controlla subito il registro di audit."
 
-#: backend/services/backup_tenant_key.py:499
+#: backend/services/backup_tenant_key.py:522
 msgid "Your organization's backup key was changed"
 msgstr "La chiave di backup della tua organizzazione è stata cambiata"
 
-#: backend/services/backup_tenant_key.py:500
+#: backend/services/backup_tenant_key.py:523
 #, python-format
 msgid ""
 "%(who)s set a new backup key for your organization (%(fingerprint)s). New "
@@ -8876,8 +9224,8 @@ msgstr "Incolli una chiave pubblica OpenPGP in formato ASCII armor"
 #: backend/services/backup_escrow.py:230
 msgid "That is a SECRET key; paste the PUBLIC key (gpg --armor --export)"
 msgstr ""
-"Questa è una chiave SEGRETA; incolla la chiave PUBBLICA (gpg --armor --"
-"export)"
+"Questa è una chiave SEGRETA; incolla la chiave PUBBLICA (gpg --armor "
+"--export)"
 
 #: backend/services/backup_breakglass.py:255
 msgid "Paste exactly one public key, not several"
@@ -8896,7 +9244,8 @@ msgstr ""
 #: backend/services/backup_breakglass.py:278
 #, python-format
 msgid "Say why the keys are exported, in %(min)d to %(max)d characters"
-msgstr "Spiega perché le chiavi sono esportate, da %(min)d a %(max)d caratteri"
+msgstr ""
+"Spiega perché le chiavi sono esportate, da %(min)d a %(max)d caratteri"
 
 #: backend/services/backup_breakglass.py:342
 #: backend/services/backup_breakglass.py:363
@@ -8916,8 +9265,8 @@ msgstr "Nessuno degli host selezionati dispone di backup crittografati"
 #: backend/services/backup_reach.py:147
 #, python-format
 msgid ""
-"This host cannot reach the backup storage's restate-proxy (%(address)s, port "
-"%(port)s): %(error)s. Backups need a network path to it, and a certificate "
+"This host cannot reach the backup storage's restate-proxy (%(address)s, port"
+" %(port)s): %(error)s. Backups need a network path to it, and a certificate "
 "this host trusts."
 msgstr ""
 "Questo host non riesce a raggiungere il restate-proxy dell'archivio dei "
@@ -8927,7 +9276,8 @@ msgstr ""
 #: backend/services/server_config_service.py:80
 #, python-format
 msgid "Invalid server role %(role)s; must be one of: %(allowed)s"
-msgstr "Ruolo del server %(role)s non valido; deve essere uno tra: %(allowed)s"
+msgstr ""
+"Ruolo del server %(role)s non valido; deve essere uno tra: %(allowed)s"
 
 #: backend/services/server_config_service.py:126
 #, python-format
@@ -8944,21 +9294,13 @@ msgstr ""
 #: backend/services/backup_escrow.py:284
 #, python-format
 msgid ""
-"SysManage rotated %(count)d backup encryption key(s) on schedule. A break-"
-"glass export made before this rotation does not hold the new keys, and "
-"backups taken from now on need them.\n"
+"SysManage rotated %(count)d backup encryption key(s) on schedule. A break-glass export made before this rotation does not hold the new keys, and backups taken from now on need them.\n"
 "\n"
-"Open Backups, then a host's Encryption panel, and use \"Break-glass key "
-"export\" to make a new export. Keep it offline, and destroy the old one."
+"Open Backups, then a host's Encryption panel, and use \"Break-glass key export\" to make a new export. Keep it offline, and destroy the old one."
 msgstr ""
-"SysManage ha ruotato %(count)d chiave/i di cifratura dei backup come "
-"pianificato. Un'esportazione delle chiavi di emergenza fatta prima di questa "
-"rotazione non contiene le nuove chiavi, e i backup eseguiti da ora in poi ne "
-"hanno bisogno.\n"
+"SysManage ha ruotato %(count)d chiave/i di cifratura dei backup come pianificato. Un'esportazione delle chiavi di emergenza fatta prima di questa rotazione non contiene le nuove chiavi, e i backup eseguiti da ora in poi ne hanno bisogno.\n"
 "\n"
-"Apri Backup, poi il pannello \"Cifratura\" di un host, e usa \"Esportazione "
-"delle chiavi di emergenza\" per crearne una nuova. Conservala offline e "
-"distruggi quella vecchia."
+"Apri Backup, poi il pannello \"Cifratura\" di un host, e usa \"Esportazione delle chiavi di emergenza\" per crearne una nuova. Conservala offline e distruggi quella vecchia."
 
 #: backend/services/fleet_schedule_approval.py:229
 #, python-brace-format
@@ -8971,8 +9313,8 @@ msgstr ""
 
 #: backend/services/fleet_schedule_approval.py:339
 msgid ""
-"The schedule changed after this approval was asked for; the changed schedule "
-"waits for its own approval"
+"The schedule changed after this approval was asked for; the changed schedule"
+" waits for its own approval"
 msgstr ""
 "La pianificazione è cambiata dopo la richiesta di questa approvazione; la "
 "pianificazione modificata attende la propria approvazione"
@@ -9068,8 +9410,8 @@ msgid ""
 msgstr ""
 "La copia esterna nel cloud di questi backup di host non più presenti "
 "inizierà a essere eliminata dalla regola del ciclo di vita del bucket entro "
-"%d giorni. Ripristinare prima ciò che serve oppure estendere la regola. Dove "
-"la copia sull'host di archiviazione è stata rimossa, la copia nel cloud è "
+"%d giorni. Ripristinare prima ciò che serve oppure estendere la regola. Dove"
+" la copia sull'host di archiviazione è stata rimossa, la copia nel cloud è "
 "l'unica rimasta."
 
 #: backend/services/backup_gone_expiry.py:92
@@ -9096,8 +9438,8 @@ msgstr ""
 
 #: backend/services/backup_moves.py:81
 msgid ""
-"This host still has backups from before its repository was encrypted; it can "
-"move once they have been pruned"
+"This host still has backups from before its repository was encrypted; it can"
+" move once they have been pruned"
 msgstr ""
 "Questo host ha ancora backup effettuati prima che il suo repository fosse "
 "crittografato; può spostarsi una volta che questi siano stati eliminati"
@@ -9107,8 +9449,8 @@ msgid ""
 "That target holds this host's off-site copy; stop copying to it, or choose "
 "another target"
 msgstr ""
-"Quel target contiene la copia fuori sede di questo host; interrompa la copia "
-"su di esso, o scelga un altro target"
+"Quel target contiene la copia fuori sede di questo host; interrompa la copia"
+" su di esso, o scelga un altro target"
 
 #: backend/services/backup_moves.py:88
 msgid "This host is already moving to another target"
@@ -9154,7 +9496,8 @@ msgstr ""
 
 #: backend/services/network_sweep.py:70
 msgid "That network is too large to sweep (at most 4096 addresses)"
-msgstr "Questa rete è troppo grande da scansionare (al massimo 4096 indirizzi)"
+msgstr ""
+"Questa rete è troppo grande da scansionare (al massimo 4096 indirizzi)"
 
 #: backend/services/network_sweep.py:73
 msgid "No agent is on that network, so it cannot be swept from here"
@@ -9225,8 +9568,8 @@ msgid ""
 "Sent the volume owner password of host %(host)s, encrypted to the host, in "
 "%(command)s"
 msgstr ""
-"Password del proprietario del volume dell'host %(host)s inviata, cifrata per "
-"l'host, in %(command)s"
+"Password del proprietario del volume dell'host %(host)s inviata, cifrata per"
+" l'host, in %(command)s"
 
 #: backend/services/volume_owner_dispatch.py:119
 #, python-format
@@ -9239,14 +9582,14 @@ msgstr ""
 
 #: backend/services/federation_wire_auth.py:300
 msgid ""
-"This federation request carries only the old signature, which this server no "
-"longer accepts. Upgrade the sending SysManage server, or set "
+"This federation request carries only the old signature, which this server no"
+" longer accepts. Upgrade the sending SysManage server, or set "
 "federation.accept_legacy_signatures: true on the receiving server until it "
 "is upgraded."
 msgstr ""
 "Questa richiesta di federazione contiene solo la vecchia firma, che questo "
-"server non accetta più. Aggiorna il server SysManage mittente oppure imposta "
-"federation.accept_legacy_signatures: true sul server ricevente finché non "
+"server non accetta più. Aggiorna il server SysManage mittente oppure imposta"
+" federation.accept_legacy_signatures: true sul server ricevente finché non "
 "viene aggiornato."
 
 #: backend/services/airgap_device_service.py:149
@@ -9338,18 +9681,13 @@ msgstr "L'accesso a iCloud Drive scade a breve: accedi di nuovo"
 #: backend/services/cloud_backup_kind_tick.py:144
 #, python-format
 msgid ""
-"The iCloud Drive sign-in for %(account)s ends around %(date)s. After that, "
-"SysManage cannot download its iCloud Drive until someone signs in again.\n"
+"The iCloud Drive sign-in for %(account)s ends around %(date)s. After that, SysManage cannot download its iCloud Drive until someone signs in again.\n"
 "\n"
-"Open Backups, then Cloud backup, and press Connect on its Drive line. You "
-"will need the Apple ID's two-factor code."
+"Open Backups, then Cloud backup, and press Connect on its Drive line. You will need the Apple ID's two-factor code."
 msgstr ""
-"L'accesso a iCloud Drive per %(account)s scade intorno al %(date)s. Dopo "
-"tale data, SysManage non potrà scaricare il suo iCloud Drive finché qualcuno "
-"non accederà di nuovo.\n"
+"L'accesso a iCloud Drive per %(account)s scade intorno al %(date)s. Dopo tale data, SysManage non potrà scaricare il suo iCloud Drive finché qualcuno non accederà di nuovo.\n"
 "\n"
-"Apri Backup, poi Backup cloud, e premi Connetti nella riga di Drive. Ti "
-"servirà il codice a due fattori dell'ID Apple."
+"Apri Backup, poi Backup cloud, e premi Connetti nella riga di Drive. Ti servirà il codice a due fattori dell'ID Apple."
 
 #: backend/services/asset_tag_csv.py:372
 #, python-format
@@ -9432,7 +9770,7 @@ msgstr ""
 "L'agente di questo host non può ancora leggere la sua copia fuori sede; "
 "aggiorna l'agente"
 
-#: backend/services/backup_rekey.py:398
+#: backend/services/backup_rekey.py:434
 msgid ""
 "The rekey left files for the storage host to put in place, but this backup "
 "has no storage host"
@@ -9440,11 +9778,11 @@ msgstr ""
 "La ricifratura ha lasciato file che l'host di archiviazione deve applicare, "
 "ma questo backup non ha un host di archiviazione"
 
-#: backend/services/backup_rekey.py:529
+#: backend/services/backup_rekey.py:578
 msgid ""
-"After a move onto the post-quantum key, this keyless check reports the moved "
-"packs as damaged until restate writes their new checksums; their data reads "
-"back whole with the post-quantum key"
+"After a move onto the post-quantum key, this keyless check reports the moved"
+" packs as damaged until restate writes their new checksums; their data reads"
+" back whole with the post-quantum key"
 msgstr ""
 "Dopo uno spostamento sulla chiave post-quantistica, questo controllo senza "
 "chiave segnala i pack spostati come danneggiati finché restate non scrive i "
@@ -9554,7 +9892,8 @@ msgstr "Fonte principale di dati CVE del NIST (include le CVE di Apple/macOS)"
 #: backend/vulnerability/cve_sources.py:30
 msgid "Ubuntu-specific vulnerability data with package fixes"
 msgstr ""
-"Dati sulle vulnerabilità specifici di Ubuntu, con le correzioni dei pacchetti"
+"Dati sulle vulnerabilità specifici di Ubuntu, con le correzioni dei "
+"pacchetti"
 
 #: backend/vulnerability/cve_sources.py:36
 msgid "Debian package vulnerability data"
@@ -9613,116 +9952,12 @@ msgstr ""
 msgid "The response from {host} is larger than {limit} bytes; not read."
 msgstr "La risposta di {host} supera i {limit} byte; non è stata letta."
 
-#: backend/services/malware_default_settings.py:84
-msgid "Hours must be whole numbers from 0 to 23"
-msgstr "Le ore devono essere numeri interi da 0 a 23"
-
-#: backend/services/malware_default_settings.py:96
-msgid "Scan every 1 to 90 days"
-msgstr "Scansiona ogni 1-90 giorni"
-
-#: backend/services/malware_default_settings.py:105
-msgid "Enabled must be true or false"
-msgstr "Attivato deve essere vero o falso"
-
-#: backend/services/malware_default_settings.py:110
-msgid "The night hours must not start and end at the same hour"
-msgstr "Le ore notturne non possono iniziare e finire alla stessa ora"
-
-msgid "This backup is encrypted to your organization's own backup key, which SysManage never holds. Choose a key host (Backups, Storage) to read it in the app, or restore it by hand with restate and that key, as the tenant restore runbook describes."
-msgstr "Questo backup è cifrato con la chiave di backup della tua organizzazione, che SysManage non possiede mai. Scegli un host della chiave (Backup, Archiviazione) per leggerlo nell'app, oppure ripristinalo a mano con restate e quella chiave, come descrive il runbook di ripristino per i tenant."
-
-#, python-format
-msgid "Your key host %(host)s is offline. Bring it back, choose another key host, or restore by hand with restate and your key."
-msgstr "Il tuo host della chiave %(host)s è offline. Rimettilo in linea, scegli un altro host della chiave oppure esegui il ripristino a mano con restate e la tua chiave."
-
-#, python-format
-msgid "Your key host %(host)s has not reported its key yet; check it again from Backups, Storage."
-msgstr "Il tuo host della chiave %(host)s non ha ancora segnalato la sua chiave; controllalo di nuovo da Backup, Archiviazione."
-
-#, python-format
-msgid "Your key host %(host)s does not hold a usable secret key in /etc/restate/tenant-key; install it there as root, as the tenant restore runbook describes."
-msgstr "Il tuo host della chiave %(host)s non contiene una chiave segreta utilizzabile in /etc/restate/tenant-key; installala lì come root, come descrive il runbook di ripristino per i tenant."
-
-#, python-format
-msgid "The secret key on your key host %(host)s is not safely kept: it must be owned by root and readable by no one else."
-msgstr "La chiave segreta sul tuo host della chiave %(host)s non è conservata in modo sicuro: deve essere di proprietà di root e non leggibile da nessun altro."
-
-#, python-format
-msgid "Your key host %(host)s holds a different key than your current backup key; install the current one there."
-msgstr "Il tuo host della chiave %(host)s contiene una chiave diversa dalla tua chiave di backup attuale; installa lì quella attuale."
-
-#, python-format
-msgid "The restate or agent on your key host %(host)s cannot do this yet; upgrade them."
-msgstr "restate o l'agente sul tuo host della chiave %(host)s non possono ancora farlo; aggiornali."
-
-msgid "This backup's storage host cannot grant your key host a read yet; upgrade its agent and restate."
-msgstr "L'host di archiviazione di questo backup non può ancora concedere una lettura al tuo host della chiave; aggiornane l'agente e restate."
-
-#, python-format
-msgid "A restore decrypted on your key host %(host)s lands in its staging directory; only the key host's own backups can be restored into place."
-msgstr "Un ripristino decifrato sul tuo host della chiave %(host)s finisce nella sua directory di staging; solo i backup dell'host della chiave stesso possono essere ripristinati sul posto."
-
-msgid "A package restore cannot run through the key host"
-msgstr "Un ripristino di pacchetti non può essere eseguito tramite l'host della chiave"
-
-msgid "This host has no snapshot to test yet"
-msgstr "Questo host non ha ancora uno snapshot da testare"
-
-msgid "A restore drill on the key host is already running"
-msgstr "Una prova di ripristino sull'host della chiave è già in corso"
-
-msgid "This backup has no storage target any more"
-msgstr "Questo backup non ha più una destinazione di archiviazione"
-
-#, python-format
-msgid "The storage host did not grant the key host a read: %(why)s"
-msgstr "L'host di archiviazione non ha concesso una lettura all'host della chiave: %(why)s"
-
-msgid "The storage host did not answer in time"
-msgstr "L'host di archiviazione non ha risposto in tempo"
-
-msgid "The storage host did not grant the key host a read in time"
-msgstr "L'host di archiviazione non ha concesso in tempo una lettura all'host della chiave"
-
-msgid "restate moves a repository onto post-quantum keys only: set a post-quantum backup key to switch in place"
-msgstr "restate sposta un repository solo su chiavi post-quantistiche: imposta una chiave di backup post-quantistica per cambiarla sul posto"
-
-msgid "This repository is not on keys SysManage holds; it moves to a new repository on your key instead"
-msgstr "Questo repository non è su chiavi custodite da SysManage; passa invece a un nuovo repository con la tua chiave"
-
-msgid "This repository's files are sealed to a post-quantum key already; it moves to a new repository on your key instead"
-msgstr "I file di questo repository sono già sigillati con una chiave post-quantistica; passa invece a un nuovo repository con la tua chiave"
-
-msgid "Wait until the move of this host's backups is done"
-msgstr "Attendi che lo spostamento dei backup di questo host sia completato"
-
-msgid "Set up a key host first: only it can read the repository back with your key before the old keys go"
-msgstr "Configura prima un host della chiave: solo esso può rileggere il repository con la tua chiave prima che le vecchie chiavi vengano rimosse"
-
-msgid "This host's backups are on your key already"
-msgstr "I backup di questo host sono già sulla tua chiave"
-
-msgid "This host's backups cannot be switched to your key in place now"
-msgstr "I backup di questo host non possono essere passati sul posto alla tua chiave ora"
-
-msgid "No key host is set"
-msgstr "Nessun host della chiave impostato"
-
-msgid "No host's backups are on your key yet, so there is nothing to check the key host against"
-msgstr "I backup di nessun host sono ancora sulla tua chiave, quindi non c'è nulla con cui verificare l'host della chiave"
-
-msgid "This host's backups are not on your organization's own key"
-msgstr "I backup di questo host non sono sulla chiave propria della tua organizzazione"
-
-msgid "Confirm the switch to your organization's key"
-msgstr "Conferma il passaggio alla chiave della tua organizzazione"
-
-msgid "This off-site copy can be brought across, which sends only each file's new header: do that instead of copying it all again"
-msgstr "Questa copia fuori sede può essere allineata, inviando solo la nuova intestazione di ciascun file: fai questo invece di copiarla di nuovo per intero"
-
-msgid "Confirm what this costs first: the estimate is shown with it"
-msgstr "Conferma prima quanto costa: la stima viene mostrata insieme"
+#~ msgid ""
+#~ "This repository's files are sealed to a post-quantum key already; it moves "
+#~ "to a new repository on your key instead"
+#~ msgstr ""
+#~ "I file di questo repository sono già sigillati con una chiave post-"
+#~ "quantistica; passa invece a un nuovo repository con la tua chiave"
 
 #~ msgid "Hostname is required"
 #~ msgstr "Il nome host è richiesto"
@@ -9771,8 +10006,7 @@ msgstr "Conferma prima quanto costa: la stima viene mostrata insieme"
 
 #, python-format
 #~ msgid "Failed to store script execution result: %s"
-#~ msgstr ""
-#~ "Impossibile archiviare il risultato dell'esecuzione dello script: %s"
+#~ msgstr "Impossibile archiviare il risultato dell'esecuzione dello script: %s"
 
 #, python-format
 #~ msgid "Failed to update reboot status: %s"
@@ -9832,14 +10066,14 @@ msgstr "Conferma prima quanto costa: la stima viene mostrata insieme"
 #, python-format
 #~ msgid "Failed to queue repository deletion: %s"
 #~ msgstr ""
-#~ "Impossibile inserire la richiesta di eliminazione dell'archivio nella "
-#~ "coda: %s"
+#~ "Impossibile inserire la richiesta di eliminazione dell'archivio nella coda: "
+#~ "%s"
 
 #, python-format
 #~ msgid "Failed to queue repository enable: %s"
 #~ msgstr ""
-#~ "Impossibile inserire la richiesta di abilitazione dell'archivio nella "
-#~ "coda: %s"
+#~ "Impossibile inserire la richiesta di abilitazione dell'archivio nella coda: "
+#~ "%s"
 
 #, python-format
 #~ msgid "Failed to queue repository disable: %s"
@@ -9893,8 +10127,7 @@ msgstr "Conferma prima quanto costa: la stima viene mostrata insieme"
 
 #, python-format
 #~ msgid "Failed to request Ubuntu Pro service disable: %s"
-#~ msgstr ""
-#~ "Impossibile richiedere la disabilitazione del servizio Ubuntu Pro: %s"
+#~ msgstr "Impossibile richiedere la disabilitazione del servizio Ubuntu Pro: %s"
 
 #, python-format
 #~ msgid "Failed to start packages batch: %s"
@@ -9958,8 +10191,7 @@ msgstr "Conferma prima quanto costa: la stima viene mostrata insieme"
 
 #, python-format
 #~ msgid "Failed to retrieve CVE refresh settings: %s"
-#~ msgstr ""
-#~ "Impossibile recuperare la configurazione di aggiornamento di CVE: %s"
+#~ msgstr "Impossibile recuperare la configurazione di aggiornamento di CVE: %s"
 
 #, python-format
 #~ msgid "Failed to update CVE refresh settings: %s"
@@ -10000,8 +10232,8 @@ msgstr "Conferma prima quanto costa: la stima viene mostrata insieme"
 #, python-format
 #~ msgid "OpenBAO could not store the iCloud Drive configuration key: %s"
 #~ msgstr ""
-#~ "OpenBAO non è riuscito a memorizzare la chiave di configurazione di "
-#~ "iCloud Drive: %s"
+#~ "OpenBAO non è riuscito a memorizzare la chiave di configurazione di iCloud "
+#~ "Drive: %s"
 
 #, python-format
 #~ msgid "Failed to retrieve antivirus defaults: %s"
@@ -10098,20 +10330,18 @@ msgstr "Conferma prima quanto costa: la stima viene mostrata insieme"
 
 #, python-format
 #~ msgid "Failed to update package installation status: %s"
-#~ msgstr ""
-#~ "Impossibile aggiornare lo stato dell'installazione dei pacchetti: %s"
+#~ msgstr "Impossibile aggiornare lo stato dell'installazione dei pacchetti: %s"
 
 #, python-format
 #~ msgid "Failed to queue package installation: %s"
 #~ msgstr ""
-#~ "Impossibile inserire la richiesta di installazione del pacchetto nella "
-#~ "coda: %s"
+#~ "Impossibile inserire la richiesta di installazione del pacchetto nella coda:"
+#~ " %s"
 
 #, python-format
 #~ msgid "Failed to queue package uninstallation: %s"
 #~ msgstr ""
-#~ "Impossibile inserire la richiesta di rimozione del pacchetto nella coda: "
-#~ "%s"
+#~ "Impossibile inserire la richiesta di rimozione del pacchetto nella coda: %s"
 
 #, python-format
 #~ msgid "License installation failed: %(error)s"
@@ -10265,13 +10495,13 @@ msgstr "Conferma prima quanto costa: la stima viene mostrata insieme"
 #~ msgid ""
 #~ "This host is behind NAT: the backup storage (%(storage)s) sees it as "
 #~ "%(seen)s, not %(address)s, so it refuses the mount. Put the host on the "
-#~ "storage host's network (a bridged network for a virtual machine) instead "
-#~ "of behind its NAT."
+#~ "storage host's network (a bridged network for a virtual machine) instead of "
+#~ "behind its NAT."
 #~ msgstr ""
-#~ "Questo host è dietro NAT: l'archiviazione dei backup (%(storage)s) lo "
-#~ "vede come %(seen)s, non come %(address)s, quindi rifiuta il montaggio. "
-#~ "Metti l'host sulla rete dell'host di archiviazione (una rete con bridge "
-#~ "per una macchina virtuale) invece che dietro il suo NAT."
+#~ "Questo host è dietro NAT: l'archiviazione dei backup (%(storage)s) lo vede "
+#~ "come %(seen)s, non come %(address)s, quindi rifiuta il montaggio. Metti "
+#~ "l'host sulla rete dell'host di archiviazione (una rete con bridge per una "
+#~ "macchina virtuale) invece che dietro il suo NAT."
 
 #, python-format
 #~ msgid ""
@@ -10284,8 +10514,8 @@ msgstr "Conferma prima quanto costa: la stima viene mostrata insieme"
 
 #, python-format
 #~ msgid ""
-#~ "%d host(s) do not connect through the post-quantum channel yet. Requiring "
-#~ "it now cuts them off until their agents are upgraded by hand."
+#~ "%d host(s) do not connect through the post-quantum channel yet. Requiring it"
+#~ " now cuts them off until their agents are upgraded by hand."
 #~ msgstr ""
 #~ "%d host non si connettono ancora tramite il canale post-quantistico. "
 #~ "Richiederlo ora li esclude finché i loro agenti non vengono aggiornati "
@@ -10297,20 +10527,19 @@ msgstr "Conferma prima quanto costa: la stima viene mostrata insieme"
 #~ "applied a critical fix and stayed healthy"
 #~ msgstr ""
 #~ "Implementazione della politica '%(policy)s' non completata per la flotta "
-#~ "'%(fleet)s': ha applicato una correzione critica e mantenuto uno stato "
-#~ "sano"
+#~ "'%(fleet)s': ha applicato una correzione critica e mantenuto uno stato sano"
 
 #~ msgid ""
-#~ "Turn on Add swap to hosts below the memory floor on the antivirus "
-#~ "defaults page, or add memory."
+#~ "Turn on Add swap to hosts below the memory floor on the antivirus defaults "
+#~ "page, or add memory."
 #~ msgstr ""
 #~ "Abilita Aggiungi swap agli host al di sotto della soglia di memoria nella "
 #~ "pagina delle impostazioni predefinite dell'antivirus, o aggiungi memoria."
 
 #, python-format
 #~ msgid ""
-#~ "%(package)s needs at least %(needed)d MB of memory; this host has "
-#~ "%(total)d MB"
+#~ "%(package)s needs at least %(needed)d MB of memory; this host has %(total)d "
+#~ "MB"
 #~ msgstr ""
 #~ "%(package)s richiede almeno %(needed)d MB di memoria; questo host ne ha "
 #~ "%(total)d MB"
@@ -10319,8 +10548,8 @@ msgstr "Conferma prima quanto costa: la stima viene mostrata insieme"
 #~ "This host already has backups on its target; it cannot move to another "
 #~ "target yet"
 #~ msgstr ""
-#~ "Questo host ha già backup sul suo target; non può ancora passare a un "
-#~ "altro target"
+#~ "Questo host ha già backup sul suo target; non può ancora passare a un altro "
+#~ "target"
 
 #~ msgid "This edition supports one backup target; edit the existing one"
 #~ msgstr ""
@@ -10329,16 +10558,14 @@ msgstr "Conferma prima quanto costa: la stima viene mostrata insieme"
 
 #, python-format
 #~ msgid ""
-#~ "Triggered upgrade profile '%(profile_name)s' against %(host_count)d "
-#~ "host(s)"
+#~ "Triggered upgrade profile '%(profile_name)s' against %(host_count)d host(s)"
 #~ msgstr ""
-#~ "Profilo di aggiornamento '%(profile_name)s' attivato contro "
-#~ "%(host_count)d host(s)"
+#~ "Profilo di aggiornamento '%(profile_name)s' attivato contro %(host_count)d "
+#~ "host(s)"
 
 #~ msgid ""
 #~ "Confirm that photos will be deleted from iCloud once they are downloaded"
-#~ msgstr ""
-#~ "Conferma che le foto verranno eliminate da iCloud una volta scaricate"
+#~ msgstr "Conferma che le foto verranno eliminate da iCloud una volta scaricate"
 
 #~ msgid "The backup engine is not available"
 #~ msgstr "Il motore di backup non è disponibile"
@@ -10350,9 +10577,9 @@ msgstr "Conferma prima quanto costa: la stima viene mostrata insieme"
 #~ "This snapshot is encrypted; restoring or browsing it needs a restate that "
 #~ "can take the key for one job, which is not released yet"
 #~ msgstr ""
-#~ "Questo snapshot è cifrato; per ripristinarlo o sfogliarlo serve un "
-#~ "restate in grado di ricevere la chiave per un singolo processo, che non è "
-#~ "ancora disponibile"
+#~ "Questo snapshot è cifrato; per ripristinarlo o sfogliarlo serve un restate "
+#~ "in grado di ricevere la chiave per un singolo processo, che non è ancora "
+#~ "disponibile"
 
 #~ msgid "Days to keep seals"
 #~ msgstr "Giorni di conservazione degli snapshot sigillati"
@@ -10369,19 +10596,18 @@ msgstr "Conferma prima quanto costa: la stima viene mostrata insieme"
 
 #, python-format
 #~ msgid "Processing messages for approved host %(host_id)s (FQDN: %(fqdn)s)"
-#~ msgstr ""
-#~ "Elaborazione messaggi per host approvato %(host_id)s (FQDN: %(fqdn)s)"
+#~ msgstr "Elaborazione messaggi per host approvato %(host_id)s (FQDN: %(fqdn)s)"
 
 #~ msgid "Email service is disabled. Enable it in the configuration file."
 #~ msgstr ""
 #~ "Il servizio email è disabilitato. Abilitalo nel file di configurazione."
 
 #~ msgid ""
-#~ "Multi-factor authentication is required for this account. Please enrol "
-#~ "from your profile page before signing in."
+#~ "Multi-factor authentication is required for this account. Please enrol from "
+#~ "your profile page before signing in."
 #~ msgstr ""
-#~ "Per questo account è richiesta l'autenticazione a più fattori. Per "
-#~ "favore, iscriviti dalla tua pagina del profilo prima di accedere."
+#~ "Per questo account è richiesta l'autenticazione a più fattori. Per favore, "
+#~ "iscriviti dalla tua pagina del profilo prima di accedere."
 
 #, python-format
 #~ msgid "Package collection requested from host %s"
@@ -10418,8 +10644,7 @@ msgstr "Conferma prima quanto costa: la stima viene mostrata insieme"
 
 #, python-format
 #~ msgid "Mirror %s is for %s, can't assign to a %s default"
-#~ msgstr ""
-#~ "Lo specchio %s è per %s, non può essere assegnato a un predefinito %s"
+#~ msgstr "Lo specchio %s è per %s, non può essere assegnato a un predefinito %s"
 
 #, python-format
 #~ msgid ""
@@ -10460,8 +10685,7 @@ msgstr "Conferma prima quanto costa: la stima viene mostrata insieme"
 
 #, python-format
 #~ msgid "Host '%s' enrolled into tenant %s via enrollment token"
-#~ msgstr ""
-#~ "Sistema host '%s' iscritto nel tenant %s tramite token di iscrizione"
+#~ msgstr "Sistema host '%s' iscritto nel tenant %s tramite token di iscrizione"
 
 #, python-format
 #~ msgid "Host '%s' enrolled via registration key '%s' (auto_approve=%s)"
@@ -10518,8 +10742,7 @@ msgstr "Conferma prima quanto costa: la stima viene mostrata insieme"
 #, python-format
 #~ msgid "Package manager '%s' is already enabled for OS '%s'"
 #~ msgstr ""
-#~ "Il gestore di pacchetti '%s' è giaè abilitato per il sistema operativo "
-#~ "'%s'"
+#~ "Il gestore di pacchetti '%s' è giaè abilitato per il sistema operativo '%s'"
 
 #, python-format
 #~ msgid "Error routing message type %s: %s"
@@ -10550,13 +10773,12 @@ msgstr "Conferma prima quanto costa: la stima viene mostrata insieme"
 
 #, python-format
 #~ msgid "Processing NULL host_id message for approved host %s (ID: %s)"
-#~ msgstr ""
-#~ "Elaborando il messaggio NULL host_id per l'host approvato %s (ID: %s)"
+#~ msgstr "Elaborando il messaggio NULL host_id per l'host approvato %s (ID: %s)"
 
 #, python-format
 #~ msgid ""
-#~ "Host %s not found on this database; deferring %d queued message(s) for "
-#~ "retry (NOT deleting) -- may be an in-flight enrollment or a deleted host"
+#~ "Host %s not found on this database; deferring %d queued message(s) for retry"
+#~ " (NOT deleting) -- may be an in-flight enrollment or a deleted host"
 #~ msgstr ""
 #~ "Il sistema host '%s' non è presente in questo database; differendo %d "
 #~ "messaggio(i) in coda (NON eliminando) - potrebbe essere un'iscrizione in "
@@ -10625,8 +10847,8 @@ msgstr "Conferma prima quanto costa: la stima viene mostrata insieme"
 #, python-format
 #~ msgid "Message %s failed (attempt %d/%d), scheduled for retry in %d seconds"
 #~ msgstr ""
-#~ "Messaggio %s fallito (tentativo %d/%d), pianificato per un ripetizione "
-#~ "tra %d secondi"
+#~ "Messaggio %s fallito (tentativo %d/%d), pianificato per un ripetizione tra "
+#~ "%d secondi"
 
 #, python-format
 #~ msgid "Message %s permanently failed after %d attempts: %s"
@@ -10795,8 +11017,8 @@ msgstr "Conferma prima quanto costa: la stima viene mostrata insieme"
 #~ msgstr "Conferma Aggiornamento OS"
 
 #~ msgid ""
-#~ "This action will upgrade the operating system and require a system "
-#~ "reboot. Continue?"
+#~ "This action will upgrade the operating system and require a system reboot. "
+#~ "Continue?"
 #~ msgstr ""
 #~ "Questa azione aggiornerà il sistema operativo e richiederà un riavvio "
 #~ "sistema. Continuare?"
@@ -10913,12 +11135,12 @@ msgstr "Conferma prima quanto costa: la stima viene mostrata insieme"
 #~ msgstr "KVM/libvirt inizializzato con successo"
 
 #~ msgid ""
-#~ "Audit log export requires a SysManage Professional+ license. Please "
-#~ "upgrade to access CSV, JSON, CEF, and LEEF export formats."
+#~ "Audit log export requires a SysManage Professional+ license. Please upgrade "
+#~ "to access CSV, JSON, CEF, and LEEF export formats."
 #~ msgstr ""
 #~ "L'esportazione del registro di audit richiede una licenza SysManage "
-#~ "Professional+. Effettuare l'upgrade per accedere ai formati di "
-#~ "esportazione CSV, JSON, CEF e LEEF."
+#~ "Professional+. Effettuare l'upgrade per accedere ai formati di esportazione "
+#~ "CSV, JSON, CEF e LEEF."
 
 # Pro+ redirect messages
 #~ msgid "Use /api/v1/reports/view/{report_type} with Pro+ license"

@@ -80,6 +80,10 @@ export interface SwitchOffer {
   host_id: string;
   fqdn: string | null;
   reason: string | null;
+  // Sealed to the service's post-quantum key: moved by restate's
+  // rekey --rewrap, which needs restate ``rewrap_version`` or later.
+  rewrap?: boolean;
+  rewrap_version?: string;
 }
 
 export const getTenantKey = async (): Promise<TenantKeyStatus> =>

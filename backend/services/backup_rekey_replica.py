@@ -59,6 +59,7 @@ from backend.services import backup_jobs as jobs
 from backend.services import backup_key_kinds
 from backend.services import backup_proxy as proxy
 from backend.services import backup_replicas as replicas
+from backend.services import backup_tenant_rewrap as rewrap
 from backend.websocket.messages import CommandType
 
 logger = logging.getLogger(__name__)
@@ -105,6 +106,13 @@ def unavailable(
         return "source_restate"
     if HOLDER_ABILITY not in replicas.names(getattr(row, "abilities", None)):
         return "replica_restate"
+    if rewrap.wanted(policy) and rewrap.ABILITY not in replicas.names(
+        getattr(row, "abilities", None)
+    ):
+        # Moved onto the tenant's key with ``rekey --rewrap`` (6.0.0.15):
+        # the copy's headers sealed to SysManage's post-quantum key move only
+        # through a proxy that takes a rewrap; never skipped in silence.
+        return "replica_rewrap"
     if not proxy.uses_proxy(db.get(models.BackupTarget, row.target_id)):
         return "no_proxy"
     if not row.prepared_at or not row.token_sha256:
@@ -221,9 +229,11 @@ def wrapping(run: Optional[models.BackupRun]) -> Optional[Dict[str, Any]]:
     usage = _result(run).get("du")
     if run is None or not isinstance(usage, dict):
         return None
-    return {key: usage.get(key)
-            for key in ("wrapping", "post_quantum_files", "openpgp_files",
-                        "unreadable_files")}  # fmt: skip
+    found = {key: usage.get(key)
+             for key in ("wrapping", "post_quantum_files", "openpgp_files",
+                         "unreadable_files")}  # fmt: skip
+    found["keys"] = sorted(rewrap.key_ids(usage) or [])
+    return found
 
 
 def _whole(
@@ -236,6 +246,10 @@ def _whole(
     if not found or found.get("unreadable_files") != 0:
         return False
     kind = found.get("wrapping")
+    if kind == POST_QUANTUM and policy is not None and rewrap.wanted(policy):
+        # Post-quantum before the move too: only the tenant's key id named
+        # proves it (restate 6.0.0.15's du lists the keys).
+        return rewrap.unproven(_result(run), _key_id(policy)) is None
     if kind == POST_QUANTUM:
         return True
     return kind == UNENCRYPTED and policy is not None and not jobs.encrypted(policy)
@@ -458,7 +472,7 @@ def _message(db: Session, row) -> Optional[str]:
 HEADER_BYTES = 4096
 PACK_BYTES = 4 << 20  # restate's target pack size, for the file estimate
 # Why a copy cannot be brought across that a fresh copy still solves.
-_FRESH_FIXES = ("source_restate", "replica_restate", "no_proxy")
+_FRESH_FIXES = ("source_restate", "replica_restate", "replica_rewrap", "no_proxy")
 
 
 def cost(policy: models.BackupPolicy, row: Any) -> Dict[str, Any]:
