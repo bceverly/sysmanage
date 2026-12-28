@@ -223,3 +223,24 @@ def test_bulk_reader_classifies_the_same(session):
     for name, host in hosts.items():
         _evidence, tables = ev.gather(session, host, {}, {"vuln"}, bulk=chunk)
         assert _kinds(tables) == EXPECTED[name], name
+
+
+# 2026-12-27: production nextcloud ran 6.8.0-139; its agent reported 6.8.0-163
+# installed while its package inventory listed only the running kernel's
+# packages.  The vuln engine's kernel_scope (pending_kernel, which now reads
+# the agent's installed_kernels too) marks these findings on_reboot by the
+# same rule: the fix's kernel build no newer than the newest installed one.
+NEXTCLOUD_KERNELS = ["6.8.0-163-generic", "6.8.0-155-generic", "6.8.0-139-generic"]
+
+
+@pytest.mark.parametrize(
+    "fixed, kind",
+    [
+        ("6.8.0-163.163", fk.ON_REBOOT),
+        ("6.8.0-142.142", fk.ON_REBOOT),
+        ("6.8.0-170.170", fk.NEW_KERNEL),
+    ],
+)
+def test_kernel_reported_only_by_the_agent_matches_the_vuln_engine(fixed, kind):
+    row = _row("linux-modules-extra-6.8.0-139-generic", "6.8.0-139.139", fixed)
+    assert fk.classify(row, fk.newest_kernel(NEXTCLOUD_KERNELS)) == kind

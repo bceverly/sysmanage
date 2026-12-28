@@ -28,3 +28,54 @@
 *tests/services/test_malware_recheck.py impact/remote_access/reverse_shell malware recheck test names a webshell rule
 *scripts/vm-wait-network.sh evasion/file/location/pidfile lab VM helper keeps its unbound pid in /tmp
 *tests/test_macos_signing.py credential/keychain signing test names the login keychain path
+
+# The EL9 rpm carries the full server tree (the same /opt/sysmanage the .deb ships)
+# only since after v3.16.1.22, the release v3.16.1.52's gate compared it with.  Each
+# line below is a file the .deb already had with that capability in v3.16.1.22 (its
+# diff did not list them); the source and .deb diffs keep gating these files.
+# Scoped to the EL9 rpm, one line per finding (2026-12-27).
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/.venv/lib/python3.12/site-packages/pip/_internal/commands/completion.py evasion/mimicry/fake_process EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/.venv/lib/python3.12/site-packages/pip/_internal/utils/__pycache__/setuptools_build.cpython-312.pyc exec/remote_commands/code_eval EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/.venv/lib/python3.12/site-packages/pip/_internal/utils/setuptools_build.py exec/remote_commands/code_eval EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/.venv/lib/python3.12/site-packages/pip/_vendor/distlib/util.py c2/tool_transfer/python EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/.venv/lib/python3.12/site-packages/pip/_vendor/pkg_resources/__init__.py exec/imports/python EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/.venv/lib/python3.12/site-packages/pip/_vendor/pkg_resources/__pycache__/__init__.cpython-312.pyc exec/imports/python EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/.venv/lib/python3.12/site-packages/pip/_vendor/pygments/unistring.py evasion/covert_location/python_file EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/.venv/lib/python3.12/site-packages/pip/_vendor/requests/__init__.py net/http/post EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/.venv/lib/python3.12/site-packages/pip/_vendor/requests/__pycache__/__init__.cpython-312.pyc net/http/post EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/.venv/lib/python3.12/site-packages/pip/_vendor/urllib3/response.py net/http/content_length EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/backend/persistence/models/malware.py evasion/rootkit/refs EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/backend/security/mfa_crypto.py anti-static/obfuscation/python EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/backend/services/av_plan_builder.py persist/cron/etc_d EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/backend/services/backup_pxe.py c2/tool_transfer/download EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/backend/services/first_boot_snippets.py 3P/InQuest-VT/powershell_command_fileless EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/backend/services/first_boot_snippets.py evasion/bypass_security/executionpolicy_bypass EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/backend/services/host_public_address.py discover/ip/public EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/backend/services/malware_own_files.py evasion/rootkit/refs EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/backend/services/malware_policies.py evasion/rootkit/refs EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/backend/services/malware_quarantine.py evasion/rootkit/refs EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/backend/services/malware_quarantine.py impact/remote_access/reverse_shell EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/backend/tests/test_backup_drill_allow_list.py net/ip/host_port EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/scripts/buildAirGapBundle.sh net/download/fetch EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/scripts/buildAirGapBundle.sh net/ip/host_port EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/scripts/buildImageModeTestVM.sh credential/ssh EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/scripts/buildMultiTenantTestNetwork.sh impact/remote_access/backdoor EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/scripts/buildMultiTenantTestNetwork.sh net/download/fetch EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/scripts/buildPostgresHATestNetwork.sh net/download/fetch EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/scripts/check_malware_self_match.py impact/remote_access/reverse_shell EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/scripts/clock_skew_host_test.py 3P/YARAForge/secuinfra_susp_scheduled EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/scripts/clock_skew_host_test.py net/ip/host_port EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/scripts/clock_skew_proof.py exec/script/powershell_encoded EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/scripts/hardware_alert_proof.py net/ip/host_port EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/scripts/install-openbao.py c2/tool_transfer/python EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/scripts/install-telemetry.py c2/tool_transfer/python EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/scripts/lab/pq_middleman.py net/http/content_length EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/scripts/migrate-security-config.py exec/shell/32 EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/scripts/probe-dsc-support.ps1 evasion/bypass_security/executionpolicy_bypass EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/scripts/run_backdoor_rules.py impact/remote_access/backdoor EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/scripts/start-openbao.sh evasion/file/location/pidfile EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/scripts/status-openbao.sh evasion/file/location/pidfile EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/scripts/stop-openbao.sh evasion/file/location/pidfile EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/scripts/supply_chain_tools.py c2/tool_transfer/python EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/scripts/unfixed_alert_proof.py net/ip/host_port EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+sysmanage-VERSION-1.el9.*.rpm*/usr/sbin/sysmanage-restart-helper persist/cron/etc_d EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22

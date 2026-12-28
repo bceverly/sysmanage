@@ -8939,6 +8939,117 @@ msgstr "Arch Linux 弱點群組，含受影響版本與已修正版本"
 msgid "The response from {host} is larger than {limit} bytes; not read."
 msgstr "來自 {host} 的回應超過 {limit} 位元組，未讀取。"
 
+#: backend/services/malware_default_settings.py:84
+msgid "Hours must be whole numbers from 0 to 23"
+msgstr "小時必須是 0 到 23 之間的整數"
+
+#: backend/services/malware_default_settings.py:96
+msgid "Scan every 1 to 90 days"
+msgstr "每 1 到 90 天掃描一次"
+
+#: backend/services/malware_default_settings.py:105
+msgid "Enabled must be true or false"
+msgstr "啟用必須為真或假"
+
+#: backend/services/malware_default_settings.py:110
+msgid "The night hours must not start and end at the same hour"
+msgstr "夜間時段的開始和結束時間不能相同"
+
+msgid "This backup is encrypted to your organization's own backup key, which SysManage never holds. Choose a key host (Backups, Storage) to read it in the app, or restore it by hand with restate and that key, as the tenant restore runbook describes."
+msgstr "此備份以貴組織自己的備份金鑰加密，而 SysManage 從不持有該金鑰。請選擇一台金鑰主機（備份，儲存空間）以在應用程式中讀取它，或依租戶還原操作手冊所述，使用 restate 與該金鑰手動還原。"
+
+#, python-format
+msgid "Your key host %(host)s is offline. Bring it back, choose another key host, or restore by hand with restate and your key."
+msgstr "您的金鑰主機 %(host)s 處於離線狀態。請讓它恢復連線、選擇另一台金鑰主機，或使用 restate 與您的金鑰手動還原。"
+
+#, python-format
+msgid "Your key host %(host)s has not reported its key yet; check it again from Backups, Storage."
+msgstr "您的金鑰主機 %(host)s 尚未回報其金鑰；請在「備份，儲存空間」中重新檢查。"
+
+#, python-format
+msgid "Your key host %(host)s does not hold a usable secret key in /etc/restate/tenant-key; install it there as root, as the tenant restore runbook describes."
+msgstr "您的金鑰主機 %(host)s 在 /etc/restate/tenant-key 中沒有可用的私密金鑰；請依租戶還原操作手冊所述，以 root 身分將其安裝到那裡。"
+
+#, python-format
+msgid "The secret key on your key host %(host)s is not safely kept: it must be owned by root and readable by no one else."
+msgstr "您的金鑰主機 %(host)s 上的私密金鑰保管不安全：它必須歸 root 所有，且其他任何人都不能讀取。"
+
+#, python-format
+msgid "Your key host %(host)s holds a different key than your current backup key; install the current one there."
+msgstr "您的金鑰主機 %(host)s 持有的金鑰與您目前的備份金鑰不同；請將目前的金鑰安裝到那裡。"
+
+#, python-format
+msgid "The restate or agent on your key host %(host)s cannot do this yet; upgrade them."
+msgstr "您的金鑰主機 %(host)s 上的 restate 或代理程式尚不支援此操作；請升級它們。"
+
+msgid "This backup's storage host cannot grant your key host a read yet; upgrade its agent and restate."
+msgstr "此備份的儲存主機尚無法授予您的金鑰主機讀取權限；請升級其代理程式與 restate。"
+
+#, python-format
+msgid "A restore decrypted on your key host %(host)s lands in its staging directory; only the key host's own backups can be restored into place."
+msgstr "在您的金鑰主機 %(host)s 上解密的還原會放入其暫存目錄；只有金鑰主機本身的備份才能還原到原位置。"
+
+msgid "A package restore cannot run through the key host"
+msgstr "軟體套件還原無法透過金鑰主機執行"
+
+msgid "This host has no snapshot to test yet"
+msgstr "此主機還沒有可供測試的快照"
+
+msgid "A restore drill on the key host is already running"
+msgstr "金鑰主機上已有一個還原演練正在執行"
+
+msgid "This backup has no storage target any more"
+msgstr "此備份已不再有儲存目標"
+
+#, python-format
+msgid "The storage host did not grant the key host a read: %(why)s"
+msgstr "儲存主機未授予金鑰主機讀取權限：%(why)s"
+
+msgid "The storage host did not answer in time"
+msgstr "儲存主機未及時回應"
+
+msgid "The storage host did not grant the key host a read in time"
+msgstr "儲存主機未及時授予金鑰主機讀取權限"
+
+msgid "restate moves a repository onto post-quantum keys only: set a post-quantum backup key to switch in place"
+msgstr "restate 只會將儲存庫移轉到後量子金鑰：請設定後量子備份金鑰以就地切換"
+
+msgid "This repository is not on keys SysManage holds; it moves to a new repository on your key instead"
+msgstr "此儲存庫未使用 SysManage 保管的金鑰；它會改為移轉到使用您金鑰的新儲存庫"
+
+msgid "This repository's files are sealed to a post-quantum key already; it moves to a new repository on your key instead"
+msgstr "此儲存庫的檔案已使用後量子金鑰封裝；它會改為移轉到使用您金鑰的新儲存庫"
+
+msgid "Wait until the move of this host's backups is done"
+msgstr "請等待此主機備份的移轉完成"
+
+msgid "Set up a key host first: only it can read the repository back with your key before the old keys go"
+msgstr "請先設定金鑰主機：只有它能在舊金鑰移除之前以您的金鑰讀回儲存庫"
+
+msgid "This host's backups are on your key already"
+msgstr "此主機的備份已在使用您的金鑰"
+
+msgid "This host's backups cannot be switched to your key in place now"
+msgstr "此主機的備份目前無法就地切換到您的金鑰"
+
+msgid "No key host is set"
+msgstr "未設定金鑰主機"
+
+msgid "No host's backups are on your key yet, so there is nothing to check the key host against"
+msgstr "還沒有任何主機的備份使用您的金鑰，因此沒有可用來檢查金鑰主機的對象"
+
+msgid "This host's backups are not on your organization's own key"
+msgstr "此主機的備份未使用貴組織自己的金鑰"
+
+msgid "Confirm the switch to your organization's key"
+msgstr "請確認切換到貴組織的金鑰"
+
+msgid "This off-site copy can be brought across, which sends only each file's new header: do that instead of copying it all again"
+msgstr "此異地副本可以移轉，只需傳送每個檔案的新檔頭：請這樣做，而不是重新完整複製"
+
+msgid "Confirm what this costs first: the estimate is shown with it"
+msgstr "請先確認此操作的費用：估算會隨之顯示"
+
 #~ msgid "Hostname is required"
 #~ msgstr "需要主機名"
 

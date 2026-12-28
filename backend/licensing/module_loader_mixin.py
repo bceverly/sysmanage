@@ -21,7 +21,12 @@ from typing import Any, Dict, List
 import aiohttp
 
 from backend.config.config import get_config
-from backend.licensing import engine_compat, engine_restart, engine_unavailable
+from backend.licensing import (
+    engine_compat,
+    engine_restart,
+    engine_unavailable,
+    load_report,
+)
 from backend.utils.verbosity_logger import get_logger
 
 logger = get_logger("backend.licensing.module_loader")
@@ -57,6 +62,18 @@ def _is_newer(candidate: str, current: str) -> bool:
 class ModuleLoaderUpdatesMixin:
     """License-server version query + module/plugin update flow for ModuleLoader."""
 
+    def _load_report_headers(self) -> Dict[str, str]:
+        """What runs here, for the license server (load_report; never fails)."""
+        try:
+            return load_report.headers(
+                getattr(self, "loaded_versions", {}),
+                getattr(self._plugin_loader, "noted_versions", {}),  # type: ignore[attr-defined]
+                self._get_modules_path(),  # type: ignore[attr-defined]  # ModuleLoader's
+            )
+        except Exception:  # pylint: disable=broad-exception-caught
+            logger.debug("no load report this time", exc_info=True)
+            return {}
+
     async def query_server_versions(self) -> Dict[str, Any]:
         """
         Query the license server for latest module and plugin versions.
@@ -91,7 +108,10 @@ class ModuleLoaderUpdatesMixin:
                 aiohttp.ClientSession() as session,
                 session.get(
                     url,
-                    headers={"X-License-Key": license_key},
+                    headers={
+                        "X-License-Key": license_key,
+                        **self._load_report_headers(),
+                    },
                     timeout=aiohttp.ClientTimeout(total=VERSION_CHECK_TIMEOUT),
                 ) as response,
             ):

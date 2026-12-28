@@ -291,3 +291,77 @@ def test_server_installer_restricts_its_whole_programdata_folder():
     block = block[: block.index("foreach ($secret in")]
     assert '"D:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)", "Access"' in block
     assert "Set-Acl -LiteralPath $ConfigDir" in block
+
+
+# --- ARM64 (2026-12-27): EnterpriseDB's x64 build under x64 emulation -------
+
+
+def _ps_function(text: str, name: str) -> str:
+    start = text.index(f"function {name}")
+    end = text.index("\n}\n", start) + 3
+    return text[start:end]
+
+
+def test_arm64_runs_the_x64_build_under_emulation_statically():
+    text = _read(WIN_INSTALLER)
+    body = _ps_function(text, "Install-PostgreSQL")
+    assert '$Arch -ne "x64"' not in body
+    assert 'if ($Arch -eq "arm64")' in body and "Test-X64Emulation" in body
+    assert body.index('Install-VcRuntime "x64"') < body.index("Get-FileHash")
+    emu = _ps_function(text, "Test-X64Emulation")
+    assert "IsWow64GuestMachineSupported" in emu and "0x8664" in emu
+    comps = yaml.safe_load(_read(REPO / "bundled-components.yaml"))["components"]
+    comp = {c["id"]: c for c in comps}["server-postgresql-windows"]
+    assert comp["platforms"][0]["processors"] == ["x64", "arm64"]
+
+
+@pytest.mark.skipif(
+    __import__("shutil").which("pwsh") is None, reason="needs PowerShell 7"
+)
+@pytest.mark.parametrize(
+    "arch,emulation,expect",
+    [
+        ("arm64", "$false", "cannot run x64 programs"),
+        ("arm64", "$true", "VCRUNTIME x64|does not match its pinned"),
+        ("x64", "$true", "does not match its pinned"),
+    ],
+)
+def test_arm64_postgresql_branch_runs(tmp_path, arch, emulation, expect):
+    """Install-PostgreSQL itself, in PowerShell 7 with its helpers stubbed: an
+    ARM64 host without x64 emulation is told to install PostgreSQL; with it,
+    the x64 runtime goes in first and the zip is held to its pins (a fake zip
+    here, so the pin check is where it stops)."""
+    text = _read(WIN_INSTALLER)
+    pins = "\n".join(
+        line
+        for line in text.splitlines()
+        if re.match(
+            r"^\$(PgZipName|PgZipSha256|PgZipSha512|PgMajor|ServerConfig) = ", line
+        )
+    )
+    (tmp_path / _ps_pin("PgZipName")).write_bytes(b"not the real zip")
+    script = f"""
+$ErrorActionPreference = "Stop"
+$Media = "{tmp_path}"
+{pins}
+function Write-Step([string]$Message) {{ Write-Host "STEP $Message" }}
+function Get-PostgreSQLPresence {{ return $null }}
+function Test-X64Emulation {{ return {emulation} }}
+function Install-VcRuntime([string]$Arch) {{ Write-Host "VCRUNTIME $Arch" }}
+{_ps_function(text, "Install-PostgreSQL")}
+try {{ $r = Install-PostgreSQL "{arch}"; Write-Host "RETURNED [$r]" }}
+catch {{ Write-Host "THROWN $($_.Exception.Message)" }}
+"""
+    res = subprocess.run(
+        ["pwsh", "-NoProfile", "-NonInteractive", "-Command", script],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=120,
+    )
+    out = res.stdout + res.stderr
+    assert re.search(expect, out), out
+    if emulation == "$true" and arch == "arm64":
+        assert "VCRUNTIME x64" in out and "does not match its pinned" in out
+    if arch == "x64":
+        assert "VCRUNTIME" not in out

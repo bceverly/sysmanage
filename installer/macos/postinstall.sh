@@ -210,14 +210,26 @@ if command -v brew >/dev/null 2>&1; then
 fi
 [ -n "$BREW_PREFIX" ] || BREW_PREFIX="/usr/local"
 
-if ! command -v nginx >/dev/null 2>&1; then
+# sysmanage-nginx (nginx with OpenSSL 3.5, built by SysManage): what an
+# air-gapped Mac has, from the air-gap media (their install.sh unpacks it
+# before this package), as there is no Homebrew there.  It serves the same
+# site file, from /usr/local/etc/nginx/servers, under launchd.
+SM_NGINX=/usr/local/lib/sysmanage-nginx
+if [ -x "$SM_NGINX/sbin/nginx" ] && [ -x "$SM_NGINX/libexec/enable-macos.sh" ]; then
+	echo "✓ sysmanage-nginx present ($SM_NGINX) - configuring"
+	mkdir -p /usr/local/etc/nginx/servers
+	cp /usr/local/etc/sysmanage/sysmanage-nginx.conf /usr/local/etc/nginx/servers/sysmanage-nginx.conf
+	"$SM_NGINX/libexec/enable-macos.sh" || echo "[WARNING] sysmanage-nginx did not start; see /var/log/sysmanage-nginx/"
+elif ! command -v nginx >/dev/null 2>&1; then
 	if command -v brew >/dev/null 2>&1; then
 		echo "  nginx not found - installing via Homebrew..."
 		brew install nginx >/dev/null 2>&1 || true
 	fi
 fi
 
-if command -v nginx >/dev/null 2>&1; then
+if [ -x "$SM_NGINX/sbin/nginx" ] && [ -x "$SM_NGINX/libexec/enable-macos.sh" ]; then
+	:
+elif command -v nginx >/dev/null 2>&1; then
 	echo "✓ nginx present - configuring"
 	# Only the nginx CONFIG DIRECTORY moves with the Homebrew prefix
 	# (/opt/homebrew on Apple Silicon, /usr/local on Intel).  The config's

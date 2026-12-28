@@ -278,20 +278,48 @@ def test_an_older_offsite_proxy_never_gets_the_rekey_grant_keys(session, sent, l
     assert rewrap.grant(row, s.policy) == {}
 
 
+COST_SEEN = api.FollowUpBody(confirm_cost=True)
+
+
 def test_the_api_needs_manage_backups_and_audits(session, sent, loaded):
     s = _offsite(session, _setup(session))
     row = _rekeyed_copy(session, s)
+    across = api.rekey_replica_across
     with pytest.raises(HTTPException) as hidden:
-        api.rekey_replica_across(str(s.host.id), str(row.id), session, VIEWER)
+        across(str(s.host.id), str(row.id), COST_SEEN, session, VIEWER)
     assert hidden.value.status_code == 403
     with pytest.raises(HTTPException) as missing:
-        api.rekey_replica_across(str(s.host.id), "nope", session, ADMIN)
+        across(str(s.host.id), "nope", COST_SEEN, session, ADMIN)
     assert missing.value.status_code == 404
-    state = api.rekey_replica_across(str(s.host.id), str(row.id), session, ADMIN)
+    # The cost is stated first (28.5): nothing starts without its confirmation.
+    with pytest.raises(HTTPException) as unconfirmed:
+        across(str(s.host.id), str(row.id), None, session, ADMIN)
+    assert unconfirmed.value.status_code == 409
+    view = rewrap.view(session, s.policy)[0]
+    assert (
+        view["cost"]["early_deletion_usd"] == 0.0 and view["cost"]["across_files"] >= 1
+    )
+    assert view["fresh_reason"] == "across"  # it can be brought across
+    state = across(str(s.host.id), str(row.id), COST_SEEN, session, ADMIN)
     assert state["replicas"][0]["state"] == rewrap.WAITING
     with pytest.raises(HTTPException) as busy:
-        api.rekey_replica_across(str(s.host.id), str(row.id), session, ADMIN)
+        across(str(s.host.id), str(row.id), COST_SEEN, session, ADMIN)
     assert busy.value.status_code == 409
+
+
+def test_a_copy_that_cannot_be_brought_across_starts_afresh(session, sent, loaded):
+    s = _offsite(session, _setup(session))
+    row = _rekeyed_copy(session, s, holder=("keep_snapshot",))  # older off-site restate
+    old_dir = row.repo_dir
+    assert rewrap.unavailable(session, s.policy, row) == "replica_restate"
+    assert rewrap.fresh_unavailable(session, s.policy, row) is None
+    body = api.FollowUpBody(confirm_cost=True, fresh=True)
+    api.rekey_replica_across(str(s.host.id), str(row.id), body, session, ADMIN)
+    assert row.repo_dir.startswith(old_dir + replicas.FRESH_MARK)
+    assert row.prepared_at is None and replicas.names(row.snapshots) == []
+    assert replicas.fresh_base(row.repo_dir) == old_dir
+    assert replicas.repository_of(row, s.policy, s.host) == jobs.CURRENT
+    assert replicas.fresh_base("hosts/web-pqsomething") == "hosts/web-pqsomething"
 
 
 def test_every_rewrap_action_fits_the_run_column():

@@ -503,7 +503,7 @@ else
 		export CXXFLAGS="-I/usr/pkg/include" && \
 		export LDFLAGS="-L/usr/pkg/lib -Wl,-rpath,/usr/pkg/lib" && \
 		$(PYTHON) -m pip cache remove Pillow 2>/dev/null || true; \
-		$(PYTHON) -m pip uninstall -y Pillow && $(PYTHON) -m pip install --no-binary=:all: --no-cache-dir --force-reinstall Pillow; \
+		$(PYTHON) -m pip uninstall -y Pillow && $(PYTHON) -m pip install --no-binary=:all: --no-cache-dir --force-reinstall Pillow==13.0.0; \
 		echo "[OK] Pillow rebuilt for NetBSD"; \
 		echo "[INFO] NetBSD detected - rebuilding grpcio with GCC 14 for C++ compatibility..."; \
 		$(PYTHON) -m pip cache remove grpcio 2>/dev/null || true; \
@@ -519,7 +519,7 @@ else
 		GRPC_PYTHON_BUILD_SYSTEM_ZLIB=1 \
 		GRPC_PYTHON_BUILD_SYSTEM_CARES=1 \
 		GRPC_PYTHON_BUILD_EXT_COMPILER_JOBS=1 \
-		$(PYTHON) -m pip install --no-binary=:all: --no-cache-dir grpcio; \
+		$(PYTHON) -m pip install --no-binary=:all: --no-cache-dir grpcio==1.86.1; \
 		echo "[OK] grpcio rebuilt for NetBSD with GCC 14"; \
 		echo "[INFO] Setting up pkgsrc + GCC 14 library paths in venv activate script..."; \
 		if [ ! -f "$(VENV)/bin/activate.backup" ]; then \
@@ -531,13 +531,13 @@ else
 		echo "[INFO] NetBSD detected - fixing websocket dependencies for Selenium compatibility..."; \
 		$(PYTHON) -m pip uninstall -y websocket 2>/dev/null || true; \
 		rm -rf $(VENV_DIR)/lib/python*/site-packages/websocket $(VENV_DIR)/lib/python*/site-packages/websocket-*.dist-info 2>/dev/null || true; \
-		$(PYTHON) -m pip install --force-reinstall websocket-client websockets; \
+		$(PYTHON) -m pip install --force-reinstall websocket-client==1.9.2 websockets==17.4; \
 		echo "[OK] websocket dependencies fixed for NetBSD Selenium support"; \
 	elif [ "$$(uname -s)" = "OpenBSD" ]; then \
 		echo "[INFO] OpenBSD detected - fixing websocket dependencies for Selenium compatibility..."; \
 		$(PYTHON) -m pip uninstall -y websocket 2>/dev/null || true; \
 		rm -rf $(VENV_DIR)/lib/python*/site-packages/websocket $(VENV_DIR)/lib/python*/site-packages/websocket-*.dist-info 2>/dev/null || true; \
-		export TMPDIR=$$HOME/tmp && $(PYTHON) -m pip install --force-reinstall websocket-client websockets; \
+		export TMPDIR=$$HOME/tmp && $(PYTHON) -m pip install --force-reinstall websocket-client==1.9.2 websockets==17.4; \
 		echo "[OK] websocket dependencies fixed for OpenBSD Selenium support"; \
 	fi
 endif
@@ -1648,7 +1648,7 @@ endif
 
 i18n-compile-backend:
 ifeq ($(OS),Windows_NT)
-	@$(PYTHON) -c "import polib" >nul 2>&1 || $(PYTHON) -m pip install --quiet --disable-pip-version-check polib
+	@$(PYTHON) -c "import polib" >nul 2>&1 || $(PYTHON) -m pip install --quiet --disable-pip-version-check polib==1.2.0
 	@$(foreach l,$(BACKEND_I18N_LANGS),$(PYTHON) -c "import polib,sys; polib.pofile(sys.argv[1]).save_as_mofile(sys.argv[2])" $(BACKEND_I18N)/$(l)/LC_MESSAGES/messages.po $(BACKEND_I18N)/$(l)/LC_MESSAGES/messages.mo && )echo [OK] compiled backend .mo for all locales (polib).
 else
 	@if command -v msgfmt >/dev/null 2>&1; then \
@@ -1659,7 +1659,7 @@ else
 	else \
 		PYB=$$(command -v python3 || command -v python3.14 || command -v python3.13 || command -v python3.12 || command -v python3.11 || command -v python); \
 		[ -n "$$PYB" ] || { echo "ERROR: need msgfmt OR python3+polib to compile .mo"; exit 1; }; \
-		$$PYB -c "import polib" 2>/dev/null || $$PYB -m pip install --quiet --disable-pip-version-check polib; \
+		$$PYB -c "import polib" 2>/dev/null || $$PYB -m pip install --quiet --disable-pip-version-check polib==1.2.0; \
 		for l in $(BACKEND_I18N_LANGS); do \
 			$$PYB -c "import polib,sys; polib.pofile(sys.argv[1]).save_as_mofile(sys.argv[2])" \
 				$(BACKEND_I18N)/$$l/LC_MESSAGES/messages.po $(BACKEND_I18N)/$$l/LC_MESSAGES/messages.mo; \

@@ -11,8 +11,9 @@ expiry where Cloudflare or GitHub offers one; write the date in section H as you
 
 Order: A (engines out), B (license server adoption), C (GitHub settings), D (the
 bucket and Cloudflare), E (token split and staging), F (signing machine), G (other
-keys), H (rotation record), I (backups, when the NAS is back).  Each step leaves
-publishing working.
+keys), H (rotation record), I (backups, when the NAS is back), J (license server
+hardening of 2026-12-27: deploy, signed commits, allowlist, backups).  Each step
+leaves publishing working.
 
 ---
 
@@ -444,7 +445,9 @@ reminder for each "next due":
 
 ## I. License server backups (28.14 "The license server itself"; when the NAS is back)
 
-Believed covered by restate through SysManage; unverifiable while the NAS is down.
+Since 2026-12-27 the license server also makes its own encrypted nightly backup
+(section J, steps J5-J8); restate through SysManage stays a second, whole-host
+layer.  Believed covered by restate; unverifiable while the NAS is down.
 When it is back:
 1. In SysManage, open license.sysmanage.org's host > Backups: the newest backup's time
    and size, and the paths it covers: `/etc/sysmanage-pro` (key, environment),
@@ -458,3 +461,121 @@ When it is back:
 
 **Check:** the drill's counts match; note the date in ROADMAP 28.14 "The license
 server itself".
+
+---
+
+## J. License server hardening (28.14 "The license server itself", 2026-12-27)
+
+The code is in Pro+ (unpushed until you push it).  Do J1 first; the rest in any
+order.  Nothing here needs `sudo` on any machine but the license server.
+
+### J1. Decide about signed commits BEFORE you push this change
+
+From the push after this one, the license server's cron (`pull-register.sh`)
+deploys a new commit only if its tip is signed by a key enrolled there
+(fail-closed).  You do not sign commits today, so pick one:
+
+* **Recommended: sign.**  On gdr-t14 (and any machine you push Pro+ from):
+  ```bash
+  git config --global gpg.format ssh
+  git config --global user.signingkey ~/.ssh/id_ed25519.pub
+  git config --global commit.gpgsign true
+  git config --global tag.gpgsign true
+  ```
+  then J3 on the license server.  Merges made on GitHub's web page are signed by
+  GitHub's key, not yours: push a signed commit on top to deploy them.
+* **Or keep deploying unsigned**, on purpose: in J2 add `REQUIRE_SIGNED_COMMITS=0`
+  to root's crontab line (Pro+ `docs/license-server-deploy-signing.md`, "Turning
+  it off").
+
+**Check:** `git log -1 --show-signature` on gdr-t14 shows `Good "git" signature`.
+
+### J2. Deploy
+
+```bash
+ssh license.sysmanage.org
+cd ~/dev/sysmanage-professional-plus && git pull && sudo make update
+```
+
+It also: masks rpcbind (already masked by hand on 2026-12-23: it reports "masked")
+and lists any listener other than ssh and nginx; installs the nginx site with an
+OPEN admin allowlist (nobody is locked out); installs the nightly backup timer and
+`/etc/sysmanage-pro/backup.conf`; gives `alembic.ini` and the other top-level files
+in `/opt` to root (they were www-data's: a privilege escalation, fixed); migrates
+the database to 005 (`module_load_report`).
+**Check:** the output ends with `Update complete!`; `[WARN] Backups: NOT configured`
+is expected until J5; `host hardening: listeners are as expected`.
+
+### J3. Enroll your commit-signing key
+
+```bash
+scp ~/.ssh/id_ed25519.pub license.sysmanage.org:signing-key.pub
+ssh license.sysmanage.org
+cd ~/dev/sysmanage-professional-plus
+sudo make enroll-commit-signer SSH_KEY=$HOME/signing-key.pub PRINCIPAL=<your git email>
+```
+**Check:** push a signed commit; within 15 minutes the pull-register log
+(`/var/log/sysmanage-proplus-pull-register.log`) shows `SUCCESS: full update to <sha>`.
+Push an unsigned one (an empty commit) to see the refusal mail, then a signed one
+on top.
+
+### J4. The admin allowlist (optional)
+
+```bash
+sudo vim /etc/sysmanage-pro/admin-allowlist     # one address or network per line
+sudo make -C ~/dev/sysmanage-professional-plus admin-allowlist
+```
+**Check:** the admin UI opens from your address and answers 403 from another
+(a phone off Wi-Fi); `curl -s https://license.sysmanage.org/health` still answers
+from anywhere.  Locked out: SSH in, `sudo rm /etc/sysmanage-pro/admin-allowlist &&
+sudo make -C ~/dev/sysmanage-professional-plus admin-allowlist`.
+
+### J5. The backup key (on gdr-t14, kept offline)
+
+```bash
+gpg --quick-generate-key "SysManage license server backups <you@example.org>" future-default default never
+gpg --armor --export "SysManage license server backups" > backup-recipient.asc
+gpg --armor --export-secret-keys "SysManage license server backups" > backup-private.asc   # offline, then shred
+scp backup-recipient.asc license.sysmanage.org:
+ssh license.sysmanage.org sudo install -m 0644 -o root -g root backup-recipient.asc /etc/sysmanage-pro/backup-recipient.asc
+```
+
+### J6. The off-host copy (Cloudflare)
+
+1. R2 > Create bucket `sysmanage-license-backups` (private, no public URL).
+2. Its Settings: a lifecycle rule "delete objects after 90 days", and a bucket
+   lock rule "retain 30 days" (the license server then cannot delete or replace a
+   backup younger than 30 days, even with its token).
+3. Manage R2 API tokens > Create: Object Read & Write, that bucket only, an expiry.
+4. On the license server: `sudo rclone config` (new remote `r2licbackup`, type s3,
+   provider Cloudflare, the token, endpoint `https://<account id>.r2.cloudflarestorage.com`),
+   then `sudo vim /etc/sysmanage-pro/backup.conf` and set
+   `BACKUP_REMOTE=r2licbackup:sysmanage-license-backups/daily`.
+
+### J7. First backup
+
+```bash
+sudo systemctl start sysmanage-pro-backup.service
+sudo journalctl -u sysmanage-pro-backup -n 20
+sudo make -C ~/dev/sysmanage-professional-plus backup-status
+```
+**Check:** `backup written: ... encrypted to <your fingerprint>; off-host copy:
+r2licbackup:...`, and the object is listed in the bucket.
+
+### J8. Restore test (now, then monthly)
+
+```bash
+rclone copy r2licbackup:sysmanage-license-backups/daily/<newest>.tar.gz.gpg ~/.cache/
+cd ~/dev/sysmanage-professional-plus
+make backup-restore-test FILE=$HOME/.cache/<newest>.tar.gz.gpg
+```
+(gdr-t14 needs read access to that bucket: a separate read-only token in your own
+rclone config.)  **Check:** `restore test passed: ... every count as backed up`.
+Write the date in section H.
+
+### J9. Customer load reports
+
+Nothing to do: servers from the next sysmanage release report what they run
+with each version check (`module_load_report` on the license server; runbook
+section 7).  Customers can turn it off with `license.report_loaded_modules: false`.
+

@@ -765,19 +765,41 @@ components:
     product: server
     kind: service
     platforms:
-      - {os: windows, releases: all, processors: [x64]}
+      - {os: windows, releases: all, processors: [x64, arm64]}
     reason: >-
       Windows has no package repository to install a PostgreSQL server from
       offline, so the server's air-gap media carry EnterpriseDB's binaries
       zip, held to a pinned SHA-256 and SHA-512 and to EnterpriseDB's code
       signature.  The media installer sets it up only on a host with no
-      PostgreSQL.
+      PostgreSQL.  EnterpriseDB publishes no ARM64 build: ARM64 Windows runs
+      the x64 one under its x64 emulation (Windows 11, Windows Server 2025).
     pins:
       - {repo: server, file: installer/airgap-bundle/install-windows.ps1, var: $PgZipName}
       - {repo: server, file: installer/airgap-bundle/install-windows.ps1, var: $PgZipSha256}
       - {repo: server, file: installer/airgap-bundle/install-windows.ps1, var: $PgZipSha512}
     watch: none
     needed_by: [windows rolling]
+
+  - id: server-postgresql-macos
+    name: PostgreSQL server for macOS (air-gap media)
+    product: server
+    kind: service
+    platforms:
+      - {os: macos, releases: all, processors: [x86_64, aarch64]}
+    reason: >-
+      An air-gapped Mac has no Homebrew to install a PostgreSQL server from,
+      so the server's air-gap media carry EnterpriseDB's macOS binaries zip
+      (universal), held to a pinned SHA-256 and SHA-512 and every program
+      and library to EnterpriseDB's Developer ID signature (checked on the
+      build host by scripts/airgap_macho_sign.py, and on the Mac by
+      codesign).  macos-postgresql.sh sets it up only on a Mac with no
+      PostgreSQL.
+    pins:
+      - {repo: server, file: installer/airgap-bundle/macos-postgresql.sh, var: PG_ZIP_NAME}
+      - {repo: server, file: installer/airgap-bundle/macos-postgresql.sh, var: PG_ZIP_SHA256}
+      - {repo: server, file: installer/airgap-bundle/macos-postgresql.sh, var: PG_ZIP_SHA512}
+    watch: none
+    needed_by: [macos 15, macos 26, macos 27]
 
   - id: server-openbao
     name: OpenBAO (secrets broker)
@@ -1021,7 +1043,8 @@ airgap:
     - {id: server-python, what: "The server's pinned Python archive (python/, via install-python-linux.sh --keep-archive)."}
     - {id: openbao, what: "OpenBAO: the .deb / .rpm in the dependency folder, else the static bao binary for each processor."}
     - {id: nginx-windows, what: "nginx-<version>.zip beside the Windows server MSI."}
-    - {id: sysmanage-nginx, what: "The sysmanage-nginx package of the release for each platform."}
+    - {id: sysmanage-nginx, what: "The sysmanage-nginx package of the release for each platform (on macOS the sysmanage-nginx-<version>-macos-<arch>.tar.gz the macOS package job builds; macos/install.sh unpacks it on a Mac with no nginx, and the .pkg's postinstall serves the site with it from launchd)."}
+    - {id: postgresql-macos, base: true, what: "The server's PostgreSQL for macOS (EnterpriseDB's postgresql-<version>-osx-binaries.zip, universal), held to macos-postgresql.sh's pinned SHA-256 and SHA-512 and every program and library to EnterpriseDB's Developer ID signature at build time (scripts/airgap_macho_sign.py); macos-postgresql.sh checks the pins and codesign again, then installs and initializes it when the Mac has no PostgreSQL."}
     - {id: bsd-packages, base: true, what: "Every FreeBSD / NetBSD / OpenBSD package of the release (each release and processor)."}
     - {id: bsd-os-dependencies, what: "The FreeBSD / NetBSD / OpenBSD packages ours depend on (deps/<release>-<processor>/ with an ORDER file; sudo, Python modules, nginx, PostgreSQL client and server), resolved from the operating system's own repository with its signatures and checksums checked by scripts/airgap_bsd_deps.py; install.sh installs them first. FreeBSD riscv64 / powerpc64le have no package repository and NetBSD 11 riscv64's has no checksum list, so theirs are resolved from the cross-built stand-ins (cross-built-dependency, sysmanage-nginx) instead."}
     - {id: cross-built-dependency, base: true, what: "Cross-built stand-ins for what the operating system's repository cannot supply there (cross/): the PostgreSQL server (sysmanage-postgresqlNN-server) for the server on FreeBSD riscv64 / powerpc64le and NetBSD 11 riscv64, and sudo (sysmanage-sudo) for the agent on NetBSD 11 riscv64; each checked against the release's .sha256."}
@@ -1033,7 +1056,7 @@ airgap:
     - {id: windows-wheels, what: "The agent's Windows wheel set for each processor (windows/wheels-x64, wheels-arm64): exactly the files of the release's requirements-lock.txt the MSI's Python picks, each held to both digests (scripts/airgap_wheels.py); windows/install-windows.ps1 copies them to the install folder's wheels folder, which install.ps1 installs from with --no-index."}
     - {id: macos-wheels, what: "The server's or agent's macOS wheel set for each processor (macos/wheels-arm64, wheels-x86_64), from the release's lock (scripts/airgap_wheels.py); macos/install.sh puts it beside the pinned Python, where the .pkg's postinstall installs from it with --no-index.  Intel Macs: projects with no x86_64 macOS wheel at the locked version come from macos-selfbuilt-wheels; any still without one are named in wheels-x86_64/MISSING.txt and need a build toolchain and the index."}
     - {id: macos-selfbuilt-wheels, what: "The x86_64 macOS wheels SysManage builds where PyPI has none at the locked version (bcrypt, cryptography; for the server also argon2-cffi-bindings and cbor2), in macos/wheels-x86_64: built by installer/macos-wheels/build.sh from the locked source archive, attached to the release with a SHA-256 and a SHA-512 and macos-x86_64-wheels.json (the source archive and its digests); scripts/airgap_wheels.py selfbuilt holds each to all of them, and the MANIFEST line names the source archive and its SHA-256.  wheels-x86_64/requirements-lock-selfbuilt.txt carries their digests, which the .pkg's postinstall adds to the lock."}
-    - {id: postgresql-windows, base: true, what: "The server's PostgreSQL for Windows x64 (EnterpriseDB's postgresql-<version>-windows-x64-binaries.zip), held to install-windows.ps1's pinned SHA-256 and SHA-512 and checked for EnterpriseDB's Authenticode signatures at build time; install-windows.ps1 checks both again, then installs and initializes it when the host has no PostgreSQL."}
+    - {id: postgresql-windows, base: true, what: "The server's PostgreSQL for Windows (EnterpriseDB's postgresql-<version>-windows-x64-binaries.zip; ARM64 hosts run it under x64 emulation, with the x64 Visual C++ runtime), held to install-windows.ps1's pinned SHA-256 and SHA-512 and checked for EnterpriseDB's Authenticode signatures at build time; install-windows.ps1 checks both again, then installs and initializes it when the host has no PostgreSQL."}
     - {id: vcredist-windows, what: "The Visual C++ runtime (vc_redist.x64.exe / vc_redist.arm64.exe); install-windows.ps1 runs it when the runtime is missing, after checking its Authenticode signature is valid and by Microsoft Corporation."}
     - {id: restate, what: "restate and restate-proxy for air-gapped backups (agent)."}
   install_downloads:
@@ -1077,6 +1100,16 @@ airgap:
         the operator copies openbao/bao.exe (openbao/arm64/bao.exe on ARM)
         from the ISO there before the MSI, or re-runs create-service.ps1
         after; the ISO's windows/install.sh says so.
+    - id: server-nginx-macos
+      product: server
+      what: nginx on macOS (brew install nginx)
+      fetched_by: [installer/macos/postinstall.sh]
+      iso: sysmanage-nginx
+      note: >-
+        Releases built after 2026-12-27 attach sysmanage-nginx for macOS
+        (arm64, x86_64); the media's macos/install.sh unpacks it on a Mac with
+        no nginx before the .pkg, whose postinstall then serves the site with
+        it from launchd instead of asking Homebrew.
     - id: server-pip-macos
       product: server
       what: The server's Python dependencies on macOS (pip from PyPI)

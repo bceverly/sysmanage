@@ -15,6 +15,8 @@ from sqlalchemy.orm import Session
 from backend.i18n import _
 from backend.persistence import models
 from backend.services import backup_jobs as jobs
+from backend.services import backup_key_host as key_host
+from backend.services import backup_key_host_ops as key_host_ops
 from backend.services import backup_replicas as replicas
 from backend.services import backup_views as views
 from backend.services.audit_service import EntityType
@@ -59,6 +61,10 @@ def perform(  # pylint: disable=too-many-arguments
             status_code=409,
             detail=_("This snapshot is not signed; confirm to restore it anyway"),
         )
+    if offsite is None and key_host.routes(policy, where):
+        # The tenant's own key (28.5): decrypted on its key host.
+        return _through_key_host(db, current_user, host, policy, body, signed,
+                                 approved_by)  # fmt: skip
     run = jobs.queue_restore(
         db,
         policy,
@@ -113,3 +119,38 @@ def _catalog(db: Session, policy, name: str, live: bool):
     if live:
         query = query.filter(models.BackupSnapshot.gone_at.is_(None))
     return query.order_by(models.BackupSnapshot.seen_at.desc()).first()
+
+
+def _through_key_host(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    db: Session, current_user, host: models.Host, policy: models.BackupPolicy,
+    body, signed: bool, approved_by: Optional[str],
+) -> Dict[str, Any]:  # fmt: skip
+    """The restore of a repository on the tenant's own key, decrypted on its
+    key host (backup_key_host): files land in the key host's staging
+    directory, or in place for the key host's own backups."""
+    # pylint: disable-next=import-outside-toplevel
+    from backend.api.backups import _audit, _restore_audit_text
+
+    try:
+        run = key_host_ops.restore(db, policy, host, body, signed, current_user.userid)
+    except key_host.KeyHostRefused as refused:
+        raise HTTPException(
+            status_code=refused.status, detail=refused.detail
+        ) from refused
+    keyhost = db.get(models.Host, run.host_id)
+    details = {
+        "run_id": str(run.id), "snapshot": body.snapshot, "include": body.include,
+        "exclude": body.exclude, "dry_run": body.dry_run, "in_place": body.in_place,
+        "key_host_id": str(run.host_id), "key_host": getattr(keyhost, "fqdn", None),
+        "unsigned_acknowledged": not signed and body.acknowledge_unsigned,
+    }  # fmt: skip
+    if approved_by:
+        details["approved_by"] = approved_by
+    _audit(db, current_user, EntityType.HOST, host.id, host.fqdn,
+           _restore_audit_text(body) + " (on the key host)", details)  # fmt: skip
+    db.commit()
+    out = views.run_dict(run)
+    out["in_place"] = bool(body.in_place)
+    out["staging_path"] = None if body.in_place else jobs.staging_dir(run.id)
+    out["key_host"] = {"id": str(run.host_id), "fqdn": getattr(keyhost, "fqdn", None)}
+    return out

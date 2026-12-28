@@ -57,11 +57,15 @@ if ! ftp -o "$ASSET" "$URL"; then
 fi
 [ -s "$ASSET" ] || fail "downloaded file is empty"
 
-# 1b. Check its SHA-256 before running it.  v2.5.4's pin is in
-# installer/openbao/bao-sha256.txt; any other version is checked against
-# upstream's checksums-openbsd.txt from the same release.
+# 1b. Check its digests before running it.  v2.5.4's pins are in
+# installer/openbao/bao-sha256.txt (upstream's SHA-256) and bao-sha512.txt
+# (our SHA-512 of the same verified bytes); both must match.  Any other
+# version is checked against upstream's checksums-openbsd.txt from the same
+# release (SHA-256 only: upstream publishes no SHA-512).
+WANT512=""
 if [ "$VER" = "2.5.4" ]; then
 	WANT="4ab69348f54f6e8a0c41a326f7c76bd4c474fc45f200ae80b1ca740bd2a85a0e"
+	WANT512="8eb2e821ef0cbccaf9724f3b80294d33f6e9714af25cbb771b3eba3ae97907971286e307ea59c61ac4f4e3b10eb7295749f5105c79fcd73866eb162c62618699"
 else
 	ftp -o checksums-openbsd.txt "https://github.com/openbao/openbao/releases/download/v${VER}/checksums-openbsd.txt" \
 		|| fail "could not download checksums-openbsd.txt for v${VER}"
@@ -71,6 +75,11 @@ fi
 GOT="$(sha256 -q "$ASSET")"
 [ "$GOT" = "$WANT" ] || fail "SHA-256 mismatch for ${ASSET}: expected ${WANT}, got ${GOT}"
 say "SHA-256 verified"
+if [ -n "$WANT512" ]; then
+	GOT512="$(sha512 -q "$ASSET")"
+	[ "$GOT512" = "$WANT512" ] || fail "SHA-512 mismatch for ${ASSET}: expected ${WANT512}, got ${GOT512}"
+	say "SHA-512 verified"
+fi
 
 # 2. Extract ------------------------------------------------------------------
 say "Extracting ..."

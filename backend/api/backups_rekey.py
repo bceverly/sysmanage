@@ -150,6 +150,13 @@ _REPLICA_REFUSALS: Dict[str, Tuple[int, Callable[[], str]]] = {
     ),
     "not_ready": (409, lambda: _("The off-site copy is not set up yet")),
     "busy": (409, lambda: _("The off-site copy is already being brought across")),
+    "across": (
+        409,
+        lambda: _(
+            "This off-site copy can be brought across, which sends only each "
+            "file's new header: do that instead of copying it all again"
+        ),
+    ),
 }
 
 
@@ -158,6 +165,23 @@ class StartBody(BaseModel):
     the off-site cloud copy."""
 
     confirm_offsite_cost: bool = False
+
+
+class FollowUpBody(BaseModel):
+    """``confirm_cost``: the administrator saw what the follow-up costs (its
+    estimate is in the GET); ``fresh``: copy the replica again into a new
+    directory instead of bringing it across (when it cannot be)."""
+
+    confirm_cost: bool = False
+    fresh: bool = False
+
+
+def _need_cost_confirmed(body: Optional[FollowUpBody]) -> None:
+    if body is None or not body.confirm_cost:
+        raise HTTPException(
+            status_code=409,
+            detail=_("Confirm what this costs first: the estimate is shown with it"),
+        )
 
 
 def _refused(error: rekey.RekeyRefused) -> HTTPException:
@@ -253,6 +277,7 @@ def rekey_drop_undo(
 @router.post("/host/{host_id}/backup-rekey/offsite-full")
 def rekey_offsite_full(
     host_id: str,
+    body: Optional[FollowUpBody] = None,
     db: Session = Depends(get_tenant_db),
     current_user=Depends(require_authenticated_user),
 ) -> Dict[str, Any]:
@@ -262,6 +287,7 @@ def rekey_offsite_full(
     retention ends)."""
     _require(current_user, SecurityRoles.MANAGE_BACKUPS)
     host, policy = _policy_or_404(db, host_id)
+    _need_cost_confirmed(body)
     try:
         rekey_offsite.request_full(db, policy, jobs.now())
     except rekey_offsite.OffsiteFullRefused as error:
@@ -270,7 +296,8 @@ def rekey_offsite_full(
     policy.updated_at = jobs.now()
     _audit(db, current_user, EntityType.HOST, host.id, host.fqdn,
            "Backup rekey off-site full requested",
-           {"policy_id": str(policy.id), "key_id": rekey.target_key_id(policy)})  # fmt: skip
+           {"policy_id": str(policy.id), "key_id": rekey.target_key_id(policy),
+            "cost_confirmed": True})  # fmt: skip
     db.commit()
     return rekey.state(db, policy)
 
@@ -279,6 +306,7 @@ def rekey_offsite_full(
 def rekey_replica_across(
     host_id: str,
     replica_id: str,
+    body: Optional[FollowUpBody] = None,
     db: Session = Depends(get_tenant_db),
     current_user=Depends(require_authenticated_user),
 ) -> Dict[str, Any]:
@@ -292,14 +320,21 @@ def rekey_replica_across(
     )
     if row is None:
         raise HTTPException(status_code=404, detail=_("No such off-site copy"))
+    _need_cost_confirmed(body)
+    fresh = bool(body and body.fresh)
     try:
-        rekey_replica.request(db, policy, row, jobs.now())
+        if fresh:
+            rekey_replica.fresh_copy(db, policy, row, jobs.now())
+        else:
+            rekey_replica.request(db, policy, row, jobs.now())
     except rekey_replica.RewrapRefused as error:
         status, text = _REPLICA_REFUSALS.get(error.code, (409, lambda: error.code))
         raise HTTPException(status_code=status, detail=text()) from error
     _audit(db, current_user, EntityType.HOST, host.id, host.fqdn,
-           "Backup rekey off-site copy brought across",
+           "Backup rekey off-site copy started afresh" if fresh
+           else "Backup rekey off-site copy brought across",
            {"policy_id": str(policy.id), "replica_id": str(row.id),
-            "key_id": rekey.target_key_id(policy)})  # fmt: skip
+            "key_id": rekey.target_key_id(policy), "cost_confirmed": True,
+            "fresh": fresh, "cost": rekey_replica.cost(policy, row)})  # fmt: skip
     db.commit()
     return rekey.state(db, policy)

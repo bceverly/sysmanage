@@ -55,9 +55,6 @@ INSTALLERS = {
 }
 
 
-VERIFY_SCRIPT = "scripts/verify-openbao-openbsd.sh"  # a dev tool: any version
-
-
 def _pins():
     sys.path.insert(0, str(ROOT / "scripts"))
     try:
@@ -172,10 +169,11 @@ def test_the_bundle_builder_checks_both_digests():
     assert "bao-sha512.txt" in text
 
 
-@pytest.mark.parametrize("installer", sorted(set(INSTALLERS) - {VERIFY_SCRIPT}))
+@pytest.mark.parametrize("installer", sorted(INSTALLERS))
 def test_each_installer_also_pins_our_sha512(installer):
     """ROADMAP 28.28 (2026-12-26): each installer's embedded copy carries the
-    SHA-512 of the same archives too, and checks it."""
+    SHA-512 of the same archives too, and checks it (the OpenBSD verification
+    script since 2026-12-27)."""
     text = _openbao_text(installer)
     pins512 = _pins().load_pins(str(PINS_512))
     wanted = {pins512[f"bao_{VERSION}_{suffix}"] for suffix in INSTALLERS[installer]}

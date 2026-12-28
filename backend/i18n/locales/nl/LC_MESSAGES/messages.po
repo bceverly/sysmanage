@@ -9492,6 +9492,117 @@ msgid "The response from {host} is larger than {limit} bytes; not read."
 msgstr ""
 "Het antwoord van {host} is groter dan {limit} bytes; het is niet gelezen."
 
+#: backend/services/malware_default_settings.py:84
+msgid "Hours must be whole numbers from 0 to 23"
+msgstr "Uren moeten hele getallen van 0 tot en met 23 zijn"
+
+#: backend/services/malware_default_settings.py:96
+msgid "Scan every 1 to 90 days"
+msgstr "Scannen elke 1 tot 90 dagen"
+
+#: backend/services/malware_default_settings.py:105
+msgid "Enabled must be true or false"
+msgstr "Ingeschakeld moet waar of onwaar zijn"
+
+#: backend/services/malware_default_settings.py:110
+msgid "The night hours must not start and end at the same hour"
+msgstr "De nachturen mogen niet op hetzelfde uur beginnen en eindigen"
+
+msgid "This backup is encrypted to your organization's own backup key, which SysManage never holds. Choose a key host (Backups, Storage) to read it in the app, or restore it by hand with restate and that key, as the tenant restore runbook describes."
+msgstr "Deze back-up is versleuteld met de eigen back-upsleutel van uw organisatie, die SysManage nooit bezit. Kies een sleutelhost (Back-ups, Opslag) om hem in de app te lezen, of herstel hem met de hand met restate en die sleutel, zoals het herstelrunbook voor tenants beschrijft."
+
+#, python-format
+msgid "Your key host %(host)s is offline. Bring it back, choose another key host, or restore by hand with restate and your key."
+msgstr "Uw sleutelhost %(host)s is offline. Breng hem weer online, kies een andere sleutelhost of herstel met de hand met restate en uw sleutel."
+
+#, python-format
+msgid "Your key host %(host)s has not reported its key yet; check it again from Backups, Storage."
+msgstr "Uw sleutelhost %(host)s heeft zijn sleutel nog niet gemeld; controleer hem opnieuw via Back-ups, Opslag."
+
+#, python-format
+msgid "Your key host %(host)s does not hold a usable secret key in /etc/restate/tenant-key; install it there as root, as the tenant restore runbook describes."
+msgstr "Uw sleutelhost %(host)s bevat geen bruikbare geheime sleutel in /etc/restate/tenant-key; installeer hem daar als root, zoals het herstelrunbook voor tenants beschrijft."
+
+#, python-format
+msgid "The secret key on your key host %(host)s is not safely kept: it must be owned by root and readable by no one else."
+msgstr "De geheime sleutel op uw sleutelhost %(host)s wordt niet veilig bewaard: hij moet eigendom zijn van root en door niemand anders leesbaar zijn."
+
+#, python-format
+msgid "Your key host %(host)s holds a different key than your current backup key; install the current one there."
+msgstr "Uw sleutelhost %(host)s bevat een andere sleutel dan uw huidige back-upsleutel; installeer daar de huidige."
+
+#, python-format
+msgid "The restate or agent on your key host %(host)s cannot do this yet; upgrade them."
+msgstr "restate of de agent op uw sleutelhost %(host)s kan dit nog niet; werk ze bij."
+
+msgid "This backup's storage host cannot grant your key host a read yet; upgrade its agent and restate."
+msgstr "De opslaghost van deze back-up kan uw sleutelhost nog geen leestoegang verlenen; werk de agent en restate ervan bij."
+
+#, python-format
+msgid "A restore decrypted on your key host %(host)s lands in its staging directory; only the key host's own backups can be restored into place."
+msgstr "Een herstel dat op uw sleutelhost %(host)s wordt ontsleuteld, komt terecht in de stagingmap ervan; alleen de eigen back-ups van de sleutelhost kunnen ter plaatse worden hersteld."
+
+msgid "A package restore cannot run through the key host"
+msgstr "Een pakketherstel kan niet via de sleutelhost worden uitgevoerd"
+
+msgid "This host has no snapshot to test yet"
+msgstr "Deze host heeft nog geen snapshot om te testen"
+
+msgid "A restore drill on the key host is already running"
+msgstr "Er loopt al een hersteloefening op de sleutelhost"
+
+msgid "This backup has no storage target any more"
+msgstr "Deze back-up heeft geen opslagdoel meer"
+
+#, python-format
+msgid "The storage host did not grant the key host a read: %(why)s"
+msgstr "De opslaghost heeft de sleutelhost geen leestoegang verleend: %(why)s"
+
+msgid "The storage host did not answer in time"
+msgstr "De opslaghost heeft niet op tijd geantwoord"
+
+msgid "The storage host did not grant the key host a read in time"
+msgstr "De opslaghost heeft de sleutelhost niet op tijd leestoegang verleend"
+
+msgid "restate moves a repository onto post-quantum keys only: set a post-quantum backup key to switch in place"
+msgstr "restate verplaatst een repository alleen naar post-kwantumsleutels: stel een post-kwantum back-upsleutel in om ter plaatse om te schakelen"
+
+msgid "This repository is not on keys SysManage holds; it moves to a new repository on your key instead"
+msgstr "Deze repository staat niet op sleutels die SysManage bewaart; hij gaat in plaats daarvan over naar een nieuwe repository op uw sleutel"
+
+msgid "This repository's files are sealed to a post-quantum key already; it moves to a new repository on your key instead"
+msgstr "De bestanden van deze repository zijn al verzegeld met een post-kwantumsleutel; hij gaat in plaats daarvan over naar een nieuwe repository op uw sleutel"
+
+msgid "Wait until the move of this host's backups is done"
+msgstr "Wacht tot de verplaatsing van de back-ups van deze host klaar is"
+
+msgid "Set up a key host first: only it can read the repository back with your key before the old keys go"
+msgstr "Stel eerst een sleutelhost in: alleen die kan de repository met uw sleutel teruglezen voordat de oude sleutels verdwijnen"
+
+msgid "This host's backups are on your key already"
+msgstr "De back-ups van deze host staan al op uw sleutel"
+
+msgid "This host's backups cannot be switched to your key in place now"
+msgstr "De back-ups van deze host kunnen nu niet ter plaatse naar uw sleutel worden omgeschakeld"
+
+msgid "No key host is set"
+msgstr "Er is geen sleutelhost ingesteld"
+
+msgid "No host's backups are on your key yet, so there is nothing to check the key host against"
+msgstr "Nog geen enkele host heeft back-ups op uw sleutel, dus er is niets om de sleutelhost tegen te controleren"
+
+msgid "This host's backups are not on your organization's own key"
+msgstr "De back-ups van deze host staan niet op de eigen sleutel van uw organisatie"
+
+msgid "Confirm the switch to your organization's key"
+msgstr "Bevestig het overschakelen naar de sleutel van uw organisatie"
+
+msgid "This off-site copy can be brought across, which sends only each file's new header: do that instead of copying it all again"
+msgstr "Deze externe kopie kan worden overgezet, waarbij alleen de nieuwe header van elk bestand wordt verzonden: doe dat in plaats van alles opnieuw te kopiëren"
+
+msgid "Confirm what this costs first: the estimate is shown with it"
+msgstr "Bevestig eerst wat dit kost: de schatting wordt erbij getoond"
+
 #~ msgid "Hostname is required"
 #~ msgstr "Hostname is vereist"
 

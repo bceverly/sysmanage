@@ -256,6 +256,10 @@ class BackupPolicy(Base):
     # (q179, 28.5, MULTITENANT_SAAS): its secret half never touches the
     # server, so SysManage cannot read it (services/backup_tenant_key).
     tenant_keyed = Column(Boolean, nullable=False, default=False)
+    # When an administrator moved the repository onto the tenant's key in
+    # place, through the rekey (q184, 28.5): the read-back then runs on the
+    # tenant's key host (services/backup_tenant_switch).
+    tenant_switch_at = Column(DateTime, nullable=True)
     # Restore readiness (27.1, Enterprise backup_ops_engine): the recovery
     # point objective -- the oldest the last good backup may be -- in hours;
     # NULL = twice the interval (one missed backup is a breach).

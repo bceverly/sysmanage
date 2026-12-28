@@ -9726,6 +9726,117 @@ msgid "The response from {host} is larger than {limit} bytes; not read."
 msgstr ""
 "Die Antwort von {host} ist größer als {limit} Bytes; sie wurde nicht gelesen."
 
+#: backend/services/malware_default_settings.py:84
+msgid "Hours must be whole numbers from 0 to 23"
+msgstr "Stunden müssen ganze Zahlen von 0 bis 23 sein"
+
+#: backend/services/malware_default_settings.py:96
+msgid "Scan every 1 to 90 days"
+msgstr "Scannen alle 1 bis 90 Tage"
+
+#: backend/services/malware_default_settings.py:105
+msgid "Enabled must be true or false"
+msgstr "Aktiviert muss wahr oder falsch sein"
+
+#: backend/services/malware_default_settings.py:110
+msgid "The night hours must not start and end at the same hour"
+msgstr "Die Nachtstunden dürfen nicht zur selben Stunde beginnen und enden"
+
+msgid "This backup is encrypted to your organization's own backup key, which SysManage never holds. Choose a key host (Backups, Storage) to read it in the app, or restore it by hand with restate and that key, as the tenant restore runbook describes."
+msgstr "Dieses Backup ist mit dem eigenen Backup-Schlüssel Ihrer Organisation verschlüsselt, den SysManage nie besitzt. Wählen Sie einen Schlüssel-Host (Sicherungen, Speicher), um es in der App zu lesen, oder stellen Sie es von Hand mit restate und diesem Schlüssel wieder her, wie es das Wiederherstellungs-Runbook für Mandanten beschreibt."
+
+#, python-format
+msgid "Your key host %(host)s is offline. Bring it back, choose another key host, or restore by hand with restate and your key."
+msgstr "Ihr Schlüssel-Host %(host)s ist offline. Bringen Sie ihn wieder online, wählen Sie einen anderen Schlüssel-Host oder stellen Sie von Hand mit restate und Ihrem Schlüssel wieder her."
+
+#, python-format
+msgid "Your key host %(host)s has not reported its key yet; check it again from Backups, Storage."
+msgstr "Ihr Schlüssel-Host %(host)s hat seinen Schlüssel noch nicht gemeldet; prüfen Sie ihn erneut unter Sicherungen, Speicher."
+
+#, python-format
+msgid "Your key host %(host)s does not hold a usable secret key in /etc/restate/tenant-key; install it there as root, as the tenant restore runbook describes."
+msgstr "Ihr Schlüssel-Host %(host)s besitzt keinen verwendbaren geheimen Schlüssel in /etc/restate/tenant-key; installieren Sie ihn dort als root, wie es das Wiederherstellungs-Runbook für Mandanten beschreibt."
+
+#, python-format
+msgid "The secret key on your key host %(host)s is not safely kept: it must be owned by root and readable by no one else."
+msgstr "Der geheime Schlüssel auf Ihrem Schlüssel-Host %(host)s wird nicht sicher aufbewahrt: Er muss root gehören und darf für niemand anderen lesbar sein."
+
+#, python-format
+msgid "Your key host %(host)s holds a different key than your current backup key; install the current one there."
+msgstr "Ihr Schlüssel-Host %(host)s besitzt einen anderen Schlüssel als Ihren aktuellen Backup-Schlüssel; installieren Sie dort den aktuellen."
+
+#, python-format
+msgid "The restate or agent on your key host %(host)s cannot do this yet; upgrade them."
+msgstr "restate oder der Agent auf Ihrem Schlüssel-Host %(host)s kann das noch nicht; aktualisieren Sie beide."
+
+msgid "This backup's storage host cannot grant your key host a read yet; upgrade its agent and restate."
+msgstr "Der Speicher-Host dieses Backups kann Ihrem Schlüssel-Host noch keine Lesefreigabe erteilen; aktualisieren Sie seinen Agent und restate."
+
+#, python-format
+msgid "A restore decrypted on your key host %(host)s lands in its staging directory; only the key host's own backups can be restored into place."
+msgstr "Eine auf Ihrem Schlüssel-Host %(host)s entschlüsselte Wiederherstellung landet in dessen Staging-Verzeichnis; nur die eigenen Backups des Schlüssel-Hosts können an Ort und Stelle wiederhergestellt werden."
+
+msgid "A package restore cannot run through the key host"
+msgstr "Eine Paketwiederherstellung kann nicht über den Schlüssel-Host laufen"
+
+msgid "This host has no snapshot to test yet"
+msgstr "Dieser Host hat noch keinen Snapshot zum Testen"
+
+msgid "A restore drill on the key host is already running"
+msgstr "Eine Wiederherstellungsübung auf dem Schlüssel-Host läuft bereits"
+
+msgid "This backup has no storage target any more"
+msgstr "Dieses Backup hat kein Speicherziel mehr"
+
+#, python-format
+msgid "The storage host did not grant the key host a read: %(why)s"
+msgstr "Der Speicher-Host hat dem Schlüssel-Host keine Lesefreigabe erteilt: %(why)s"
+
+msgid "The storage host did not answer in time"
+msgstr "Der Speicher-Host hat nicht rechtzeitig geantwortet"
+
+msgid "The storage host did not grant the key host a read in time"
+msgstr "Der Speicher-Host hat dem Schlüssel-Host nicht rechtzeitig eine Lesefreigabe erteilt"
+
+msgid "restate moves a repository onto post-quantum keys only: set a post-quantum backup key to switch in place"
+msgstr "restate verschiebt ein Repository nur auf Post-Quanten-Schlüssel: Legen Sie einen Post-Quanten-Backup-Schlüssel fest, um direkt umzustellen"
+
+msgid "This repository is not on keys SysManage holds; it moves to a new repository on your key instead"
+msgstr "Dieses Repository liegt nicht auf Schlüsseln, die SysManage verwahrt; es wechselt stattdessen in ein neues Repository mit Ihrem Schlüssel"
+
+msgid "This repository's files are sealed to a post-quantum key already; it moves to a new repository on your key instead"
+msgstr "Die Dateien dieses Repositorys sind bereits mit einem Post-Quanten-Schlüssel versiegelt; es wechselt stattdessen in ein neues Repository mit Ihrem Schlüssel"
+
+msgid "Wait until the move of this host's backups is done"
+msgstr "Warten Sie, bis der Umzug der Backups dieses Hosts abgeschlossen ist"
+
+msgid "Set up a key host first: only it can read the repository back with your key before the old keys go"
+msgstr "Richten Sie zuerst einen Schlüssel-Host ein: Nur er kann das Repository mit Ihrem Schlüssel zurücklesen, bevor die alten Schlüssel wegfallen"
+
+msgid "This host's backups are on your key already"
+msgstr "Die Backups dieses Hosts liegen bereits auf Ihrem Schlüssel"
+
+msgid "This host's backups cannot be switched to your key in place now"
+msgstr "Die Backups dieses Hosts können jetzt nicht direkt auf Ihren Schlüssel umgestellt werden"
+
+msgid "No key host is set"
+msgstr "Kein Schlüssel-Host festgelegt"
+
+msgid "No host's backups are on your key yet, so there is nothing to check the key host against"
+msgstr "Noch liegen keine Backups eines Hosts auf Ihrem Schlüssel, daher gibt es nichts, womit der Schlüssel-Host abgeglichen werden könnte"
+
+msgid "This host's backups are not on your organization's own key"
+msgstr "Die Backups dieses Hosts liegen nicht auf dem eigenen Schlüssel Ihrer Organisation"
+
+msgid "Confirm the switch to your organization's key"
+msgstr "Bestätigen Sie die Umstellung auf den Schlüssel Ihrer Organisation"
+
+msgid "This off-site copy can be brought across, which sends only each file's new header: do that instead of copying it all again"
+msgstr "Diese Offsite-Kopie kann übernommen werden, wobei nur der neue Header jeder Datei gesendet wird: Tun Sie das, statt alles erneut zu kopieren"
+
+msgid "Confirm what this costs first: the estimate is shown with it"
+msgstr "Bestätigen Sie zuerst, was dies kostet: Die Schätzung wird dabei angezeigt"
+
 #~ msgid "Hostname is required"
 #~ msgstr "Hostname ist erforderlich"
 

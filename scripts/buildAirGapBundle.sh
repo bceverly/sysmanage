@@ -20,6 +20,10 @@
 #                  Useful for "PLATFORMS='ubuntu-resolute' …" smoke tests.
 #   PARALLEL       Run platform builds in parallel (default: 1 = serial).
 #                  Set to 4 for 4-way parallel; uses bash background jobs.
+#   RELEASE_TAG    Build from this GitHub release (v3.16.1.49) instead of
+#                  the latest one.  Either way, when the release has ML-DSA-87
+#                  signed checksum lists (SHA512SUMS*.txt), every file taken
+#                  from it must be listed there.
 #
 # Requirements on the build host:
 #   * docker (or podman aliased to docker)
@@ -203,6 +207,19 @@ _gh_api() {
   cat "$f"
 }
 
+# The GitHub API URL of the product release the media are built from: the
+# latest release, or RELEASE_TAG (v3.16.1.49 or 3.16.1.49) to build from a
+# named one -- GitHub's "latest" is only as new as the last release whose
+# publish step finished.  $1: owner/repo (default: the product's).
+_release_api_url() {
+  local repo="${1:-$(_gh_owner_repo)}"
+  if [[ -n "${RELEASE_TAG:-}" ]]; then
+    echo "https://api.github.com/repos/${repo}/releases/tags/v${RELEASE_TAG#v}"
+  else
+    echo "https://api.github.com/repos/${repo}/releases/latest"
+  fi
+}
+
 # What the ISO carries, one line per item and platform, written to
 # MANIFEST.txt at the ISO's root (ROADMAP 28.35).  Every ID must be an
 # airgap.iso_items id in bundled-components.yaml, and every install-time
@@ -373,7 +390,7 @@ if [[ -n "${BUNDLE_VERSION_FILE:-}" ]]; then
     agent)   _gh_repo="bceverly/sysmanage-agent" ;;
     proplus) _gh_repo="bceverly/sysmanage" ;;  # Pro+ rides server's tag.
   esac
-  BUNDLE_VERSION="$(_gh_api "https://api.github.com/repos/${_gh_repo}/releases/latest" 2>/dev/null \
+  BUNDLE_VERSION="$(_gh_api "$(_release_api_url "$_gh_repo")" 2>/dev/null \
                     | awk -F\" '/"tag_name":/ {print $4; exit}' \
                     | sed -E 's/^v//')" || true
   if [[ -n "${BUNDLE_VERSION:-}" ]]; then
@@ -839,6 +856,26 @@ _bao_pinned_sha() {
   awk -v f="$1" '$2 == f { print $1; exit }' "${2:-$_BAO_PINS}" 2>/dev/null
 }
 
+# An OpenBAO release file ($1 its URL, $2 the download, $3 its name) with no
+# pin here (a custom OPENBAO_VERSION): 0 when upstream's checksums-<os>.txt
+# beside it in the same release lists it with the same SHA-256.
+_bao_upstream_check() {
+  local url="$1" file="$2" name="$3" os want
+  os=$(sed -E 's/^(bao|openbao)(-hsm)?_[^_]+_([A-Za-z]+)_.*/\3/' <<<"$name" | tr '[:upper:]' '[:lower:]')
+  want=$(curl -fsSL "${url%/*}/checksums-${os}.txt" 2>/dev/null \
+         | awk -v f="$name" '$2 == f { print $1; exit }') || want=""
+  if [ -z "$want" ]; then
+    warn "[openbao] $name: no pin here and no entry in upstream's checksums-${os}.txt -- refused"
+    return 1
+  fi
+  if [ "$(sha256sum "$file" | cut -d' ' -f1)" != "$want" ]; then
+    warn "[openbao] $name does not match upstream's checksums-${os}.txt -- refused"
+    return 1
+  fi
+  warn "[openbao] $name: OPENBAO_VERSION=${_OPENBAO_VERSION} has no pins here; checked against upstream's SHA-256 only (pin it in installer/openbao/ for SHA-512)"
+  return 0
+}
+
 # Download an OpenBAO release file to $2 and hold it to its pinned SHA-256
 # and SHA-512.
 _bao_download() {
@@ -848,8 +885,11 @@ _bao_download() {
   want="$(_bao_pinned_sha "$name")"
   want512="$(_bao_pinned_sha "$name" "$_BAO_PINS_512")"
   if [ -z "$want" ]; then
-    warn "[openbao] $name has no pinned SHA-256 (installer/openbao/bao-sha256.txt); not checked"
-    return 0
+    # A custom OPENBAO_VERSION has no pins: hold it to upstream's own
+    # checksums-<os>.txt of that release (SHA-256 only), never to nothing.
+    _bao_upstream_check "$url" "$dest" "$name" && return 0
+    rm -f "$dest"
+    return 1
   fi
   got="$(sha256sum "$dest" | cut -d' ' -f1)"
   if [ "$got" != "$want" ]; then
@@ -978,6 +1018,7 @@ build_ubuntu_like() {
     "${HASHPIN_MOUNTS[@]}" \
     -v "$outdir:/out" \
     -v "$RELEASE_JSON:/release.json:ro" \
+    "${RELEASE_CHECK_MOUNTS[@]}" \
     -e PKG="$PKG_NAME" \
     -e PPA="$PPA_NAME" \
     -e EXTRA_PPA="$EXTRA_PPA_NAME" \
@@ -1018,6 +1059,7 @@ build_ubuntu_like() {
         # still match.  The exact version string in the filename does
         # not matter to dpkg-deb invocations below.
         curl -fsSL -o "${PKG}_releases_all.deb" "$ASSET_URL"
+        sh /release-check/airgap_release_check.sh "${PKG}_releases_all.deb" "$ASSET_URL"
       fi
 
       # sysmanage-agent-python (ROADMAP 28.35): the generic agent .deb depends
@@ -1033,6 +1075,7 @@ build_ubuntu_like() {
                   | head -1)
           [ -n "$PYURL" ] || { echo "OpenSSL $SSLV needs sysmanage-agent-python, and the release has none for amd64" >&2; exit 1; }
           curl -fsSL -o apt-deps/sysmanage-agent-python_amd64.deb "$PYURL"
+          sh /release-check/airgap_release_check.sh apt-deps/sysmanage-agent-python_amd64.deb "$PYURL"
         fi
       fi
 
@@ -1149,6 +1192,7 @@ build_debian_like() {
     "${HASHPIN_MOUNTS[@]}" \
     -v "$outdir:/out" \
     -v "$RELEASE_JSON:/release.json:ro" \
+    "${RELEASE_CHECK_MOUNTS[@]}" \
     -e PKG="$PKG_NAME" \
     -e REPO="$(_gh_owner_repo)" \
     -e REQ_PATH="$REQ_PATH_IN_DEB" \
@@ -1173,6 +1217,7 @@ build_debian_like() {
                   | head -1)
       [ -n "$ASSET_URL" ] || { echo "no .deb in releases for $REPO" >&2; exit 1; }
       curl -fsSL -o "${PKG}.deb" "$ASSET_URL"
+      sh /release-check/airgap_release_check.sh "${PKG}.deb" "$ASSET_URL"
 
       # sysmanage-agent-python (ROADMAP 28.35): the generic agent .deb depends
       # on it where this release has an OpenSSL older than 3.5.  Take it from the
@@ -1187,6 +1232,7 @@ build_debian_like() {
                   | head -1)
           [ -n "$PYURL" ] || { echo "OpenSSL $SSLV needs sysmanage-agent-python, and the release has none for amd64" >&2; exit 1; }
           curl -fsSL -o apt-deps/sysmanage-agent-python_amd64.deb "$PYURL"
+          sh /release-check/airgap_release_check.sh apt-deps/sysmanage-agent-python_amd64.deb "$PYURL"
         fi
       fi
 
@@ -1289,6 +1335,7 @@ build_fedora() {
     "${HASHPIN_MOUNTS[@]}" \
     -v "$outdir:/out" \
     -v "$RELEASE_JSON:/release.json:ro" \
+    "${RELEASE_CHECK_MOUNTS[@]}" \
     -e PKG="$PKG_NAME" \
     -e REPO="$(_gh_owner_repo)" \
     -e REQ_PATH_RPM="${REQ_PATH_IN_RPM#/}" \
@@ -1319,6 +1366,7 @@ build_fedora() {
                   | head -1)
       [ -n "$ASSET_URL" ] || { echo "no generic .rpm in releases for $REPO" >&2; exit 1; }
       curl -fsSL -o "${PKG}.rpm" "$ASSET_URL"
+      sh /release-check/airgap_release_check.sh "${PKG}.rpm" "$ASSET_URL"
 
       # Download the full dependency closure of the rpm into rpm-deps.
       # This must work on BOTH dnf4 (Fedora 40, Rocky 9) and dnf5
@@ -1377,6 +1425,7 @@ build_rhel() {
     "${HASHPIN_MOUNTS[@]}" \
     -v "$outdir:/out" \
     -v "$RELEASE_JSON:/release.json:ro" \
+    "${RELEASE_CHECK_MOUNTS[@]}" \
     -e PKG="$PKG_NAME" \
     -e REPO="$(_gh_owner_repo)" \
     -e REQ_PATH_RPM="${REQ_PATH_IN_RPM#/}" \
@@ -1408,6 +1457,7 @@ build_rhel() {
       fi
       [ -n "$ASSET_URL" ] || { echo "no el9/generic .rpm in releases for $REPO" >&2; exit 1; }
       curl -fsSL -o "${PKG}.rpm" "$ASSET_URL"
+      sh /release-check/airgap_release_check.sh "${PKG}.rpm" "$ASSET_URL"
 
       # Download the full dependency closure of the rpm into rpm-deps.
       # Portable across dnf4 (Rocky 9) and dnf5: read the rpm Requires and
@@ -1460,6 +1510,7 @@ build_opensuse() {
     "${HASHPIN_MOUNTS[@]}" \
     -v "$outdir:/out" \
     -v "$RELEASE_JSON:/release.json:ro" \
+    "${RELEASE_CHECK_MOUNTS[@]}" \
     -e PKG="$PKG_NAME" \
     -e REPO="$(_gh_owner_repo)" \
     -e REQ_PATH_RPM="${REQ_PATH_IN_RPM#/}" \
@@ -1480,6 +1531,7 @@ build_opensuse() {
                   | head -1)
       [ -n "$ASSET_URL" ] || { echo "no opensuse-leap .rpm in releases for $REPO" >&2; exit 1; }
       curl -fsSL -o "${PKG}.rpm" "$ASSET_URL"
+      sh /release-check/airgap_release_check.sh "${PKG}.rpm" "$ASSET_URL"
 
       # zypper does not have a clean "download recursive deps" verb the
       # way dnf does.  Best-effort: use rpm to query Requires, then
@@ -1524,6 +1576,7 @@ build_alpine() {
   docker run --rm \
     -v "$outdir:/out" \
     -v "$RELEASE_JSON:/release.json:ro" \
+    "${RELEASE_CHECK_MOUNTS[@]}" \
     -e PKG="$PKG_NAME" \
     -e REPO="$(_gh_owner_repo)" \
     -e REQ_PATH_RPM="${REQ_PATH_IN_RPM#/}" \
@@ -1546,6 +1599,7 @@ build_alpine() {
                   | head -1)
       [ -n "$ASSET_URL" ] || { echo "no alpine${ALPINE_NODOT}.apk in releases for $REPO" >&2; exit 1; }
       curl -fsSL -o "${PKG}.apk" "$ASSET_URL"
+      sh /release-check/airgap_release_check.sh "${PKG}.apk" "$ASSET_URL"
 
       # The release signs its Alpine packages with the sysmanage-release key
       # (scripts/sign-release-packages.sh, ROADMAP 28.6).  Its public half
@@ -1656,24 +1710,22 @@ _fetch_latest_release_asset() {
   # macOS asset silently came back empty.  jq matches against the
   # asset .name field directly, which is the clean filename, so the
   # same regex anchors work as intended.
+  # The download is held to the release's checksums like every other
+  # release file (_release_asset_digests_match); it is removed if it fails.
   local include="$1" exclude="$2" outpath="$3"
   local repo; repo=$(_gh_owner_repo)
-  local url
-  if [[ -n "$exclude" ]]; then
-    url=$(_gh_api "https://api.github.com/repos/${repo}/releases/latest" \
-          | jq -r --arg inc "$include" --arg exc "$exclude" \
-              '.assets[] | select(.name | test($inc)) | select(.name | test($exc) | not) | .browser_download_url' \
-          | head -1)
-  else
-    url=$(_gh_api "https://api.github.com/repos/${repo}/releases/latest" \
-          | jq -r --arg inc "$include" \
-              '.assets[] | select(.name | test($inc)) | .browser_download_url' \
-          | head -1)
-  fi
-  if [[ -z "$url" ]]; then
+  local release name url
+  release=$(_gh_api "$(_release_api_url "$repo")") || return 1
+  _release_pq_ok "$release" || return 1
+  IFS=$'\t' read -r name url < <(jq -r --arg inc "$include" --arg exc "${exclude:-^$}" \
+      '.assets[] | select(.name | test($inc)) | select(.name | test($exc) | not) | [.name, .browser_download_url] | @tsv' \
+      <<<"$release" | head -1) || true
+  [[ -n "${url:-}" ]] || return 1
+  curl -fsSL -o "$outpath" "$url" || { rm -f "$outpath"; return 1; }
+  if ! _release_asset_digests_match "$release" "$outpath" "$name"; then
+    rm -f "$outpath"
     return 1
   fi
-  curl -fsSL -o "$outpath" "$url"
 }
 
 # nginx for the Windows bundle.
@@ -1729,7 +1781,7 @@ _stage_nginx_windows() {
 _release_file() {
   local rel="$1" out="$2" repo tag root
   repo=$(_gh_owner_repo)
-  tag=$(_gh_api "https://api.github.com/repos/${repo}/releases/latest" | jq -r .tag_name) || tag=""
+  tag=$(_gh_api "$(_release_api_url "$repo")" | jq -r .tag_name) || tag=""
   if [[ -n "$tag" && "$tag" != null ]] \
       && curl -fsSL -o "$out" "https://raw.githubusercontent.com/${repo}/${tag}/${rel}" 2>/dev/null; then
     return 0
@@ -1913,9 +1965,10 @@ _pg_windows_pin() {
     "$SCRIPT_DIR/../installer/airgap-bundle/install-windows.ps1" | head -1
 }
 
-# PostgreSQL for the Windows server (x64; EnterpriseDB publishes no ARM64
-# binaries zip): the EDB binaries zip install-windows.ps1 installs and
-# initializes when the host has no PostgreSQL.  Held to the pinned SHA-256
+# PostgreSQL for the Windows server: the EDB binaries zip install-windows.ps1
+# installs and initializes when the host has no PostgreSQL (x64; EnterpriseDB
+# publishes no ARM64 build, so ARM64 hosts run it under Windows' x64
+# emulation, with vc_redist.x64.exe from the same media).  Held to the pinned SHA-256
 # AND SHA-512, and every .exe and .dll in its bin and lib folders must be
 # validly signed by EnterpriseDB Corporation; otherwise the build fails.
 _stage_postgresql_windows() {
@@ -1999,6 +2052,52 @@ EOF
   chmod +x "$outdir/install.sh"
 }
 
+# A pin (PG_ZIP_NAME, PG_ZIP_SHA256, PG_ZIP_SHA512, PG_TEAM) from
+# installer/airgap-bundle/macos-postgresql.sh, which checks the same values on
+# the Mac: one source for both.
+_pg_macos_pin() {
+  sed -n "s/^$1=\"\\([^\"]*\\)\".*/\\1/p" \
+    "$SCRIPT_DIR/../installer/airgap-bundle/macos-postgresql.sh" | head -1
+}
+
+# PostgreSQL for the macOS server (ROADMAP 28.35, 2026-12-27): an air-gapped
+# Mac has no Homebrew to install one from.  EnterpriseDB's macOS binaries zip
+# (universal), held to the pinned SHA-256 AND SHA-512, and every program and
+# library in its bin and lib folders must carry a valid Developer ID
+# signature by EnterpriseDB's team (scripts/airgap_macho_sign.py, to the
+# pinned Apple Root CA); otherwise the build fails.  macos-postgresql.sh
+# installs and initializes it on a Mac with no PostgreSQL.
+_stage_postgresql_macos() {
+  local outdir="$1" name sha256 sha512 team zip check py="${AIRGAP_PYTHON:-$SCRIPT_DIR/../.venv/bin/python}"
+  name=$(_pg_macos_pin PG_ZIP_NAME)
+  sha256=$(_pg_macos_pin PG_ZIP_SHA256)
+  sha512=$(_pg_macos_pin PG_ZIP_SHA512)
+  team=$(_pg_macos_pin PG_TEAM)
+  if [[ -z "$name" || -z "$team" || ${#sha256} -ne 64 || ${#sha512} -ne 128 ]]; then
+    _signature_failure "[postgresql] no PostgreSQL pins in macos-postgresql.sh"; return
+  fi
+  zip="$outdir/$name"
+  log "[postgresql] fetching $name"
+  if ! curl -fsSL -o "$zip" "https://get.enterprisedb.com/postgresql/$name"; then
+    rm -f "$zip"; _signature_failure "[postgresql] $name did not download"; return
+  fi
+  if [[ "$(sha256sum "$zip" | cut -d' ' -f1)" != "$sha256" \
+        || "$(sha512sum "$zip" | cut -d' ' -f1)" != "$sha512" ]]; then
+    rm -f "$zip"; _signature_failure "[postgresql] $name does not match its pinned SHA-256 and SHA-512"; return
+  fi
+  check=$(mktemp -d "${TMPDIR:-/var/tmp}/sysmanage-pgmacsig-XXXXXX")
+  unzip -q "$zip" 'pgsql/bin/*' 'pgsql/lib/*' -d "$check"
+  if ! "$py" -I "$SCRIPT_DIR/airgap_macho_sign.py" verify-tree --team "$team" "$check/pgsql/bin" "$check/pgsql/lib"; then
+    rm -rf "$check" "$zip"
+    _signature_failure "[postgresql] $name: not every program and library is validly signed by EnterpriseDB ($team)"
+    return
+  fi
+  rm -rf "$check"
+  cp "$SCRIPT_DIR/../installer/airgap-bundle/macos-postgresql.sh" "$outdir/"
+  log "[postgresql] staged $name (SHA-256 + SHA-512 pinned, Developer ID signatures verified)"
+  _manifest postgresql-macos macos "$name"
+}
+
 build_macos() {
   local outdir="$STAGING_DIR/macos"
   mkdir -p "$outdir"
@@ -2016,6 +2115,7 @@ build_macos() {
   local py
   if [[ "$PRODUCT" == "server" ]]; then
     _stage_openbao "$outdir" binary-darwin
+    _stage_postgresql_macos "$outdir"
     py=$(_stage_macos_python "$outdir" installer/python/install-python-macos.sh server-macos-python)
   else
     py=$(_stage_macos_python "$outdir" installer/macos-python/install-python-macos.sh agent-macos-python)
@@ -2055,9 +2155,23 @@ if [ -d "\$WHEELS" ]; then
   [ -f "\$WHEELS/MISSING.txt" ] && echo "WARNING: no wheel on the media for: \$(cat "\$WHEELS/MISSING.txt")" >&2
   sudo cp -R "\$WHEELS" "\$BASE/wheels"
 fi
+# Server: PostgreSQL where the Mac has none (macos-postgresql.sh checks the
+# zip's pins and every program's code signature first), and sysmanage-nginx
+# where it has no nginx: the .pkg's postinstall serves the site with it.
+if [ -f macos-postgresql.sh ]; then
+  sudo sh ./macos-postgresql.sh install
+fi
+NGINX_TGZ="\$(ls sysmanage-nginx/sysmanage-nginx-*-macos-"\$ARCH".tar.gz 2>/dev/null | head -1)" || true
+if [ -n "\$NGINX_TGZ" ] && ! command -v nginx >/dev/null 2>&1; then
+  echo "Installing sysmanage-nginx from the media (\$NGINX_TGZ)"
+  sudo tar -xzpf "\$NGINX_TGZ" -C /
+fi
 sudo installer -pkg ${PKG_NAME}.pkg -target /
 # Not kept: a later online upgrade must not be held to these files.
 sudo rm -rf "\$BASE/wheels"
+if [ -f macos-postgresql.sh ]; then
+  sudo sh ./macos-postgresql.sh configure
+fi
 EOF
   chmod +x "$outdir/install.sh"
 }
@@ -2067,11 +2181,22 @@ _release_asset_url() {
   jq -r --arg n "$2" '.assets[] | select(.name == $n) | .browser_download_url' <<<"$1" | head -1
 }
 
+# Where the release JSON $1's verified signed checksum lists are kept (one
+# file, every list concatenated), or "" outside a build.
+_release_signed_list() {
+  [[ -n "${GH_API_CACHE:-}" ]] || return 0
+  local id; id=$(jq -j '.tag_name // .id // "release"' <<<"$1" | tr -c 'A-Za-z0-9._-' '_')
+  echo "$GH_API_CACHE/signed-sha512-$id.txt"
+}
+
 # 0 when the file $2 (asset $3) matches every checksum sidecar the release
 # JSON $1 publishes for it: .sha512 (ROADMAP 28.28) and the transition's
-# .sha256.  A sidecar that cannot be read counts as a mismatch.
+# .sha256.  A sidecar that cannot be read counts as a mismatch.  When the
+# release has ML-DSA-87 signed checksum lists (_release_pq_ok verified them),
+# the file must also be listed there with the same SHA-512: the sidecars come
+# from the same release as the file, so only the signed list vouches for it.
 _release_asset_digests_match() {
-  local release="$1" file="$2" name="$3" bits sum want got
+  local release="$1" file="$2" name="$3" bits sum want got list
   for bits in 512 256; do
     sum=$(_release_asset_url "$release" "$name.sha$bits")
     [[ -n "$sum" ]] || continue
@@ -2082,26 +2207,54 @@ _release_asset_digests_match() {
       return 1
     fi
   done
+  list=$(_release_signed_list "$release")
+  [[ -n "$list" && -s "$list" ]] || return 0
+  want=$(awk -v n="$name" '{ f = $2; sub(/^\*/, "", f); sub(/^\.\//, "", f) } f == n { print $1; exit }' "$list")
+  if [[ -z "$want" ]]; then
+    warn "$name is not in the release's signed checksum lists (SHA512SUMS*.txt) -- left out"
+    return 1
+  fi
+  if [[ "$want" != "$(sha512sum "$file" | cut -d' ' -f1)" ]]; then
+    warn "$name does not match the release's signed checksum list -- left out"
+    return 1
+  fi
   return 0
 }
 
-# The release's signed checksum list (ROADMAP 28.18): once a public key is
-# pinned beside scripts/release-pq-sign.sh, a release whose SHA512SUMS.txt
-# carries a bad ML-DSA-87 signature is refused whole; no signature (an older
-# release) is accepted on the per-file sidecars, as before.
+# The release's signed checksum lists (ROADMAP 28.18): SHA512SUMS.txt, and
+# any SHA512SUMS-<part>.txt attached later (attach-macos-late signs its own),
+# each with a .pq.sig.  Once a public key is pinned beside
+# scripts/release-pq-sign.sh, a release with a bad ML-DSA-87 signature on any
+# of them is refused whole; the verified lists are kept
+# (_release_signed_list) and every file taken from the release must be in
+# them.  No signed list at all (an older release) is accepted on the per-file
+# sidecars, as before.
 _release_pq_ok() {
   local release="$1" pinned="$SCRIPT_DIR/release-pq-public-key.pem"
   [[ -f "$pinned" ]] || return 0
-  local sums sig work rc=0
-  sums=$(_release_asset_url "$release" SHA512SUMS.txt)
-  sig=$(_release_asset_url "$release" SHA512SUMS.txt.pq.sig)
-  [[ -n "$sums" && -n "$sig" ]] || return 0
+  local list names name sums sig work rc=0
+  list=$(_release_signed_list "$release")
+  [[ -n "$list" && -s "$list" ]] && return 0  # verified earlier in this build
+  names=$(jq -r '.assets[].name | select(test("^SHA512SUMS([-][A-Za-z0-9_.-]+)?[.]txt$"))' <<<"$release")
   work=$(mktemp -d)
-  if curl -fsSL -o "$work/SHA512SUMS.txt" "$sums" && curl -fsSL -o "$work/SHA512SUMS.txt.pq.sig" "$sig"; then
-    bash "$SCRIPT_DIR/release-pq-sign.sh" verify "$work/SHA512SUMS.txt" "$pinned" >&2 || rc=1
-  else
-    warn "could not download the release's signed checksum list"
-    rc=1
+  : > "$work/verified.txt"
+  for name in $names; do
+    sums=$(_release_asset_url "$release" "$name")
+    sig=$(_release_asset_url "$release" "$name.pq.sig")
+    [[ -n "$sig" ]] || continue
+    if curl -fsSL -o "$work/$name" "$sums" && curl -fsSL -o "$work/$name.pq.sig" "$sig"; then
+      if bash "$SCRIPT_DIR/release-pq-sign.sh" verify "$work/$name" "$pinned" >&2; then
+        cat "$work/$name" >> "$work/verified.txt"
+      else
+        rc=1
+      fi
+    else
+      warn "could not download the release's signed checksum list $name"
+      rc=1
+    fi
+  done
+  if [[ "$rc" -eq 0 && -n "$list" && -s "$work/verified.txt" ]]; then
+    cp "$work/verified.txt" "$list"
   fi
   rm -rf "$work"
   return "$rc"
@@ -2115,7 +2268,7 @@ _fetch_release_assets() {
   local include="$1" exclude="$2" dir="$3"
   local repo; repo=$(_gh_owner_repo)
   local release
-  release=$(_gh_api "https://api.github.com/repos/${repo}/releases/latest") || return 1
+  release=$(_gh_api "$(_release_api_url "$repo")") || return 1
   if ! _release_pq_ok "$release"; then
     warn "the latest ${repo} release's checksum list has a BAD ML-DSA-87 signature -- nothing taken from it"
     return 1
@@ -2151,6 +2304,7 @@ _nginx_pattern() {
     freebsd)                    echo '^sysmanage-nginx-[0-9][^/]*[.]pkg$' ;;
     netbsd)                     echo '^sysmanage-nginx-[0-9][^/]*[.]tgz$' ;;
     openbsd)                    echo '^sysmanage-nginx-[0-9][^/]*-openbsd[0-9a-z_-]*[.]tgz$' ;;
+    macos)                      echo '^sysmanage-nginx-[0-9][^/]*-macos-(arm64|x86_64)[.]tar[.]gz$' ;;
     *)                          echo "" ;;
   esac
 }
@@ -2478,11 +2632,25 @@ _manifest_linux() {
   return 0
 }
 
-# The product's latest release, read once; the containers get it as
-# /release.json.
+# The product's release (latest, or RELEASE_TAG), read once; the containers
+# get it as /release.json.
+[[ -z "${RELEASE_TAG:-}" || "$RELEASE_TAG" =~ ^v?[0-9]+([.][0-9]+){1,3}$ ]] \
+  || die "RELEASE_TAG must look like v3.16.1.49 (got: $RELEASE_TAG)"
 RELEASE_JSON="$GH_API_CACHE/release.json"
-_gh_api "https://api.github.com/repos/$(_gh_owner_repo)/releases/latest" > "$RELEASE_JSON" \
-  || die "could not read the latest $(_gh_owner_repo) release from GitHub (rate limit? set GITHUB_TOKEN)"
+_gh_api "$(_release_api_url)" > "$RELEASE_JSON" \
+  || die "could not read the $(_gh_owner_repo) release ${RELEASE_TAG:-latest} from GitHub (rate limit? set GITHUB_TOKEN)"
+log "Release   : $(jq -r '.tag_name' "$RELEASE_JSON") of $(_gh_owner_repo), published $(jq -r '.published_at // "?"' "$RELEASE_JSON")"
+# Its signed checksum lists, verified before anything is taken from it; the
+# containers check what they download against them
+# (scripts/airgap_release_check.sh).
+_release_pq_ok "$(cat "$RELEASE_JSON")" \
+  || die "the $(_gh_owner_repo) release's signed checksum lists did not verify -- nothing is taken from it"
+RELEASE_SUMS="$(_release_signed_list "$(cat "$RELEASE_JSON")")"
+[[ -f "$RELEASE_SUMS" ]] || : > "$RELEASE_SUMS"
+RELEASE_CHECK_MOUNTS=(
+  -v "${SCRIPT_DIR}/airgap_release_check.sh:/release-check/airgap_release_check.sh:ro"
+  -v "$RELEASE_SUMS:/release-check/sha512sums.txt:ro"
+)
 
 # MANIFEST.txt starts empty for this build (STAGING_DIR may be reused).
 mkdir -p "$STAGING_DIR"

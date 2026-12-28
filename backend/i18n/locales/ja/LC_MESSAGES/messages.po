@@ -9496,6 +9496,117 @@ msgid "The response from {host} is larger than {limit} bytes; not read."
 msgstr ""
 "{host} からの応答が {limit} バイトを超えているため、読み込みませんでした。"
 
+#: backend/services/malware_default_settings.py:84
+msgid "Hours must be whole numbers from 0 to 23"
+msgstr "時間は 0 から 23 までの整数で指定してください"
+
+#: backend/services/malware_default_settings.py:96
+msgid "Scan every 1 to 90 days"
+msgstr "1～90 日ごとにスキャンします"
+
+#: backend/services/malware_default_settings.py:105
+msgid "Enabled must be true or false"
+msgstr "有効は true または false で指定してください"
+
+#: backend/services/malware_default_settings.py:110
+msgid "The night hours must not start and end at the same hour"
+msgstr "夜間の時間帯の開始時刻と終了時刻を同じにすることはできません"
+
+msgid "This backup is encrypted to your organization's own backup key, which SysManage never holds. Choose a key host (Backups, Storage) to read it in the app, or restore it by hand with restate and that key, as the tenant restore runbook describes."
+msgstr "このバックアップは組織独自のバックアップ鍵で暗号化されており、SysManage はその鍵を保持しません。アプリで読み取るには鍵ホストを選択するか（バックアップ、ストレージ）、テナント復元ランブックの手順に従って restate とその鍵を使い手作業で復元してください。"
+
+#, python-format
+msgid "Your key host %(host)s is offline. Bring it back, choose another key host, or restore by hand with restate and your key."
+msgstr "鍵ホスト %(host)s はオフラインです。オンラインに戻すか、別の鍵ホストを選択するか、restate とあなたの鍵を使って手作業で復元してください。"
+
+#, python-format
+msgid "Your key host %(host)s has not reported its key yet; check it again from Backups, Storage."
+msgstr "鍵ホスト %(host)s はまだ鍵を報告していません。バックアップ、ストレージからもう一度確認してください。"
+
+#, python-format
+msgid "Your key host %(host)s does not hold a usable secret key in /etc/restate/tenant-key; install it there as root, as the tenant restore runbook describes."
+msgstr "鍵ホスト %(host)s の /etc/restate/tenant-key に使用できる秘密鍵がありません。テナント復元ランブックの手順に従って、root としてそこにインストールしてください。"
+
+#, python-format
+msgid "The secret key on your key host %(host)s is not safely kept: it must be owned by root and readable by no one else."
+msgstr "鍵ホスト %(host)s 上の秘密鍵は安全に保管されていません。root が所有し、ほかの誰も読み取れないようにする必要があります。"
+
+#, python-format
+msgid "Your key host %(host)s holds a different key than your current backup key; install the current one there."
+msgstr "鍵ホスト %(host)s が保持している鍵は、現在のバックアップ鍵とは異なります。現在の鍵をそこにインストールしてください。"
+
+#, python-format
+msgid "The restate or agent on your key host %(host)s cannot do this yet; upgrade them."
+msgstr "鍵ホスト %(host)s 上の restate またはエージェントは、まだこの操作を実行できません。アップグレードしてください。"
+
+msgid "This backup's storage host cannot grant your key host a read yet; upgrade its agent and restate."
+msgstr "このバックアップのストレージホストは、まだ鍵ホストに読み取りを許可できません。そのエージェントと restate をアップグレードしてください。"
+
+#, python-format
+msgid "A restore decrypted on your key host %(host)s lands in its staging directory; only the key host's own backups can be restored into place."
+msgstr "鍵ホスト %(host)s で復号された復元は、そのステージングディレクトリに配置されます。元の場所に復元できるのは、鍵ホスト自身のバックアップだけです。"
+
+msgid "A package restore cannot run through the key host"
+msgstr "パッケージの復元は鍵ホストを介して実行できません"
+
+msgid "This host has no snapshot to test yet"
+msgstr "このホストにはテストするスナップショットがまだありません"
+
+msgid "A restore drill on the key host is already running"
+msgstr "鍵ホストでの復元訓練はすでに実行中です"
+
+msgid "This backup has no storage target any more"
+msgstr "このバックアップにはもうストレージターゲットがありません"
+
+#, python-format
+msgid "The storage host did not grant the key host a read: %(why)s"
+msgstr "ストレージホストは鍵ホストに読み取りを許可しませんでした: %(why)s"
+
+msgid "The storage host did not answer in time"
+msgstr "ストレージホストが時間内に応答しませんでした"
+
+msgid "The storage host did not grant the key host a read in time"
+msgstr "ストレージホストが時間内に鍵ホストへの読み取りを許可しませんでした"
+
+msgid "restate moves a repository onto post-quantum keys only: set a post-quantum backup key to switch in place"
+msgstr "restate がリポジトリを移行できるのはポスト量子鍵だけです。その場で切り替えるには、ポスト量子のバックアップ鍵を設定してください"
+
+msgid "This repository is not on keys SysManage holds; it moves to a new repository on your key instead"
+msgstr "このリポジトリは SysManage が保持する鍵を使っていません。代わりに、あなたの鍵を使う新しいリポジトリに移ります"
+
+msgid "This repository's files are sealed to a post-quantum key already; it moves to a new repository on your key instead"
+msgstr "このリポジトリのファイルはすでにポスト量子鍵で封印されています。代わりに、あなたの鍵を使う新しいリポジトリに移ります"
+
+msgid "Wait until the move of this host's backups is done"
+msgstr "このホストのバックアップの移動が完了するまでお待ちください"
+
+msgid "Set up a key host first: only it can read the repository back with your key before the old keys go"
+msgstr "先に鍵ホストを設定してください。古い鍵がなくなる前にあなたの鍵でリポジトリを読み戻せるのは鍵ホストだけです"
+
+msgid "This host's backups are on your key already"
+msgstr "このホストのバックアップはすでにあなたの鍵を使っています"
+
+msgid "This host's backups cannot be switched to your key in place now"
+msgstr "このホストのバックアップは、現在その場であなたの鍵に切り替えることはできません"
+
+msgid "No key host is set"
+msgstr "鍵ホストが設定されていません"
+
+msgid "No host's backups are on your key yet, so there is nothing to check the key host against"
+msgstr "あなたの鍵を使うバックアップを持つホストがまだないため、鍵ホストを照合する対象がありません"
+
+msgid "This host's backups are not on your organization's own key"
+msgstr "このホストのバックアップは組織独自の鍵を使っていません"
+
+msgid "Confirm the switch to your organization's key"
+msgstr "組織の鍵への切り替えを確認してください"
+
+msgid "This off-site copy can be brought across, which sends only each file's new header: do that instead of copying it all again"
+msgstr "このオフサイトコピーは移行でき、その場合は各ファイルの新しいヘッダーだけが送信されます。すべてをもう一度コピーする代わりに移行してください"
+
+msgid "Confirm what this costs first: the estimate is shown with it"
+msgstr "先にコストを確認してください。見積もりが一緒に表示されます"
+
 #~ msgid "Hostname is required"
 #~ msgstr "ホスト名は必須です"
 

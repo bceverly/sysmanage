@@ -163,6 +163,8 @@ def start(db: Session, eng, row: models.BackupDrillPolicy, now: datetime, actor=
     row.last_started_at = now
     if host is None:
         return None
+    if _on_key_host(db, host, str(actor or row.created_by)):
+        return None  # the tenant's own key (28.5): a drill on its key host
     short = (host.fqdn or "host").split(".")[0]
     body = {"hypervisor_host_id": str(row.hypervisor_host_id),
             "name": eng.drill_name(short, now), "network": row.network,
@@ -185,6 +187,30 @@ def start(db: Session, eng, row: models.BackupDrillPolicy, now: datetime, actor=
         rec.result = json.dumps(eng.drill_verdict(False, _probes(row), []))
         return rec
     return recovery.by_run(db, run.id)
+
+
+def _on_key_host(db: Session, host: models.Host, actor: str) -> bool:
+    """A repository on the tenant's own key is drilled on its key host: a
+    full restore of the newest snapshot that writes nothing (a sandbox VM
+    would need the key inside it).  True when that was asked (or refused,
+    logged): either way no VM is built."""
+    # pylint: disable=import-outside-toplevel
+    from backend.services import backup_key_host as key_host  # noqa: PLC0415
+    from backend.services import backup_key_host_ops as ops  # noqa: PLC0415
+
+    policy = (
+        db.query(models.BackupPolicy)
+        .filter(models.BackupPolicy.host_id == host.id)
+        .first()
+    )
+    if policy is None or not key_host.routes(policy, jobs.CURRENT):
+        return False
+    try:
+        ops.drill(db, policy, actor)
+    except key_host.KeyHostRefused as refused:
+        logger.warning("Restore drill for host %s could not run on the key host: %s",
+                       host.id, refused.code)  # fmt: skip
+    return True
 
 
 def tick(db: Session, now: Optional[datetime] = None) -> None:
@@ -395,8 +421,21 @@ def evidence(db: Session, policy: models.BackupPolicy) -> List[Dict[str, Any]]:
         .order_by(models.BackupRecovery.finished_at.desc())
         .first()
     )
-    if rec is None or rec.finished_at is None:
-        return []
     row = policy_of(db, policy.host_id)
-    return [{"kind": "drill", "passed_at": rec.finished_at,
+    passed = rec.finished_at if rec is not None else None
+    # A drill on the tenant's key host (28.5) is the same proof.
+    from backend.services import (
+        backup_key_host_ops,
+    )  # noqa: PLC0415  pylint: disable=import-outside-toplevel
+
+    keyed = backup_key_host_ops.latest_drill(db, policy)
+    if (
+        keyed is not None
+        and keyed.finished_at
+        and (passed is None or keyed.finished_at > passed)
+    ):
+        passed = keyed.finished_at  # fmt: skip
+    if passed is None:
+        return []
+    return [{"kind": "drill", "passed_at": passed,
              "max_age_days": row.interval_days if row is not None else None}]  # fmt: skip

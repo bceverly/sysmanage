@@ -453,6 +453,77 @@ def _message(db: Session, row) -> Optional[str]:
     return None
 
 
+# restate's header of a file sealed to a post-quantum key: ML-KEM-1024 and
+# X448 ciphertexts, the wrapped data key and framing, rounded up.
+HEADER_BYTES = 4096
+PACK_BYTES = 4 << 20  # restate's target pack size, for the file estimate
+# Why a copy cannot be brought across that a fresh copy still solves.
+_FRESH_FIXES = ("source_restate", "replica_restate", "no_proxy")
+
+
+def cost(policy: models.BackupPolicy, row: Any) -> Dict[str, Any]:
+    """What each way out costs, stated before anyone asks for it (28.5).
+    Bringing it across sends each file's new header only; a fresh copy
+    sends the whole repository again and needs room for it beside the old
+    copy until the off-site storage host's administrator removes that.
+    Both go between two storage hosts: no cloud storage class, so no
+    early-deletion or retrieval charge, only the network transfer."""
+    held = int(getattr(row, "repository_bytes", None) or 0)
+    whole = int(getattr(policy, "repository_bytes", None) or held)
+    files = max(whole // PACK_BYTES, 1)  # an estimate: restate's packs
+    return {
+        "across_bytes": files * HEADER_BYTES,
+        "across_files": files,
+        "fresh_bytes": whole,
+        "early_deletion_usd": 0.0,
+        "retrieval_usd": 0.0,
+    }
+
+
+def fresh_unavailable(
+    db: Session, policy: models.BackupPolicy, row: Any
+) -> Optional[str]:
+    """Why a fresh copy cannot start now (a code), or None: the copy cannot
+    be brought across, and the source is on its post-quantum key."""
+    if getattr(policy, "rekey_checked_at", None) is None or _key_id(policy) is None:
+        return "not_rekeyed"
+    if unavailable(db, policy, row) not in _FRESH_FIXES:
+        return "across"  # bring it across instead: kilobytes, not the repository
+    if replicas.busy(db, row):
+        return "busy"
+    return None
+
+
+def fresh_copy(
+    db: Session, policy: models.BackupPolicy, row: Any, now: datetime
+) -> str:
+    """Copy the rekeyed repository again into a NEW directory on the
+    off-site storage host (every file there post-quantum from the start).
+    The old copy stays where it is, stopped, until that host's
+    administrator removes it; its restore points are no longer offered.
+    Returns the new directory."""
+    why = fresh_unavailable(db, policy, row)
+    if why is not None:
+        raise RewrapRefused(why)
+    base = replicas.fresh_base(row.repo_dir)
+    row.repo_dir = f"{base}{replicas.FRESH_MARK}{now:%Y%m%d}"
+    row.prepared_at = None  # type: ignore[assignment]  # classic Column attribute; the new directory is made first
+    row.snapshots = "[]"  # type: ignore[assignment]  # classic Column attribute; a str at runtime
+    row.pruned = "[]"  # type: ignore[assignment]  # classic Column attribute; a str at runtime
+    row.newest_snapshot = None  # type: ignore[assignment]  # classic Column attribute
+    row.newest_at = None  # type: ignore[assignment]  # classic Column attribute
+    row.rewrap_requested_at = now  # type: ignore[assignment]  # classic Column attribute; a datetime at runtime
+    row.rewrap_checked_at = now  # type: ignore[assignment]  # nothing to bring across: a fresh copy
+    row.config_version += 1  # type: ignore[assignment]  # classic Column attribute; an int at runtime
+    row.updated_at = now  # type: ignore[assignment]  # classic Column attribute; a datetime at runtime
+    # The backed-up host's read grant names the directory.
+    policy.config_version += 1  # type: ignore[assignment]  # classic Column attribute; an int at runtime
+    logger.info(
+        "Off-site copy %s starts afresh in %s after the rekey", row.id, row.repo_dir
+    )
+    return str(row.repo_dir)
+
+
 def view(db: Session, policy: models.BackupPolicy) -> List[Dict[str, Any]]:
     """Each off-site copy of the policy, for the Encryption panel."""
     out = []
@@ -474,6 +545,8 @@ def view(db: Session, policy: models.BackupPolicy) -> List[Dict[str, Any]]:
             "checked_at": finished.isoformat() if finished else None,
             "wrapping": wrapping(_first(_runs(db, row, DU, asked))) if asked else None,
             "message": _message(db, row) if asked else None,
+            "cost": cost(policy, row),
+            "fresh_reason": fresh_unavailable(db, policy, row),
         })  # fmt: skip
         if out[-1]["state"] == STILL_MIXED:
             out[-1]["mixed"] = mixed(db, row)

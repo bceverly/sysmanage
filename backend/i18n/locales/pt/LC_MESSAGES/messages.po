@@ -9513,6 +9513,117 @@ msgstr ""
 msgid "The response from {host} is larger than {limit} bytes; not read."
 msgstr "A resposta de {host} é maior que {limit} bytes; não foi lida."
 
+#: backend/services/malware_default_settings.py:84
+msgid "Hours must be whole numbers from 0 to 23"
+msgstr "As horas devem ser números inteiros de 0 a 23"
+
+#: backend/services/malware_default_settings.py:96
+msgid "Scan every 1 to 90 days"
+msgstr "Verificar a cada 1 a 90 dias"
+
+#: backend/services/malware_default_settings.py:105
+msgid "Enabled must be true or false"
+msgstr "Ativado deve ser verdadeiro ou falso"
+
+#: backend/services/malware_default_settings.py:110
+msgid "The night hours must not start and end at the same hour"
+msgstr "As horas noturnas não podem começar e terminar na mesma hora"
+
+msgid "This backup is encrypted to your organization's own backup key, which SysManage never holds. Choose a key host (Backups, Storage) to read it in the app, or restore it by hand with restate and that key, as the tenant restore runbook describes."
+msgstr "Este backup está criptografado com a chave de backup própria da sua organização, que o SysManage nunca guarda. Escolha um host de chave (Backups, Armazenamento) para lê-lo no aplicativo, ou restaure-o manualmente com o restate e essa chave, como descreve o runbook de restauração para locatários."
+
+#, python-format
+msgid "Your key host %(host)s is offline. Bring it back, choose another key host, or restore by hand with restate and your key."
+msgstr "O seu host de chave %(host)s está offline. Coloque-o de volta on-line, escolha outro host de chave ou restaure manualmente com o restate e a sua chave."
+
+#, python-format
+msgid "Your key host %(host)s has not reported its key yet; check it again from Backups, Storage."
+msgstr "O seu host de chave %(host)s ainda não informou sua chave; verifique-o novamente em Backups, Armazenamento."
+
+#, python-format
+msgid "Your key host %(host)s does not hold a usable secret key in /etc/restate/tenant-key; install it there as root, as the tenant restore runbook describes."
+msgstr "O seu host de chave %(host)s não possui uma chave secreta utilizável em /etc/restate/tenant-key; instale-a lá como root, como descreve o runbook de restauração para locatários."
+
+#, python-format
+msgid "The secret key on your key host %(host)s is not safely kept: it must be owned by root and readable by no one else."
+msgstr "A chave secreta no seu host de chave %(host)s não está guardada com segurança: ela deve pertencer ao root e não ser legível por mais ninguém."
+
+#, python-format
+msgid "Your key host %(host)s holds a different key than your current backup key; install the current one there."
+msgstr "O seu host de chave %(host)s possui uma chave diferente da sua chave de backup atual; instale a atual lá."
+
+#, python-format
+msgid "The restate or agent on your key host %(host)s cannot do this yet; upgrade them."
+msgstr "O restate ou o agente no seu host de chave %(host)s ainda não consegue fazer isso; atualize-os."
+
+msgid "This backup's storage host cannot grant your key host a read yet; upgrade its agent and restate."
+msgstr "O host de armazenamento deste backup ainda não consegue conceder uma leitura ao seu host de chave; atualize o agente e o restate dele."
+
+#, python-format
+msgid "A restore decrypted on your key host %(host)s lands in its staging directory; only the key host's own backups can be restored into place."
+msgstr "Uma restauração descriptografada no seu host de chave %(host)s vai para o diretório de preparação dele; somente os backups do próprio host de chave podem ser restaurados no lugar."
+
+msgid "A package restore cannot run through the key host"
+msgstr "Uma restauração de pacotes não pode ser executada pelo host de chave"
+
+msgid "This host has no snapshot to test yet"
+msgstr "Este host ainda não tem nenhum snapshot para testar"
+
+msgid "A restore drill on the key host is already running"
+msgstr "Um teste de restauração no host de chave já está em execução"
+
+msgid "This backup has no storage target any more"
+msgstr "Este backup não tem mais um destino de armazenamento"
+
+#, python-format
+msgid "The storage host did not grant the key host a read: %(why)s"
+msgstr "O host de armazenamento não concedeu uma leitura ao host de chave: %(why)s"
+
+msgid "The storage host did not answer in time"
+msgstr "O host de armazenamento não respondeu a tempo"
+
+msgid "The storage host did not grant the key host a read in time"
+msgstr "O host de armazenamento não concedeu uma leitura ao host de chave a tempo"
+
+msgid "restate moves a repository onto post-quantum keys only: set a post-quantum backup key to switch in place"
+msgstr "O restate move um repositório somente para chaves pós-quânticas: defina uma chave de backup pós-quântica para trocar no lugar"
+
+msgid "This repository is not on keys SysManage holds; it moves to a new repository on your key instead"
+msgstr "Este repositório não está em chaves que o SysManage guarda; em vez disso, ele passa para um novo repositório com a sua chave"
+
+msgid "This repository's files are sealed to a post-quantum key already; it moves to a new repository on your key instead"
+msgstr "Os arquivos deste repositório já estão selados com uma chave pós-quântica; em vez disso, ele passa para um novo repositório com a sua chave"
+
+msgid "Wait until the move of this host's backups is done"
+msgstr "Aguarde até que a movimentação dos backups deste host termine"
+
+msgid "Set up a key host first: only it can read the repository back with your key before the old keys go"
+msgstr "Configure primeiro um host de chave: somente ele pode reler o repositório com a sua chave antes que as chaves antigas sejam removidas"
+
+msgid "This host's backups are on your key already"
+msgstr "Os backups deste host já estão na sua chave"
+
+msgid "This host's backups cannot be switched to your key in place now"
+msgstr "Os backups deste host não podem ser trocados para a sua chave no lugar agora"
+
+msgid "No key host is set"
+msgstr "Nenhum host de chave está definido"
+
+msgid "No host's backups are on your key yet, so there is nothing to check the key host against"
+msgstr "Os backups de nenhum host estão na sua chave ainda, então não há nada com que verificar o host de chave"
+
+msgid "This host's backups are not on your organization's own key"
+msgstr "Os backups deste host não estão na chave própria da sua organização"
+
+msgid "Confirm the switch to your organization's key"
+msgstr "Confirme a mudança para a chave da sua organização"
+
+msgid "This off-site copy can be brought across, which sends only each file's new header: do that instead of copying it all again"
+msgstr "Esta cópia off-site pode ser migrada, o que envia apenas o novo cabeçalho de cada arquivo: faça isso em vez de copiá-la inteira novamente"
+
+msgid "Confirm what this costs first: the estimate is shown with it"
+msgstr "Confirme primeiro quanto isso custa: a estimativa é mostrada junto"
+
 #~ msgid "Hostname is required"
 #~ msgstr "Nome do host é obrigatório"
 

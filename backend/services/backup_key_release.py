@@ -69,6 +69,9 @@ KEYED_ACTIONS = (
     # read-back with the post-quantum key alone.
     "rekey",
     "rekey_check",
+    # A restore drill on the tenant's key host (28.5) while a repository
+    # moved onto the tenant's key still has files on the older keys.
+    "kh_drill",
 )
 
 

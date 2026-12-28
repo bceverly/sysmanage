@@ -133,7 +133,7 @@ timeout 900 apt-get $APT install -y -q python3-venv python3-pip {time_pkg}
 step 4 "agent dependencies"
 cd /opt/sysmanage-agent
 python3 -m venv .venv
-timeout 600 .venv/bin/pip install -q --timeout 30 --retries 3 --upgrade pip
+timeout 600 .venv/bin/pip install -q --timeout 30 --retries 3 --require-hashes -r requirements-lock-pip.txt
 timeout 900 .venv/bin/pip install -q --timeout 30 --retries 3 -r requirements-prod.txt
 
 step 5 "agent configuration"

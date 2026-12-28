@@ -1,0 +1,110 @@
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+#
+# The server's pinned Python on Linux, on the machine it runs on (ROADMAP
+# 28.18): installer/python/install-python-linux.sh installs the pinned
+# python-build-standalone build on Ubuntu 24.04 (whose own Python links
+# OpenSSL 3.0 and stays classical), and scripts/server_python_pq_probe.py
+# proves that build negotiates X25519MLKEM768.  x86_64 on GitHub's x64
+# runner, aarch64 on its ARM runner (real ARM hardware, no emulation): the
+# aarch64 archive and its sha256 were otherwise only ever checked, never
+# run.  tests/test_install_python_helpers.py covers the helper's choices
+# with stub interpreters; this is the real download, install and handshake.
+
+name: Server pinned Python (Linux x86_64 + aarch64)
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - "installer/python/install-python-linux.sh"
+      - "scripts/server_python_pq_probe.py"
+      - ".github/workflows/server-python-linux.yml"
+  pull_request:
+    branches: [main]
+    paths: *paths
+  # Weekly, so an archive that moved or vanished upstream shows before a
+  # release needs it.
+  schedule:
+    - cron: "41 5 * * 2"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  pinned-python:
+    name: Pinned Python (${{ matrix.machine }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            machine: x86_64
+          - runner: ubuntu-24.04-arm
+            machine: aarch64
+    steps:
+      - name: Harden the runner (block outbound calls but the allowlist)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: block
+          # GitHub only: the checkout and python-build-standalone's release
+          # download (github.com redirects to the release-assets host).
+          # GitHub's own are required by scripts/check_harden_runner.py
+          # (GITHUB_BASE).
+          allowed-endpoints: >-
+            github.com:443
+            api.github.com:443
+            *.actions.githubusercontent.com:443
+            *.blob.core.windows.net:443
+            *.githubapp.com:443
+            prod.app-api.stepsecurity.io:443
+            codeload.github.com:443
+            objects.githubusercontent.com:443
+            release-assets.githubusercontent.com:443
+
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the server's Python with the package helper
+        id: helper
+        env:
+          MACHINE: ${{ matrix.machine }}
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "$MACHINE"
+          prefix="$RUNNER_TEMP/sysmanage-python"
+          py=$(sh installer/python/install-python-linux.sh --prefix "$prefix" --python python3)
+          echo "The helper chose: $py"
+          case "$py" in
+            "$prefix"/*) ;;
+            *) echo "::error::The helper kept $py instead of installing the pinned build; Ubuntu 24.04's python3 links OpenSSL 3.0, so it must not."; exit 1 ;;
+          esac
+          "$py" -c 'import platform, ssl, sys; print(sys.version); print(ssl.OPENSSL_VERSION); print(platform.machine())'
+          echo "python=$py" >> "$GITHUB_OUTPUT"
+
+      - name: The pinned Python negotiates X25519MLKEM768
+        env:
+          PY: ${{ steps.helper.outputs.python }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes \
+            -subj /CN=localhost -addext subjectAltName=DNS:localhost -days 1 \
+            -keyout key.pem -out cert.pem 2>/dev/null
+          probe="$GITHUB_WORKSPACE/scripts/server_python_pq_probe.py"
+          "$PY" -I "$probe" --server-python "$PY" --cert cert.pem --key key.pem \
+            --expect X25519MLKEM768
+          # For contrast: the system Python (OpenSSL 3.0) against the same
+          # server stays classical -- why the package brings its own.
+          echo "System python3, same server:"
+          /usr/bin/python3 -I "$probe" --server-python "$PY" --cert cert.pem --key key.pem

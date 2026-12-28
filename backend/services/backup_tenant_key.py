@@ -419,6 +419,19 @@ def status(db: Session) -> Dict[str, Any]:
             else None
         ),
         "lost_key_risk": row is not None and not row.escrow_sealed,
+        **_reading_in_app(db),
+    }
+
+
+def _reading_in_app(db: Session) -> Dict[str, Any]:
+    """The key host (reads in the app) and the moved hosts that can switch
+    to the tenant's key in place (backup_key_host, backup_tenant_switch)."""
+    # pylint: disable=import-outside-toplevel
+    from backend.services import backup_key_host, backup_tenant_switch  # noqa: PLC0415
+
+    return {
+        "key_host": backup_key_host.view(db),
+        "switch_offers": backup_tenant_switch.offers(db),
     }
 
 
@@ -441,6 +454,14 @@ def encrypt_first(db: Session, policy, host) -> Optional[bool]:
         return None
     row = current(db)
     if row is None:
+        return None
+    # A move keeps the repository's key; once moved, a switch in place waits
+    # for an administrator (backup_tenant_switch).
+    from backend.services import (
+        backup_tenant_switch,
+    )  # noqa: PLC0415  pylint: disable=import-outside-toplevel
+
+    if backup_tenant_switch.holds(db, policy):
         return None
     eng = engine()
     if eng is None:

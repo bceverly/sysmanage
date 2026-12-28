@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 import pytest
 
+from backend.api import backups_key_host as key_host_api
 from backend.api import backups_tenant_key as key_api
 from backend.services import backup_jobs as jobs
 from backend.services import backup_sealed_copy as sealed_copy
@@ -90,5 +91,11 @@ def test_nothing_applies_on_a_single_tenant_server():
 
 def test_every_route_needs_a_signed_in_user():
     paths = {route.path for route in key_api.router.routes}
-    assert paths == {"/backups/tenant-key", "/backups/tenant-key/escrow"}
+    assert paths == {
+        "/backups/tenant-key", "/backups/tenant-key/escrow",
+        # the key host routes (backups_key_host), included in this router
+        "/backups/tenant-key/key-host", "/backups/tenant-key/key-host/check",
+        "/host/{host_id}/backup-key-host-drill", "/host/{host_id}/backup-tenant-switch",
+    }  # fmt: skip
     assert key_api.router.dependencies  # JWTBearer on the whole router
+    assert key_host_api.router.dependencies  # and on the key host routes too

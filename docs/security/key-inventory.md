@@ -43,6 +43,15 @@ is on Bryan's list in `engine-signing.md` ("Bryan's steps").
 
 * **GitHub App** `SYSMANAGE_APP_PRIVATE_KEY` (GitHub secret): automation; scope per its installation.
 * gdr-t14 GnuPG secret keys besides the SysManage one: Milsurp `52457655...`, personal `C317E2A7...`, backup escrow `324B6051...` (its uid is still `you@example.com`: worth fixing so it is recognizable).
+* **License server backup key** (OpenPGP, made by Bryan, `wave1-bryan-steps.md` J5): the
+  public half in `/etc/sysmanage-pro/backup-recipient.asc` on the license server, the
+  private half offline only.  Whoever holds the private half and any backup archive holds
+  the license-signing key and its passphrase (both are in every backup, decision G3):
+  treat it like that key (`distribution-incident-runbook.md` section 10).
+* **Commit-signing keys enrolled for the license server's cron deploy** (2026-12-27):
+  public halves in `/etc/sysmanage-pro/allowed_signers` / `allowed_gpg_fingerprints`
+  (root, 644); the private half on each machine Bryan pushes from.  A stolen one lets a
+  pushed commit be deployed as root on the license server (runbook section 9).
 * Module signing public keys are compiled into the server (`backend/licensing/module_signature.py`) and now also in Pro+ `scripts/module_signing_trust.json`; a test keeps the two equal.
 
 ## 5. What a stolen key cannot do any more (2026-12-20)

@@ -259,6 +259,8 @@ def state(db: Session, policy: Optional[models.BackupPolicy]) -> Dict[str, Any]:
         "offsite": bool(getattr(target, "replica_target_id", None)),
         # restate 6.0.0.10: checksums an older rekey left stale, written
         # again on the storage host; and each off-site copy brought across.
+        # Moved onto the tenant's own key (28.5): read back on its key host.
+        "tenant_switch": getattr(policy, "tenant_switch_at", None) is not None,
         "checksums": rekey_sums.view(db, policy),
         "replicas": rekey_replica.view(db, policy),
     })  # fmt: skip
@@ -379,6 +381,15 @@ def _count(result: Any, key: str) -> int:
 
 
 def _queue_check(db: Session, policy: models.BackupPolicy) -> None:
+    if getattr(policy, "tenant_switch_at", None) is not None:
+        # Moved onto the tenant's own key (28.5): only its key host can read
+        # it back, with that key alone (backup_tenant_switch).
+        from backend.services import (
+            backup_tenant_switch,
+        )  # noqa: PLC0415  pylint: disable=import-outside-toplevel
+
+        backup_tenant_switch.queue_check(db, policy, CHECK)
+        return
     jobs._queue(  # pylint: disable=protected-access
         db, policy, policy.host_id, CHECK, CommandType.BACKUP_RUN,
         {"policy_id": str(policy.id), "action": jobs.VERIFY, "needs_key": True},
@@ -465,6 +476,12 @@ def _after_drop(_db: Session, run: models.BackupRun, policy, result) -> None:
     if run.status == "ok" and removed:
         policy.rekey_undo_dropped_at = jobs.now()
         logger.info("Backup policy %s: rekey undo journal removed", policy.id)
+        if getattr(policy, "tenant_switch_at", None) is not None:
+            from backend.services import (
+                backup_tenant_switch,
+            )  # noqa: PLC0415  pylint: disable=import-outside-toplevel
+
+            backup_tenant_switch.retire_old_keys(_db, policy)
         return
     logger.error("Backup policy %s: the rekey undo journal was not removed (%s: %s)",
                  policy.id, run.status, run.message)  # fmt: skip

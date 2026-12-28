@@ -1,6 +1,9 @@
 # Incident runbook: the engine and package distribution chain
 
-Internal, for Bryan.  2026-12-24 (ROADMAP 28.14 "Incident runbook", with 28.9).
+Internal, for Bryan.  2026-12-24 (ROADMAP 28.14 "Incident runbook", with 28.9);
+extended 2026-12-27 (one half of the engine signing pair, the self-hosted
+runners, the license server's deploy path, its backups, and the load reports
+that say which servers ran what: sections 2c, 3, 4, 9, 10 and 7).
 Companions: `engine-signing.md` (design, and what each integrity-check alert
 means), `key-inventory.md` (every key and where it lives), `build-boxes.md` (what
 each build box and workflow can reach), `wave1-bryan-steps.md` (the open hand
@@ -26,7 +29,15 @@ server's install at `/opt/sysmanage-professional-plus` and the Pro+ checkout at
        var/lib/sysmanage-pro/integrity var/log/nginx /opt/sysmanage-professional-plus/storage/modules/.refused.json \
        var/log/sysmanage-pro* 2>/dev/null
    sudo journalctl -u 'sysmanage-pro*' -u sysmanage-professional-plus --since -30d > ~/incident-$(date +%F)/journal.txt
+   sudo journalctl -t sysmanage-pro-deploy --since -30d > ~/incident-$(date +%F)/deploy-refusals.txt
+   sudo cp /var/log/sysmanage-proplus-pull-register.log* /var/lib/sysmanage-pro/pull-register.* ~/incident-$(date +%F)/ 2>/dev/null
+   sudo make -C /opt/sysmanage-professional-plus backup-status    # the newest good backup, for later
    ```
+   Do not stop `sysmanage-pro-backup.timer`: its archives are encrypted to a key
+   the license server does not hold, so an attacker there cannot read them, and
+   the off-host copies (`--immutable`, bucket lock) cannot be replaced from it.
+   Note which archive is the last one made before the suspected start: that is
+   the one a rebuild restores (section 3).
    Stopping the prune and the sync still matters: they change what is on disk and in
    R2 while you investigate.  The download log itself survives a prune: since license
    server migration 004 each row records the engine, version, platform, architecture,
@@ -125,7 +136,11 @@ publish gate refuses its signatures.
 `.venv/bin/python scripts/gen_module_signing_key.py --dev`, copy the new trust file to `/etc/sysmanage/module-signing-dev-trust.json`
 on each dev server, restart them.  Delete the old PEMs everywhere.  Nobody to tell.
 
-### 2b. The release pair (Ed25519 + ML-DSA-87)
+### 2b. The release pair, both halves (Ed25519 + ML-DSA-87)
+
+Both private keys sit side by side today (gdr-t14 and the Pro+ GitHub secrets,
+`key-inventory.md`), so a leak of one is usually a leak of both: treat it as
+both unless you know only one file left.  For exactly one half, section 2c.
 
 **How you would know.**  An integrity alert `r2-object-not-in-index` or
 `r2-version-without-fingerprint` (a signed object that no publish wrote), a signed
@@ -177,6 +192,43 @@ SHA-512 and tell customers who downloaded it (by license) to treat their server 
 compromised (sysmanage-docs `security/incident-response.html`, "A Compromised
 Server").
 
+### 2c. Only one half of the release pair
+
+Servers require BOTH signatures (`REQUIRE_PQ_SIGNATURE = True` in
+`backend/licensing/module_signature.py` since v3.16.1.33; the same check in the
+publish gate, `scripts/verify_signed_artifacts.py`).  One half alone cannot make
+any server load an engine, so this is a planned rotation, not an emergency.
+Servers older than v3.16.1.33 accepted an Ed25519 signature alone: for an
+Ed25519 leak, tell every customer to be on v3.16.1.33 or later before anything
+else (the license server does not learn which release a server runs).
+
+**The classical key (Ed25519) leaked, ML-DSA-87 safe.**
+1. Confirm the ML-DSA key really is safe (where was it stored? the same folder,
+   secret or backup as the Ed25519 one means both leaked: section 2b).
+2. Move the old Ed25519 private key aside on the signing machine and make a new
+   one: `.venv/bin/python scripts/gen_module_signing_key.py`; encrypt it
+   (`engine-signing.md` step 3).
+3. sysmanage: add the new public key to `module_signature._TRUSTED_KEYS` and Pro+
+   `scripts/module_signing_trust.json` (the test keeps them equal); keep the old
+   one for one release so engines signed before the rotation still load; cut a
+   server release.
+4. Re-sign every engine and plugin with the new Ed25519 key and the existing
+   ML-DSA key at a new version (`make pull-staged-modules sign-modules
+   publish-modules` on the signer), with `minimum_version` raised.
+5. In the next server release, remove the old Ed25519 public key.  Delete the
+   old private key everywhere (`shred -u`), and the `MODULE_SIGNING_KEY` secret.
+6. Customers: no action beyond normal upgrades; mention it in the release notes.
+
+**The post-quantum key (ML-DSA-87) leaked, Ed25519 safe.**  The same six steps
+with `gen_module_signing_key.py --pq` (encrypt in the seed-only format,
+`engine-signing.md` step 3), `_TRUSTED_PQ_KEYS`, and the
+`MODULE_SIGNING_KEY_MLDSA` secret.  No server ever accepted an ML-DSA signature
+alone, so there is no older-server exposure.
+
+**Which customers loaded what.**  Nothing malicious can have loaded from one half;
+section 7 only to confirm no version you did not build was registered (the
+integrity check's `r2-object-not-in-index` would have said so).
+
 ## 3. A compromised license server
 
 **How you would know.**  Integrity alerts `registered-file-changed`,
@@ -189,16 +241,23 @@ for objects that were never published; Ubuntu's `unattended-upgrades` history.
 (`SMPP_KEY_PASSPHRASE` in `/etc/sysmanage-pro/environment`, same host: so treat the
 license key as leaked, section 5); the R2 read key and the prune read-write key; the
 TLS key; the database (customers, licenses, download and validation logs); the
-admin users and their password hashes (and, with the MFA work, TOTP secrets); the
-credential `pull-register.sh` uses for `git pull` of the Pro+ repository; mail relay
-credentials (msmtp, a Gmail app password).  It does not hold the engine signing
+admin users and their password hashes and TOTP secrets (Fernet-encrypted with a key
+in the same yaml); the credential `pull-register.sh` uses for `git fetch` of the
+Pro+ repository; mail relay credentials (msmtp, a Gmail app password); the backup
+bucket's write token (`BACKUP_REMOTE` in `/etc/sysmanage-pro/backup.conf`); the
+enrolled commit-signing PUBLIC keys and the admin allowlist.  Not the backup
+private key (backups are encrypted to a key kept offline), and not the engine
+signing keys.  It does not hold the engine signing
 keys, so by itself it cannot make a customer's server load a modified engine.
 
 **Revoke and rotate.**
 1. Take it off the network (cloud firewall), after section 0's evidence copy.
 2. Build a new droplet from a fresh image; do not restore the old disk.  Install with
-   `scripts/setup-production.sh`, restore the database from a backup that predates
-   the compromise (or the incident dump, after checking it).
+   `scripts/setup-production.sh`, then restore the newest backup made BEFORE the
+   compromise started (Pro+ `docs/license-server-backups.md`, "Restoring for
+   real"; run `make backup-restore-test` on it first).  Do not restore the old
+   host's `/etc/sysmanage-pro/allowed_signers`, `admin-allowlist` or crontab without
+   reading them: an attacker may have added a key, an address or a line.
 3. New license-signing key (section 5), new TLS certificate (`certbot`, and revoke
    the old one: `sudo certbot revoke --cert-path /etc/letsencrypt/live/license.sysmanage.org/cert.pem`),
    new R2 tokens (section 1), new admin passwords and TOTP enrollments, a new
@@ -207,7 +266,13 @@ keys, so by itself it cannot make a customer's server load a modified engine.
    account's Developer settings), a new mail app password (Google account >
    Security > App passwords), and remove the old host's SSH key from anywhere it
    could log in.
+   Also a new backup bucket token (Cloudflare > R2 > Manage API tokens; the old
+   one could add archives but not delete or replace locked ones), and re-enroll
+   your commit-signing key on the new host (`sudo make enroll-commit-signer`).
 4. DNS: point `license.sysmanage.org` at the new host only after it is clean.
+5. Re-apply the admin allowlist (`/etc/sysmanage-pro/admin-allowlist`,
+   `sudo make admin-allowlist`) and check that `sudo make harden-host` reports only
+   ssh and nginx listening.
 
 **Which customers loaded what.**  Section 7.  A compromised license server can
 serve old signed versions (the downgrade floor refuses them on servers that ran
@@ -239,6 +304,21 @@ the bucket listing, the Pro+ workflow run list), the box's own logs, an engine w
    (until they move), the GnuPG keyring with the package primary (section 6), and
    any GitHub token in the git credential store.
 3. Reinstall the box from media; re-register the runner with a new token.
+4. **Self-hosted runners** (beast for Linux and the BSD legs, macbookair, x13s):
+   besides the box, check GitHub > the repository > Actions for runs you did not
+   start (a workflow file changed on a branch, a `workflow_dispatch`, a re-run
+   with debug logging), and the organization or account audit log
+   (`Settings > Security log`, filter `action:workflows` and
+   `action:repo.add_member`).  A runner that executed a job from a malicious
+   commit had every secret that job was given: the job's `env:` and
+   `secrets.*` in that workflow file at that commit, not today's.
+   `scripts/ci-runners/runner-job-cleanup.sh` removes containers between jobs, but
+   anything written to the runner user's home survives: reinstall rather than
+   clean.
+5. If the runner could push (a `contents: write` token, a deploy key) look for
+   commits or tags it made: `git log --all --format='%H %an %cn %G? %s'` on a fresh
+   clone; on the license server, the deploy path refuses unsigned tips anyway
+   (section 9).
 
 **Which customers loaded what.**  List the bundles the box built: every published
 bundle carries `BUILDINFO.json` (since this change) naming the host; for older
@@ -384,7 +464,36 @@ SELECT license_id, server_id, ip_address, validation_result, max(validated_at)
 FROM license_validation_log GROUP BY license_id, server_id, ip_address, validation_result;
 ```
 
-Run them with `sudo -u postgres psql sysmanage_pro` (or against the incident dump).
+What each server RAN (license server migration 005): customer servers from the
+first server release that carries `backend/licensing/load_report.py` (written
+2026-12-27, after v3.16.1.55) send, with every version check, the signed version
+of each engine and plugin they have loaded and a random per-install id
+(`X-Loaded-Modules`, `X-Server-Instance`; off with `license.report_loaded_modules:
+false`).  One row per server and distinct set; `first_seen_at` is when that set
+was first reported, `last_seen_at` the latest check that still reported it:
+
+```sql
+-- every server that reported running one version, and when
+SELECT r.license_id, c.name AS customer, r.server_instance, r.ip_address,
+       r.first_seen_at, r.last_seen_at, r.user_agent
+FROM module_load_report r
+JOIN license l ON l.id = r.license_id
+JOIN customer c ON c.id = l.customer_id
+WHERE ',' || r.loaded || ',' LIKE '%,<engine>=<version>,%'
+ORDER BY r.first_seen_at;
+
+-- what one server ran over time
+SELECT first_seen_at, last_seen_at, loaded
+FROM module_load_report
+WHERE license_id = '<license>' AND server_instance = '<instance>'
+ORDER BY first_seen_at;
+```
+
+(Plugins appear as `plugin:<code>=<version>`.)  Servers older than that release,
+and servers with the report turned off, appear only in the download log.
+
+Run them with `sudo -u postgres psql sysmanage_pro` (or against the incident dump,
+or a restored backup: every backup holds both logs).
 
 **Rows from before migration 004:** the migration filled the new columns from the
 `compiled_module` / `plugin_bundle` rows that still existed.  A download of a version
@@ -414,3 +523,59 @@ cannot run code), what they need to do (usually: upgrade the server, let it fetc
 engines, install a new license or repository key), how to check (section 7), and a
 contact.  Publish it as a security advisory on GitHub (sysmanage repository) and on
 the docs site's release notes, and email license contacts (`customer.contact_email`).
+
+## 9. The license server's deploy path: a commit you did not sign
+
+`scripts/pull-register.sh` (root's 15-minute cron) fetches the Pro+ repository
+and merges and deploys a new commit only when its tip carries a good signature
+from a key in `/etc/sysmanage-pro/allowed_signers` (SSH) or
+`allowed_gpg_fingerprints` (OpenPGP) (Pro+ `docs/license-server-deploy-signing.md`).
+
+**How you would know.**  A `DEPLOY REFUSED: commit <sha> -- <reason>` mail (cron's
+MAILTO and `INTEGRITY_ALERT_EMAIL`), `journalctl -t sysmanage-pro-deploy`, the
+pull-register log, `/var/lib/sysmanage-pro/pull-register.unsigned-refused`.
+
+1. Was it yours?  An unsigned commit you pushed from a machine without signing set
+   up, or a merge made on GitHub's web page: push a signed commit on top
+   (`git commit --allow-empty -S -m deploy && git push`).  Done.
+2. Not yours: someone can push to the Pro+ repository.  Nothing was merged or run
+   on the license server.  On a fresh clone, read the commit
+   (`git show <sha>`, `git log --format='%H %an <%ae> %cn %G? %s' -20`).
+3. Revoke push access: GitHub > Settings > Sessions (sign out everywhere),
+   Developer settings > tokens (revoke all), SSH and GPG keys (remove unknown
+   ones), the repository's deploy keys and collaborators, installed GitHub Apps.
+   Change the GitHub password, check 2FA and its recovery codes.
+4. Remove the commit: force-push the branch back to the last good commit (you, by
+   hand), and check every other branch and tag the account could reach.
+5. The same push could have reached the build workflows (section 4, runners) and
+   sysmanage, sysmanage-agent and sysmanage-docs if the credential covered them.
+6. If a deploy key or token was taken from a build box, section 4.
+
+**If the check was off** (`REQUIRE_SIGNED_COMMITS=0` in root's crontab) and an
+unsigned commit was deployed: the license server ran it as root.  Section 3.
+
+**If a signing key leaked** (your SSH or GPG signing key): remove its line from
+the allowed-signers file on the license server first (`sudo vim
+/etc/sysmanage-pro/allowed_signers`), make a new key, enroll it, sign the next
+commit with it; then section 3 if a commit signed by the stolen key was
+deployed.
+
+## 10. A license server backup leaked, or the backup key was lost
+
+**An archive leaked** (the bucket, a copy on a laptop): it is useless without the
+backup private key.  Rotate the backup bucket token if the bucket itself was read
+by someone else; nothing else.
+
+**The backup private key leaked**: anyone holding it and any archive can read the
+license-signing key and its passphrase (they are in every backup, by design G3),
+the R2 read and prune keys in `/etc/sysmanage-pro/environment`, the admins' TOTP
+secrets and the customer database.  Treat it as section 3 (rotate everything
+section 3 names) plus section 5 (new license-signing key).  Then make a new backup
+key pair (Pro+ `docs/license-server-backups.md`, "Set up", steps 1-2), install
+its public half, delete the old archives (bucket and `/var/backups/sysmanage-pro`)
+once a new backup exists, and run `make backup-restore-test` on the new one.
+
+**The backup private key was lost**: old archives cannot be read.  Make a new key
+pair and install its public half today; run the restore test on the next
+archive.  Until a new archive exists there is no usable backup.
+

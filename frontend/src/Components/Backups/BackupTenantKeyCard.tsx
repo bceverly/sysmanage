@@ -21,6 +21,7 @@ import {
     TenantKeyStatus,
 } from '../../Services/backupTenantKey';
 import { apiDetail } from './backupLabels';
+import BackupKeyHostSection from './BackupKeyHostSection';
 
 interface Props {
     canManage: boolean;
@@ -178,8 +179,8 @@ const BackupTenantKeyCard: React.FC<Props> = ({ canManage, refreshKey }) => {
                 <Stack spacing={1.5}>
                     <Typography variant="h6">{t('backups.tenantKey.title', "Your organization's backup key")}</Typography>
                     <Typography variant="body2">
-                        {t('backups.tenantKey.intro',
-                            'Give SysManage the PUBLIC half of a key only your organization holds. Each host then backs up to a new repository encrypted to it, which the operator running this service cannot read. A host\'s earlier repository is never re-encrypted: it stays read-only and restorable as before while it is kept. Restoring, browsing and full verification of the new repositories take your secret key, by hand, as the tenant restore runbook describes.')}
+                        {t('backups.tenantKey.introKeyHost',
+                            'Give SysManage the PUBLIC half of a key only your organization holds. Each host then backs up to a new repository encrypted to it, which the operator running this service cannot read. A host\'s earlier repository is never re-encrypted: it stays read-only and restorable as before while it is kept. Restoring, browsing and full verification of the new repositories run on your key host, below, or by hand with your secret key, as the tenant restore runbook describes.')}
                     </Typography>
                     {error && <Alert severity="error">{error}</Alert>}
                     {key
@@ -196,6 +197,7 @@ const BackupTenantKeyCard: React.FC<Props> = ({ canManage, refreshKey }) => {
                             { waiting: status.waiting })}
                     </Alert>}
                     {key && <EscrowLine status={status} canManage={canManage} onOpen={() => setDialog('escrow')} save={save} />}
+                    <BackupKeyHostSection status={status} canManage={canManage} save={save} />
                     {canManage && <Stack direction="row" spacing={1}>
                         <Button variant="outlined" onClick={() => setDialog('key')}>
                             {key ? t('backups.tenantKey.change', 'Change key') : t('backups.tenantKey.set', 'Set a backup key')}

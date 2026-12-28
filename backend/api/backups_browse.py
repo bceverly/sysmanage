@@ -37,6 +37,8 @@ from backend.persistence import models
 from backend.persistence.partitions import get_tenant_db
 from backend.security.roles import SecurityRoles
 from backend.services import backup_jobs as jobs
+from backend.services import backup_key_host as key_host
+from backend.services import backup_key_host_ops as key_host_ops
 from backend.services import backup_reach as reach
 from backend.services import backup_replicas as replicas
 from backend.services import backup_views as views
@@ -109,6 +111,16 @@ def browse_snapshot(
         where = _readable_repository(
             _snapshot_or_404(db, policy, body.snapshot), policy, host
         )
+    if offsite is None and key_host.routes(policy, where):
+        # The tenant's own key (28.5): listed on its key host.
+        try:
+            run = key_host_ops.browse(db, policy, body.snapshot, body.path,
+                                      current_user.userid)  # fmt: skip
+        except key_host.KeyHostRefused as refused:
+            raise HTTPException(status_code=refused.status,
+                                detail=refused.detail) from refused  # fmt: skip
+        db.commit()
+        return views.run_dict(run)
     run = jobs.queue_browse(
         db, policy, host, jobs.LIST, body.snapshot, body.path, current_user.userid,
         previous=where == jobs.PREVIOUS, needs_key=key_needed(where, policy),

@@ -26,7 +26,7 @@
       * server: OpenBAO (openbao\bao.exe, openbao\arm64\bao.exe on ARM) and
         nginx-<version>.zip, copied to the install folder, where the MSI's
         create-service.ps1 and install-nginx.ps1 look before they download;
-      * server, x64, on a host with no PostgreSQL (no PostgreSQL service, no
+      * server, on a host with no PostgreSQL (no PostgreSQL service, no
         listener on port 5432, no configured database password): the EDB
         PostgreSQL binaries zip, held to its pinned SHA-256 and SHA-512 and
         every program and library to EnterpriseDB's Authenticode signature,
@@ -38,7 +38,11 @@
         file; then it migrates the database and starts the server.  The
         postgres superuser's generated password is kept in
         C:\ProgramData\SysManage\postgresql\superuser-password.txt
-        (SYSTEM and Administrators only).
+        (SYSTEM and Administrators only).  EnterpriseDB publishes no ARM64
+        build, so an ARM64 host runs the x64 one under Windows' x64
+        emulation (Windows 11 / Windows Server 2025), with the x64 Visual C++
+        runtime; an ARM64 Windows without x64 emulation is told to install
+        PostgreSQL itself.
     The MSI's log goes to %TEMP%\sysmanage-airgap-msi.log.
 #>
 
@@ -128,6 +132,26 @@ function Install-VcRuntime([string]$Arch) {
     if ($run.ExitCode -notin @(0, 3010, 1638)) {
         throw "vc_redist.$Arch.exe exited with $($run.ExitCode)."
     }
+}
+
+# True when this Windows runs x64 programs (always on x64; on ARM64 only
+# with x64 emulation, Windows 11 / Windows Server 2025 and later).
+function Test-X64Emulation {
+    if ($env:PROCESSOR_ARCHITECTURE -eq "AMD64") { return $true }
+    try {
+        Add-Type -Namespace SysManageAirGap -Name Wow64 -MemberDefinition @"
+[System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
+public static extern int IsWow64GuestMachineSupported(ushort machine, out bool supported);
+"@ -ErrorAction SilentlyContinue
+        $supported = $false
+        # 0x8664: IMAGE_FILE_MACHINE_AMD64.
+        if ([SysManageAirGap.Wow64]::IsWow64GuestMachineSupported(0x8664, [ref]$supported) -eq 0) {
+            return $supported
+        }
+    } catch {
+        Write-Step "Could not ask Windows about x64 emulation ($($_.Exception.Message)); judging by its build."
+    }
+    return ([System.Environment]::OSVersion.Version.Build -ge 22000)
 }
 
 function Copy-Fresh([string]$From, [string]$To) {
@@ -277,9 +301,21 @@ function Install-PostgreSQL([string]$Arch) {
         return $null
     }
     $zip = Join-Path $Media $PgZipName
-    if ($Arch -ne "x64" -or -not (Test-Path $zip)) {
-        Write-Step "WARNING: this host has no PostgreSQL and the media carry none for $Arch; install one, then set registry.password in $ServerConfig."
+    if (-not (Test-Path $zip)) {
+        Write-Step "WARNING: this host has no PostgreSQL and the media carry none; install one, then set registry.password in $ServerConfig."
         return $null
+    }
+    if ($Arch -eq "arm64") {
+        # EnterpriseDB publishes no ARM64 build: ARM64 Windows runs its x64
+        # build under the system's x64 emulation (Windows 11 and Windows
+        # Server 2025 on ARM64), with the x64 Visual C++ runtime beside the
+        # ARM64 one.  The same pins and EnterpriseDB signatures apply.
+        if (-not (Test-X64Emulation)) {
+            Write-Step "WARNING: this ARM64 Windows cannot run x64 programs (x64 emulation needs Windows 11 or Windows Server 2025), and EnterpriseDB publishes no ARM64 PostgreSQL; install one, then set registry.password in $ServerConfig."
+            return $null
+        }
+        Write-Step "ARM64: installing EnterpriseDB's x64 PostgreSQL, which runs under Windows' x64 emulation."
+        Install-VcRuntime "x64"
     }
     Write-Step "Checking $PgZipName against its pinned SHA-256 and SHA-512..."
     if ((Get-FileHash -Path $zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne $PgZipSha256 -or

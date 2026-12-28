@@ -31,6 +31,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from backend.api import backups_key_host
 from backend.api.backups import _audit, _require
 from backend.auth.auth_bearer import JWTBearer, require_authenticated_user
 from backend.licensing.migration_compat import missing_engine_detail
@@ -158,3 +159,8 @@ def remove_sealed_copy(
     )  # fmt: skip
     db.commit()
     return tenant_key.status(db)
+
+
+# The key host and the switch in place (28.5) are served with these routes,
+# under the same prefixes and tags (backups_key_host).
+router.include_router(backups_key_host.router)

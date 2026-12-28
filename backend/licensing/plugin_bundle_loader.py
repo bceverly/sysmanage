@@ -58,6 +58,8 @@ class PluginBundleLoader:
         # list; None until a version check has answered.  See
         # note_published_plugins.
         self._published: Optional[Set[str]] = None
+        # The signed version of each plugin bundle noted here (load_report).
+        self.noted_versions: Dict[str, str] = {}
 
     def note_published_plugins(self, server_versions: Optional[Dict]) -> None:
         """Remember which engines have a UI plugin bundle on the license server.
@@ -278,6 +280,8 @@ class PluginBundleLoader:
             self._get_modules_path(), engine_floor.plugin_key(module_code),
             version, minimum,
         )  # fmt: skip
+        if version:
+            self.noted_versions[module_code] = version
         return version
 
     def _download_target(self, module_code: str, version_str: str):

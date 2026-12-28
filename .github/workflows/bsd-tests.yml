@@ -103,6 +103,11 @@ jobs:
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
+          # Audit only: this job boots a BSD guest in QEMU, whose package tools
+          # pick mirrors at run time (FreeBSD SRV mirrors, NetBSD passive-FTP data
+          # ports, OpenBSD mirror redirects, NTP pools), and Harden-Runner's DNS
+          # interception already disturbs the guest's resolver; its endpoints
+          # cannot be listed.
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -216,6 +221,11 @@ jobs:
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
+          # Audit only: this job boots a BSD guest in QEMU, whose package tools
+          # pick mirrors at run time (FreeBSD SRV mirrors, NetBSD passive-FTP data
+          # ports, OpenBSD mirror redirects, NTP pools), and Harden-Runner's DNS
+          # interception already disturbs the guest's resolver; its endpoints
+          # cannot be listed.
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -317,6 +327,11 @@ jobs:
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
+          # Audit only: this job boots a BSD guest in QEMU, whose package tools
+          # pick mirrors at run time (FreeBSD SRV mirrors, NetBSD passive-FTP data
+          # ports, OpenBSD mirror redirects, NTP pools), and Harden-Runner's DNS
+          # interception already disturbs the guest's resolver; its endpoints
+          # cannot be listed.
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

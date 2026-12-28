@@ -254,8 +254,9 @@ def maybe_verify(
     needs_key = jobs.needs_secret_key(jobs.CURRENT, policy)
     if needs_key and jobs.escrow_keyed(policy):
         # Only the operator holds the key (the server's own backup, 25.9):
-        # the weekly metadata check still runs; a full read cannot.
-        return False
+        # the weekly metadata check still runs; a full read cannot -- but a
+        # tenant's own key is read on its key host (28.5) when it has one.
+        return _on_key_host(db, policy)
     if needs_key and "decrypt" not in abilities:
         logger.debug(
             "Backup policy %s: verification due, but host %s's restate cannot "
@@ -272,4 +273,22 @@ def maybe_verify(
         )
         return False
     jobs.queue_verify(db, policy, host.id, needs_key=needs_key)
+    return True
+
+
+def _on_key_host(db: Session, policy: models.BackupPolicy) -> bool:
+    """The full read of a repository on the tenant's own key, on its key
+    host; False (logged) when there is none ready."""
+    # pylint: disable=import-outside-toplevel
+    from backend.services import backup_key_host as key_host  # noqa: PLC0415
+    from backend.services import backup_key_host_ops as ops  # noqa: PLC0415
+
+    if not key_host.routes(policy, jobs.CURRENT):
+        return False
+    try:
+        ops.verify(db, policy)
+    except key_host.KeyHostRefused as refused:
+        logger.debug("Backup policy %s: verification due, but not on the key host: "
+                     "%s", policy.id, refused.code)  # fmt: skip
+        return False
     return True

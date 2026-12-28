@@ -850,6 +850,16 @@ def repository_of(
     """Which of the policy's repositories the copy is of: the current one
     (encrypted when the policy is, so its key is fetched as for any
     restore), else the one before it, which is plain."""
-    if row.repo_dir == jobs.policy_repo_dir(policy, host):
+    if fresh_base(str(row.repo_dir)) == jobs.policy_repo_dir(policy, host):
         return jobs.CURRENT
     return jobs.PREVIOUS
+
+
+FRESH_MARK = "-pq"  # a fresh copy after a rekey: "<repo_dir>-pqYYYYMMDD"
+
+
+def fresh_base(repo_dir: str) -> str:
+    """The policy repository a copy's directory is of: a fresh copy made
+    after a rekey (backup_rekey_replica.fresh_copy) carries a dated mark."""
+    base, mark, stamp = (repo_dir or "").rpartition(FRESH_MARK)
+    return base if mark and len(stamp) == 8 and stamp.isdigit() else repo_dir

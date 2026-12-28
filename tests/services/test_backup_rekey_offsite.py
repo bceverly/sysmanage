@@ -325,20 +325,26 @@ def test_after_a_lapse_the_estimate_stays_and_a_new_full_is_refused(
     assert refused.value.code == "no_engine"
 
 
+SEEN = api.FollowUpBody(confirm_cost=True)
+
+
 def test_the_api_offsite_full(session, cloud):
     host = str(cloud.s.host.id)
     with pytest.raises(HTTPException) as early:
-        api.rekey_offsite_full(host, session, ADMIN)
+        api.rekey_offsite_full(host, SEEN, session, ADMIN)
     assert early.value.status_code == 409
     viewer = SimpleNamespace(id=2, userid="v@example.com", has_role=lambda _r: False)
     with pytest.raises(HTTPException) as denied:
-        api.rekey_offsite_full(host, session, viewer)
+        api.rekey_offsite_full(host, SEEN, session, viewer)
     assert denied.value.status_code == 403
     _checked(session, cloud)
-    state = api.rekey_offsite_full(host, session, ADMIN)
+    with pytest.raises(HTTPException) as unconfirmed:  # the cost first (28.5)
+        api.rekey_offsite_full(host, None, session, ADMIN)
+    assert unconfirmed.value.status_code == 409
+    state = api.rekey_offsite_full(host, SEEN, session, ADMIN)
     assert state["offsite_follow_up"]["full_state"] == rekey_offsite.REQUESTED
     with pytest.raises(HTTPException) as busy:
-        api.rekey_offsite_full(host, session, ADMIN)
+        api.rekey_offsite_full(host, SEEN, session, ADMIN)
     assert busy.value.status_code == 409
 
 

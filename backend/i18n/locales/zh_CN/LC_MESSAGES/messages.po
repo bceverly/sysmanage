@@ -8936,6 +8936,117 @@ msgstr "Arch Linux 漏洞组，含受影响版本和已修复版本"
 msgid "The response from {host} is larger than {limit} bytes; not read."
 msgstr "来自 {host} 的响应超过 {limit} 字节，未读取。"
 
+#: backend/services/malware_default_settings.py:84
+msgid "Hours must be whole numbers from 0 to 23"
+msgstr "小时必须是 0 到 23 之间的整数"
+
+#: backend/services/malware_default_settings.py:96
+msgid "Scan every 1 to 90 days"
+msgstr "每 1 到 90 天扫描一次"
+
+#: backend/services/malware_default_settings.py:105
+msgid "Enabled must be true or false"
+msgstr "启用必须为真或假"
+
+#: backend/services/malware_default_settings.py:110
+msgid "The night hours must not start and end at the same hour"
+msgstr "夜间时段的开始和结束时间不能相同"
+
+msgid "This backup is encrypted to your organization's own backup key, which SysManage never holds. Choose a key host (Backups, Storage) to read it in the app, or restore it by hand with restate and that key, as the tenant restore runbook describes."
+msgstr "此备份使用贵组织自己的备份密钥加密，而 SysManage 从不持有该密钥。请选择一台密钥主机（备份，存储）以在应用中读取它，或按租户恢复操作手册所述，使用 restate 和该密钥手动恢复。"
+
+#, python-format
+msgid "Your key host %(host)s is offline. Bring it back, choose another key host, or restore by hand with restate and your key."
+msgstr "您的密钥主机 %(host)s 处于离线状态。请让它恢复在线、选择另一台密钥主机，或使用 restate 和您的密钥手动恢复。"
+
+#, python-format
+msgid "Your key host %(host)s has not reported its key yet; check it again from Backups, Storage."
+msgstr "您的密钥主机 %(host)s 尚未报告其密钥；请在“备份，存储”中重新检查。"
+
+#, python-format
+msgid "Your key host %(host)s does not hold a usable secret key in /etc/restate/tenant-key; install it there as root, as the tenant restore runbook describes."
+msgstr "您的密钥主机 %(host)s 在 /etc/restate/tenant-key 中没有可用的私钥；请按租户恢复操作手册所述，以 root 身份将其安装到那里。"
+
+#, python-format
+msgid "The secret key on your key host %(host)s is not safely kept: it must be owned by root and readable by no one else."
+msgstr "您的密钥主机 %(host)s 上的私钥保管不安全：它必须归 root 所有，且其他任何人都不能读取。"
+
+#, python-format
+msgid "Your key host %(host)s holds a different key than your current backup key; install the current one there."
+msgstr "您的密钥主机 %(host)s 持有的密钥与您当前的备份密钥不同；请将当前密钥安装到那里。"
+
+#, python-format
+msgid "The restate or agent on your key host %(host)s cannot do this yet; upgrade them."
+msgstr "您的密钥主机 %(host)s 上的 restate 或代理尚不支持此操作；请升级它们。"
+
+msgid "This backup's storage host cannot grant your key host a read yet; upgrade its agent and restate."
+msgstr "此备份的存储主机尚不能向您的密钥主机授予读取权限；请升级其代理和 restate。"
+
+#, python-format
+msgid "A restore decrypted on your key host %(host)s lands in its staging directory; only the key host's own backups can be restored into place."
+msgstr "在您的密钥主机 %(host)s 上解密的恢复会放入其暂存目录；只有密钥主机自身的备份才能恢复到原位置。"
+
+msgid "A package restore cannot run through the key host"
+msgstr "软件包恢复无法通过密钥主机运行"
+
+msgid "This host has no snapshot to test yet"
+msgstr "此主机还没有可供测试的快照"
+
+msgid "A restore drill on the key host is already running"
+msgstr "密钥主机上已有一个恢复演练正在运行"
+
+msgid "This backup has no storage target any more"
+msgstr "此备份已不再有存储目标"
+
+#, python-format
+msgid "The storage host did not grant the key host a read: %(why)s"
+msgstr "存储主机未向密钥主机授予读取权限：%(why)s"
+
+msgid "The storage host did not answer in time"
+msgstr "存储主机未及时响应"
+
+msgid "The storage host did not grant the key host a read in time"
+msgstr "存储主机未及时向密钥主机授予读取权限"
+
+msgid "restate moves a repository onto post-quantum keys only: set a post-quantum backup key to switch in place"
+msgstr "restate 只会将存储库迁移到后量子密钥：请设置后量子备份密钥以就地切换"
+
+msgid "This repository is not on keys SysManage holds; it moves to a new repository on your key instead"
+msgstr "此存储库未使用 SysManage 保管的密钥；它会改为迁移到使用您密钥的新存储库"
+
+msgid "This repository's files are sealed to a post-quantum key already; it moves to a new repository on your key instead"
+msgstr "此存储库的文件已使用后量子密钥封装；它会改为迁移到使用您密钥的新存储库"
+
+msgid "Wait until the move of this host's backups is done"
+msgstr "请等待此主机备份的迁移完成"
+
+msgid "Set up a key host first: only it can read the repository back with your key before the old keys go"
+msgstr "请先设置密钥主机：只有它能在旧密钥移除之前用您的密钥读回存储库"
+
+msgid "This host's backups are on your key already"
+msgstr "此主机的备份已在使用您的密钥"
+
+msgid "This host's backups cannot be switched to your key in place now"
+msgstr "此主机的备份目前无法就地切换到您的密钥"
+
+msgid "No key host is set"
+msgstr "未设置密钥主机"
+
+msgid "No host's backups are on your key yet, so there is nothing to check the key host against"
+msgstr "还没有任何主机的备份使用您的密钥，因此没有可用来检查密钥主机的对象"
+
+msgid "This host's backups are not on your organization's own key"
+msgstr "此主机的备份未使用贵组织自己的密钥"
+
+msgid "Confirm the switch to your organization's key"
+msgstr "请确认切换到贵组织的密钥"
+
+msgid "This off-site copy can be brought across, which sends only each file's new header: do that instead of copying it all again"
+msgstr "此异地副本可以迁移，只需发送每个文件的新文件头：请这样做，而不是重新完整复制"
+
+msgid "Confirm what this costs first: the estimate is shown with it"
+msgstr "请先确认此操作的费用：估算会随之显示"
+
 #~ msgid "Hostname is required"
 #~ msgstr "必须提供主机名"
 

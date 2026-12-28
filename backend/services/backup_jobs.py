@@ -429,10 +429,9 @@ def storage_configuration(
     return out
 
 
-# Every ability the storage agent reports that the server acts on.  One
-# missing here is silently dropped: until 2026-11-20 that was keep_snapshot
-# (so no legal hold could be placed) and proxy_bandwidth (so no bandwidth
-# rule ever reached a grant), both found in the lab.
+# Every ability the storage agent reports that the server acts on; one missing
+# here is silently dropped (until 2026-11-20 keep_snapshot: no legal hold, and
+# proxy_bandwidth: no bandwidth rule ever reached a grant; found in the lab).
 STORAGE_ABILITIES = (
     "keep_yearly",
     "keep_snapshot",
@@ -454,6 +453,7 @@ STORAGE_ABILITIES = (
     # (``destroy``); backup_gone_runs asks only then.
     "repo_list",
     "repo_destroy",
+    "key_host_grant",  # a read grant for the tenant's key host (28.5)
 )
 
 

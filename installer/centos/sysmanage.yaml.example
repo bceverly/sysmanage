@@ -207,6 +207,10 @@ license:
   phone_home_url: "https://license.sysmanage.org"
   # How often to validate license with server (hours)
   phone_home_interval_hours: 24
+  # With each engine version check, tell the license server which Pro+ engine
+  # and plugin versions run here, plus a random id for this install, so the
+  # vendor can say exactly which servers ran an affected version (false = off).
+  # report_loaded_modules: true
   # Directory for storing downloaded Pro+ modules
   modules_path: "/var/lib/sysmanage/modules"
   # Pro+ engine updates are swapped in while the server runs, no restart.

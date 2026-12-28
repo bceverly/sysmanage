@@ -5,6 +5,7 @@
 
 # -- backup refusals ---------------------------------------------------------
 backend/services/backup_offsite_runs.py | tick | str(refused) | OffsiteRefused carries our own _() message (backup_offsite.py); stored from the scheduler tick, so it is in the server's language
+backend/services/backup_tenant_switch.py | queue_check | refused.detail[:1000] | KeyHostRefused.detail is our own _() refusal (backup_key_host.py: no key host, agent not connected, ...), stored on the failed read-back run in the server's language
 backend/services/backup_server.py | raise_refusal | str(error) | the backup engine's EncryptionRefused / BackupKeyError: refusals written by our engine for the admin, sent as the HTTP answer
 
 # -- federation --------------------------------------------------------------

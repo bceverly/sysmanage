@@ -28,3 +28,9 @@ def tick(db, now=None) -> None:
     and every live recovery moves on."""
     backup_drill.tick(db, now)
     backup_recovery.tick(db, now)
+    # Reads on the tenant's key host whose grant never came (28.5).
+    from backend.services import (
+        backup_key_host_runs,
+    )  # noqa: PLC0415  pylint: disable=import-outside-toplevel
+
+    backup_key_host_runs.expire(db)

@@ -110,6 +110,8 @@ class ModuleLoader(ModuleLoaderLoadMixin, ModuleLoaderUpdatesMixin):
 
     def __init__(self):
         self._loaded_modules: Dict[str, Any] = {}
+        # The signed version of each engine loaded (load_report, ROADMAP 28.14).
+        self.loaded_versions: Dict[str, str] = {}
         self._initialized = False
         self._plugin_loader = PluginBundleLoader()
         # Module codes whose last update attempt failed. Operator tooling
@@ -653,6 +655,8 @@ class ModuleLoader(ModuleLoaderLoadMixin, ModuleLoaderUpdatesMixin):
         """Raise the engine's downgrade floor to the build now running."""
         version, minimum = engine_floor.manifest_identity(os.path.dirname(load_path))
         engine_floor.record(self._get_modules_path(), module_code, version, minimum)
+        if version:
+            self.loaded_versions[module_code] = version
 
     def _extract_module_bundle(
         self, bundle_path: str, modules_path: str, module_code: str, pyver: str
@@ -792,6 +796,7 @@ class ModuleLoader(ModuleLoaderLoadMixin, ModuleLoaderUpdatesMixin):
         """
         if module_code in self._loaded_modules:
             del self._loaded_modules[module_code]
+            self.loaded_versions.pop(module_code, None)
             if module_code in sys.modules:
                 del sys.modules[module_code]
             logger.info("Module unloaded: %s", module_code)
