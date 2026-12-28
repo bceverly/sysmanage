@@ -1,9 +1,18 @@
 {
   "name": "sysmanage-artillery",
   "private": true,
-  "description": "Artillery for the CI load test, installed with npm ci from the lockfile beside it (hash-pinned; Scorecard Pinned-Dependencies).",
+  "description": "Artillery for the CI load test, installed with npm ci from the lockfile beside it (hash-pinned; Scorecard Pinned-Dependencies). The overrides lift parse5, css-what and minimatch to their fixed releases (tested with HTML and JSON capture 2026-12-28); osv-scanner.toml explains the two that cannot move.",
   "license": "AGPL-3.0-only",
   "dependencies": {
     "artillery": "2.0.34"
+  },
+  "overrides": {
+    "parse5": "8.1.1",
+    "parse5-htmlparser2-tree-adapter": "8.0.2",
+    "parse5-parser-stream": "8.1.1",
+    "css-what": "8.1.0",
+    "@oclif/core": {
+      "minimatch": "11.0.28"
+    }
   }
 }

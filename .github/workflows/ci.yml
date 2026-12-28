@@ -212,7 +212,7 @@ jobs:
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0 # zizmor: ignore[cache-poisoning]
       with:
         path: ~/.cache/pip
-        key: ${{ runner.os }}-pip-${{ matrix.python-version }}-${{ hashFiles('**/requirements.txt') }}
+        key: ${{ runner.os }}-pip-${{ matrix.python-version }}-${{ hashFiles('requirements-lock-test.txt') }}
         restore-keys: |
           ${{ runner.os }}-pip-${{ matrix.python-version }}-
           ${{ runner.os }}-pip-
@@ -220,10 +220,11 @@ jobs:
     - name: Install Python dependencies
       run: |
         python -m pip install --require-hashes -r requirements-lock-pip.txt
-        # pytest, pytest-cov, pytest-asyncio and alembic come from
-        # requirements.txt, pinned by constraints-test.txt (a second, bare
-        # `pip install pytest ...` was an unpinned-dependency finding).
-        pip install -c constraints-test.txt -r requirements.txt
+        # requirements.txt plus the test toolchain, hash-pinned
+        # (requirements-lock-test.txt, derived by `make lock-requirements`;
+        # installing requirements.txt itself, without hashes, was a
+        # Scorecard Pinned-Dependencies finding, 2026-12-28).
+        pip install --require-hashes -c constraints-test.txt -r requirements-lock-test.txt
 
     - name: Create test config
       run: |
@@ -515,7 +516,8 @@ jobs:
     - name: Install Python dependencies
       run: |
         python -m pip install --require-hashes -r requirements-lock-pip.txt
-        pip install -c constraints-test.txt -r requirements.txt
+        # requirements.txt plus the test toolchain, hash-pinned.
+        pip install --require-hashes -c constraints-test.txt -r requirements-lock-test.txt
 
     - name: Start the disposable server
       run: python tests/load/stack.py up --db-url postgresql://sysmanage:abc123@localhost:5432/sysmanage_impersonation
@@ -588,14 +590,14 @@ jobs:
         python-version: '3.12'
         cache: pip
         cache-dependency-path: |
-          requirements.txt
-          requirements-dev.txt
+          requirements-lock-test.txt
           constraints-test.txt
 
     - name: Install Python dependencies
       run: |
         python -m pip install --require-hashes -r requirements-lock-pip.txt
-        pip install -c constraints-test.txt -r requirements-dev.txt
+        # requirements-dev.txt's tools are in the hash-pinned test lock too.
+        pip install --require-hashes -c constraints-test.txt -r requirements-lock-test.txt
 
     # The server .deb brings no compiler: every requirement must install
     # from a wheel on amd64 / arm64, Python 3.11-3.14 (2026-12-16).
@@ -914,11 +916,11 @@ jobs:
     - name: Harden the runner (block outbound calls but the allowlist)
       uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
       with:
-        egress-policy: block
-        # Allowed: no audit run of this job was available, so only
-        # what its steps fetch; anything else is refused and shows as an
-        # annotation.  A new endpoint: add it here.  GitHub's own are
-        # required by scripts/check_harden_runner.py (GITHUB_BASE).
+        egress-policy: audit
+        # Audit only: this list was written from the steps, never learned
+        # from an audit run, and blocked names nobody foresaw (2026-12-28).
+        # Audit until a run's StepSecurity insights give the real endpoints,
+        # then block with them.  Audit ignores the list below until then.
         allowed-endpoints: >-
           github.com:443
           api.github.com:443
@@ -1022,11 +1024,11 @@ jobs:
     - name: Harden the runner (block outbound calls but the allowlist)
       uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
       with:
-        egress-policy: block
-        # Allowed: no audit run of this job was available, so only
-        # what its steps fetch; anything else is refused and shows as an
-        # annotation.  A new endpoint: add it here.  GitHub's own are
-        # required by scripts/check_harden_runner.py (GITHUB_BASE).
+        egress-policy: audit
+        # Audit only: this list was written from the steps, never learned
+        # from an audit run, and blocked names nobody foresaw (2026-12-28).
+        # Audit until a run's StepSecurity insights give the real endpoints,
+        # then block with them.  Audit ignores the list below until then.
         allowed-endpoints: >-
           github.com:443
           api.github.com:443
@@ -1082,14 +1084,15 @@ jobs:
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0 # zizmor: ignore[cache-poisoning]
       with:
         path: ~/.cache/pip
-        key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+        key: ${{ runner.os }}-pip-${{ hashFiles('requirements-lock-test.txt') }}
         restore-keys: |
           ${{ runner.os }}-pip-
 
     - name: Install Python dependencies
       run: |
         python -m pip install --require-hashes -r requirements-lock-pip.txt
-        pip install -c constraints-test.txt -r requirements.txt
+        # requirements.txt plus the test toolchain, hash-pinned.
+        pip install --require-hashes -c constraints-test.txt -r requirements-lock-test.txt
 
     - name: Install frontend dependencies
       working-directory: frontend
@@ -1535,11 +1538,11 @@ jobs:
     - name: Harden the runner (block outbound calls but the allowlist)
       uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
       with:
-        egress-policy: block
-        # Allowed: no audit run of this job was available, so only
-        # what its steps fetch; anything else is refused and shows as an
-        # annotation.  A new endpoint: add it here.  GitHub's own are
-        # required by scripts/check_harden_runner.py (GITHUB_BASE).
+        egress-policy: audit
+        # Audit only: this list was written from the steps, never learned
+        # from an audit run, and blocked names nobody foresaw (2026-12-28).
+        # Audit until a run's StepSecurity insights give the real endpoints,
+        # then block with them.  Audit ignores the list below until then.
         allowed-endpoints: >-
           github.com:443
           api.github.com:443
@@ -1595,14 +1598,15 @@ jobs:
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0 # zizmor: ignore[cache-poisoning]
       with:
         path: ~/.cache/pip
-        key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+        key: ${{ runner.os }}-pip-${{ hashFiles('requirements-lock-test.txt') }}
         restore-keys: |
           ${{ runner.os }}-pip-
 
     - name: Install Python dependencies
       run: |
         python -m pip install --require-hashes -r requirements-lock-pip.txt
-        pip install -c constraints-test.txt -r requirements.txt
+        # requirements.txt plus the test toolchain, hash-pinned.
+        pip install --require-hashes -c constraints-test.txt -r requirements-lock-test.txt
 
     - name: Install frontend dependencies
       working-directory: frontend
@@ -2144,25 +2148,18 @@ jobs:
           ~/.cache/pip
           ~/AppData/Local/pip/Cache
           ~/Library/Caches/pip
-        key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+        key: ${{ runner.os }}-pip-${{ hashFiles('requirements-lock-test.txt') }}
         restore-keys: |
           ${{ runner.os }}-pip-
 
     - name: Install Python dependencies
       run: |
         python -m pip install --require-hashes -r requirements-lock-pip.txt
+        # requirements.txt plus the test toolchain, hash-pinned, one
+        # universal lock for Linux, Windows and macOS (requirements.txt has
+        # no semgrep line to filter out on Windows any more).
+        pip install --require-hashes -c constraints-test.txt -r requirements-lock-test.txt
 
-        # On Windows, filter out packages that don't support Windows
-        if [ "$RUNNER_OS" == "Windows" ]; then
-          echo "Filtering Windows-incompatible packages from requirements.txt..."
-          grep -v "^semgrep" requirements.txt > requirements-filtered.txt
-          pip install -c constraints-test.txt -r requirements-filtered.txt
-        else
-          pip install -c constraints-test.txt -r requirements.txt
-        fi
-
-        # pytest, pytest-cov, pytest-asyncio and alembic come from
-        # requirements.txt above, pinned by constraints-test.txt.
         pip list | grep -i alembic || echo "Alembic not found in pip list"
       shell: bash
 
@@ -2417,17 +2414,9 @@ jobs:
     - name: Install Python dependencies
       run: |
         python -m pip install --require-hashes -r requirements-lock-pip.txt
-
-        # On Windows, filter out packages that don't support Windows
-        if [ "$RUNNER_OS" == "Windows" ]; then
-          echo "Filtering Windows-incompatible packages from requirements.txt..."
-          grep -v "^semgrep" requirements.txt > requirements-filtered.txt
-          pip install -c constraints-test.txt -r requirements-filtered.txt
-        else
-          pip install -c constraints-test.txt -r requirements.txt
-        fi
-
-        pip install -c constraints-test.txt pytest pytest-asyncio pytest-timeout
+        # requirements.txt plus the test toolchain (pytest-timeout included),
+        # hash-pinned, one universal lock for Linux, Windows and macOS.
+        pip install --require-hashes -c constraints-test.txt -r requirements-lock-test.txt
       shell: bash
 
     # No `if: runner.os == 'Linux'` needed: the action no-ops elsewhere.
@@ -2758,11 +2747,11 @@ jobs:
     - name: Harden the runner (block outbound calls but the allowlist)
       uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
       with:
-        egress-policy: block
-        # Allowed: no audit run of this job was available, so only
-        # what its steps fetch; anything else is refused and shows as an
-        # annotation.  A new endpoint: add it here.  GitHub's own are
-        # required by scripts/check_harden_runner.py (GITHUB_BASE).
+        egress-policy: audit
+        # Audit only: this list was written from the steps, never learned
+        # from an audit run, and blocked names nobody foresaw (2026-12-28).
+        # Audit until a run's StepSecurity insights give the real endpoints,
+        # then block with them.  Audit ignores the list below until then.
         allowed-endpoints: >-
           github.com:443
           api.github.com:443

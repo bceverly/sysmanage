@@ -51,6 +51,7 @@ def instance_id(modules_path: str) -> Optional[str]:
         if _INSTANCE_RE.fullmatch(value):
             return value
     except FileNotFoundError:
+        # First use: no id yet, so one is created below.
         pass
     except OSError:
         return None

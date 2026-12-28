@@ -8,6 +8,7 @@ the tenant's own key routes to the key host; every refusal says how to get
 back by hand; a fresh off-site copy after a rekey stays the copy of its
 policy's repository; and the cost of each way out is stated up front."""
 
+import re
 from types import SimpleNamespace
 
 import pytest
@@ -44,7 +45,10 @@ def test_every_refusal_is_a_sentence_with_the_host_filled_in(code):
     assert text and "%(" not in text
     named = ("offline", "not_checked", key_host.MISSING, key_host.UNSAFE, "mismatch",
              "restate")  # fmt: skip
-    assert ("kh.example.com" in text) == (code in named)
+    # The host names in the sentence (dotted words), compared whole: the
+    # named refusals name exactly this host, the others name none.
+    hosts = set(re.findall(r"[\w-]+(?:\.[\w-]+)+", text))
+    assert hosts == ({"kh.example.com"} if code in named else set())
 
 
 def test_the_unknown_code_falls_back_to_the_hand_restore_text():

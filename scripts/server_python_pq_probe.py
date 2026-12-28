@@ -117,12 +117,15 @@ def _pipe(src: socket.socket, dst: socket.socket, seen: bytearray | None) -> Non
                 seen.extend(chunk)
             dst.sendall(chunk)
     except OSError:
+        # The other side closed or reset: this direction is done, and the
+        # finally below shuts both sockets so the other direction ends too.
         pass
     finally:
         for s in (src, dst):
             try:
                 s.shutdown(socket.SHUT_RDWR)
             except OSError:
+                # Already shut down or reset by the peer: nothing left to close.
                 pass
 
 
@@ -174,6 +177,9 @@ def probe(server_python: str, cert: str, key: str) -> dict:
                 seen = bytearray()
                 port, relaying = relay(_wait_port(port_file, server), seen)
                 ctx = ssl.create_default_context(cafile=cert)
+                # The server accepts only TLS 1.3 (serve above) and the group
+                # is read off a TLS 1.3 ServerHello: never offer anything older.
+                ctx.minimum_version = ssl.TLSVersion.TLSv1_3
                 with socket.create_connection(("127.0.0.1", port), timeout=20) as raw:
                     with ctx.wrap_socket(raw, server_hostname="localhost") as tls:
                         tls.sendall(b"ping\n")

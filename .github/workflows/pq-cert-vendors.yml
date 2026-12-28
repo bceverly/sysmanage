@@ -33,10 +33,9 @@ jobs:
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: block
-          # Allowed: no audit run of this job was available, so only
-          # what its steps fetch; anything else is refused and shows as an
-          # annotation.  A new endpoint: add it here.  GitHub's own are
-          # required by scripts/check_harden_runner.py (GITHUB_BASE).
+          # The vendor pages are the list: tests/test_harden_runner_allowlists.py
+          # checks every URL in pq_certificate_vendors.yaml is allowed here.
+          # GitHub's own are required by scripts/check_harden_runner.py.
           allowed-endpoints: >-
             github.com:443
             api.github.com:443
