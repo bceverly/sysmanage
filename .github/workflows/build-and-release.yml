@@ -722,7 +722,7 @@ jobs:
       # Same action as the bsd-tests workflow's FreeBSD leg; v1.8.0 here for
       # FreeBSD 14.5 and NetBSD 11 (bsd-tests keeps its own pin).
       - name: Start FreeBSD VM
-        uses: cross-platform-actions/action@30cde56b87a128507bebea9531205087890ee360 # v1.8.0
+        uses: cross-platform-actions/action@db61eca8a6cb4d8310b1822dc596b86eac820d4e # v1.9.0
         # Bound the boot.  When a guest image fails to come up, the action
         # retries "Waiting for VM to be ready..." -> ssh -> "Connection reset by
         # peer" forever with no attempt cap, so a dead VM consumed the job's
@@ -1541,7 +1541,7 @@ jobs:
 
       - name: Start the ${{ matrix.os }} ${{ matrix.release }} VM
         if: steps.cache.outputs.cache-hit != 'true'
-        uses: cross-platform-actions/action@30cde56b87a128507bebea9531205087890ee360 # v1.8.0
+        uses: cross-platform-actions/action@db61eca8a6cb4d8310b1822dc596b86eac820d4e # v1.9.0
         # A dead guest image retries ssh forever; a healthy VM boots in ~2-4 min.
         timeout-minutes: 15
         with:
@@ -3712,7 +3712,7 @@ jobs:
           cat cpa-env.sh
 
       - name: Start the ${{ matrix.os }} ${{ matrix.release }} VM
-        uses: cross-platform-actions/action@30cde56b87a128507bebea9531205087890ee360 # v1.8.0
+        uses: cross-platform-actions/action@db61eca8a6cb4d8310b1822dc596b86eac820d4e # v1.9.0
         timeout-minutes: 15
         with:
           operating_system: ${{ matrix.os }}
