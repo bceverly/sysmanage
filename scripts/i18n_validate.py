@@ -160,6 +160,17 @@ T_CALL_TEMPLATE_FALLBACK = re.compile(
     re.MULTILINE,
 )
 
+# Match ``t('key', String.raw`static text`)``: a raw template keeps every
+# backslash as written (Windows paths such as ``C:\ProgramData``), so its
+# runtime value is the text between the backticks, unescaped.  Sonar asks for
+# String.raw over doubled backslashes; without this matcher the key had no
+# English default for the seeder.  Interpolated raw templates are not matched.
+_RAW_TEMPLATE = r"String\.raw`(?:[^`$]|\$(?!\{))*`"
+T_CALL_RAW_TEMPLATE_FALLBACK = re.compile(
+    rf"""\bt\(\s*['"]([\w.-]+)['"]\s*,\s*({_RAW_TEMPLATE})\s*[,)]""",
+    re.MULTILINE,
+)
+
 # Match any template literal (with or without ``${...}`` interpolation)
 # as a fallback.  Static text is extracted; ``${expr}`` segments are
 # replaced with ``{{}}`` placeholders so the JSON value remains
@@ -260,6 +271,12 @@ def _extract_from_file(path: Path) -> dict[str, str]:
         found,
         T_CALL_TEMPLATE_FALLBACK.finditer(text),
         lambda match: match.group(2)[1:-1],  # strip surrounding backticks
+    )
+    # ``t('key', String.raw`C:\path`)``: the raw text, backslashes kept.
+    _fill_unset(
+        found,
+        T_CALL_RAW_TEMPLATE_FALLBACK.finditer(text),
+        lambda match: match.group(2)[len("String.raw`") : -1],
     )
     # ``defaultValue:`` option form: ``t('key', { defaultValue: '...' })``
     # -- common when the call also passes interpolation params.

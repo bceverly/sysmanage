@@ -294,8 +294,8 @@ def _offsite_view(
         out["offsite_cloud"] = rekey_offsite.estimate(db, policy, preview)
         out["offsite_follow_up"] = rekey_offsite.follow_up(db, policy)
     except (ValueError, TypeError, KeyError) as error:
-        logger.error("Backup policy %s: no off-site estimate for the rekey: %s",
-                     policy.id, error)  # fmt: skip
+        logger.exception("Backup policy %s: no off-site estimate for the rekey: %s",
+                         policy.id, error)  # fmt: skip
         out["offsite_cloud"] = None
         out["offsite_follow_up"] = None
 

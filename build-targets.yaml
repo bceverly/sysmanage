@@ -526,7 +526,7 @@ channels:
     sources:
       - {repo: server, file: installer/snap/snapcraft.yaml, key: base}
     remove_steps:
-      - "Edit sysmanage/snapcraft.yaml: move base: {native} to a newer core (core24 = Ubuntu 24.04) and rebuild with make snap."
+      - "Edit sysmanage/installer/snap/snapcraft.yaml: move base: {native} to a newer core (core24 = Ubuntu 24.04) and rebuild with make snap."
 
   - id: agent-snap
     product: agent

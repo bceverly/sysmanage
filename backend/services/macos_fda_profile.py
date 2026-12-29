@@ -36,6 +36,7 @@ import argparse
 import os
 import plistlib
 import sys
+import tempfile
 import uuid
 from typing import Any, Dict, List, Optional
 
@@ -170,6 +171,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     if target is None:
         parser.error(
             "--write must name a new or regular .mobileconfig file in an existing "
+            "directory under the current, temporary or runner's temporary "
             "directory (no symbolic link)"
         )
     with open(target, "wb") as handle:
@@ -177,13 +179,31 @@ def main(argv: Optional[List[str]] = None) -> int:
     return 0
 
 
+def _allowed_roots() -> List[str]:
+    """Where --write may put the file: the current directory, the system's
+    temporary directory and the CI runner's (the release job writes to
+    $RUNNER_TEMP), each resolved."""
+    roots = [os.getcwd(), tempfile.gettempdir(), os.environ.get("RUNNER_TEMP", "")]
+    return [os.path.realpath(root) for root in roots if root]
+
+
+def _inside(path: str, root: str) -> bool:
+    try:
+        return os.path.commonpath([path, root]) == root
+    except ValueError:  # different drives, or a relative/absolute mix
+        return False
+
+
 def _output_path(given: str) -> Optional[str]:
     """The file --write may create: a ``.mobileconfig`` in a directory that
-    exists, never a symbolic link or a non-regular file (a build-time tool,
-    but its argument is still checked rather than trusted)."""
+    exists under one of _allowed_roots() once resolved (no ``..`` or link
+    leads out of them), never a symbolic link or a non-regular file (a
+    build-time tool, but its argument is still checked rather than trusted)."""
     if not given.endswith(".mobileconfig") or os.path.islink(given):
         return None
     target = os.path.realpath(given)
+    if not any(_inside(target, root) for root in _allowed_roots()):
+        return None
     if not os.path.isdir(os.path.dirname(target)):
         return None
     if os.path.exists(target) and not os.path.isfile(target):

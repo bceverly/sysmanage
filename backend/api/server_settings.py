@@ -354,7 +354,7 @@ def _store_secret(desc: dict, tenant_id, value: str) -> None:
         secrets_service.store_config_secrets({desc["secret_name"]: value})
 
 
-def _store_setting(desc: dict, tenant_id, key: str, coerced) -> None:
+def _store_setting(tenant_id, key: str, coerced) -> None:
     """Persist a non-secret setting to the DB Settings table."""
     if tenant_id:
         settings_service.set_tenant_setting(tenant_id, key, coerced)
@@ -414,7 +414,7 @@ def _save_one(desc: dict, tenant_id, value) -> Any:
         _store_secret(desc, tenant_id, value)
         return "(replaced)" if value else None
     before = _effective(desc)
-    _store_setting(desc, tenant_id, desc["key"], value)
+    _store_setting(tenant_id, desc["key"], value)
     return {"from": before, "to": value} if before != value else None
 
 

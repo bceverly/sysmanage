@@ -11,7 +11,7 @@ ingested over the message queue (see ``process_handlers``); the kill/refresh
 endpoints enqueue an outbound command for the agent.
 """
 
-from typing import List, Optional
+from typing import Any, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
@@ -94,7 +94,9 @@ def get_host_processes(
     if not db.query(models.Host).filter(models.Host.id == host_id).first():
         raise HTTPException(status_code=404, detail=error_host_not_found())
 
-    rows = (
+    # Any: HostProcess declares plain Column()s, so mypy types each row's
+    # attributes as Column[...] rather than the values they hold at runtime.
+    rows: List[Any] = (
         db.query(models.HostProcess)
         .filter(models.HostProcess.host_id == host_id)
         .order_by(models.HostProcess.cpu_percent.desc().nullslast())

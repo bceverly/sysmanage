@@ -18,9 +18,9 @@ import { formatUTCTimestamp } from '../../utils/dateUtils';
 export function certificateRefusalMessage(t: TFunction, reason?: string | null): string | null {
     switch (reason) {
         case 'wrong_host':
-            return t('hosts.certificateRefused.wrongHost', 'Connections refused: this host presented a certificate issued to another host (deleted and registered again, or moved to a new machine). Agents 3.16.1.52 and later replace it automatically; older agents need client.crt and client.key in /etc/sysmanage-agent (C:\\ProgramData\\SysManage on Windows) moved aside and the agent restarted.');
+            return t('hosts.certificateRefused.wrongHost', String.raw`Connections refused: this host presented a certificate issued to another host (deleted and registered again, or moved to a new machine). Agents 3.16.1.52 and later replace it automatically; older agents need client.crt and client.key in /etc/sysmanage-agent (C:\ProgramData\SysManage on Windows) moved aside and the agent restarted.`);
         case 'untrusted':
-            return t('hosts.certificateRefused.untrusted', 'Connections refused: this host presented a client certificate this server did not issue (for example, one from another SysManage server). Move client.crt and client.key in /etc/sysmanage-agent (C:\\ProgramData\\SysManage on Windows) aside and restart the agent; it then requests a new certificate.');
+            return t('hosts.certificateRefused.untrusted', String.raw`Connections refused: this host presented a client certificate this server did not issue (for example, one from another SysManage server). Move client.crt and client.key in /etc/sysmanage-agent (C:\ProgramData\SysManage on Windows) aside and restart the agent; it then requests a new certificate.`);
         case 'revoked':
             return t('hosts.certificateRefused.revoked', "Connections refused: this host presented a certificate that has since been replaced by a newer one. Another machine may be running a copy of this agent (a clone or a restored backup). If this machine is the host, use Re-enroll Agent on the host's page.");
         case 'expired':

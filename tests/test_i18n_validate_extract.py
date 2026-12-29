@@ -48,3 +48,31 @@ def test_no_test_only_key_is_extracted(mod):
     keys = mod.extract_keys()
     for leaked in ("greeting", "pluginOnlyKey", "nav.gated", "nav.plain"):
         assert leaked not in keys
+
+
+def test_a_string_raw_default_is_read_with_its_backslashes(mod, tmp_path):
+    source = tmp_path / "Alert.tsx"
+    source.write_text(
+        "t('a.win', String.raw`Move it aside (C:\\ProgramData\\SysManage).`);\n"
+        "t('a.next', 'Plain');\n",
+        encoding="utf-8",
+    )
+    found = mod._extract_from_file(source)
+    assert found["a.win"] == "Move it aside (C:\\ProgramData\\SysManage)."
+    assert found["a.next"] == "Plain"
+
+
+def test_an_interpolated_string_raw_is_not_taken_as_a_default(mod, tmp_path):
+    source = tmp_path / "Alert.tsx"
+    source.write_text("t('a.dyn', String.raw`C:\\${dir}`);\n", encoding="utf-8")
+    assert not mod._extract_from_file(source).get("a.dyn")
+
+
+def test_the_certificate_refused_defaults_are_extracted(mod):
+    found = mod._extract_from_file(
+        _SCRIPT.parents[1]
+        / "frontend/src/Components/HostDetail/CertificateRefusedAlert.tsx"
+    )
+    for key in ("wrongHost", "untrusted"):
+        value = found[f"hosts.certificateRefused.{key}"]
+        assert "C:\\ProgramData\\SysManage on Windows" in value

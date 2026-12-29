@@ -7,6 +7,7 @@ SystemPolicyAllFiles to restate and the agent's Python by path plus code
 requirement (identifier + Team ID), the same bytes on every server, and the
 release's signed copy served when installed."""
 
+import os
 import plistlib
 import subprocess  # nosec B404
 import sys
@@ -106,6 +107,32 @@ def test_the_cli_writes_only_a_mobileconfig_file(tmp_path):
     link = tmp_path / "link.mobileconfig"
     link.symlink_to(real)
     assert run(link).returncode != 0 and real.read_bytes() == b"old"
+
+
+def test_the_cli_writes_only_under_the_current_or_a_temporary_directory(tmp_path):
+    """A path that resolves outside the current directory, the temporary
+    directory and $RUNNER_TEMP is refused, ``..`` included (SonarQube: path
+    traversal through the CLI argument)."""
+    work, temp, runner, outside = (tmp_path / n for n in ("work", "t", "r", "out"))
+    for folder in (work, temp, runner, outside):
+        folder.mkdir()
+
+    def run(target, **extra):
+        env = {k: v for k, v in os.environ.items() if k != "RUNNER_TEMP"}
+        env.update(TMPDIR=str(temp), **extra)
+        return subprocess.run(  # nosec B603  # our own script
+            [sys.executable, "-I", str(REPO / "backend/services/macos_fda_profile.py"),
+             "--write", str(target)],
+            capture_output=True, text=True, check=False, timeout=60, cwd=work, env=env,
+        )  # fmt: skip
+
+    assert run(outside / "x.mobileconfig").returncode != 0
+    assert run(work / ".." / "out" / "x.mobileconfig").returncode != 0
+    assert not (outside / "x.mobileconfig").exists()
+    for allowed in (work / "a.mobileconfig", temp / "b.mobileconfig"):
+        assert run(allowed).returncode == 0
+        assert allowed.read_bytes() == fda.unsigned_profile()
+    assert run(runner / "c.mobileconfig", RUNNER_TEMP=str(runner)).returncode == 0
 
 
 def test_download_is_an_attachment_that_says_whether_it_is_signed(monkeypatch):

@@ -110,6 +110,7 @@ def eligibility(host: Any, detected: Iterable[str] = ()) -> Dict[str, Any]:
     identity = os_family.os_family(host)
     report = get_capability_report(host) or {}
     section = report.get("release_upgrade")
+    answer: Dict[str, Any]
     if isinstance(section, dict):
         answer = dict(section, source="agent")
         answer["targets"] = list(section.get("targets") or [])

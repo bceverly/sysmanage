@@ -164,7 +164,7 @@ def offers(db: Session) -> List[Dict[str, Any]]:
     return out
 
 
-def switch(db: Session, policy: models.BackupPolicy, who: str) -> None:
+def switch(db: Session, policy: models.BackupPolicy) -> None:
     """Point the policy at the tenant's key in its own repository.  The
     caller audits and commits; the rekey follows from the host's panel."""
     why = unavailable(db, policy)
@@ -211,8 +211,8 @@ def queue_check(db: Session, policy: models.BackupPolicy, stored_action: str) ->
         )  # fmt: skip
         db.add(run)
         db.flush()
-        logger.error("Backup policy %s: the read-back on the tenant's key could not "
-                     "start: %s", policy.id, refused.code)  # fmt: skip
+        logger.exception("Backup policy %s: the read-back on the tenant's key could not "
+                         "start: %s", policy.id, refused.code)  # fmt: skip
 
 
 def retire_old_keys(db: Session, policy: models.BackupPolicy) -> int:

@@ -376,7 +376,7 @@ def view(db: Session, copy: models.BackupOffsiteCopy) -> Dict[str, Any]:
     stored = sum(d["bytes_stored"] for d in datasets.values())
     current = secrets.current_key(db, copy.id)
     settings = settings_of(copy)
-    out = {
+    out: Dict[str, Any] = {
         "id": str(copy.id), "target_id": str(copy.target_id), "enabled": copy.enabled,
         "bucket": copy.bucket, "region": copy.region, "endpoint": copy.endpoint,
         "prefix": copy.prefix, "storage_class": copy.storage_class,

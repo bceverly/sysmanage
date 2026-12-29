@@ -207,7 +207,7 @@ def tenant_switch_in_place(
             status_code=409, detail=_("Confirm the switch to your organization's key")
         )
     try:
-        tenant_switch.switch(db, policy, current_user.userid)
+        tenant_switch.switch(db, policy)
     except tenant_switch.SwitchRefused as refused:
         raise HTTPException(
             status_code=409, detail=_switch_text(refused.code)

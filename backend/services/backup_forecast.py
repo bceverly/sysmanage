@@ -51,12 +51,18 @@ def inputs(db: Session, target: models.BackupTarget, now: datetime) -> Dict[str,
     )
     written = (
         db.query(func.coalesce(func.sum(snapshot.new_bytes), 0))
-        .filter(snapshot.policy_id.in_(policies), snapshot.created_at >= since)
+        .filter(
+            snapshot.policy_id.in_(policies),
+            snapshot.created_at >= since,  # type: ignore[arg-type]  # a SQL expression at runtime, not a bool
+        )
         .scalar()
     )
     freed = (
         db.query(func.coalesce(func.sum(snapshot.unique_bytes), 0))
-        .filter(snapshot.policy_id.in_(policies), snapshot.gone_at >= since)
+        .filter(
+            snapshot.policy_id.in_(policies),
+            snapshot.gone_at >= since,  # type: ignore[arg-type]  # a SQL expression at runtime, not a bool
+        )
         .scalar()
     )
     start = max(since, first) if first else now

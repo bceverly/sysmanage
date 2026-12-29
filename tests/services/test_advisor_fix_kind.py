@@ -7,6 +7,8 @@ that never appeared in the Updates list.  The five production cases, as the
 classifier and both evidence readers (per host and bulk) see them."""
 
 import json
+import re
+import time
 import uuid
 from datetime import datetime, timedelta, timezone
 
@@ -244,3 +246,41 @@ NEXTCLOUD_KERNELS = ["6.8.0-163-generic", "6.8.0-155-generic", "6.8.0-139-generi
 def test_kernel_reported_only_by_the_agent_matches_the_vuln_engine(fixed, kind):
     row = _row("linux-modules-extra-6.8.0-139-generic", "6.8.0-139.139", fixed)
     assert fk.classify(row, fk.newest_kernel(NEXTCLOUD_KERNELS)) == kind
+
+
+# The ABI pattern was rewritten to run in linear time (SonarQube, super-linear
+# backtracking): it must find exactly what the old pattern found.
+_OLD_ABI = r"(\d+)\.(\d+)\.(\d+)-(\d+)"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "linux-headers-7.0.0-56-generic",
+        "linux-modules-6.8.0-1012-aws",
+        "7.0.0-56.56",
+        "x17.0.0-56",
+        "1.2.3.4-5",
+        "12.34.56-78.9.10.11-12",
+        "linux-image-6.8.0",
+        "6.8.0-",
+        "",
+        "1" * 50,
+        "1.2.3-" + "4" * 30,
+        "linux-headers-" + "9" * 40 + ".0.0-1",
+    ],
+)
+def test_the_kernel_abi_pattern_finds_what_it_always_found(text):
+    old = re.search(_OLD_ABI, text)
+    assert fk._abi(text) == (  # pylint: disable=protected-access
+        tuple(int(x) for x in old.groups()) if old else None
+    )
+
+
+def test_a_long_run_of_digits_is_not_quadratic():
+    hostile = "linux-" + "1" * 200_000 + ".2.3"
+    started = time.monotonic()
+    assert fk.kernel_package_abi(hostile) is None
+    assert fk._abi("1." * 100_000) is None  # pylint: disable=protected-access
+    # The old pattern took minutes on this input; linear is milliseconds.
+    assert time.monotonic() - started < 2.0

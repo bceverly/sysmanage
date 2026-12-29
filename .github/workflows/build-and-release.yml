@@ -275,7 +275,7 @@ jobs:
           test -s ../sbom/frontend-sbom.json || { echo "::error::no frontend SBOM"; exit 1; }
 
       - name: Upload the frontend build
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-frontend-build
           path: |
@@ -443,7 +443,7 @@ jobs:
           echo "Size: $(du -h "$DEB_FILE" | cut -f1)"
 
       - name: Upload .deb as artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-server-deb
           path: |
@@ -453,7 +453,7 @@ jobs:
             installer/dist/sysmanage-canary_*.deb.sha256
 
       - name: Upload SBOM files as artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-sbom
           path: |
@@ -531,7 +531,7 @@ jobs:
           cat "sysmanage-openbsd-port-${VERSION}.tar.gz.sha256"
 
       - name: Upload OpenBSD port tarball as artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-openbsd-port
           path: |
@@ -646,7 +646,7 @@ jobs:
             cp distinfo "$GITHUB_WORKSPACE/distinfo"
 
       - name: Upload libs distfile + distinfo
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-openbsd-libs
           path: |
@@ -833,7 +833,7 @@ jobs:
           ls -lh "$GITHUB_WORKSPACE/${FILE}"
 
       - name: Upload npm distfile
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-freebsd-npm-distfile
           path: |
@@ -924,7 +924,7 @@ jobs:
           cat "${PKG}.sha256"
 
       - name: Upload OpenBSD ${{ matrix.openbsd-version }} ${{ matrix.arch }} package
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-openbsd-${{ matrix.openbsd-version }}${{ matrix.arch != 'amd64' && format('-{0}', matrix.arch) || '' }}-pkg
           path: |
@@ -1083,7 +1083,7 @@ jobs:
           make installer-rpm-centos
 
       - name: Upload CentOS RPM as artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-centos-rpm
           path: |
@@ -1264,7 +1264,7 @@ jobs:
           done
 
       - name: Upload the RPM as artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-${{ matrix.dist }}-rpm-${{ matrix.arch }}
           path: |
@@ -1426,7 +1426,7 @@ jobs:
           done
 
       - name: Upload OpenSUSE RPM as artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-opensuse-rpm
           path: |
@@ -1640,7 +1640,7 @@ jobs:
           key: ${{ steps.cache.outputs.cache-primary-key }}
 
       - name: Upload the runtime
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-server-python-${{ matrix.name }}-amd64
           # The choice always; the runtime only where it was built.
@@ -1935,7 +1935,7 @@ jobs:
           key: ${{ steps.cache.outputs.cache-primary-key }}
 
       - name: Upload the runtime
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-server-python-${{ matrix.name }}-${{ matrix.arch }}
           path: |
@@ -2100,7 +2100,7 @@ jobs:
 
       - name: Upload FreeBSD package as artifact
         if: steps.runtime.outcome == 'success'
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-${{ matrix.name }}${{ matrix.arch != 'amd64' && format('-{0}', matrix.arch) || '' }}-pkg
           path: |
@@ -2358,7 +2358,7 @@ jobs:
           done
 
       - name: Upload macOS package as artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-macos-pkg
           path: |
@@ -2667,7 +2667,7 @@ jobs:
 
       - name: Upload NetBSD package as artifact
         if: steps.runtime.outcome == 'success'
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-${{ matrix.name }}${{ matrix.runtime != 'amd64' && format('-{0}', matrix.runtime) || '' }}-pkg
           path: |
@@ -2811,7 +2811,7 @@ jobs:
           Write-Host "[OK] canary MSI installs, validates, loads libpq and uninstalls"
 
       - name: Upload Windows MSI (x64) as artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-windows-msi-x64
           path: |
@@ -3062,7 +3062,7 @@ jobs:
           Write-Host "[OK] canary MSI installs, validates, loads libpq and uninstalls"
 
       - name: Upload Windows MSI (ARM64) as artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-windows-msi-arm64
           path: |
@@ -3316,7 +3316,7 @@ jobs:
           ls -la sbom/
 
       - name: Upload Alpine ${{ matrix.alpine-version }} package
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-alpine-${{ matrix.alpine-version }}-${{ matrix.arch }}
           path: |
@@ -3325,7 +3325,7 @@ jobs:
           if-no-files-found: error
 
       - name: Upload Alpine SBOM
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-alpine-sbom-${{ matrix.alpine-version }}-${{ matrix.arch }}
           path: sbom/
@@ -3487,7 +3487,7 @@ jobs:
           ls -l
 
       - name: Upload the packages
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-nginx-${{ matrix.name }}
           path: nginx-pkgs/*
@@ -3639,7 +3639,7 @@ jobs:
           ls -l
 
       - name: Upload the package
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-nginx-${{ matrix.os }}
           path: nginx-pkgs/*
@@ -3768,7 +3768,7 @@ jobs:
           ls -l cross-pkgs
 
       - name: Upload the packages
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-cross-components-${{ matrix.name }}-${{ matrix.arch }}
           path: cross-pkgs/*
@@ -3840,7 +3840,7 @@ jobs:
           ls -l
 
       - name: Upload the package
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-nginx-openbsd-${{ matrix.openbsd-version }}
           path: nginx-pkgs/*
@@ -4430,7 +4430,25 @@ jobs:
               echo "allow-loopback-pinentry" > "$GNUPGHOME_RPM/gpg-agent.conf"
               printf '%s' "${APT_SIGNING_PASSPHRASE:-}" > "$GNUPGHOME_RPM/pp"
               chmod 600 "$GNUPGHOME_RPM/pp"
-              KEY_NOBANG="${APT_SIGNING_KEY_ID%!}"
+              # Sign with the signing subkey the imported key really holds,
+              # by fingerprint with "!" (exactly that subkey), instead of
+              # trusting APT_SIGNING_KEY_ID: each repository keeps its own
+              # copy of that secret, and a mismatched one made gpg answer
+              # "skipped: No secret key" on the first RPM (sysmanage
+              # v3.16.1.60).  Field 15 "#" marks a stub with no secret.
+              SIGN_FPR=$(GNUPGHOME="$GNUPGHOME_RPM" gpg --batch --with-colons --list-secret-keys \
+                | awk -F: '$1 == "ssb" && $12 ~ /s/ && $15 != "#" { want = 1; next }
+                           want && $1 == "fpr" { print $10; exit }
+                           { want = 0 }')
+              if [ -z "$SIGN_FPR" ]; then
+                echo "::error::APT_SIGNING_KEY holds no usable secret signing subkey (only stubs?): re-export it with gpg --armor --export-secret-subkeys <primary fingerprint>"
+                exit 1
+              fi
+              if [ -n "${APT_SIGNING_KEY_ID:-}" ] &&
+                ! GNUPGHOME="$GNUPGHOME_RPM" gpg --batch --list-secret-keys "${APT_SIGNING_KEY_ID%!}" >/dev/null 2>&1; then
+                echo "::warning::APT_SIGNING_KEY_ID does not name the key in APT_SIGNING_KEY; signing with that key's subkey instead. Fix the APT_SIGNING_KEY_ID secret."
+              fi
+              echo "Signing RPMs with subkey $SIGN_FPR"
               # rpm 6 (this Ubuntu 26.04 runner) signs only in its new OpenPGP
               # header, which rpm 4 (EL8, EL9, Azure Linux, SUSE) does not
               # read, so dnf's gpgcheck=1 took the package for unsigned.
@@ -4455,7 +4473,7 @@ jobs:
                 # already signed in the v6 header, adding nothing rpm 4 reads.
                 # shellcheck disable=SC2086  # RPMV4 is empty or one option
                 GNUPGHOME="$GNUPGHOME_RPM" rpmsign --resign $RPMV4 \
-                  --define "_gpg_name $KEY_NOBANG" \
+                  --define "_gpg_name $SIGN_FPR!" \
                   --define "__gpg /usr/bin/gpg" --define "_gpg_sign_cmd_extra_args --batch --pinentry-mode loopback --passphrase-file $GNUPGHOME_RPM/pp --no-secmem-warning" \
                   "$r" >/dev/null || { echo "::error::rpmsign failed for $r"; exit 1; }
                 if [ "$(rpm -qp --qf '%{RSAHEADER:pgpsig}' "$r" 2>/dev/null)" = "(none)" ]; then
@@ -4463,7 +4481,7 @@ jobs:
                   exit 1
                 fi
               done
-              GNUPGHOME="$GNUPGHOME_RPM" gpg --batch --armor --export "$KEY_NOBANG" \
+              GNUPGHOME="$GNUPGHOME_RPM" gpg --batch --armor --export "$SIGN_FPR" \
                 > repo/server/rpm/RPM-GPG-KEY-sysmanage
               echo "Signed $(echo "$RPMS" | grep -c .) server RPM(s)"
             fi
@@ -5319,7 +5337,7 @@ jobs:
           } >> release_notes.md
 
       - name: Create consolidated GitHub Release
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6 # zizmor: ignore[superfluous-actions] -- kept: its upload/overwrite behavior is what this release relies on
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0 # zizmor: ignore[superfluous-actions] -- kept: its upload/overwrite behavior is what this release relies on
         with:
           files: release-files/*
           body_path: release_notes.md
@@ -5411,7 +5429,7 @@ jobs:
       - name: The App's token (Actions write) for a rerun
         id: app
         continue-on-error: true
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ vars.SYSMANAGE_APP_CLIENT_ID || secrets.SYSMANAGE_APP_CLIENT_ID }}
           private-key: ${{ secrets.SYSMANAGE_APP_PRIVATE_KEY }}
@@ -5738,7 +5756,7 @@ jobs:
 
       - name: Keep the report
         if: always() && steps.gather.outputs.prev != ''
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: behavior-gate
           path: |
@@ -5891,7 +5909,7 @@ jobs:
 
       - name: Keep the report
         if: always() && steps.fetch.outputs.prev != ''
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: behavior-diff
           path: ${{ runner.temp }}/mal/behavior-diff.md
@@ -6363,6 +6381,10 @@ jobs:
           DEBFULLNAME: "Bryan Everly"
           DEBEMAIL: "bryan@theeverlys.com"
           RELEASE: ${{ matrix.release }}
+          # Through the environment, never pasted into the script: a
+          # passphrase with a backtick or $( broke the script's syntax
+          # (v3.16.1.60, all three series) and would run as shell code.
+          LAUNCHPAD_GPG_PASSPHRASE: ${{ secrets.LAUNCHPAD_GPG_PASSPHRASE }}
         run: |
           # Get GPG key ID
           GPG_KEY_ID=$(gpg --list-secret-keys --keyid-format LONG | grep sec | awk '{print $2}' | cut -d'/' -f2 | head -1)
@@ -6417,7 +6439,7 @@ jobs:
             --channel launchpad sysmanage_"${VERSION}"+ppa1~"${RELEASE}"1.tar.* || exit 1
 
           # Create a temporary passphrase file for GPG
-          echo "${{ secrets.LAUNCHPAD_GPG_PASSPHRASE }}" > /tmp/gpg-passphrase-"${RELEASE}"
+          (umask 077; printf '%s\n' "$LAUNCHPAD_GPG_PASSPHRASE" > /tmp/gpg-passphrase-"${RELEASE}")
 
           # Sign with passphrase from file
           debsign --re-sign -p"gpg --batch --yes --passphrase-file /tmp/gpg-passphrase-${RELEASE}" \
@@ -6457,7 +6479,7 @@ jobs:
       # The tarball the check above read, for the source-tarball-check job.
       - name: Keep the published source tarball
         if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: published-source-launchpad-${{ matrix.release }}
           path: /tmp/sysmanage_*+ppa1~${{ matrix.release }}1.tar.*
@@ -6849,7 +6871,7 @@ jobs:
       # commit before anything is published.
       - name: Keep the published source tarball
         if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: published-source-obs
           path: /tmp/sysmanage-${{ steps.version.outputs.version }}.tar.gz
@@ -7274,7 +7296,7 @@ jobs:
       # commit before anything is published.
       - name: Keep the published source tarball
         if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: published-source-copr
           path: /tmp/sysmanage-${{ steps.version.outputs.version }}.tar.gz
@@ -8551,7 +8573,7 @@ jobs:
           tar -tzf "/tmp/sysmanage-v${VERSION}-freebsd-port.tar.gz"
 
       - name: Upload FreeBSD port-tree artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-freebsd-port
           path: /tmp/sysmanage-v*-freebsd-port.tar.gz
@@ -8666,7 +8688,7 @@ jobs:
           tar -tzf "/tmp/sysmanage-v${VERSION}-openbsd-port.tar.gz"
 
       - name: Upload OpenBSD port-tree artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-openbsd-port-phase11.8
           path: /tmp/sysmanage-v*-openbsd-port.tar.gz
@@ -8801,7 +8823,7 @@ jobs:
           tar -tzf "/tmp/sysmanage-v${VERSION}-netbsd-pkgsrc.tar.gz"
 
       - name: Upload NetBSD pkgsrc artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-netbsd-pkgsrc
           path: /tmp/sysmanage-v*-netbsd-pkgsrc.tar.gz
@@ -8881,7 +8903,7 @@ jobs:
         # upload replaces a file of the same name, so a second attempt is
         # safe.
         continue-on-error: true
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6 # zizmor: ignore[superfluous-actions] -- kept: its upload/overwrite behavior is what this release relies on
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0 # zizmor: ignore[superfluous-actions] -- kept: its upload/overwrite behavior is what this release relies on
         with:
           files: port-trees/*
           fail_on_unmatched_files: true
@@ -8894,7 +8916,7 @@ jobs:
 
       - name: Attach the port trees to the GitHub Release (second attempt)
         if: steps.attach_ports.outcome == 'failure'
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6 # zizmor: ignore[superfluous-actions] -- kept: its upload/overwrite behavior is what this release relies on
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0 # zizmor: ignore[superfluous-actions] -- kept: its upload/overwrite behavior is what this release relies on
         with:
           files: port-trees/*
           fail_on_unmatched_files: true
@@ -9132,7 +9154,7 @@ jobs:
       # Not continue-on-error (ROADMAP 28.6, 2026-12-20): a release whose
       # image SBOM did not reach it is a failed release step, not a warning.
       - name: Attach the SBOM (and the compose bundle) to the GitHub release
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6 # zizmor: ignore[superfluous-actions] -- kept: its upload/overwrite behavior is what this release relies on
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0 # zizmor: ignore[superfluous-actions] -- kept: its upload/overwrite behavior is what this release relies on
         with:
           tag_name: v${{ steps.version.outputs.version }}
           files: |

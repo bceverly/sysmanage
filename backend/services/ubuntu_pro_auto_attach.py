@@ -58,6 +58,12 @@ def clear_failure(host) -> None:
     host.ubuntu_pro_attach_error = None
 
 
+def record_failure(host, error: Optional[str]) -> None:
+    """Keep a failed attach on the host until the next success clears it."""
+    host.ubuntu_pro_attach_failed_at = _now()
+    host.ubuntu_pro_attach_error = error
+
+
 def failure_fields(host) -> Dict[str, Optional[str]]:
     """The recorded attach failure, for a host view (both None when none)."""
     failed_at = getattr(host, "ubuntu_pro_attach_failed_at", None)
@@ -98,8 +104,7 @@ def record_result(db: Session, host_id: Any, message_data: Dict[str, Any]) -> bo
         clear_failure(host)
         logger.info("Ubuntu Pro attach succeeded on host %s", host.id)
         return True
-    host.ubuntu_pro_attach_failed_at = _now()
-    host.ubuntu_pro_attach_error = _error_text(message_data, result)
+    record_failure(host, _error_text(message_data, result))
     logger.warning("Ubuntu Pro attach failed on host %s", host.id)
     return True
 

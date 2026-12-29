@@ -290,7 +290,7 @@ def _last_run(db: Session, copy, since: Any):
     )
 
 
-def _full_state(db: Session, policy, copy, full, since: Optional[datetime]):
+def _full_state(db: Session, copy, full, since: Optional[datetime]):
     """(state, message) of the new full asked for at ``since``."""
     if full is not None:
         return DONE, None
@@ -319,7 +319,7 @@ def follow_up(db: Session, policy: models.BackupPolicy) -> Optional[Dict[str, An
     rows = [r for r in offsite.streams(db, copy.id) if r.dataset == row["name"]]
     synced = _first_after(rows, None, checked)
     full = _first_after(rows, "full", checked)
-    state, message = _full_state(db, policy, copy, full, asked)
+    state, message = _full_state(db, copy, full, asked)
     return {
         "synced_at": _iso(synced.uploaded_at) if synced is not None else None,
         "full_state": state,
@@ -387,7 +387,7 @@ def apply_to_plan(
     try:
         forced = forced_fulls(db, copy)
     except (ValueError, TypeError, KeyError) as error:
-        logger.error(
+        logger.exception(
             "off-site copy %s: the new fulls after a rekey were not planned: %s",
             copy.id,
             error,

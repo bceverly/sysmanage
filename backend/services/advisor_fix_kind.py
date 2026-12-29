@@ -51,7 +51,10 @@ MACOS_PACKAGE = "macos"
 _NOT_UPDATE_STATES = (ON_REBOOT, NOT_IN_REPO)
 # A kernel build's ABI, "7.0.0-56" in "linux-headers-7.0.0-56-generic" or in
 # the version "7.0.0-56.56" (the vuln engine's kernel_scope.pxi pattern).
-_KERNEL_ABI = re.compile(r"(\d+)\.(\d+)\.(\d+)-(\d+)")
+# Linear time: a match starts only where a run of digits starts, and the
+# possessive runs never give digits back (a long run of digits that is no
+# ABI was quadratic, SonarQube 2026-12-28).  Same matches as (\d+)\.(\d+)...
+_KERNEL_ABI = re.compile(r"(?<!\d)(\d++)\.(\d++)\.(\d++)-(\d++)")
 # Named like kernel packages, but one package for every kernel: upgraded in place.
 _NOT_KERNEL_BUILDS = ("linux-libc-dev", "linux-firmware")
 

@@ -10,7 +10,7 @@
 # psycopg's in requirements-lock.txt (tests/test_requirements_lock.py).
 # To move: change the version, take the sdist's sha256 from
 # https://pypi.org/pypi/<name>/<version>/json ("urls"), download it and add
-# `sha512sum` of the file.  Pinned 2026-12-21.
-psycopg-c==3.3.10 \
-    --hash=sha256:6591572660e5e7d34bfc8eacad1886414feed3d11ba6e5fb9a6278e1ffc4ee3c \
-    --hash=sha512:163155343ae10de47b87cc84b24b1f066c70e9c8dfce104f6522967129358d71896acfd012f007aaf9d390759a86a15eb3f6888fb823a1ad64f0aafb57272817
+# `sha512sum` of the file.  Pinned 2026-12-29.
+psycopg-c==3.3.11 \
+    --hash=sha256:9a651728d6e1008bb70a509062cdf5d520bd4c75c00f2117efa9c37a10582f16 \
+    --hash=sha512:3132108d26119266ac3288466b38b2671e96956b5615affc4028e90c644e76f72b16f52c66ab1ad255343548833299eced8d45d8fc64e8e255bdf6f590a29195

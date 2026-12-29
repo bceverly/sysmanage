@@ -353,7 +353,7 @@ jobs:
 
     - name: Upload backend coverage data
       if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: backend-coverage-data-py${{ matrix.python-version }}
         path: |
@@ -364,7 +364,7 @@ jobs:
     # cleans the work tree (git clean -ffdx), which deleted coverage.xml,
     # so SonarCloud had no file and Codecov got nothing (2026-12-17).
     - name: Upload backend coverage to Codecov
-      uses: codecov/codecov-action@57e3a136b779b570ffcdbf80b3bdc90e7fab3de2 # v6.0.0
+      uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
       with:
         token: ${{ secrets.CODECOV_TOKEN }}
         files: ./coverage.xml
@@ -378,7 +378,7 @@ jobs:
       # !cancelled(): keep it when a test failed too, so SonarCloud still
       # analyzes main (it was skipped for days while a flaky test failed).
       if: ${{ !cancelled() && hashFiles('coverage.xml') != '' && github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.python-version == '3.12' }}
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: sonar-backend-coverage
         path: coverage.xml
@@ -539,7 +539,7 @@ jobs:
 
     - name: Upload the report and server log
       if: failure()
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: agent-impersonation
         path: |
@@ -641,7 +641,7 @@ jobs:
         python -m bandit -r backend/ -f json -x backend/tests/ --severity-level medium -o bandit-report.json || true
     
     - name: Upload Bandit results
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: bandit-security-report
         path: bandit-report.json
@@ -798,7 +798,7 @@ jobs:
     # the work tree (git clean -ffdx), which deleted frontend/coverage
     # (2026-12-17).
     - name: Upload frontend coverage to Codecov
-      uses: codecov/codecov-action@57e3a136b779b570ffcdbf80b3bdc90e7fab3de2 # v6.0.0
+      uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
       with:
         token: ${{ secrets.CODECOV_TOKEN }}
         directory: ./frontend/coverage
@@ -809,7 +809,7 @@ jobs:
       # !cancelled(): keep it when a test failed too, so SonarCloud still
       # analyzes main (it was skipped for days while a flaky test failed).
       if: ${{ !cancelled() && hashFiles('frontend/coverage/lcov.info') != '' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: sonar-frontend-coverage
         path: frontend/coverage/lcov.info
@@ -834,7 +834,7 @@ jobs:
         fi
 
     - name: Upload MSW test artifacts
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       if: always()
       with:
         name: msw-test-coverage-${{ github.run_number }}
@@ -987,7 +987,7 @@ jobs:
       run: npm run build
 
     - name: Upload build artifacts
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: frontend-build
         path: frontend/dist/
@@ -1393,7 +1393,7 @@ jobs:
         TEST_PASSWORD: TEST_AdminPass123!
 
     - name: Upload UI test artifacts on failure
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       if: failure()
       with:
         name: ui-test-results-${{ github.run_number }}
@@ -1403,7 +1403,7 @@ jobs:
         retention-days: 7
 
     - name: Upload Playwright HTML report
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       if: always()
       with:
         name: playwright-e2e-report-${{ github.run_number }}
@@ -1421,7 +1421,7 @@ jobs:
 
     - name: Upload UI test status data
       if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: ui-test-status-data
         path: |
@@ -1871,7 +1871,7 @@ jobs:
         } >> "$GITHUB_OUTPUT"
 
     - name: Upload performance test artifacts
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       if: always()
       with:
         name: performance-test-results-${{ github.run_number }}
@@ -1899,7 +1899,7 @@ jobs:
 
     - name: Upload performance test status data
       if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: performance-test-status-data
         path: |
@@ -2068,7 +2068,7 @@ jobs:
       # SHA-pinned to a verified release; semgrep misreads the 40-char SHA as a
       # SonarQube API key.  Real auth is SONAR_TOKEN from GitHub Secrets.
       # nosemgrep: generic.secrets.security.detected-sonarqube-docs-api-key.detected-sonarqube-docs-api-key
-      uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+      uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
       with:
         args: >
           -Dsonar.branch.name=main
@@ -2335,7 +2335,7 @@ jobs:
       working-directory: frontend
 
     - name: Upload build artifacts
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: frontend-build-${{ matrix.os }}
         path: frontend/dist/
@@ -2716,7 +2716,7 @@ jobs:
         PYTHONPATH: .
 
     - name: Upload performance results
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: performance-results-${{ matrix.os }}
         path: |
@@ -2726,7 +2726,7 @@ jobs:
 
     - name: Upload UI test artifacts
       if: always()
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: ui-test-artifacts-${{ matrix.os }}-${{ github.run_number }}
         path: |
@@ -2817,7 +2817,7 @@ jobs:
       shell: bash
 
     - name: Upload performance summary
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: performance-summary
         path: |

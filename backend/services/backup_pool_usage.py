@@ -41,8 +41,8 @@ MAX_ENTRIES = 4096
 _NAME = re.compile(r"^[^/\x00]{1,255}\Z")
 
 
-def _key(target_id: Any, repo_dir: str) -> Key:
-    return (str(target_id), repo_dir)
+def _key(target_id: Any, repo_dir: Any) -> Key:
+    return (str(target_id), str(repo_dir))
 
 
 def _live(db: Session, target_ids: List[Any]) -> Dict[Key, Dict[str, Any]]:

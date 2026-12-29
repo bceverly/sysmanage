@@ -444,7 +444,7 @@ def create_registration_key(
         username=current_user,
         result=Result.SUCCESS,
     )
-    return RegistrationKeyResponse(**dict(key.to_dict(), key=plaintext))
+    return RegistrationKeyResponse.model_validate({**key.to_dict(), "key": plaintext})
 
 
 @keys_router.post(
