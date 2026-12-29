@@ -56,7 +56,7 @@ from backend.security import agent_identity, agent_mtls, host_credential, pendin
 from backend.security.roles import SecurityRoles
 from backend.services import disk_space, os_family, reboot_context, tls_posture
 from backend.services import agent_self_update_loss, maintenance_window_service
-from backend.services import host_removal, windows_insider
+from backend.services import host_removal, ubuntu_pro_auto_attach, windows_insider
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 from backend.utils.verbosity_logger import sanitize_log
 from backend.websocket.queue_operations import QueueOperations
@@ -530,6 +530,7 @@ def _get_all_hosts_sync(tenant_id=None):
                 "system_updates_count": system_updates_count,
                 "total_updates_count": total_updates_count,
                 "os_upgrades_count": os_upgrades.get(host.id, 0),
+                **ubuntu_pro_auto_attach.failure_fields(host),  # 2026-12-28
                 "tags": [
                     {
                         "id": str(tag.id),

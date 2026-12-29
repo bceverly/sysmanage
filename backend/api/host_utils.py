@@ -17,6 +17,7 @@ from backend.api.error_constants import error_host_not_found
 from backend.i18n import _
 from backend.persistence import models
 from backend.persistence.partitions import request_sessionmaker
+from backend.services import ubuntu_pro_auto_attach
 from backend.utils.verbosity_logger import sanitize_log
 
 
@@ -619,6 +620,7 @@ def get_host_ubuntu_pro_info(host_id: str) -> Dict[str, Any]:
                 "tech_support_level": None,
                 "services": [],
                 "livepatch": None,
+                **ubuntu_pro_auto_attach.failure_fields(host),
             }
 
         # Get services
@@ -678,6 +680,8 @@ def get_host_ubuntu_pro_info(host_id: str) -> Dict[str, Any]:
             "tech_support_level": ubuntu_pro_info.tech_support_level,
             "services": services_data,
             "livepatch": livepatch_data,
+            # A failed attach, automatic or manual (2026-12-28).
+            **ubuntu_pro_auto_attach.failure_fields(host),
         }
 
 

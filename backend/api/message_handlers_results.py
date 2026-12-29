@@ -182,6 +182,12 @@ def _package_manager_repair_recorder():
     return _host_recorder(package_manager_repair.record_result)
 
 
+def _ubuntu_pro_attach_recorder():
+    from backend.services import ubuntu_pro_auto_attach  # noqa: PLC0415
+
+    return _host_recorder(ubuntu_pro_auto_attach.record_result)
+
+
 def _backup_equip_recorder():
     from backend.services import backup_equip  # noqa: PLC0415
 
@@ -313,6 +319,14 @@ _COMMAND_ROUTES = (
         _RECORDER,
         _package_manager_repair_recorder,
         "Package manager repair result could not be recorded for %s",
+    ),
+    # Ubuntu Pro attach, automatic or manual (2026-12-28): a failure is kept
+    # on the host, shown in the host list and retried once a day.
+    (
+        ("ubuntu_pro_attach",),
+        _RECORDER,
+        _ubuntu_pro_attach_recorder,
+        "Ubuntu Pro attach result could not be recorded for %s",
     ),
     # Equip for backup: the agent's answer to installing restate.
     (

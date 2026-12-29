@@ -267,6 +267,10 @@ class Host(Base):
     package_sources_at = Column(DateTime, nullable=True)
     # Automatic Ubuntu Pro attach, handled once (q90proautoattach).
     ubuntu_pro_auto_attach_at = Column(DateTime, nullable=True)
+    # The last Ubuntu Pro attach failed: when, and the agent's error; both
+    # NULL once an attach succeeds or Pro reports attached (q185proattachfail).
+    ubuntu_pro_attach_failed_at = Column(DateTime, nullable=True)
+    ubuntu_pro_attach_error = Column(String(1000), nullable=True)
     # Automatic updates (26.1, q94autoupdate): a host that must never be
     # patched unattended, whatever policy covers it; and when it last booted
     # (from the heartbeat), which tells a reboot that came back from an agent

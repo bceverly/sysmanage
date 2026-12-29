@@ -4018,6 +4018,8 @@
   "hosts.swUpdates": "16cc5825b7a823ed",
   "hosts.systemUpdatesOnly": "e7220b83f5a32cb3",
   "hosts.tags": "1331275bc537b4c2",
+  "hosts.ubuntuProAttachFailed": "e89530440835fbce",
+  "hosts.ubuntuProAttachFailedTitle": "5d7298feb7801f76",
   "hosts.unknown": "b764cdc0eab71374",
   "hosts.up": "55490a4bf3a8e8cb",
   "hosts.updateAgent": "e31cad8ec925cecb",

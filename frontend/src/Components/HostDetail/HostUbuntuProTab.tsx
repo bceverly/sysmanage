@@ -28,7 +28,7 @@ import SaveIcon from '@mui/icons-material/Save';
 import CancelIcon from '@mui/icons-material/Cancel';
 import { useTranslation } from 'react-i18next';
 import { SysManageHost, UbuntuProInfo } from '../../Services/hosts';
-import { formatUTCDate } from '../../utils/dateUtils';
+import { formatUTCDate, formatUTCTimestamp } from '../../utils/dateUtils';
 import {
     getServiceStatusLabel,
     getServiceStatusColor,
@@ -141,6 +141,20 @@ const HostUbuntuProTab: React.FC<HostUbuntuProTabProps> = ({
                                         </Box>
                                     )}
                                 </Box>
+
+                                {ubuntuProInfo.ubuntu_pro_attach_failed_at && (
+                                    <Alert severity="error" sx={{ mb: 1 }} data-testid="ubuntu-pro-attach-failed-notice">
+                                        {t('hosts.ubuntuProAttachFailedTitle', 'The last Ubuntu Pro attach failed')}
+                                        <Typography variant="body2" sx={{ mt: 0.5 }}>
+                                            {formatUTCTimestamp(ubuntuProInfo.ubuntu_pro_attach_failed_at)}
+                                        </Typography>
+                                        {ubuntuProInfo.ubuntu_pro_attach_error && (
+                                            <Typography variant="body2" sx={{ mt: 0.5, fontFamily: 'monospace', wordBreak: 'break-word' }}>
+                                                {ubuntuProInfo.ubuntu_pro_attach_error}
+                                            </Typography>
+                                        )}
+                                    </Alert>
+                                )}
 
                                 <Grid container spacing={2} sx={{ mt: 1 }}>
                                     <Grid size={{ xs: 12, md: 6 }}>

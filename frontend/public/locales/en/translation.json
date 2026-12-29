@@ -2177,7 +2177,9 @@
     "reenrollCodeMessage": "Put this code in the agent configuration of {{hostname}} as security.reenroll_code and restart the agent. It works once, expires at {{expires}}, and is not shown again. The agent that presents it gets a new credential and the old one stops working.",
     "confirmReenrollCodeMessage": "This issues a one-time code for {{hostname}}. Use it when the agent was reinstalled and lost its credential: only the agent that presents the code takes over this host, and a registration without it gets nothing of this host. The current credential keeps working until the code is used.",
     "reenrollCodeHint": "For a reinstalled agent that lost its credential: issues a one-time code that lets it take over this host",
-    "noRebootRole": "You do not have the Reboot Host role."
+    "noRebootRole": "You do not have the Reboot Host role.",
+    "ubuntuProAttachFailed": "Pro attach failed",
+    "ubuntuProAttachFailedTitle": "The last Ubuntu Pro attach failed"
   },
   "idp": {
     "action": {

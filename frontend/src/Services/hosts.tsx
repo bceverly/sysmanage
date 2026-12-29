@@ -112,6 +112,10 @@ type SysManageHost = {
     package_manager_needs_repair?: boolean;
     package_manager_repair_reason?: string | null;
     package_manager_repairable?: boolean;
+    /** The last Ubuntu Pro attach failed (2026-12-28): when, and the agent's
+     *  error.  Retried automatically once a day; cleared once attached. */
+    ubuntu_pro_attach_failed_at?: string | null;
+    ubuntu_pro_attach_error?: string | null;
     /** Not safe to reboot (2026-11-19): a kernel / initramfs package is part
      *  way installed, or a kernel has no initramfs -- it may not boot. */
     reboot_unsafe?: boolean;
@@ -974,6 +978,8 @@ type UbuntuProInfo = {
     tech_support_level: string | null;
     services: UbuntuProService[];
     livepatch?: UbuntuProLivepatch | null;
+    ubuntu_pro_attach_failed_at?: string | null;
+    ubuntu_pro_attach_error?: string | null;
 }
 
 export type { SuccessResponse, SysManageHost, StorageDevice, NetworkInterface, UserAccount, UserGroup, SoftwarePackage, PaginatedSoftwareResponse, PaginationInfo, DiagnosticReport, DiagnosticDetailResponse, UbuntuProInfo, UbuntuProService, UbuntuProLivepatch, RebootPreCheckResponse, OrchestratedRebootResponse, RebootOrchestrationStatus };

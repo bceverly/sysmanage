@@ -2177,7 +2177,9 @@
     "reenrollCodeMessage": "Coloque este código na configuração do agente de {{hostname}} como security.reenroll_code e reinicie o agente. Ele funciona uma única vez, expira em {{expires}} e não será mostrado novamente. O agente que o apresentar recebe uma nova credencial e a antiga deixa de funcionar.",
     "confirmReenrollCodeMessage": "Isto emite um código de uso único para {{hostname}}. Use-o quando o agente foi reinstalado e perdeu sua credencial: somente o agente que apresentar o código assume este host, e um registro sem ele não recebe nada deste host. A credencial atual continua funcionando até que o código seja usado.",
     "reenrollCodeHint": "Para um agente reinstalado que perdeu sua credencial: emite um código de uso único que permite que ele assuma este host",
-    "noRebootRole": "Você não tem a função Reiniciar host."
+    "noRebootRole": "Você não tem a função Reiniciar host.",
+    "ubuntuProAttachFailed": "Falha ao vincular o Pro",
+    "ubuntuProAttachFailedTitle": "A última vinculação do Ubuntu Pro falhou"
   },
   "idp": {
     "action": {

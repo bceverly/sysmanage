@@ -177,6 +177,10 @@ class Host(TestBase):
     package_sources_at = Column(DateTime, nullable=True)
     # Automatic Ubuntu Pro attach, handled once (q90proautoattach).
     ubuntu_pro_auto_attach_at = Column(DateTime, nullable=True)
+    # The last Ubuntu Pro attach failed: when, and the agent's error; both
+    # NULL once an attach succeeds or Pro reports attached (q185proattachfail).
+    ubuntu_pro_attach_failed_at = Column(DateTime, nullable=True)
+    ubuntu_pro_attach_error = Column(String(1000), nullable=True)
     auto_update_opt_out = Column(
         Boolean, nullable=False, default=False, server_default=false()
     )

@@ -2177,7 +2177,9 @@
     "reenrollCodeMessage": "請將此代碼作為 security.reenroll_code 寫入 {{hostname}} 的代理程式設定，然後重新啟動代理程式。此代碼只能使用一次，於 {{expires}} 到期，且不會再次顯示。出示此代碼的代理程式將取得新的憑證，舊憑證隨即失效。",
     "confirmReenrollCodeMessage": "這會為 {{hostname}} 簽發一個一次性代碼。當代理程式被重新安裝並遺失憑證時使用：只有出示該代碼的代理程式才能接管此主機，沒有代碼的註冊得不到此主機的任何內容。在代碼被使用之前，目前的憑證仍然有效。",
     "reenrollCodeHint": "適用於重新安裝後遺失憑證的代理程式：簽發一個一次性代碼，使其可以接管此主機",
-    "noRebootRole": "您沒有「重新開機主機」角色。"
+    "noRebootRole": "您沒有「重新開機主機」角色。",
+    "ubuntuProAttachFailed": "Pro 連結失敗",
+    "ubuntuProAttachFailedTitle": "上次連結 Ubuntu Pro 失敗"
   },
   "idp": {
     "action": {

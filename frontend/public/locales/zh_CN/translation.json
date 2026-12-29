@@ -2177,7 +2177,9 @@
     "reenrollCodeMessage": "请将此代码作为 security.reenroll_code 写入 {{hostname}} 的代理配置，然后重启代理。此代码只能使用一次，于 {{expires}} 过期，且不会再次显示。出示此代码的代理将获得新的凭据，旧凭据随即失效。",
     "confirmReenrollCodeMessage": "这会为 {{hostname}} 签发一个一次性代码。当代理被重新安装并丢失凭据时使用：只有出示该代码的代理才能接管此主机，没有代码的注册得不到此主机的任何内容。在代码被使用之前，当前凭据仍然有效。",
     "reenrollCodeHint": "适用于重新安装后丢失凭据的代理：签发一个一次性代码，使其可以接管此主机",
-    "noRebootRole": "您没有“重启主机”角色。"
+    "noRebootRole": "您没有“重启主机”角色。",
+    "ubuntuProAttachFailed": "Pro 附加失败",
+    "ubuntuProAttachFailedTitle": "上次附加 Ubuntu Pro 失败"
   },
   "idp": {
     "action": {

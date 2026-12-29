@@ -2177,7 +2177,9 @@
     "reenrollCodeMessage": "Tragen Sie diesen Code in der Agent-Konfiguration von {{hostname}} als security.reenroll_code ein und starten Sie den Agent neu. Er funktioniert einmal, läuft am {{expires}} ab und wird nicht erneut angezeigt. Der Agent, der ihn vorlegt, erhält neue Anmeldedaten, und die alten funktionieren nicht mehr.",
     "confirmReenrollCodeMessage": "Damit wird ein einmaliger Code für {{hostname}} ausgestellt. Verwenden Sie ihn, wenn der Agent neu installiert wurde und seine Anmeldedaten verloren hat: Nur der Agent, der den Code vorlegt, übernimmt diesen Host, und eine Registrierung ohne ihn erhält nichts von diesem Host. Die aktuellen Anmeldedaten funktionieren weiter, bis der Code verwendet wird.",
     "reenrollCodeHint": "Für einen neu installierten Agent, der seine Anmeldedaten verloren hat: stellt einen einmaligen Code aus, mit dem er diesen Host übernehmen kann",
-    "noRebootRole": "Ihnen fehlt die Rolle „Host neu starten“."
+    "noRebootRole": "Ihnen fehlt die Rolle „Host neu starten“.",
+    "ubuntuProAttachFailed": "Pro-Anbindung fehlgeschlagen",
+    "ubuntuProAttachFailedTitle": "Die letzte Anbindung von Ubuntu Pro ist fehlgeschlagen"
   },
   "idp": {
     "action": {

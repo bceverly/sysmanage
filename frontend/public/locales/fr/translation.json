@@ -2177,7 +2177,9 @@
     "reenrollCodeMessage": "Placez ce code dans la configuration de l'agent de {{hostname}} sous security.reenroll_code, puis redémarrez l'agent. Il ne fonctionne qu'une fois, expire le {{expires}} et ne sera plus affiché. L'agent qui le présente reçoit de nouveaux identifiants et les anciens cessent de fonctionner.",
     "confirmReenrollCodeMessage": "Cette action émet un code à usage unique pour {{hostname}}. Utilisez-le lorsque l'agent a été réinstallé et a perdu ses identifiants : seul l'agent qui présente le code reprend cet hôte, et un enregistrement sans ce code n'obtient rien de cet hôte. Les identifiants actuels restent valides jusqu'à l'utilisation du code.",
     "reenrollCodeHint": "Pour un agent réinstallé qui a perdu ses identifiants : émet un code à usage unique qui lui permet de reprendre cet hôte",
-    "noRebootRole": "Vous n'avez pas le rôle Redémarrer l'hôte."
+    "noRebootRole": "Vous n'avez pas le rôle Redémarrer l'hôte.",
+    "ubuntuProAttachFailed": "Échec de l'association Pro",
+    "ubuntuProAttachFailedTitle": "La dernière association d'Ubuntu Pro a échoué"
   },
   "idp": {
     "action": {

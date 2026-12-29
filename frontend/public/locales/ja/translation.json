@@ -2177,7 +2177,9 @@
     "reenrollCodeMessage": "このコードを {{hostname}} のエージェント設定に security.reenroll_code として記入し、エージェントを再起動してください。使用できるのは 1 回だけで、{{expires}} に期限が切れ、再表示されません。このコードを提示したエージェントは新しい認証情報を受け取り、古い認証情報は使えなくなります。",
     "confirmReenrollCodeMessage": "{{hostname}} 用のワンタイムコードを発行します。エージェントが再インストールされて認証情報を失った場合に使用してください。このホストを引き継げるのはコードを提示したエージェントだけで、コードのない登録はこのホストについて何も受け取りません。コードが使用されるまで、現在の認証情報は引き続き有効です。",
     "reenrollCodeHint": "再インストールされて認証情報を失ったエージェント向け: このホストを引き継げるワンタイムコードを発行します",
-    "noRebootRole": "ホストを再起動するロールがありません。"
+    "noRebootRole": "ホストを再起動するロールがありません。",
+    "ubuntuProAttachFailed": "Pro のアタッチに失敗",
+    "ubuntuProAttachFailedTitle": "最後の Ubuntu Pro のアタッチに失敗しました"
   },
   "idp": {
     "action": {

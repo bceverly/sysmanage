@@ -255,6 +255,18 @@ export function buildHostColumns({
                                 />
                             </Tooltip>
                         )}
+                        {row.ubuntu_pro_attach_failed_at && (
+                            // A failed Ubuntu Pro attach, retried once a day (2026-12-28).
+                            <Tooltip title={row.ubuntu_pro_attach_error || t('hosts.ubuntuProAttachFailedTitle', 'The last Ubuntu Pro attach failed')}>
+                                <Chip
+                                    label={t('hosts.ubuntuProAttachFailed', 'Pro attach failed')}
+                                    color="error"
+                                    size="small"
+                                    variant="outlined"
+                                    data-testid="ubuntu-pro-attach-failed"
+                                />
+                            </Tooltip>
+                        )}
                         {(row.security_updates_count > 0 || row.system_updates_count > 0) && (() => {
                             const hasBothUpdates = row.security_updates_count > 0 && row.system_updates_count > 0;
                             const hasSecurityOnly = row.security_updates_count > 0;

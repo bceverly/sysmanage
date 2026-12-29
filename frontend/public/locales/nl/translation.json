@@ -2177,7 +2177,9 @@
     "reenrollCodeMessage": "Zet deze code in de agentconfiguratie van {{hostname}} als security.reenroll_code en start de agent opnieuw. Hij werkt één keer, verloopt op {{expires}} en wordt niet opnieuw getoond. De agent die hem aanbiedt, krijgt nieuwe aanmeldgegevens en de oude werken niet meer.",
     "confirmReenrollCodeMessage": "Hiermee wordt een eenmalige code voor {{hostname}} uitgegeven. Gebruik deze wanneer de agent opnieuw is geïnstalleerd en zijn aanmeldgegevens kwijt is: alleen de agent die de code aanbiedt, neemt deze host over, en een registratie zonder de code krijgt niets van deze host. De huidige aanmeldgegevens blijven werken totdat de code wordt gebruikt.",
     "reenrollCodeHint": "Voor een opnieuw geïnstalleerde agent die zijn aanmeldgegevens kwijt is: geeft een eenmalige code uit waarmee hij deze host kan overnemen",
-    "noRebootRole": "U hebt de rol Host opnieuw opstarten niet."
+    "noRebootRole": "U hebt de rol Host opnieuw opstarten niet.",
+    "ubuntuProAttachFailed": "Pro-koppeling mislukt",
+    "ubuntuProAttachFailedTitle": "De laatste koppeling van Ubuntu Pro is mislukt"
   },
   "idp": {
     "action": {
