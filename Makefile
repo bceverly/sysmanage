@@ -3436,21 +3436,24 @@ installer-macos:
 	echo "✓ Payload directories created"; \
 	echo ""; \
 	echo "Copying backend files..."; \
-	rsync -a --exclude='htmlcov' --exclude='__pycache__' --exclude='*.pyc' --exclude='.pytest_cache' --exclude='node_modules' --exclude='.venv' backend/ "$$PAYLOAD_DIR/usr/local/lib/sysmanage/backend/"; \
-	rsync -a alembic/ "$$PAYLOAD_DIR/usr/local/lib/sysmanage/alembic/"; \
+	rsync -a --exclude='htmlcov' --exclude='__pycache__' --exclude='*.pyc' --exclude='.pytest_cache' --exclude='node_modules' --exclude='.venv' backend/ "$$PAYLOAD_DIR/usr/local/lib/sysmanage/backend/" || exit 1; \
+	rsync -a alembic/ "$$PAYLOAD_DIR/usr/local/lib/sysmanage/alembic/" || exit 1; \
 	cp alembic.ini "$$PAYLOAD_DIR/usr/local/lib/sysmanage/"; \
 	cp requirements.txt "$$PAYLOAD_DIR/usr/local/lib/sysmanage/"; \
 	cp requirements-prod.txt "$$PAYLOAD_DIR/usr/local/lib/sysmanage/"; \
 	cp requirements-lock.txt "$$PAYLOAD_DIR/usr/local/lib/sysmanage/"; \
-	rsync -a --exclude='__pycache__' --exclude='*.pyc' scripts/ "$$PAYLOAD_DIR/usr/local/lib/sysmanage/scripts/"; \
+	rsync -a --exclude='__pycache__' --exclude='*.pyc' scripts/ "$$PAYLOAD_DIR/usr/local/lib/sysmanage/scripts/" || exit 1; \
 	: "The helper that picks (or installs) the server's Python (ROADMAP 28.18)."; \
 	mkdir -p "$$PAYLOAD_DIR/usr/local/lib/sysmanage/installer/python"; \
 	install -m 755 installer/python/install-python-macos.sh "$$PAYLOAD_DIR/usr/local/lib/sysmanage/installer/python/"; \
 	echo "✓ Backend files copied"; \
 	echo ""; \
 	echo "Copying frontend files..."; \
-	rsync -a --exclude='node_modules' --exclude='coverage' frontend/dist/ "$$PAYLOAD_DIR/usr/local/lib/sysmanage/frontend/dist/"; \
-	rsync -a --exclude='node_modules' --exclude='coverage' frontend/public/ "$$PAYLOAD_DIR/usr/local/lib/sysmanage/frontend/public/"; \
+	: "rsync makes only the last folder: v3.16.1.64 shipped no web UI (2026-12-29)."; \
+	mkdir -p "$$PAYLOAD_DIR/usr/local/lib/sysmanage/frontend"; \
+	rsync -a --exclude='node_modules' --exclude='coverage' frontend/dist/ "$$PAYLOAD_DIR/usr/local/lib/sysmanage/frontend/dist/" || exit 1; \
+	rsync -a --exclude='node_modules' --exclude='coverage' frontend/public/ "$$PAYLOAD_DIR/usr/local/lib/sysmanage/frontend/public/" || exit 1; \
+	[ -f "$$PAYLOAD_DIR/usr/local/lib/sysmanage/frontend/dist/index.html" ] || { echo "ERROR: the payload has no frontend/dist/index.html"; exit 1; }; \
 	echo "✓ Frontend files copied"; \
 	echo ""; \
 	echo "Copying configuration files..."; \
