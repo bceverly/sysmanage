@@ -10,7 +10,7 @@
 # Versions: requirements-lock.txt's.
 # `requirements_lock.py check` fails when it or requirements-lock.txt changes.
 # derive: --require pyyaml --require requests --require defusedxml --python 3.11
-# inputs-sha256: 562a24d0f5661f4c71fb873aeeecfe07e07cdf2a49760b9fb10179e7f12679f7
+# inputs-sha256: 89e003c954c8345eab12c5c1c36ebdcc588da89be6b7c7458cac36c77999c544
 certifi==2026.11.20 \
     --hash=sha256:7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f \
     --hash=sha512:297796293e769947f97ad2da38f383dbbc6d6f0f57228367f1a60468ce0284a3ae090a048089b95db4ce47602ef4387e96954fb29abcce48526ca4f01facd73e \
