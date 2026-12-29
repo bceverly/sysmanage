@@ -97,6 +97,29 @@ def test_suse_venv_never_links_the_builders_own_python():
     venv = spec.index('"$SYSMANAGE_PYTHON" -m venv %{buildroot}/opt/sysmanage/.venv')
     assert guard < venv
     block = spec[guard:venv]
-    assert '!= "/usr/bin/%{suse_python_bin}"' in block
+    # Resolved on both sides: on a merged /usr, rpmbuild's PATH finds
+    # /bin/python3.13, the same file as /usr/bin/python3.13 (lab, 2026-12-28).
+    assert '!= "$(readlink -f /usr/bin/%{suse_python_bin})"' in block
     assert '--python "$SM_BUILD_PYTHON"' in block
     assert "--python %{suse_python_bin})" not in block
+
+
+def test_suse_ppc64le_s390x_wheels_match_the_target_libraries():
+    """OBS builds ppc64le and s390x with no network from CI-built wheels.
+
+    They link the system's libraries: xmlsec built against jammy's
+    libxmlsec1 did not load with Leap 16's, built without MD5 (s390x lab,
+    2026-12-28).  Leap / SLES 16 take the set built on Leap 16, SLE 15 the
+    jammy one, and deploy-obs carries both, each checked by local-lock.
+    """
+    spec = _read(ROOT / "installer/opensuse/sysmanage.spec")
+    assert "SM_WHEELS=%{_builddir}/vendor/%{_arch}-wheels-leap16" in spec
+    assert "SM_WHEELS=%{_builddir}/vendor/%{_arch}-wheels-jammy" in spec
+    assert "Requires:       libxmlsec1.so.1()(64bit)" in spec
+    workflow = _read(WORKFLOW)
+    job = workflow[workflow.index("\n  deploy-obs:") :]
+    assert 'pattern: "*-wheels-leap16"' in job
+    assert 'pattern: "*-wheels-jammy"' in job
+    assert "for SET in leap16 jammy; do" in job
+    wheels = _read(ROOT / ".github/workflows/riscv64-wheels.yml")
+    assert "name: ${{ matrix.arch }}-wheels-leap16" in wheels

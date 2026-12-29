@@ -3371,8 +3371,11 @@ installer-freebsd: build
 		exit 1; \
 	fi
 
-# macOS .pkg package
-installer-macos: build
+# macOS .pkg package.  Runs on a Mac (Xcode's pkgbuild/productbuild) or on
+# Linux under installer/macos-linux/build-pkg.sh (flatpkg.py stands in for
+# them); the web UI comes from frontend_build, so FRONTEND_PREBUILT=1 makes
+# both builds package the release's one prebuilt frontend.
+installer-macos:
 	@echo "=== Building macOS Package ==="
 	@echo ""
 	@echo "Creating macOS .pkg installer for sysmanage..."
@@ -3409,10 +3412,7 @@ installer-macos: build
 	fi; \
 	echo ""; \
 	echo "Checking prerequisites..."; \
-	if [ ! -d frontend/dist ]; then \
-		echo "ERROR: Frontend not built. Run 'make build' first."; \
-		exit 1; \
-	fi; \
+	$(call frontend_build,npm ci --legacy-peer-deps && npm run build); \
 	echo "✓ Frontend build found"; \
 	echo ""; \
 	echo "Generating SBOM files..."; \

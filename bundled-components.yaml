@@ -82,6 +82,7 @@ shared_files:
   - installer/cross/tools.txt
   - installer/bsd-python/pins
   - installer/macos-wheels/pins
+  - installer/macos-linux/tools.sh
 
 components:
   # ===================================================================== agent
@@ -969,11 +970,11 @@ build_tools:
     watch: none
   - id: rcodesign
     name: rcodesign (apple-codesign; macOS code signing and notarization on Linux)
-    product: agent
+    product: both
     used_for: >-
-      Signing the agent's macOS package on Linux: the code signature of every
-      program in it, the installer signature, notarization by Apple and
-      stapling; never shipped.
+      Signing the agent's and the server's macOS packages on Linux: the code
+      signature of every program in them, the installer signature,
+      notarization by Apple and stapling; never shipped.
     pins:
       - {repo: agent, file: installer/macos-linux/tools.sh, var: RCODESIGN_VERSION}
       - {repo: agent, file: installer/macos-linux/tools.sh, var: RCODESIGN_SHA256_X86_64}
@@ -981,10 +982,11 @@ build_tools:
     watch: none
   - id: bomutils
     name: bomutils mkbom (the macOS package's bill of materials on Linux)
-    product: agent
+    product: both
     used_for: >-
-      Writing the file list (Bom) of the agent's macOS package when it is
-      built on Linux; built from pinned source, never shipped.
+      Writing the file list (Bom) of the agent's and the server's macOS
+      packages when they are built on Linux; built from pinned source, never
+      shipped.
     pins:
       - {repo: agent, file: installer/macos-linux/tools.sh, var: BOMUTILS_COMMIT}
       - {repo: agent, file: installer/macos-linux/tools.sh, var: BOMUTILS_SHA256}

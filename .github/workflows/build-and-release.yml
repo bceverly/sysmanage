@@ -2492,6 +2492,119 @@ jobs:
       FRONTEND_PREBUILT: "1"
     steps: *macos-package-steps
 
+  # The same two packages (server and canary) built, signed and notarized ON
+  # LINUX (installer/macos-linux/, macos-pkg-linux.yml), on every release,
+  # as the agent has since 2026-12-27.  The release ships them only when no
+  # Mac attempt's package settled within its bounded wait (GitHub's macOS
+  # pool runs dry): a Mac-built package always wins.  Optional: a failure
+  # here never holds the release back.  It makes the packages only: the
+  # signed Full Disk Access profile and sysmanage-nginx for macOS need a Mac.
+  build-macos-pkg-linux:
+    name: Build macOS Package on Linux (fallback)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    continue-on-error: true
+    needs: [i18n-gate, ci, security-gate, build-frontend]
+    environment: release
+    env:
+      FRONTEND_PREBUILT: "1"
+    steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+          # Audit only: new job, no run has shown its endpoints yet (the
+          # agent's twin, written from its steps, blocked names nobody
+          # foresaw on 2026-12-28).  Block with what a run's StepSecurity
+          # insights show; audit ignores the list below until then.
+          allowed-endpoints: >-
+            github.com:443
+            api.github.com:443
+            *.actions.githubusercontent.com:443
+            *.blob.core.windows.net:443
+            *.githubapp.com:443
+            prod.app-api.stepsecurity.io:443
+            appstoreconnect.apple.com:443
+            codeload.github.com:443
+            files.pythonhosted.org:443
+            notary-artifacts-prod.s3.amazonaws.com:443
+            notary-submissions-prod.s3.us-west-2.amazonaws.com:443
+            objects.githubusercontent.com:443
+            pypi.org:443
+            raw.githubusercontent.com:443
+            release-assets.githubusercontent.com:443
+            timestamp.apple.com:80
+
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      # The same web UI and frontend SBOM the Mac job packages (FRONTEND_PREBUILT).
+      - name: Fetch the prebuilt frontend
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-frontend-build
+          path: .
+
+      - name: Install SBOM generation tools
+        run: python3 -c "import sys; sys.path.insert(0, 'scripts'); import make_sbom; print(make_sbom.ensure_tool())"
+
+      # rcodesign and mkbom, pinned by digest in installer/macos-linux/tools.sh
+      # (bundled-components.yaml build_tools: rcodesign, bomutils).
+      - name: Install rcodesign and mkbom (pinned by digest)
+        run: echo "MACPKG_TOOLS_BIN=$(bash installer/macos-linux/tools.sh "$RUNNER_TEMP/macpkg")" >> "$GITHUB_ENV"
+
+      - name: Build, sign and notarize
+        id: build
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+          REF: ${{ github.ref }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_DEVID_APP_P12: ${{ secrets.APPLE_DEVID_APP_P12 }}
+          APPLE_DEVID_INSTALLER_P12: ${{ secrets.APPLE_DEVID_INSTALLER_P12 }}
+          APPLE_P12_PASSWORD: ${{ secrets.APPLE_P12_PASSWORD }}
+          APPLE_NOTARY_KEY_P8: ${{ secrets.APPLE_NOTARY_KEY_P8 }}
+          APPLE_NOTARY_KEY_ID: ${{ secrets.APPLE_NOTARY_KEY_ID }}
+          APPLE_NOTARY_ISSUER_ID: ${{ secrets.APPLE_NOTARY_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -n "$INPUT_VERSION" ]; then
+            VERSION="${INPUT_VERSION#v}"
+          else
+            VERSION="${REF#refs/tags/v}"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          export SOURCE_DATE_EPOCH
+          bash installer/macos-linux/build-pkg.sh "$VERSION" --sign --notarize
+
+      # The release notes' signing paragraph, as the Mac job writes it.
+      - name: Say in the release notes that the packages are signed
+        env:
+          VERSION: ${{ steps.build.outputs.version }}
+        run: |
+          bash scripts/macos-sign.sh notes signed \
+            "sysmanage-${VERSION}-macos.pkg" "sysmanage-canary-${VERSION}-macos.pkg" \
+            > installer/dist/macos-signing.md
+          cat installer/dist/macos-signing.md
+
+      - name: Upload the packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sysmanage-macos-pkg-linux
+          path: |
+            installer/dist/sysmanage-*-macos.pkg
+            installer/dist/sysmanage-*-macos.pkg.sha256
+            installer/dist/sysmanage-*-macos.pkg.sha512
+            installer/dist/macos-signing.md
+
   # x86_64 macOS wheels for Intel Macs (macos-x86_64-wheels.yml):
   # argon2-cffi-bindings, bcrypt, cbor2 and cryptography, which PyPI publishes
   # for arm64 only at the locked versions.  The release attaches them for the
@@ -3879,7 +3992,7 @@ jobs:
     # at most MAC_WAIT_MINUTES for them; attach-macos-late attaches what
     # finishes later.  The package is left out when the macOS tests failed
     # in CI (needs.ci.outputs.macos, scripts/release_macos.py).
-    needs: [i18n-gate, ci, security-gate, build-frontend, build-ubuntu, build-openbsd-port, build-openbsd-libs, build-freebsd-npm-distfile, build-openbsd-packages, build-openbsd-packages-emulated, build-centos-rpm, build-el9-rpm, build-opensuse-rpm, build-freebsd-pkg, build-freebsd-pkg-cross, build-netbsd-pkg, build-netbsd-pkg-cross, build-windows-msi-x64, build-windows-msi-arm64, build-alpine, build-alpine-emulated, build-sysmanage-nginx, build-sysmanage-nginx-emulated, build-sysmanage-nginx-bsd, build-sysmanage-nginx-openbsd, build-cross-bsd-components, pq-native-arch, behavior-gate]
+    needs: [i18n-gate, ci, security-gate, build-frontend, build-ubuntu, build-openbsd-port, build-openbsd-libs, build-freebsd-npm-distfile, build-openbsd-packages, build-openbsd-packages-emulated, build-centos-rpm, build-el9-rpm, build-opensuse-rpm, build-freebsd-pkg, build-freebsd-pkg-cross, build-netbsd-pkg, build-netbsd-pkg-cross, build-windows-msi-x64, build-windows-msi-arm64, build-alpine, build-alpine-emulated, build-sysmanage-nginx, build-sysmanage-nginx-emulated, build-sysmanage-nginx-bsd, build-sysmanage-nginx-openbsd, build-cross-bsd-components, pq-native-arch, behavior-gate, build-macos-pkg-linux]
     if: >-
       ${{ !cancelled()
       && needs.i18n-gate.result == 'success'
@@ -3998,11 +4111,28 @@ jobs:
         env:
           INCLUDE_PKG: ${{ steps.macwait.outputs.include_pkg }}
           INCLUDE_WHEELS: ${{ steps.macwait.outputs.include_wheels }}
+          MACOS_TESTS: ${{ needs.ci.outputs.macos }}
         run: |
           if [ "$INCLUDE_PKG" != true ]; then
             rm -rf artifacts/sysmanage-macos-pkg
-            echo "The macOS package is not in this release (attach-macos-late attaches it if it finishes and its tests did not fail)."
+            echo "The Mac-built macOS packages are not in this release."
           fi
+          # No Mac-built package settled: ship the Linux-built ones (same
+          # packages, signed and notarized with the same Developer ID), unless
+          # the macOS tests failed.  Either way their artifact is not
+          # published under its own name (its .pkg files would otherwise be
+          # copied into the release beside the Mac-built ones).
+          if [ ! -d artifacts/sysmanage-macos-pkg ] \
+             && [ -n "$(ls artifacts/sysmanage-macos-pkg-linux/*.pkg 2>/dev/null)" ] \
+             && [ "$MACOS_TESTS" != failed ]; then
+            mv artifacts/sysmanage-macos-pkg-linux artifacts/sysmanage-macos-pkg
+            printf '\nBuilt on Linux (installer/macos-linux/): no Mac runner finished in time. The signed Full Disk Access profile and sysmanage-nginx for macOS are made on a Mac only, so this release does not carry them.\n' \
+              >> artifacts/sysmanage-macos-pkg/macos-signing.md
+            echo "Shipping the Linux-built macOS packages."
+          elif [ ! -d artifacts/sysmanage-macos-pkg ]; then
+            echo "No macOS package in this release (attach-macos-late attaches the Mac one if it finishes and its tests did not fail)."
+          fi
+          rm -rf artifacts/sysmanage-macos-pkg-linux
           if [ "$INCLUDE_WHEELS" != true ]; then
             rm -rf artifacts/macos-x86_64-wheels
             echo "The Intel macOS wheels are not in this release (attach-macos-late attaches them if they finish)."
@@ -4088,7 +4218,8 @@ jobs:
           # --drop-prefix).
           legs.append(("sysmanage-macos-pkg", "macOS server package",
                        ["Build macOS Package", "Build macOS Package (attempt 2)",
-                        "Build macOS Package (attempt 3)"]))
+                        "Build macOS Package (attempt 3)",
+                        "Build macOS Package on Linux (fallback)"]))
 
           results = {}
           try:
@@ -4270,6 +4401,9 @@ jobs:
           AWS_REQUEST_CHECKSUM_CALCULATION: when_required
           AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
         run: |
+          # No GitHub expression (dollar-brace-brace) anywhere in this script: one makes GitHub treat
+          # the whole script as an expression, capped at 21000 characters, and the
+          # file is then refused (v3.16.1.62 main push).  Use env vars instead.
           set -euo pipefail
           ENDPOINT="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
           s3() { aws s3 "$@" --endpoint-url "$ENDPOINT" --region auto; }
@@ -4302,7 +4436,7 @@ jobs:
           aws configure set default.s3.max_concurrent_requests 16
           aws configure set default.retry_mode adaptive
           aws configure set default.max_attempts 10
-          RF="${{ github.workspace }}/release-files"
+          RF="$GITHUB_WORKSPACE/release-files"
 
           sudo apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=20 && sudo apt-get install -y dpkg-dev
 
@@ -4323,22 +4457,22 @@ jobs:
                    "repo/server/windows/$VERSION" "repo/server/alpine/$VERSION"
 
           # Copy this build's artifacts into the staging tree.
-          cp $RF/sysmanage_*.deb "repo/server/deb/pool/main/$VERSION-1/" 2>/dev/null || true
-          cp $RF/sysmanage_*.deb.sha256 "repo/server/deb/pool/main/$VERSION-1/" 2>/dev/null || true
-          cp $RF/sysmanage-canary_*.deb "repo/server/deb/pool/main/$VERSION-1/" 2>/dev/null || true
-          cp $RF/sysmanage-canary_*.deb.sha256 "repo/server/deb/pool/main/$VERSION-1/" 2>/dev/null || true
+          cp "$RF"/sysmanage_*.deb "repo/server/deb/pool/main/$VERSION-1/" 2>/dev/null || true
+          cp "$RF"/sysmanage_*.deb.sha256 "repo/server/deb/pool/main/$VERSION-1/" 2>/dev/null || true
+          cp "$RF"/sysmanage-canary_*.deb "repo/server/deb/pool/main/$VERSION-1/" 2>/dev/null || true
+          cp "$RF"/sysmanage-canary_*.deb.sha256 "repo/server/deb/pool/main/$VERSION-1/" 2>/dev/null || true
           # sysmanage-nginx (28.18): per processor, one deb for every Debian
           # and Ubuntu, one rpm for the Red Hat family and SUSE alike.  Its
           # Alpine apks match the sysmanage-*-alpine* lines below.
-          cp $RF/sysmanage-nginx_*.deb $RF/sysmanage-nginx_*.deb.sha256 "repo/server/deb/pool/main/$VERSION-1/"
+          cp "$RF"/sysmanage-nginx_*.deb "$RF"/sysmanage-nginx_*.deb.sha256 "repo/server/deb/pool/main/$VERSION-1/"
           for d in centos opensuse azurelinux; do
-            cp $RF/sysmanage-nginx-*.rpm $RF/sysmanage-nginx-*.rpm.sha256 "repo/server/rpm/$d/$VERSION/"
+            cp "$RF"/sysmanage-nginx-*.rpm "$RF"/sysmanage-nginx-*.rpm.sha256 "repo/server/rpm/$d/$VERSION/"
           done
-          cp $RF/sysmanage-openbsd-port-*.tar.gz "repo/server/openbsd/$VERSION/" 2>/dev/null || true
-          cp $RF/sysmanage-openbsd-port-*.tar.gz.sha256 "repo/server/openbsd/$VERSION/" 2>/dev/null || true
+          cp "$RF"/sysmanage-openbsd-port-*.tar.gz "repo/server/openbsd/$VERSION/" 2>/dev/null || true
+          cp "$RF"/sysmanage-openbsd-port-*.tar.gz.sha256 "repo/server/openbsd/$VERSION/" 2>/dev/null || true
           # Pre-built binary packages (.tgz) per supported OpenBSD release.
-          cp $RF/sysmanage-*-openbsd*.tgz "repo/server/openbsd/packages/$VERSION/" 2>/dev/null || true
-          cp $RF/sysmanage-*-openbsd*.tgz.sha256 "repo/server/openbsd/packages/$VERSION/" 2>/dev/null || true
+          cp "$RF"/sysmanage-*-openbsd*.tgz "repo/server/openbsd/packages/$VERSION/" 2>/dev/null || true
+          cp "$RF"/sysmanage-*-openbsd*.tgz.sha256 "repo/server/openbsd/packages/$VERSION/" 2>/dev/null || true
           # ...and again per release under the name each package declares
           # (packages/<v>/8.0/sysmanage-<v>p0.tgz, sysmanage-nginx-<v>.tgz).
           # pkg_add refuses a file whose name is not its +CONTENTS @name
@@ -4378,37 +4512,37 @@ jobs:
           # The offline port's "libs" distfile -- served flat at
           # server/openbsd/<file> to match the port's MASTER_SITES; the version
           # is in the filename (sysmanage-<ver>-openbsd.tar.gz).
-          cp $RF/sysmanage-*-openbsd.tar.gz "repo/server/openbsd/" 2>/dev/null || true
+          cp "$RF"/sysmanage-*-openbsd.tar.gz "repo/server/openbsd/" 2>/dev/null || true
           # The port fetches this from server/freebsd/<version>/ -- see
           # MASTER_SITES in packaging/freebsd-ports/sysutils/sysmanage/Makefile.
           # NOT fail-open: without it the port cannot be fetched by anyone but
           # the maintainer, and the failure only surfaces on someone else's box.
-          cp $RF/sysmanage-*-node-modules.tar.gz "repo/server/freebsd/$VERSION/"
-          cp $RF/sysmanage-*-node-modules.tar.gz.sha256 "repo/server/freebsd/$VERSION/"
-          cp $RF/sysmanage-*.pkg "repo/server/freebsd/$VERSION/" 2>/dev/null || true
-          cp $RF/sysmanage-*.pkg.sha256 "repo/server/freebsd/$VERSION/" 2>/dev/null || true
-          cp $RF/sysmanage-*-macos.pkg "repo/server/macos/$VERSION/" 2>/dev/null || true
-          cp $RF/sysmanage-*-macos.pkg.sha256 "repo/server/macos/$VERSION/" 2>/dev/null || true
-          cp $RF/sysmanage-*-macos.pkg.sha512 "repo/server/macos/$VERSION/" 2>/dev/null || true
-          cp $RF/sysmanage-*-netbsd*.tgz "repo/server/netbsd/$VERSION/" 2>/dev/null || true
-          cp $RF/sysmanage-*-netbsd*.tgz.sha256 "repo/server/netbsd/$VERSION/" 2>/dev/null || true
-          cp $RF/sysmanage-*el*.rpm "repo/server/rpm/centos/$VERSION/" 2>/dev/null || true
-          cp $RF/sysmanage-*el*.rpm.sha256 "repo/server/rpm/centos/$VERSION/" 2>/dev/null || true
-          cp $RF/sysmanage-*opensuse*.rpm "repo/server/rpm/opensuse/$VERSION/" 2>/dev/null || true
-          cp $RF/sysmanage-*opensuse*.rpm.sha256 "repo/server/rpm/opensuse/$VERSION/" 2>/dev/null || true
+          cp "$RF"/sysmanage-*-node-modules.tar.gz "repo/server/freebsd/$VERSION/"
+          cp "$RF"/sysmanage-*-node-modules.tar.gz.sha256 "repo/server/freebsd/$VERSION/"
+          cp "$RF"/sysmanage-*.pkg "repo/server/freebsd/$VERSION/" 2>/dev/null || true
+          cp "$RF"/sysmanage-*.pkg.sha256 "repo/server/freebsd/$VERSION/" 2>/dev/null || true
+          cp "$RF"/sysmanage-*-macos.pkg "repo/server/macos/$VERSION/" 2>/dev/null || true
+          cp "$RF"/sysmanage-*-macos.pkg.sha256 "repo/server/macos/$VERSION/" 2>/dev/null || true
+          cp "$RF"/sysmanage-*-macos.pkg.sha512 "repo/server/macos/$VERSION/" 2>/dev/null || true
+          cp "$RF"/sysmanage-*-netbsd*.tgz "repo/server/netbsd/$VERSION/" 2>/dev/null || true
+          cp "$RF"/sysmanage-*-netbsd*.tgz.sha256 "repo/server/netbsd/$VERSION/" 2>/dev/null || true
+          cp "$RF"/sysmanage-*el*.rpm "repo/server/rpm/centos/$VERSION/" 2>/dev/null || true
+          cp "$RF"/sysmanage-*el*.rpm.sha256 "repo/server/rpm/centos/$VERSION/" 2>/dev/null || true
+          cp "$RF"/sysmanage-*opensuse*.rpm "repo/server/rpm/opensuse/$VERSION/" 2>/dev/null || true
+          cp "$RF"/sysmanage-*opensuse*.rpm.sha256 "repo/server/rpm/opensuse/$VERSION/" 2>/dev/null || true
           # Azure Linux 3.0 (28.25): build-el9-rpm's azl3 legs.
-          cp $RF/sysmanage-*.azl3.*.rpm "repo/server/rpm/azurelinux/$VERSION/"
-          cp $RF/sysmanage-*.azl3.*.rpm.sha256 "repo/server/rpm/azurelinux/$VERSION/"
-          cp $RF/sysmanage-*-windows-*.msi "repo/server/windows/$VERSION/" 2>/dev/null || true
-          cp $RF/sysmanage-*-windows-*.msi.sha256 "repo/server/windows/$VERSION/" 2>/dev/null || true
-          cp $RF/sysmanage-*-alpine*.apk "repo/server/alpine/$VERSION/" 2>/dev/null || true
-          cp $RF/sysmanage-*-alpine*.apk.sha256 "repo/server/alpine/$VERSION/" 2>/dev/null || true
+          cp "$RF"/sysmanage-*.azl3.*.rpm "repo/server/rpm/azurelinux/$VERSION/"
+          cp "$RF"/sysmanage-*.azl3.*.rpm.sha256 "repo/server/rpm/azurelinux/$VERSION/"
+          cp "$RF"/sysmanage-*-windows-*.msi "repo/server/windows/$VERSION/" 2>/dev/null || true
+          cp "$RF"/sysmanage-*-windows-*.msi.sha256 "repo/server/windows/$VERSION/" 2>/dev/null || true
+          cp "$RF"/sysmanage-*-alpine*.apk "repo/server/alpine/$VERSION/" 2>/dev/null || true
+          cp "$RF"/sysmanage-*-alpine*.apk.sha256 "repo/server/alpine/$VERSION/" 2>/dev/null || true
           # The public keys (alpine/sysmanage-release.rsa.pub,
           # openbsd/sysmanage-pkg.pub, freebsd/sysmanage-freebsd.pub) and the
           # signed FreeBSD repositories (freebsd/repo/<ABI>/), from the
           # signing step.
-          if [ -d "${{ github.workspace }}/signed-repo" ]; then
-            cp -R "${{ github.workspace }}/signed-repo/." repo/server/
+          if [ -d "$GITHUB_WORKSPACE/signed-repo" ]; then
+            cp -R "$GITHUB_WORKSPACE/signed-repo/." repo/server/
           fi
 
           # Sign the server RPMs.  Same gap the agent had: rpmsign existed only
@@ -4510,7 +4644,7 @@ jobs:
           echo "Regenerating apt repository metadata..."
           # riscv64 too: sysmanage-nginx is per processor (the server itself
           # is "all").
-          APT_REPO_ARCHES="amd64 arm64 riscv64 ppc64el s390x" "${{ github.workspace }}/scripts/build-apt-repo.sh" repo/server/deb
+          APT_REPO_ARCHES="amd64 arm64 riscv64 ppc64el s390x" "$GITHUB_WORKSPACE/scripts/build-apt-repo.sh" repo/server/deb
 
           # Publish the apt keyring beside the server repo, as the agent does.
           if [ -n "${APT_SIGNING_KEY_ID:-}" ]; then
@@ -4520,8 +4654,8 @@ jobs:
           # A SHA-512 beside every package that has a .sha256 (ROADMAP 28.28),
           # and that .sha256 rewritten from the bytes published: RPMs are
           # signed above, after their .sha256 was made.
-          bash "${{ github.workspace }}/scripts/release-checksums.sh" --beside-sha256 repo/server
-          cd "${{ github.workspace }}"
+          bash "$GITHUB_WORKSPACE/scripts/release-checksums.sh" --beside-sha256 repo/server
+          cd "$GITHUB_WORKSPACE"
 
           # Publish to R2 (additive -- never deletes; retention is `make prune-repo`).
           #
@@ -6661,11 +6795,19 @@ jobs:
       # at the locked versions for part of the lock there (bcrypt, Pillow,
       # xmlsec, argon2-cffi-bindings ...; cryptography, lxml and MarkupSafe
       # on s390x too): Leap 16 died at "No matching distribution found for
-      # aiohttp" (2026-12-24).  The jammy sets of build-riscv64-wheels are
-      # complete sets built with the pinned Python 3.12 the spec bundles on
-      # those processors.  A missing set fails only its processor's build.
-      - name: Fetch the ppc64le and s390x wheels
-        id: foreign
+      # aiohttp" (2026-12-24).  build-riscv64-wheels makes complete sets
+      # with the pinned Python 3.12 the spec bundles on those processors:
+      # the Leap 16 sets (built on Leap 16, for Leap / SLES 16) and the
+      # jammy sets (for SLE 15; not yet proven there).  A missing set fails
+      # only the builds that use it.
+      - name: Fetch the ppc64le and s390x wheels (Leap 16)
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: "*-wheels-leap16"
+          path: foreign-wheels
+
+      - name: Fetch the ppc64le and s390x wheels (jammy, for SLE 15)
         continue-on-error: true
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -6811,22 +6953,26 @@ jobs:
           for MACH in x86_64 aarch64 ppc64le s390x; do
             sh "$WORKSPACE"/installer/python/install-python-linux.sh --fetch-archive /tmp/vendor/python --arch "$MACH"
           done
-          # The ppc64le and s390x wheels (riscv64-wheels.yml, jammy), each in
-          # vendor/<arch>-wheels.  The spec installs them with the lock plus
-          # the built wheels' digests (requirements_lock.py local-lock); made
-          # here too, so a wheel that is not a locked project at its locked
-          # version fails the release, not the OBS build.
-          for ARCH in ppc64le s390x; do
-            SRC="$WORKSPACE/foreign-wheels/$ARCH-wheels-jammy"
-            if [ -z "$(find "$SRC" -name '*.whl' 2>/dev/null)" ]; then
-              echo "::warning::No $ARCH wheels (build-riscv64-wheels); OBS's $ARCH builds will fail"
-              continue
-            fi
-            mkdir -p /tmp/vendor/"$ARCH"-wheels
-            cp "$SRC"/*.whl /tmp/vendor/"$ARCH"-wheels/
-            python3 -I "$WORKSPACE"/scripts/requirements_lock.py local-lock /tmp/vendor/"$ARCH"-wheels \
-              "$RUNNER_TEMP/$ARCH-lock.txt" "$WORKSPACE"/requirements-lock.txt
-            echo "$ARCH: $(find /tmp/vendor/"$ARCH"-wheels -name '*.whl' | wc -l) wheels"
+          # The ppc64le and s390x wheels (riscv64-wheels.yml), each set in
+          # vendor/<arch>-wheels-<set>: leap16 for Leap / SLES 16, jammy for
+          # SLE 15 (the spec picks).  The spec installs them with the lock
+          # plus the built wheels' digests (requirements_lock.py local-lock);
+          # made here too, so a wheel that is not a locked project at its
+          # locked version fails the release, not the OBS build.
+          for SET in leap16 jammy; do
+            for ARCH in ppc64le s390x; do
+              SRC="$WORKSPACE/foreign-wheels/$ARCH-wheels-$SET"
+              DEST="/tmp/vendor/$ARCH-wheels-$SET"
+              if [ -z "$(find "$SRC" -name '*.whl' 2>/dev/null)" ]; then
+                echo "::warning::No $ARCH $SET wheels (build-riscv64-wheels); OBS's $ARCH builds that use them will fail"
+                continue
+              fi
+              mkdir -p "$DEST"
+              cp "$SRC"/*.whl "$DEST"/
+              python3 -I "$WORKSPACE"/scripts/requirements_lock.py local-lock "$DEST" \
+                "$RUNNER_TEMP/$ARCH-$SET-lock.txt" "$WORKSPACE"/requirements-lock.txt
+              echo "$ARCH $SET: $(find "$DEST" -name '*.whl' | wc -l) wheels"
+            done
           done
 
           echo ""

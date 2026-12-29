@@ -89,17 +89,32 @@ SHARED = [
     ".github/workflows/python-lock.yml",
     "scripts/lock_changes.py",
     "tests/test_lock_changes.py",
+    # Dependabot's auto-merge, lock refresh and watcher (2026-12-29); the
+    # workflows and scripts are synced by sync_supply_chain_tooling.py.
+    "tests/test_dependabot_automation.py",
     # The air-gap media's Windows / macOS wheel sets and the Intel macOS
     # wheels' checks (airgap_wheels.py selfbuilt / extend), which both .pkg
     # postinstalls run (2026-12-23).
     "scripts/airgap_wheels.py",
     "tests/test_macos_wheels.py",
+    "tests/test_macos_wheels_reuse.py",
     # A macOS runner shortage never holds back a release (2026-12-24): the
     # release's bounded wait, attach-macos-late and ci.yml's reuse job.
     "scripts/release_macos.py",
     "tests/test_release_not_blocked_by_macos.py",
     "tests/test_macos_runner_retries.py",
     "tests/test_release_gate_calls_ci.py",
+    # The macOS packages built, signed and notarized on Linux (2026-12-29;
+    # the agent's since 2026-12-27): the flat-package writer, the rcodesign
+    # steps, the pinned tools and their tests.  Each repository keeps its own
+    # installer/macos-linux/build-pkg.sh (its make target and packages).
+    "installer/macos-linux/flatpkg.py",
+    "installer/macos-linux/sign-linux.sh",
+    "installer/macos-linux/tools.sh",
+    "installer/macos-linux/bin/pkgbuild",
+    "installer/macos-linux/bin/productbuild",
+    "tests/test_macos_flatpkg_linux.py",
+    "tests/test_macos_pkg_check_subject.py",
 ]
 IGNORED_SUFFIXES = (".pyc", ".pyo", ".swp", "~")
 

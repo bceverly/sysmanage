@@ -1,5 +1,5 @@
 Name:           sysmanage
-Version:        3.16.1.61
+Version:        3.16.1.62
 Release:        1
 Summary:        Centralized system management server with web-based interface
 
@@ -97,6 +97,23 @@ Requires(pre):  shadow
 Requires(post): systemd
 Requires(preun): systemd
 Requires(postun): systemd
+%ifarch ppc64le s390x
+# The wheels CI compiled for these processors (linux_<arch>, unlike PyPI's
+# manylinux ones) link SYSTEM libraries, and the venv is excluded from the
+# automatic dependencies (__requires_exclude_from above): named here, by
+# soname, as debian/rules computes wheels:Depends for the .deb.
+Requires:       libxmlsec1.so.1()(64bit)
+Requires:       libxmlsec1-openssl.so.1()(64bit)
+Requires:       libltdl.so.7()(64bit)
+Requires:       libxml2.so.2()(64bit)
+Requires:       libxslt.so.1()(64bit)
+Requires:       libexslt.so.0()(64bit)
+Requires:       libjpeg.so.8()(64bit)
+Requires:       libfreetype.so.6()(64bit)
+Requires:       libz.so.1()(64bit)
+Requires:       libssl.so.3()(64bit)
+Requires:       libcrypto.so.3()(64bit)
+%endif
 
 # The outside watcher (Phase 22.9) -- best on another machine, so only
 # suggested here.
@@ -207,7 +224,10 @@ cp -r frontend/public %{buildroot}/opt/sysmanage/frontend/
 # start on any SUSE machine (3.16.1.22, lab 2026-12-23).  A builder whose
 # interpreter is not the system's /usr/bin one bundles the pinned Python.
 SM_BUILD_PYTHON=%{suse_python_bin}
-if [ "$(command -v %{suse_python_bin} 2>/dev/null)" != "/usr/bin/%{suse_python_bin}" ]; then
+# Compared resolved: rpmbuild's PATH can put /bin first, and on a merged
+# /usr (Leap 16, Tumbleweed, openEuler) /bin/python3.13 IS /usr/bin/python3.13,
+# which this test took for a foreign interpreter (rpmbuild lab, 2026-12-28).
+if [ "$(readlink -f "$(command -v %{suse_python_bin} 2>/dev/null)")" != "$(readlink -f /usr/bin/%{suse_python_bin})" ]; then
     SM_BUILD_PYTHON=/nonexistent/python-not-on-the-target
 fi
 %ifarch ppc64le s390x
@@ -215,9 +235,13 @@ fi
 # processors (bcrypt, Pillow, xmlsec, argon2-cffi-bindings ...; cryptography,
 # lxml and MarkupSafe on s390x too), and OBS has no network: Leap 16 died at
 # "No matching distribution found for aiohttp" (2026-12-24).  The vendor
-# tarball's <arch>-wheels/ is the set CI built for them (riscv64-wheels.yml,
-# its jammy set), for the pinned Python 3.12: bundle it on every release,
-# whatever the system's own Python can do.
+# tarball's <arch>-wheels-<set>/ are the sets CI built for them
+# (riscv64-wheels.yml), for the pinned Python 3.12: bundle it on every
+# release, whatever the system's own Python can do.  The set must match the
+# target's own libraries: xmlsec built against Ubuntu jammy's libxmlsec1
+# does not load with Leap 16's, which is built without MD5 ("undefined
+# symbol: xmlSecOpenSSLTransformRsaMd5GetKlass", s390x lab, 2026-12-28), so
+# Leap 16 / SLES 16 take the set built on Leap 16, SLE 15 the jammy one.
 SM_BUILD_PYTHON=/nonexistent/wheels-are-for-the-pinned-python
 %endif
 SYSMANAGE_PYTHON=$(SYSMANAGE_PYTHON_BUNDLE=%{_builddir}/vendor/python \
@@ -239,9 +263,13 @@ rm -f %{buildroot}/opt/sysmanage/.venv/.gitignore
 # not a locked project at its locked version fails the build here.  Only
 # this processor's set, which is complete: PyPI's wheels among it keep their
 # published digests.
-SM_WHEELS=%{_builddir}/vendor/%{_arch}-wheels
+%if 0%{?suse_version} >= 1600
+SM_WHEELS=%{_builddir}/vendor/%{_arch}-wheels-leap16
+%else
+SM_WHEELS=%{_builddir}/vendor/%{_arch}-wheels-jammy
+%endif
 test -n "$(find "$SM_WHEELS" -name '*.whl' 2>/dev/null)" || \
-    { echo "$SM_WHEELS is empty: the release's build-riscv64-wheels job made no %{_arch} wheels" >&2; exit 1; }
+    { echo "$SM_WHEELS is empty: the release's build-riscv64-wheels job made no such %{_arch} wheels" >&2; exit 1; }
 "%{buildroot}/opt/sysmanage/.venv/bin/python3" -I scripts/requirements_lock.py local-lock "$SM_WHEELS" \
     %{_builddir}/requirements-lock-wheels.txt requirements-lock.txt
 %{buildroot}/opt/sysmanage/.venv/bin/pip install --require-hashes --no-index --find-links="$SM_WHEELS" -r %{_builddir}/requirements-lock-wheels.txt

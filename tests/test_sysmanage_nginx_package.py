@@ -203,8 +203,8 @@ def test_ci_builds_and_publishes_every_processor():
     ]
     assert "release: '14.5'" in bsd and "release: '10.1'" in bsd
     assert "package-bsd.sh" in bsd and "suffix: '-netbsd'" in bsd
-    assert 'cp $RF/sysmanage-*-netbsd*.tgz "repo/server/netbsd/$VERSION/"' in workflow
-    assert 'cp $RF/sysmanage-*.pkg "repo/server/freebsd/$VERSION/"' in workflow
+    assert 'cp "$RF"/sysmanage-*-netbsd*.tgz "repo/server/netbsd/$VERSION/"' in workflow
+    assert 'cp "$RF"/sysmanage-*.pkg "repo/server/freebsd/$VERSION/"' in workflow
     assert 'APT_REPO_ARCHES="amd64 arm64 riscv64 ppc64el s390x"' in workflow
     assert "sysmanage-nginx_*.deb" in workflow and "sysmanage-nginx-*.rpm" in workflow
 

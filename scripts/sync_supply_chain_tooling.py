@@ -56,6 +56,11 @@ SHARED = [
     "scripts/check_malware_self_match.py",
     # ROADMAP 28.28: Harden-Runner first in every GitHub-hosted Linux job.
     "scripts/check_harden_runner.py",
+    # 2026-12-29: green minor/patch Dependabot PRs merge themselves; what
+    # needs Bryan goes to one "Dependabot needs you" issue.
+    ".github/workflows/dependabot-auto-merge.yml",
+    ".github/workflows/dependabot-watch.yml",
+    "scripts/dependabot_gate.py",
 ]
 # Shared with only some repositories: a file goes where its tool runs.
 # safety scans Python dependency files; sysmanage-docs has none to scan.
@@ -72,6 +77,16 @@ SHARED_WITH = {
     "scripts/run_codebase_rules.py": ("sysmanage-agent", "sysmanage-professional-plus"),
     # ROADMAP 28.28: the mypy ratchet (the repositories with a mypy-baseline.txt).
     "scripts/type_ratchet.py": ("sysmanage-agent",),
+    # 2026-12-29: the hash-pinned locks remade on Dependabot's pip PRs (the
+    # docs' locks need the sibling repositories: `make locks` by hand).
+    ".github/workflows/dependabot-lock-refresh.yml": (
+        "sysmanage-agent",
+        "sysmanage-professional-plus",
+    ),
+    "scripts/dependabot_refresh.py": (
+        "sysmanage-agent",
+        "sysmanage-professional-plus",
+    ),
 }
 HEADER_DONOR = "scripts/check_license_headers.py"
 

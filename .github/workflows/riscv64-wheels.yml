@@ -2,7 +2,8 @@
 # Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
 # See the LICENSE file in the project root for the full terms.
 
-# riscv64, ppc64le and s390x wheels for the Launchpad source upload.  The PPA
+# riscv64, ppc64le and s390x wheels for the Launchpad source upload (and, in
+# obs-wheels, the ppc64le and s390x wheels of the OBS RPM).  The PPA
 # stopped building riscv64 on 2026-12-23 (Launchpad's riscv64 queue outlasted
 # the time between releases), so the riscv64 sets have no consumer until the
 # repository serves a riscv64 server .deb of its own.
@@ -273,5 +274,164 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.arch }}-wheels-${{ matrix.release }}
+          path: ${{ matrix.arch }}-wheels/*.whl
+          retention-days: 7
+
+  # The ppc64le and s390x wheels for the OBS RPM on Leap 16 / SLES 16
+  # (deploy-obs; installer/opensuse/sysmanage.spec).  Built on Leap 16, not
+  # Ubuntu: a wheel compiled here links the system's libraries, and xmlsec
+  # built against jammy's libxmlsec1 does not load with Leap 16's, which is
+  # built without MD5 ("undefined symbol:
+  # xmlSecOpenSSLTransformRsaMd5GetKlass", s390x lab, 2026-12-28).  SLE 15
+  # (libxmlsec1 1.2.37, glibc 2.38) takes the jammy sets above.  Always
+  # with the pinned Python, which the spec bundles on these processors.
+  obs-wheels:
+    name: ${{ matrix.arch }} wheels (leap16)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [ppc64le, s390x]
+    env:
+      # opensuse/leap:16.0, multi-arch index digest (registry.opensuse.org,
+      # 2026-12-28).
+      LEAP_IMAGE: registry.opensuse.org/opensuse/leap:16.0@sha256:a38150ceebc628d1a8233045cc410159468a1e1356d6509e603a030f5a11c1de
+    steps:
+      - name: Harden the runner (block outbound calls but the allowlist)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+          # Audit only: zypper in the Leap container is sent to download
+          # mirrors chosen at run time (download.opensuse.org's mirrorcache).
+          # Block with the endpoints a run's StepSecurity insights show.
+          allowed-endpoints: >-
+            github.com:443
+            api.github.com:443
+            *.actions.githubusercontent.com:443
+            *.blob.core.windows.net:443
+            *.githubapp.com:443
+            prod.app-api.stepsecurity.io:443
+            *.blob.storage.azure.net:443
+            cdn.opensuse.org:443
+            download.opensuse.org:443
+            files.pythonhosted.org:443
+            index.crates.io:443
+            mirror.gcr.io:443
+            objects.githubusercontent.com:443
+            pypi.org:443
+            registry.opensuse.org:443
+            release-assets.githubusercontent.com:443
+            sh.rustup.rs:443
+            static.crates.io:443
+            static.rust-lang.org:443
+
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Docker Hub through mirror.gcr.io, without the runner's login (2026-12-16).
+      - uses: ./.github/actions/harden-docker
+
+      - name: Reuse ${{ matrix.arch }} wheels
+        id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ matrix.arch }}-wheels
+          key: ${{ matrix.arch }}-wheels-locked-leap16-${{ hashFiles('requirements-lock.txt', 'requirements-lock-pip.txt', 'requirements-lock-build.txt', 'scripts/requirements_lock.py', 'installer/python/install-python-linux.sh') }}
+
+      - name: Resume an unfinished build
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ matrix.arch }}-wheels
+          key: partial-${{ steps.cache.outputs.cache-primary-key }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: partial-${{ steps.cache.outputs.cache-primary-key }}-
+
+      - name: Enable ${{ matrix.arch }} emulation
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          docker run --rm --privileged "$BINFMT_IMAGE" --install "${{ matrix.arch }}"
+          docker run --rm --platform "linux/${{ matrix.arch }}" "$LEAP_IMAGE" uname -m
+
+      - name: Build ${{ matrix.arch }} wheels
+        if: steps.cache.outputs.cache-hit != 'true'
+        timeout-minutes: 300
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          mkdir -p "$ARCH-wheels"
+          ls "$ARCH-wheels"
+          docker run --rm --name "wheels-$ARCH-leap16" --platform "linux/$ARCH" \
+            -e ARCH -v "$PWD:/w" -w /w "$LEAP_IMAGE" bash -euxc '
+            # libtool: libltdl, which xmlsec links on Leap (its xmlsec1 loads
+            # the crypto engine at run time; "cannot find -lltdl" without it).
+            # libjpeg8-devel by name: for pkgconfig(libjpeg) zypper took
+            # libjpeg62-devel, and Pillow then linked libjpeg.so.62 (2026-12-28).
+            zypper -n --gpg-auto-import-keys in -y gcc gcc-c++ make pkg-config curl tar gzip libtool \
+              "pkgconfig(libffi)" "pkgconfig(openssl)" "pkgconfig(yaml-0.1)" "pkgconfig(libpq)" \
+              libjpeg8-devel "pkgconfig(zlib)" "pkgconfig(libxml-2.0)" "pkgconfig(libxslt)" \
+              "pkgconfig(xmlsec1)" "pkgconfig(xmlsec1-openssl)" "pkgconfig(freetype2)"
+            # rustup-init at a pinned version and SHA-256, as the job above.
+            RUSTUP_VERSION=1.29.4
+            case "$ARCH" in
+              ppc64le) TRIPLE=powerpc64le-unknown-linux-gnu; SUM=63d4cd9ce9ed3378f2860aa1b2a1a2dad0670af1351666c6b504cd5d60c3bd23 ;;
+              s390x) TRIPLE=s390x-unknown-linux-gnu; SUM=83f31340b5beb1ad56fd256b0137f5342e50ca093fb41f2eddd4c90d46b72f6e ;;
+              *) echo "no pinned rustup-init for $ARCH"; exit 1 ;;
+            esac
+            curl --proto "=https" --tlsv1.2 -fsSL -o /tmp/rustup-init \
+              "https://static.rust-lang.org/rustup/archive/$RUSTUP_VERSION/$TRIPLE/rustup-init"
+            echo "$SUM  /tmp/rustup-init" | sha256sum -c -
+            chmod +x /tmp/rustup-init
+            /tmp/rustup-init -y --profile minimal
+            . "$HOME/.cargo/env"
+            # Always the pinned Python (Leap 16 has a capable python3.13 of
+            # its own, which the helper would otherwise pick).
+            PY="$(sh installer/python/install-python-linux.sh --prefix /tmp/py --python /nonexistent/always-the-pinned-python)"
+            export CC=gcc CXX=g++ AR=ar
+            "$PY" -m venv /tmp/v
+            /tmp/v/bin/pip install -q --require-hashes -r requirements-lock-pip.txt
+            /tmp/v/bin/python -I scripts/requirements_lock.py local-lock --prefer-local \
+              "$ARCH-wheels" /tmp/build-lock.txt requirements-lock.txt
+            CFLAGS=-g0 /tmp/v/bin/pip wheel --prefer-binary --require-hashes \
+              --build-constraint requirements-lock-build.txt \
+              --find-links "$ARCH-wheels" -r /tmp/build-lock.txt -w "$ARCH-wheels"
+            /tmp/v/bin/python -I scripts/requirements_lock.py local-lock \
+              "$ARCH-wheels" /tmp/package-lock.txt requirements-lock.txt
+            chown -R "$(stat -c %u:%g /w)" "$ARCH-wheels"
+          '
+          ls -l "$ARCH-wheels"
+
+      - name: Save ${{ matrix.arch }} wheels
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ matrix.arch }}-wheels
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+
+      - name: Keep the finished wheels
+        if: (failure() || cancelled()) && steps.cache.outputs.cache-hit != 'true'
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          docker kill "wheels-$ARCH-leap16" 2>/dev/null || true
+          sudo chown -R "$(id -u)" "$ARCH-wheels" 2>/dev/null || true
+          for w in "$ARCH-wheels"/*.whl; do
+            [ -e "$w" ] || continue
+            python3 -m zipfile -t "$w" >/dev/null 2>&1 || { echo "dropping $w"; rm -f "$w"; }
+          done
+          ls "$ARCH-wheels"
+
+      - name: Save the finished wheels for the next run
+        if: (failure() || cancelled()) && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ matrix.arch }}-wheels
+          key: partial-${{ steps.cache.outputs.cache-primary-key }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Upload ${{ matrix.arch }} wheels
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.arch }}-wheels-leap16
           path: ${{ matrix.arch }}-wheels/*.whl
           retention-days: 7
