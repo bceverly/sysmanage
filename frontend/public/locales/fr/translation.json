@@ -7379,7 +7379,10 @@
       "advancedDataProtection": "La Protection avancée des données est activée pour cet Apple ID : ses notes ne peuvent donc être lues que sur un appareil qui l'approuve. Choisissez plutôt un Mac connecté à cet Apple ID pour les exporter (Modifier, Depuis un Mac).",
       "notesNotInIcloud": "Cet Apple ID ne conserve aucune note dans iCloud. Activez Notes pour iCloud sur l'un de ses appareils, puis cliquez sur Vérifier.",
       "writeRefused": "SysManage a arrêté une requête qui aurait pu modifier quelque chose dans iCloud, l'exécution s'est donc terminée. Rien n'a été modifié dans iCloud. Les détails ci-dessous montrent la requête.",
-      "timedOut": "L'exécution a pris trop de temps et a été arrêtée. Rien n'est perdu : elle reprend la prochaine fois."
+      "timedOut": "L'exécution a pris trop de temps et a été arrêtée. Rien n'est perdu : elle reprend la prochaine fois.",
+      "signInBusy": "Apple demande une nouvelle connexion pour ce compte, mais refuse les connexions pour le moment. Cliquez une seule fois sur Connecter après {{time}} et saisissez le code à deux facteurs ; cliquer plus tôt prolonge le blocage d'Apple.",
+      "notesSignInBusy": "Apple demande une nouvelle connexion pour ce compte, mais refuse les connexions pour le moment. Cliquez une seule fois sur Connecter sur sa ligne Photos après {{time}} et saisissez le code à deux facteurs (Notes utilise la même connexion) ; cliquer plus tôt prolonge le blocage d'Apple.",
+      "appleSignInBusy": "Apple demande une nouvelle connexion pour ce compte, mais refuse les connexions pour le moment. Attendez quelques heures, puis cliquez une seule fois sur Connecter et saisissez le code à deux facteurs ; cliquer plus tôt prolonge le blocage d'Apple."
     },
     "dashboard": {
       "needsSignIn": "Comptes iCloud à reconnecter : {{n}}",

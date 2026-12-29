@@ -7379,7 +7379,10 @@
       "advancedDataProtection": "Este Apple ID tiene activada la Protección de datos avanzada, así que sus notas solo se pueden leer en un dispositivo que lo apruebe. Elija en su lugar un Mac con la sesión iniciada en este Apple ID para exportarlas (Editar, Desde un Mac).",
       "notesNotInIcloud": "Este Apple ID no guarda notas en iCloud. Active Notas para iCloud en uno de sus dispositivos y luego pulse Comprobar.",
       "writeRefused": "SysManage detuvo una solicitud que podría haber cambiado algo en iCloud, así que la ejecución terminó. No se cambió nada en iCloud. Los detalles de abajo muestran la solicitud.",
-      "timedOut": "La ejecución tardó demasiado y se detuvo. No se pierde nada: continúa la próxima vez."
+      "timedOut": "La ejecución tardó demasiado y se detuvo. No se pierde nada: continúa la próxima vez.",
+      "signInBusy": "Apple pide un nuevo inicio de sesión para esta cuenta, pero por ahora rechaza los inicios de sesión. Pulse Conectar una sola vez después de las {{time}} e introduzca el código de dos factores; pulsarlo antes prolonga el bloqueo de Apple.",
+      "notesSignInBusy": "Apple pide un nuevo inicio de sesión para esta cuenta, pero por ahora rechaza los inicios de sesión. Pulse Conectar en su fila de Fotos una sola vez después de las {{time}} e introduzca el código de dos factores (Notas usa el mismo inicio de sesión); pulsarlo antes prolonga el bloqueo de Apple.",
+      "appleSignInBusy": "Apple pide un nuevo inicio de sesión para esta cuenta, pero por ahora rechaza los inicios de sesión. Espere unas horas, pulse Conectar una sola vez e introduzca el código de dos factores; pulsarlo antes prolonga el bloqueo de Apple."
     },
     "dashboard": {
       "needsSignIn": "Cuentas de iCloud que requieren inicio de sesión: {{n}}",

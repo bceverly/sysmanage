@@ -149,7 +149,7 @@ export const CollectorPublicKeyCard: React.FC = () => {
       <Typography variant="subtitle1" gutterBottom>
         {t('airgapKeys.collector.title', 'Collector Public Key')}
       </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+      <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1.5 }}>
         {t(
           'airgapKeys.collector.help',
           'Copy this public key and import it on the Air-Gap Repository server so it will trust the signed media this collector produces. Only the public key is shown -- the private signing key never leaves this server.',
@@ -163,7 +163,7 @@ export const CollectorPublicKeyCard: React.FC = () => {
       {!loading && key && (
         <Box>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-            <Typography variant="caption" color="text.secondary">
+            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
               {t('airgapKeys.fingerprint', 'Fingerprint')}:
             </Typography>
             <Typography sx={monoSx}>{key.fingerprint}</Typography>
@@ -279,7 +279,7 @@ export const TrustedCollectorsCard: React.FC = () => {
       <Typography variant="subtitle1" gutterBottom>
         {t('airgapKeys.trusted.title', 'Trusted Collector Keys')}
       </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+      <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1.5 }}>
         {t(
           'airgapKeys.trusted.help',
           'Import the public key from each Air-Gap Collector whose media this repository should accept. Media signed by an untrusted key is rejected during ingest.',
@@ -299,7 +299,7 @@ export const TrustedCollectorsCard: React.FC = () => {
 
       <List dense>
         {trusted.length === 0 && (
-          <Typography variant="body2" color="text.secondary" sx={{ ml: 1 }}>
+          <Typography variant="body2" sx={{ color: 'text.secondary', ml: 1 }}>
             {t('airgapKeys.trusted.empty', 'No trusted collector keys yet.')}
           </Typography>
         )}
@@ -427,7 +427,7 @@ export const ImportDeviceCard: React.FC = () => {
       <Typography variant="subtitle1" gutterBottom>
         {t('airgapDevices.title', 'Import Drive')}
       </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+      <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1.5 }}>
         {t(
           'airgapDevices.help',
           'Pick the optical/USB drive that holds the collector media. The Import button on the Air-Gap Repositories page becomes available when this drive has a readable ISO inserted. The media signature is verified during import.',
@@ -475,7 +475,7 @@ export const ImportDeviceCard: React.FC = () => {
       </Box>
 
       {devices.length === 0 && !busy && (
-        <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block' }}>
+        <Typography variant="caption" sx={{ color: 'text.secondary', mt: 1, display: 'block' }}>
           {t(
             'airgapDevices.empty',
             'No eligible drives found. Insert media and press Rescan.',

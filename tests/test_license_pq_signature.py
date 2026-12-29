@@ -231,8 +231,10 @@ def test_an_unusable_anchor_does_not_disable_a_good_one(keys, monkeypatch):
     assert _valid(_make(ec_key, pq_key), pem)
 
 
-def test_the_shipped_build_is_in_the_dual_accept_window():
-    """Flip only after every license in use is reissued with the layer."""
-    assert license_pq.REQUIRE_PQ_SIGNATURE is False
+def test_the_shipped_build_requires_the_post_quantum_layer():
+    """Flipped 2026-12-29, after every license in use was reissued with the
+    layer and the old ones were revoked: a pinned-key license without a valid
+    ML-DSA signature is refused."""
+    assert license_pq.REQUIRE_PQ_SIGNATURE is True
     for encoded in license_pq._TRUSTED_PQ_KEYS:  # pylint: disable=protected-access
         assert len(base64.b64decode(encoded)) == 2592

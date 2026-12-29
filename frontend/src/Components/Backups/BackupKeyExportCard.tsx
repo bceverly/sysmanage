@@ -73,7 +73,7 @@ const BackupKeyExportCard: React.FC<{ refreshKey?: number }> = ({ refreshKey }) 
     return (
         <Card variant="outlined" sx={{ mb: 2 }}>
             <CardContent>
-                <Stack direction="row" spacing={2} alignItems="center" justifyContent="space-between">
+                <Stack direction="row" spacing={2} sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
                     <Typography variant="body2">
                         {t('backups.breakGlass.community',
                             '{{count}} host(s) have encrypted backups. Without the Professional+ license they keep backing up encrypted and can still be restored, and you can export their keys here, sealed to your own OpenPGP public key, for a restore with the SysManage server down.',

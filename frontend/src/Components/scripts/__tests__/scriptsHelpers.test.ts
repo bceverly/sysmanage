@@ -186,7 +186,7 @@ describe('connectivity + status', () => {
 describe('grid locale text', () => {
     test('row-count label handles the unknown-total case', () => {
         const lt = buildDataGridLocaleText(t, 'nothing here');
-        const label = lt.MuiTablePagination.labelDisplayedRows;
+        const label = lt.paginationDisplayedRows;
         expect(label({ from: 1, to: 10, count: 42 })).toBe('1-10 common.of 42');
         // count === -1 means "total unknown".  NOTE the doubled label: the
         // source builds countDisplay as `of <to>` and then prepends `of` again,

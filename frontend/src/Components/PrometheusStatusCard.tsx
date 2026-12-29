@@ -74,7 +74,7 @@ const PrometheusStatusCard: React.FC = () => {
     return (
       <Card>
         <CardContent>
-          <Box display="flex" justifyContent="center" alignItems="center" py={3}>
+          <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', py: 3 }}>
             <CircularProgress />
           </Box>
         </CardContent>
@@ -87,8 +87,8 @@ const PrometheusStatusCard: React.FC = () => {
   return (
     <Card>
       <CardContent>
-        <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-          <Box display="flex" alignItems="center" gap={1}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <StorageIcon color={isRunning ? 'success' : 'disabled'} />
             <Typography variant="h6">
               {t('telemetry.prometheus.title', 'Prometheus Status')}
@@ -111,8 +111,8 @@ const PrometheusStatusCard: React.FC = () => {
         )}
 
         <Stack spacing={2}>
-          <Box display="flex" alignItems="center" gap={1}>
-            <Typography variant="body2" color="text.secondary">
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
               {t('telemetry.prometheus.status', 'Status')}:
             </Typography>
             <Chip
@@ -178,10 +178,10 @@ const PrometheusStatusCard: React.FC = () => {
                     <Typography variant="subtitle2" gutterBottom>
                       {t('telemetry.prometheus.statistics', 'Statistics')}
                     </Typography>
-                    <Stack direction="row" spacing={2} flexWrap="wrap">
+                    <Stack direction="row" spacing={2} sx={{ flexWrap: 'wrap' }}>
                       {status.targets_count !== undefined && (
                         <Box>
-                          <Typography variant="body2" color="text.secondary">
+                          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                             {t('telemetry.prometheus.targets', 'Targets')}
                           </Typography>
                           <Typography variant="h6">
@@ -191,7 +191,7 @@ const PrometheusStatusCard: React.FC = () => {
                       )}
                       {status.metrics_count !== undefined && (
                         <Box>
-                          <Typography variant="body2" color="text.secondary">
+                          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                             {t('telemetry.prometheus.metricsCount', 'Metrics')}
                           </Typography>
                           <Typography variant="h6">{status.metrics_count}</Typography>
@@ -199,7 +199,7 @@ const PrometheusStatusCard: React.FC = () => {
                       )}
                       {status.storage_size && (
                         <Box>
-                          <Typography variant="body2" color="text.secondary">
+                          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                             {t('telemetry.prometheus.storageSize', 'Storage Size')}
                           </Typography>
                           <Typography variant="h6">{status.storage_size}</Typography>
@@ -214,7 +214,7 @@ const PrometheusStatusCard: React.FC = () => {
                 <>
                   <Divider />
                   <Box>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                       {t('telemetry.prometheus.lastScrape', 'Last Scrape')}:{' '}
                       {formatUTCTimestamp(status.last_scrape)}
                     </Typography>

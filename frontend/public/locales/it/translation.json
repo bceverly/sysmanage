@@ -7379,7 +7379,10 @@
       "advancedDataProtection": "Questo ID Apple ha la Protezione avanzata dei dati attiva, quindi le sue note possono essere lette solo su un dispositivo che lo approva. Scegli invece un Mac con l'accesso eseguito a questo ID Apple per esportarle (Modifica, Da un Mac).",
       "notesNotInIcloud": "Questo ID Apple non conserva note in iCloud. Attiva Note per iCloud su uno dei suoi dispositivi, poi premi Controlla.",
       "writeRefused": "SysManage ha fermato una richiesta che avrebbe potuto modificare qualcosa in iCloud, quindi l'esecuzione è terminata. In iCloud non è stato modificato nulla. I dettagli qui sotto mostrano la richiesta.",
-      "timedOut": "L'esecuzione ha richiesto troppo tempo ed è stata interrotta. Non si perde nulla: riprende la prossima volta."
+      "timedOut": "L'esecuzione ha richiesto troppo tempo ed è stata interrotta. Non si perde nulla: riprende la prossima volta.",
+      "signInBusy": "Apple richiede un nuovo accesso per questo account, ma per ora rifiuta gli accessi. Premi Connetti una sola volta dopo le {{time}} e inserisci il codice a due fattori; premerlo prima prolunga il blocco di Apple.",
+      "notesSignInBusy": "Apple richiede un nuovo accesso per questo account, ma per ora rifiuta gli accessi. Premi Connetti nella sua riga Foto una sola volta dopo le {{time}} e inserisci il codice a due fattori (Note usa lo stesso accesso); premerlo prima prolunga il blocco di Apple.",
+      "appleSignInBusy": "Apple richiede un nuovo accesso per questo account, ma per ora rifiuta gli accessi. Attendi qualche ora, poi premi Connetti una sola volta e inserisci il codice a due fattori; premerlo prima prolunga il blocco di Apple."
     },
     "dashboard": {
       "needsSignIn": "Account iCloud che richiedono l'accesso: {{n}}",

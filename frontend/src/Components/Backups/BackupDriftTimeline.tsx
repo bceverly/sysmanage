@@ -75,7 +75,7 @@ const Entry: React.FC<{ entry: DriftEntry }> = ({ entry }) => {
     return (
         <Accordion disableGutters>
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
                     <Typography variant="body2" sx={{ fontFamily: 'monospace' }}>
                         {entry.from} {'->'} {entry.to}
                     </Typography>
@@ -83,7 +83,7 @@ const Entry: React.FC<{ entry: DriftEntry }> = ({ entry }) => {
                         { n: entry.packages_changed ?? entry.packages.length })} />
                     <Chip size="small" label={t('backups.drift.filesCount', 'Files: {{n}}', { n: files.length })} />
                     {entry.hidden > 0 && (
-                        <Typography variant="caption" color="text.secondary">
+                        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                             {t('backups.drift.hidden', 'Hidden as expected churn: {{n}}', { n: entry.hidden })}
                         </Typography>
                     )}
@@ -101,12 +101,12 @@ const Entry: React.FC<{ entry: DriftEntry }> = ({ entry }) => {
                         {files.length > SHOWN && `\n${t('backups.restore.more', 'Not shown: {{n}}', { n: files.length - SHOWN })}`}
                     </Box>
                 ) : (
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                         {t('backups.drift.noFiles', 'No file changes beyond what the packages account for.')}
                     </Typography>
                 )}
                 {(entry.truncated || entry.packages_truncated) && (
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                         {t('backups.drift.truncated', 'Only the first 1000 changes of each kind are kept.')}
                     </Typography>
                 )}
@@ -186,7 +186,7 @@ const BackupDriftTimeline: React.FC<{ hostId: string }> = ({ hostId }) => {
         <Card>
             <CardContent>
                 <Typography variant="h6" gutterBottom>{t('backups.drift.title', 'Drift timeline')}</Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
                     {t('backups.drift.intro', 'What changed between each backup and the one before it: packages installed, removed or upgraded, and the file changes no package accounts for.')}
                 </Typography>
                 {path && (
@@ -195,7 +195,7 @@ const BackupDriftTimeline: React.FC<{ hostId: string }> = ({ hostId }) => {
                     </Alert>
                 )}
                 {error && <Alert severity="error">{error}</Alert>}
-                <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 1 }}>
+                <Stack direction="row" spacing={2} sx={{ alignItems: 'center', mb: 1 }}>
                     <FormControlLabel control={<Switch checked={everything} onChange={e => setEverything(e.target.checked)} />}
                         label={t('backups.drift.everything', 'Show everything, logs and caches included')} />
                     {canManage && data && data.missing.length > 0 && !data.running && (

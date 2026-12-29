@@ -27,7 +27,7 @@ const AntivirusSwapOffer: React.FC<{ hostId: string; canRemove: boolean }> = ({ 
     if (!swapMb) return null;
     if (done) {
         return (
-            <Typography variant="body2" color="text.secondary" data-testid="antivirus-swap-offer">
+            <Typography variant="body2" data-testid="antivirus-swap-offer" sx={{ color: 'text.secondary' }}>
                 {t('antivirus.swap.removing', 'The swap file is being removed.')}
             </Typography>
         );
@@ -43,7 +43,7 @@ const AntivirusSwapOffer: React.FC<{ hostId: string; canRemove: boolean }> = ({ 
     };
     return (
         <Box data-testid="antivirus-swap-offer">
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                 {t('antivirus.swap.added', 'SysManage added {{size}} GB of swap to this host for ClamAV.',
                     { size: Math.round(swapMb / 1024) })}
                 {canRemove && (

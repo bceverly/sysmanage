@@ -33,7 +33,8 @@ import CloseIcon from '@mui/icons-material/Close';
 import DeleteIcon from '@mui/icons-material/Delete';
 import SystemUpdateAltIcon from '@mui/icons-material/SystemUpdateAlt';
 import SearchIcon from '@mui/icons-material/Search';
-import { DataGrid, GridColDef, GridRowSelectionModel } from '@mui/x-data-grid';
+import { DataGrid, GridColDef } from '@mui/x-data-grid';
+import { selectedIds, useSelectionModel } from '../../utils/gridSelection';
 import { useTranslation } from 'react-i18next';
 import GraylogAttachmentModal from '../GraylogAttachmentModal';
 import AddHostAccountModal from '../AddHostAccountModal';
@@ -201,6 +202,8 @@ const HostActionDialogs: React.FC<HostActionDialogsProps> = ({
     handleDeleteGroupConfirm,
 }) => {
     const { t } = useTranslation();
+    const sshKeySelectionModel = useSelectionModel(selectedSSHKeys);
+    const certificateSelectionModel = useSelectionModel(selectedCertificates);
 
     // Certificate DataGrid columns definition for vault certificates
     const vaultCertificateColumns: GridColDef[] = [
@@ -336,12 +339,12 @@ const HostActionDialogs: React.FC<HostActionDialogsProps> = ({
                                                 secondary={
                                                     <span>
                                                         {pkg.description && (
-                                                            <Typography variant="body2" color="textSecondary" component="span" display="block">
+                                                            <Typography variant="body2" color="textSecondary" component="span" sx={{ display: 'block' }}>
                                                                 {pkg.description}
                                                             </Typography>
                                                         )}
                                                         {pkg.version && (
-                                                            <Typography variant="caption" color="textSecondary" component="span" display="block">
+                                                            <Typography variant="caption" color="textSecondary" component="span" sx={{ display: 'block' }}>
                                                                 {t('hostDetail.version', 'Version')}: {pkg.version}
                                                             </Typography>
                                                         )}
@@ -719,9 +722,10 @@ const HostActionDialogs: React.FC<HostActionDialogsProps> = ({
                                 columns={sshKeyColumns}
                                 checkboxSelection
                                 disableRowSelectionOnClick
-                                rowSelectionModel={selectedSSHKeys}
-                                onRowSelectionModelChange={(newSelection: GridRowSelectionModel) => {
-                                    setSelectedSSHKeys(newSelection as string[]);
+                                rowSelectionModel={sshKeySelectionModel}
+                                disableRowSelectionExcludeModel
+                                onRowSelectionModelChange={(newSelection) => {
+                                    setSelectedSSHKeys(selectedIds<string>(newSelection));
                                 }}
                                 initialState={{
                                     pagination: {
@@ -831,9 +835,10 @@ const HostActionDialogs: React.FC<HostActionDialogsProps> = ({
                                         },
                                     }}
                                     onRowSelectionModelChange={(newSelectionModel) => {
-                                        setSelectedCertificates(newSelectionModel as string[]);
+                                        setSelectedCertificates(selectedIds<string>(newSelectionModel));
                                     }}
-                                    rowSelectionModel={selectedCertificates}
+                                    rowSelectionModel={certificateSelectionModel}
+                                    disableRowSelectionExcludeModel
                                 />
                             </Box>
                         </>

@@ -9,8 +9,9 @@ import { Box, Button } from '@mui/material';
 import {
   DataGrid,
   GridColDef,
-  GridRowSelectionModel,
+  GridRowId,
 } from '@mui/x-data-grid';
+import { selectedIds, useSelectionModel } from '../../utils/gridSelection';
 import { ScriptExecution } from '../../Services/scripts';
 import { buildDataGridLocaleText } from './scriptsHelpers';
 
@@ -21,8 +22,8 @@ interface ExecutionHistoryTabProps {
   paginationModel: { page: number; pageSize: number };
   setPaginationModel: (model: { page: number; pageSize: number }) => void;
   pageSizeOptions: number[];
-  selectedExecutions: GridRowSelectionModel;
-  setSelectedExecutions: (model: GridRowSelectionModel) => void;
+  selectedExecutions: GridRowId[];
+  setSelectedExecutions: (ids: GridRowId[]) => void;
   canDeleteScriptExecution: boolean;
   onDeleteSelected: () => void;
 }
@@ -40,6 +41,7 @@ const ExecutionHistoryTab: React.FC<ExecutionHistoryTabProps> = ({
   onDeleteSelected,
 }) => {
   const { t } = useTranslation();
+  const selectionModel = useSelectionModel(selectedExecutions);
 
   return (
     <Box sx={{
@@ -61,8 +63,9 @@ const ExecutionHistoryTab: React.FC<ExecutionHistoryTabProps> = ({
             sorting: { sortModel: [{ field: 'started_at', sort: 'desc' }] },
           }}
           checkboxSelection={true}
-          rowSelectionModel={selectedExecutions}
-          onRowSelectionModelChange={setSelectedExecutions}
+          rowSelectionModel={selectionModel}
+          disableRowSelectionExcludeModel
+          onRowSelectionModelChange={(model) => setSelectedExecutions(selectedIds(model))}
           disableRowSelectionOnClick
           localeText={buildDataGridLocaleText(t, t('scripts.noExecutions'))}
         />

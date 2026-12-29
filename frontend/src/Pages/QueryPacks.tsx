@@ -432,10 +432,7 @@ const QueryPacks: React.FC = () => {
         <Box sx={{ p: 3 }}>
             <Stack
                 direction="row"
-                justifyContent="space-between"
-                alignItems="center"
-                sx={{ mb: 2 }}
-            >
+                sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                 <Typography variant="h5">
                     {t('queryPacks.title', 'Query Packs')}
                 </Typography>
@@ -449,7 +446,7 @@ const QueryPacks: React.FC = () => {
                 </Button>
             </Stack>
 
-            <Typography variant="body2" sx={{ mb: 2 }} color="text.secondary">
+            <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
                 {t(
                     'queryPacks.intro',
                     'Query packs run SQL against the fact tables every agent serves, so one query works across every platform.',
@@ -566,7 +563,7 @@ const QueryPacks: React.FC = () => {
                             key={query.key}
                             sx={{ mt: 2, p: 2, border: '1px solid', borderColor: 'divider' }}
                         >
-                            <Stack direction="row" justifyContent="space-between">
+                            <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
                                 <Typography variant="subtitle2">
                                     {t('queryPacks.query', 'Query')} {index + 1}
                                 </Typography>

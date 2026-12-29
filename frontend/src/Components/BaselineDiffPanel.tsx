@@ -239,7 +239,7 @@ const BaselineDiffPanel: React.FC<BaselineDiffPanelProps> = ({ hostId, hosts }) 
             return (
                 <Accordion key={name} disableGutters>
                     <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                        <Stack direction="row" spacing={1} alignItems="center" sx={{ width: '100%' }}>
+                        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', width: '100%' }}>
                             <Typography sx={{ flexGrow: 1, textTransform: 'capitalize' }}>
                                 {categoryLabel(name)}
                             </Typography>
@@ -263,7 +263,7 @@ const BaselineDiffPanel: React.FC<BaselineDiffPanelProps> = ({ hostId, hosts }) 
         return (
             <Accordion key={name} disableGutters>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                    <Stack direction="row" spacing={1} alignItems="center" sx={{ width: '100%' }}>
+                    <Stack direction="row" spacing={1} sx={{ alignItems: 'center', width: '100%' }}>
                         <Typography sx={{ flexGrow: 1, textTransform: 'capitalize' }}>
                             {categoryLabel(name)}
                         </Typography>
@@ -407,7 +407,7 @@ const BaselineDiffPanel: React.FC<BaselineDiffPanelProps> = ({ hostId, hosts }) 
                             <Typography variant="subtitle2" sx={{ mt: 2 }}>
                                 {t('baselineDiff.missingTitle', 'On the reference, not on this host')}
                             </Typography>
-                            <Typography variant="body2" color="text.secondary">
+                            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                                 {missing.map((item) => item.name).join(', ')}
                             </Typography>
                         </>
@@ -417,13 +417,13 @@ const BaselineDiffPanel: React.FC<BaselineDiffPanelProps> = ({ hostId, hosts }) 
                             <Typography variant="subtitle2" sx={{ mt: 2 }}>
                                 {t('baselineDiff.extraTitle', 'On this host, not on the reference')}
                             </Typography>
-                            <Typography variant="body2" color="text.secondary">
+                            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                                 {extra.map((item) => item.name).join(', ')}
                             </Typography>
                         </>
                     )}
                     {total === 0 && (
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                             {t('baselineDiff.categoryMatches', 'This category matches the reference host.')}
                         </Typography>
                     )}
@@ -437,14 +437,14 @@ const BaselineDiffPanel: React.FC<BaselineDiffPanelProps> = ({ hostId, hosts }) 
             <Typography variant="h6" gutterBottom>
                 {t('baselineDiff.title', 'Compare to a reference host')}
             </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
                 {t(
                     'baselineDiff.description',
                     'Compare this host against a known-good host across the inventory already collected. Useful when there is no profile yet and one host works while another does not.',
                 )}
             </Typography>
 
-            <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 2 }}>
+            <Stack direction="row" spacing={2} sx={{ alignItems: 'center', mb: 2 }}>
                 <FormControl size="small" sx={{ minWidth: 260 }}>
                     <InputLabel id="baseline-reference-label">
                         {t('baselineDiff.referenceHost', 'Reference host')}

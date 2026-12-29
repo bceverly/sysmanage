@@ -65,7 +65,7 @@ const AntivirusCoverageCard: React.FC = () => {
     return (
       <Card>
         <CardContent>
-          <Box display="flex" justifyContent="center" alignItems="center" py={3}>
+          <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', py: 3 }}>
             <CircularProgress />
           </Box>
         </CardContent>
@@ -90,7 +90,7 @@ const AntivirusCoverageCard: React.FC = () => {
   return (
     <Card>
       <CardContent>
-        <Box display="flex" alignItems="center" gap={1} mb={2}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
           <SecurityIcon color={coverageColor} />
           <Typography variant="h6">
             {t('security.antivirusCoverage.title', 'Antivirus Coverage')}
@@ -106,13 +106,13 @@ const AntivirusCoverageCard: React.FC = () => {
         {coverage && (
           <Stack spacing={2}>
             <Box>
-              <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
-                <Typography variant="body2" color="text.secondary">
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                   {t('security.antivirusCoverage.coverage', 'Coverage')}
                 </Typography>
-                <Box display="flex" alignItems="center" gap={0.5}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                   {getCoverageIcon(coveragePercentage)}
-                  <Typography variant="h5" fontWeight="bold" color={`${coverageColor}.main`}>
+                  <Typography variant="h5" color={`${coverageColor}.main`} sx={{ fontWeight: 'bold' }}>
                     {coveragePercentage.toFixed(1)}%
                   </Typography>
                 </Box>
@@ -127,30 +127,30 @@ const AntivirusCoverageCard: React.FC = () => {
 
             <Divider />
 
-            <Stack direction="row" spacing={3} justifyContent="space-around">
-              <Box textAlign="center">
-                <Typography variant="body2" color="text.secondary">
+            <Stack direction="row" spacing={3} sx={{ justifyContent: 'space-around' }}>
+              <Box sx={{ textAlign: 'center' }}>
+                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                   {t('security.antivirusCoverage.totalHosts', 'Total Hosts')}
                 </Typography>
-                <Typography variant="h4" fontWeight="bold">
+                <Typography variant="h4" sx={{ fontWeight: 'bold' }}>
                   {coverage.total_hosts}
                 </Typography>
               </Box>
 
-              <Box textAlign="center">
-                <Typography variant="body2" color="text.secondary">
+              <Box sx={{ textAlign: 'center' }}>
+                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                   {t('security.antivirusCoverage.protected', 'Protected')}
                 </Typography>
-                <Typography variant="h4" fontWeight="bold" color="success.main">
+                <Typography variant="h4" sx={{ fontWeight: 'bold', color: 'success.main' }}>
                   {coverage.hosts_with_antivirus}
                 </Typography>
               </Box>
 
-              <Box textAlign="center">
-                <Typography variant="body2" color="text.secondary">
+              <Box sx={{ textAlign: 'center' }}>
+                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                   {t('security.antivirusCoverage.unprotected', 'Unprotected')}
                 </Typography>
-                <Typography variant="h4" fontWeight="bold" color="error.main">
+                <Typography variant="h4" sx={{ fontWeight: 'bold', color: 'error.main' }}>
                   {coverage.hosts_without_antivirus}
                 </Typography>
               </Box>

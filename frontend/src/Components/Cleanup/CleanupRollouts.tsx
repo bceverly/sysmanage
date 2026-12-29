@@ -31,7 +31,7 @@ const Fleet: React.FC<{ stage: CleanupRolloutStage; report: boolean }> = ({ stag
         </Typography>
         <Chip size="small" label={fleetStatusLabel(t, stage.status)} />
         {counts && stage.status !== 'pending' && (
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" sx={{ color: 'text.secondary' }}>
             {report
               ? t('cleanupPolicies.fleet.reportCounts', '{{done}} planned, {{inFlight}} waiting, {{other}} skipped', {
                   done: counts.cleaned ?? 0,
@@ -64,7 +64,7 @@ const Fleet: React.FC<{ stage: CleanupRolloutStage; report: boolean }> = ({ stag
           <Stack key={host.host_id} direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap', mt: 0.5 }}>
             <Typography variant="body2">{host.hostname ?? host.host_id}</Typography>
             <Chip size="small" variant="outlined" label={hostStepLabel(t, host.plan_status, host.apply_status)} />
-            <Typography variant="caption" color="text.secondary">
+            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
               {t('cleanupPolicies.host.summary', '{{planned}} in the plan, {{held}} held back, {{removed}} removed, frees {{bytes}}', {
                 planned: host.planned,
                 held: host.held.length,
@@ -105,7 +105,7 @@ const CleanupRollouts: React.FC<Props> = ({ rollouts, onAct }) => {
             {rollout.mode === 'report' && (
               <Chip size="small" variant="outlined" label={t('cleanupPolicies.reportOnly', 'Report only')} />
             )}
-            <Typography variant="caption" color="text.secondary">
+            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
               {t('autoUpdates.rollout.started', 'started {{when}}', {
                 when: formatUTCTimestamp(rollout.started_at ?? '', '--'),
               })}

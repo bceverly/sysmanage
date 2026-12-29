@@ -141,7 +141,7 @@ const EquipForBackup: React.FC<{
     return (
         <Stack spacing={0.5} sx={{ mt: 0.5 }}>
             {equipping && (
-                <Stack direction="row" spacing={1} alignItems="center">
+                <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                     <CircularProgress size={14} />
                     <Typography variant="caption">
                         {equip?.held
@@ -151,7 +151,7 @@ const EquipForBackup: React.FC<{
                 </Stack>
             )}
             {installed && (
-                <Typography variant="caption" color="text.secondary">
+                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                     {t('backups.equip.installed', 'restate installed; waiting for the agent to confirm.')}
                 </Typography>
             )}
@@ -162,8 +162,10 @@ const EquipForBackup: React.FC<{
                     </Typography>
                 </Tooltip>
             )}
-            {blocked && <Typography variant="caption" color="text.secondary">{blocked}</Typography>}
-            <Stack direction="row" spacing={1} alignItems="center">
+            {blocked && <Typography variant="caption" sx={{
+                color: "text.secondary"
+            }}>{blocked}</Typography>}
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                 {upgrade && !equipping && !installed && (
                     <Button size="small" variant="outlined" disabled={busy} onClick={() => void upgradeNow()}>
                         {t('backups.equip.upgradeButton', 'Repair or upgrade restate')}
@@ -180,7 +182,9 @@ const EquipForBackup: React.FC<{
                     </Button>
                 )}
             </Stack>
-            {note && <Typography variant="caption" color="text.secondary">{note}</Typography>}
+            {note && <Typography variant="caption" sx={{
+                color: "text.secondary"
+            }}>{note}</Typography>}
         </Stack>
     );
 };

@@ -104,7 +104,7 @@ function RolloutFields<F extends RolloutForm>({ form, setForm, tags }: Readonly<
       />
       {form.rollout_enabled && (
         <Stack spacing={2} sx={{ mt: 1 }}>
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
             {t(
               'upgradeProfiles.rolloutHelp',
               'One fleet at a time, in this order; the first is the canary. The next fleet starts only when this one has finished, is healthy and has soaked. A host is patched with the first fleet whose tag it carries; hosts in no fleet go last.',

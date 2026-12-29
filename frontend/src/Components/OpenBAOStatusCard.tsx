@@ -330,7 +330,7 @@ const OpenBAOStatusCard: React.FC = () => {
 
   // Memoize action buttons to prevent unnecessary re-renders
   const actionButtons = useMemo(() => (
-    <Box mt={2} display="flex" gap={1} flexWrap="wrap">
+    <Box sx={{ mt: 2, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
       {renderStartStopButton()}
       {renderSealButton()}
       <Button
@@ -354,7 +354,7 @@ const OpenBAOStatusCard: React.FC = () => {
           subheader={t('openbao.subtitle', 'Secrets management and SSH key storage')}
         />
         <CardContent>
-          <Box display="flex" justifyContent="center" p={2}>
+          <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
             <CircularProgress />
           </Box>
         </CardContent>
@@ -372,7 +372,7 @@ const OpenBAOStatusCard: React.FC = () => {
         />
         <CardContent>
           <Alert severity="error">{error}</Alert>
-          <Box mt={2}>
+          <Box sx={{ mt: 2 }}>
             <Button variant="outlined" onClick={handleRefresh} startIcon={<RefreshIcon />}>
               {t('common.retry', 'Retry')}
             </Button>
@@ -389,7 +389,7 @@ const OpenBAOStatusCard: React.FC = () => {
         title={t('openbao.title', 'OpenBAO Vault')}
         subheader={t('openbao.subtitle', 'Secrets management and SSH key storage')}
         action={
-          <Box display="flex" alignItems="center" gap={1}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             {getStatusIcon}
             <Chip
               label={getStatusText}
@@ -403,7 +403,7 @@ const OpenBAOStatusCard: React.FC = () => {
         {status && config && (
           <Grid container spacing={2}>
             <Grid size={{ xs: 12, sm: 6 }}>
-              <Typography variant="body2" color="text.secondary" gutterBottom>
+              <Typography variant="body2" gutterBottom sx={{ color: 'text.secondary' }}>
                 {t('openbao.serverUrl', 'Server URL')}
               </Typography>
               <Typography variant="body1">
@@ -412,7 +412,7 @@ const OpenBAOStatusCard: React.FC = () => {
             </Grid>
 
             <Grid size={{ xs: 12, sm: 6 }}>
-              <Typography variant="body2" color="text.secondary" gutterBottom>
+              <Typography variant="body2" gutterBottom sx={{ color: 'text.secondary' }}>
                 {t('openbao.processId', 'Process ID')}
               </Typography>
               <Typography variant="body1">
@@ -421,10 +421,10 @@ const OpenBAOStatusCard: React.FC = () => {
             </Grid>
 
             <Grid size={{ xs: 12, sm: 6 }}>
-              <Typography variant="body2" color="text.secondary" gutterBottom>
+              <Typography variant="body2" gutterBottom sx={{ color: 'text.secondary' }}>
                 {t('openbao.mountPath', 'Mount Path')}
               </Typography>
-              <Typography variant="body1" mb={2}>
+              <Typography variant="body1" sx={{ mb: 2 }}>
                 {config.mount_path}
               </Typography>
 
@@ -437,13 +437,13 @@ const OpenBAOStatusCard: React.FC = () => {
                     </Alert>
                   ) : (
                     <Box>
-                      <Typography variant="body2" color="text.secondary" gutterBottom>
+                      <Typography variant="body2" gutterBottom sx={{ color: 'text.secondary' }}>
                         {t('openbao.serverHealth', 'Server Health')}:
                       </Typography>
                       <Grid container spacing={1}>
                         {Object.entries(status.health).map(([key, value]) => (
                           <Grid size={{ xs: 12 }} key={key}>
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                               {key}:
                             </Typography>
                             <Typography variant="body2" sx={{ ml: 1 }}>
@@ -459,10 +459,10 @@ const OpenBAOStatusCard: React.FC = () => {
             </Grid>
 
             <Grid size={{ xs: 12, sm: 6 }}>
-              <Typography variant="body2" color="text.secondary" gutterBottom>
+              <Typography variant="body2" gutterBottom sx={{ color: 'text.secondary' }}>
                 {t('openbao.operationalMode', 'Operational Mode')}
               </Typography>
-              <Box display="flex" alignItems="center" gap={1} mb={1}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
                 <Chip
                   label={config.dev_mode ? t('openbao.development', 'Development') : t('openbao.production', 'Production')}
                   size="small"
@@ -473,10 +473,10 @@ const OpenBAOStatusCard: React.FC = () => {
               {/* Seal Status - only show when running and sealed status is available */}
               {status?.running && status.sealed !== null && (
                 <Box>
-                  <Typography variant="body2" color="text.secondary" gutterBottom>
+                  <Typography variant="body2" gutterBottom sx={{ color: 'text.secondary' }}>
                     {t('openbao.sealStatus', 'Seal Status')}
                   </Typography>
-                  <Box display="flex" alignItems="center" gap={1}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                     <Chip
                       label={status.sealed ? t('openbao.sealed', 'Sealed') : t('openbao.unsealed', 'Unsealed')}
                       size="small"
@@ -521,7 +521,7 @@ const OpenBAOStatusCard: React.FC = () => {
               {actionButtons}
 
               {!config.enabled && (
-                <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block' }}>
+                <Typography variant="caption" sx={{ color: 'text.secondary', mt: 1, display: 'block' }}>
                   {t('openbao.disabledNote', 'Enable OpenBAO in sysmanage.yaml to use vault features')}
                 </Typography>
               )}
@@ -531,7 +531,7 @@ const OpenBAOStatusCard: React.FC = () => {
             <Grid size={{ xs: 12 }}>
               <Collapse in={showLogs}>
                 <Box sx={{ mt: 2 }}>
-                  <Typography variant="body2" color="text.secondary" gutterBottom>
+                  <Typography variant="body2" gutterBottom sx={{ color: 'text.secondary' }}>
                     {t('openbao.recentLogs', 'Recent Logs')}:
                   </Typography>
                   <Box
@@ -555,9 +555,11 @@ const OpenBAOStatusCard: React.FC = () => {
                               primary={log}
                               slotProps={{
                                 primary: {
-                                  fontSize: '0.75rem',
-                                  fontFamily: 'monospace',
-                                  color: '#ffffff'
+                                  sx: {
+                                    fontSize: '0.75rem',
+                                    fontFamily: 'monospace',
+                                    color: '#ffffff'
+                                  }
                                 }
                               }}
                             />

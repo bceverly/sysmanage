@@ -45,9 +45,9 @@ const worstRank = (report: AttentionReport): number =>
 
 /** Neutral, not green: some cards have not answered yet. */
 const Checking: React.FC<{ text: string; testId: string }> = ({ text, testId }) => (
-    <Stack direction="row" spacing={1} alignItems="center" data-testid={testId} role="status">
+    <Stack direction="row" spacing={1} data-testid={testId} role="status" sx={{ alignItems: 'center' }}>
         <CircularProgress size={16} />
-        <Typography variant="body2" color="text.secondary">{text}</Typography>
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>{text}</Typography>
     </Stack>
 );
 
@@ -83,7 +83,7 @@ const BackupOverviewTab: React.FC<{
         <Stack spacing={2} data-testid="backups-overview">
             {groups.map(({ tab, entries }) => (
                 <Paper key={tab} variant="outlined" sx={{ p: 2 }} data-testid={`backups-overview-${tab}`}>
-                    <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
+                    <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
                         <Typography variant="h6">{tabLabel(t, tab)}</Typography>
                         <Button size="small" variant="outlined" onClick={() => onOpen(tab)}>
                             {t('backups.overview.open', 'Open {{tab}}', { tab: tabLabel(t, tab) })}

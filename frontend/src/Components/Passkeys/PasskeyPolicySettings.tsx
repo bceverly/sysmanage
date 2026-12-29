@@ -83,8 +83,10 @@ const PolicyFields: React.FC<{
         disabled={!canEdit}
         label={t('passkeys.policy.graceLabel', 'Grace period to register a passkey (days)')}
         value={draft.phishing_resistant_grace_days}
-        inputProps={{ min: 0, max: 365 }}
         onChange={(e) => onChange({ ...draft, phishing_resistant_grace_days: Number(e.target.value) })}
+        slotProps={{
+          htmlInput: { min: 0, max: 365 }
+        }}
       />
       <FormControl size="small" disabled={!canEdit}>
         <InputLabel id="passwordless-label">{t('passkeys.policy.passwordlessLabel', 'Passwordless sign-in')}</InputLabel>
@@ -174,7 +176,7 @@ const PasskeyPolicySettings: React.FC = () => {
       <Card variant="outlined">
         <CardContent>
           <Typography variant="h6" gutterBottom>{t('passkeys.policy.title', 'Passkeys')}</Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
             {t(
               'passkeys.policy.intro',
               'Codes from an authenticator app or email can be relayed by a fake sign-in page. A passkey only works on this server\'s own address, so requiring one stops that kind of phishing. Users who sign in through single sign-on are not affected: their identity provider\'s own MFA applies.',

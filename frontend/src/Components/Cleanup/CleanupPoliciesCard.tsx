@@ -150,7 +150,7 @@ const CleanupPoliciesCard: React.FC = () => {
       <CardContent>
         {error && <Alert severity="error" sx={{ mb: 1 }}>{error}</Alert>}
         {policies.length === 0 && (
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
             {t('cleanupPolicies.empty', 'No cleanup policies yet.')}
           </Typography>
         )}
@@ -166,7 +166,7 @@ const CleanupPoliciesCard: React.FC = () => {
                 label={policy.mode === 'apply' ? t('cleanupPolicies.applies', 'Removes') : t('cleanupPolicies.reportOnly', 'Report only')}
               />
               {!policy.enabled && <Chip size="small" label={t('cleanupPolicies.disabled', 'Disabled')} />}
-              <Typography variant="caption" color="text.secondary">
+              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                 {t('cleanupPolicies.summary', 'keeps {{n}} kernels; next run {{when}}', {
                   n: policy.keep_kernels,
                   when: formatUTCTimestamp(policy.next_run ?? '', '--'),

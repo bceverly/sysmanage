@@ -135,7 +135,9 @@ const BackupRecoveriesCard: React.FC<{ canRestore: boolean; refreshKey?: number 
             <TableCell>
               <Chip size="small" label={recoveryState(t, r.state)}
                 color={stateColor(r.state)} />
-              {r.message && <Typography variant="caption" display="block">{r.message}</Typography>}
+              {r.message && <Typography variant="caption" sx={{
+                display: "block"
+              }}>{r.message}</Typography>}
             </TableCell>
             <TableCell>{r.kind === 'drill' ? '-' : sourceNote(t, r)}</TableCell>
             <TableCell>

@@ -257,7 +257,7 @@ const GrafanaIntegrationCard: React.FC = () => {
           title={t('grafana.title', 'Grafana Integration')}
         />
         <CardContent>
-          <Box display="flex" justifyContent="center" py={2}>
+          <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
             <CircularProgress />
           </Box>
         </CardContent>
@@ -291,7 +291,7 @@ const GrafanaIntegrationCard: React.FC = () => {
         <Grid container spacing={2}>
           {/* Status */}
           <Grid size={12}>
-            <Box display="flex" alignItems="center" gap={1} mb={2}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
               <Typography variant="subtitle2">
                 {t('grafana.status.label', 'Status')}:
               </Typography>
@@ -426,7 +426,7 @@ const GrafanaIntegrationCard: React.FC = () => {
                   }
                   label={t('grafana.otlpTls.label', 'Send metrics over TLS')}
                 />
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                   {t('grafana.otlpTls.help', 'Collectors that SysManage deploys send metrics (OTLP, port 4317) over TLS and check the receiver\'s certificate. Turn on only when the receiver accepts TLS; deploy OpenTelemetry again on each host to apply.')}
                 </Typography>
               </Grid>
@@ -460,7 +460,7 @@ const GrafanaIntegrationCard: React.FC = () => {
 
           {/* Save Button */}
           <Grid size={12}>
-            <Box display="flex" justifyContent="flex-end" gap={1}>
+            <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
               <Button
                 onClick={checkHealth}
                 disabled={!settings.enabled || checkingHealth}

@@ -183,9 +183,7 @@ const ConfigInventoriesPanel: React.FC<Props> = ({ canEdit, onChanged }) => {
                             <Stack
                                 direction="row"
                                 spacing={2}
-                                alignItems="center"
-                                flexWrap="wrap"
-                            >
+                                sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
                                 <Typography variant="subtitle1" sx={{ flexGrow: 1 }}>
                                     {row.name}
                                 </Typography>
@@ -216,7 +214,7 @@ const ConfigInventoriesPanel: React.FC<Props> = ({ canEdit, onChanged }) => {
                                 )}
                             </Stack>
                             {row.description && (
-                                <Typography variant="body2" color="text.secondary">
+                                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                                     {row.description}
                                 </Typography>
                             )}
@@ -255,7 +253,7 @@ const ConfigInventoriesPanel: React.FC<Props> = ({ canEdit, onChanged }) => {
                                 'Every active host in this tenant',
                             )}
                         />
-                        <Typography variant="caption" color="text.secondary">
+                        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                             {t(
                                 'configFleet.membersHint',
                                 'Add hosts, tags or sites to this inventory after creating it. ' +

@@ -70,7 +70,9 @@ const Evidence: React.FC<{ device: DiscoveredDevice }> = ({ device }) => {
         ...identity,
     ];
     if (items.length === 0 && searches.length === 0) {
-        return <Typography variant="body2" color="text.secondary">-</Typography>;
+        return (
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>-</Typography>
+        );
     }
     return (
         <Stack direction="row" spacing={0.5} sx={{ flexWrap: 'wrap', rowGap: 0.5 }}>
@@ -119,11 +121,11 @@ const DeviceName: React.FC<{ device: DiscoveredDevice; name: string }> = ({ devi
     const { t } = useTranslation();
     const title = (
         <Box data-testid="device-names">
-            <Typography variant="caption" display="block" sx={{ fontWeight: 600 }}>
+            <Typography variant="caption" sx={{ display: 'block', fontWeight: 600 }}>
                 {t('assetDiscovery.table.names', 'Names this device uses')}
             </Typography>
             {device.hostnames.map(entry => (
-                <Typography key={`${entry.source}:${entry.name}`} variant="caption" display="block">
+                <Typography key={`${entry.source}:${entry.name}`} variant="caption" sx={{ display: 'block' }}>
                     {entry.name}{' '}
                     ({entry.seen_at
                         ? t('assetDiscovery.table.nameSeen', '{{source}}, last seen {{when}}', {
@@ -153,12 +155,11 @@ const Identity: React.FC<{ device: DiscoveredDevice }> = ({ device }) => {
         <Box>
             {shown && <Typography variant="body2" sx={{ fontWeight: 500 }}>{shown}</Typography>}
             {name && <DeviceName device={device} name={name} />}
-            <Typography variant={name ? 'caption' : 'body2'} display="block"
-                color={name ? 'text.secondary' : undefined} sx={{ fontFamily: 'monospace' }}>
+            <Typography variant={name ? 'caption' : 'body2'} color={name ? 'text.secondary' : undefined} sx={{ display: 'block', fontFamily: 'monospace' }}>
                 {device.mac ?? device.last_ip ?? device.identity}
             </Typography>
             {device.vendor && (
-                <Typography variant="caption" color="text.secondary" display="block">{device.vendor}</Typography>
+                <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>{device.vendor}</Typography>
             )}
             <LooksLike device={device} />
             {device.mac_locally_administered && (
@@ -226,7 +227,7 @@ const DeviceTable: React.FC<Props> = ({ devices, selectable, selected, onToggle,
     );
     if (devices.length === 0) {
         return (
-            <Typography color="text.secondary" sx={{ py: 3 }}>
+            <Typography sx={{ color: 'text.secondary', py: 3 }}>
                 {t('assetDiscovery.table.empty', 'No devices match.')}
             </Typography>
         );
@@ -262,7 +263,7 @@ const DeviceTable: React.FC<Props> = ({ devices, selectable, selected, onToggle,
                         )}
                         <TableCell>
                             <Typography variant="body2">{device.last_ip ?? '-'}</Typography>
-                            <Typography variant="caption" color="text.secondary">{device.networks.join(', ')}</Typography>
+                            <Typography variant="caption" sx={{ color: 'text.secondary' }}>{device.networks.join(', ')}</Typography>
                         </TableCell>
                         <TableCell><Identity device={device} /></TableCell>
                         <TableCell><Evidence device={device} /></TableCell>

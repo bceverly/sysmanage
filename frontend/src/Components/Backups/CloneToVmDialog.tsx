@@ -132,7 +132,7 @@ export const CloneToVmButton: React.FC<{ hostId: string; fqdn: string; onStarted
                   <TextField label={t('backups.clone.vcpus', 'vCPUs')} value={vcpus} type="number"
                     onChange={(e) => setVcpus(e.target.value)} sx={{ flex: 1 }} />
                 </Stack>
-                <Typography variant="caption" color="text.secondary">
+                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                   {t('backups.clone.sizeHelp', 'Leave memory and vCPUs empty for the snapshot\'s own share: at most 8 GiB and 4 vCPUs, never more than the host had. The disks are sized from what the snapshot holds.')}
                   {' '}
                   {t('backups.clone.hypervisorCap', 'Whatever is asked, the copy gets at most half the hypervisor host\'s memory and no more vCPUs than it has.')}

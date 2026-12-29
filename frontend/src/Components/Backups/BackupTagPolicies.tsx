@@ -106,89 +106,89 @@ const BackupTagPolicies: React.FC<{
 
     return (
         <>
-        <AttentionCard id="tag-policies" title={t('backups.tagPolicies.title', 'Policies by tag')}
-            actions={canManage ? (
-                <>
-                    <AsyncButton size="small" onClick={applyNow} disabled={!rows?.length}>
-                        {t('backups.tagPolicies.apply', 'Apply now')}
-                    </AsyncButton>
-                    <Button size="small" variant="outlined" disabled={tags.length === 0}
-                        onClick={() => { setEditing(null); setOpen(true); }}>
-                        {t('backups.tagPolicies.add', 'Add tag policy')}
-                    </Button>
-                </>
-            ) : undefined}
-            summary={rows && rows.length > 0
-                ? t('backups.tagPolicies.summary', '{{count}} tag policies; {{hosts}} hosts follow them.', {
-                    count: rows.length, hosts: rows.reduce((sum, row) => sum + row.hosts_applied, 0) })
-                : undefined}
-            autoOpen={rows !== null && rows.length === 0}>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                {t('backups.tagPolicies.help',
-                    'Every host with the tag gets these settings. Where several cover a host, the lowest priority wins; a host\'s own policy (Configure) always wins.')}
-            </Typography>
-            {rows !== null && rows.length === 0 && (
-                <Alert severity="info">
-                    {tags.length === 0
-                        ? t('backups.tagPolicies.noTags', 'Add a tag to some hosts first; a tag policy covers every host with its tag.')
-                        : t('backups.tagPolicies.empty', 'No tag policies yet.')}
-                </Alert>
-            )}
-            {rows !== null && rows.length > 0 && (
-                <Table size="small">
-                    <TableHead>
-                        <TableRow>
-                            <TableCell>{t('backups.tagPolicies.name', 'Name')}</TableCell>
-                            <TableCell>{t('backups.tagPolicies.tagColumn', 'Tag')}</TableCell>
-                            <TableCell>{t('backups.tagPolicies.priority', 'Priority')}</TableCell>
-                            <TableCell>{t('backups.tagPolicies.hosts', 'Hosts following it')}</TableCell>
-                            <TableCell />
-                        </TableRow>
-                    </TableHead>
-                    <TableBody>
-                        {rows.map(row => (
-                            <TableRow key={row.id}>
-                                <TableCell>
-                                    {row.name}
-                                    {!row.enabled && (
-                                        <Chip size="small" sx={{ ml: 1 }}
-                                            label={t('backups.tagPolicies.paused', 'Paused')} />
-                                    )}
-                                    {row.managed_by === 'federation' && (
-                                        <Chip size="small" variant="outlined" sx={{ ml: 1 }}
-                                            label={t('backups.tagPolicies.fromController', 'From the federation controller')} />
-                                    )}
-                                </TableCell>
-                                <TableCell>{row.tag_name ?? '-'}</TableCell>
-                                <TableCell>{row.priority}</TableCell>
-                                <TableCell>
-                                    {t('backups.tagPolicies.hostsCount', '{{applied}} of {{tagged}} tagged',
-                                        { applied: row.hosts_applied, tagged: row.hosts_tagged })}
-                                </TableCell>
-                                <TableCell align="right">
-                                    {canManage && row.managed_by !== 'federation' && (
-                                        <>
-                                            <Tooltip title={t('backups.tagPolicies.edit', 'Change')}>
-                                                <IconButton size="small" aria-label={t('backups.tagPolicies.edit', 'Change')}
-                                                    onClick={() => { setEditing(row); setOpen(true); }}>
-                                                    <EditIcon fontSize="small" />
-                                                </IconButton>
-                                            </Tooltip>
-                                            <Tooltip title={t('backups.tagPolicies.remove', 'Remove')}>
-                                                <IconButton size="small" aria-label={t('backups.tagPolicies.remove', 'Remove')}
-                                                    onClick={() => void remove(row)}>
-                                                    <DeleteIcon fontSize="small" />
-                                                </IconButton>
-                                            </Tooltip>
-                                        </>
-                                    )}
-                                </TableCell>
+            <AttentionCard id="tag-policies" title={t('backups.tagPolicies.title', 'Policies by tag')}
+                actions={canManage ? (
+                    <>
+                        <AsyncButton size="small" onClick={applyNow} disabled={!rows?.length}>
+                            {t('backups.tagPolicies.apply', 'Apply now')}
+                        </AsyncButton>
+                        <Button size="small" variant="outlined" disabled={tags.length === 0}
+                            onClick={() => { setEditing(null); setOpen(true); }}>
+                            {t('backups.tagPolicies.add', 'Add tag policy')}
+                        </Button>
+                    </>
+                ) : undefined}
+                summary={rows && rows.length > 0
+                    ? t('backups.tagPolicies.summary', '{{count}} tag policies; {{hosts}} hosts follow them.', {
+                        count: rows.length, hosts: rows.reduce((sum, row) => sum + row.hosts_applied, 0) })
+                    : undefined}
+                autoOpen={rows !== null && rows.length === 0}>
+                <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
+                    {t('backups.tagPolicies.help',
+                        'Every host with the tag gets these settings. Where several cover a host, the lowest priority wins; a host\'s own policy (Configure) always wins.')}
+                </Typography>
+                {rows !== null && rows.length === 0 && (
+                    <Alert severity="info">
+                        {tags.length === 0
+                            ? t('backups.tagPolicies.noTags', 'Add a tag to some hosts first; a tag policy covers every host with its tag.')
+                            : t('backups.tagPolicies.empty', 'No tag policies yet.')}
+                    </Alert>
+                )}
+                {rows !== null && rows.length > 0 && (
+                    <Table size="small">
+                        <TableHead>
+                            <TableRow>
+                                <TableCell>{t('backups.tagPolicies.name', 'Name')}</TableCell>
+                                <TableCell>{t('backups.tagPolicies.tagColumn', 'Tag')}</TableCell>
+                                <TableCell>{t('backups.tagPolicies.priority', 'Priority')}</TableCell>
+                                <TableCell>{t('backups.tagPolicies.hosts', 'Hosts following it')}</TableCell>
+                                <TableCell />
                             </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
-            )}
-        </AttentionCard>
+                        </TableHead>
+                        <TableBody>
+                            {rows.map(row => (
+                                <TableRow key={row.id}>
+                                    <TableCell>
+                                        {row.name}
+                                        {!row.enabled && (
+                                            <Chip size="small" sx={{ ml: 1 }}
+                                                label={t('backups.tagPolicies.paused', 'Paused')} />
+                                        )}
+                                        {row.managed_by === 'federation' && (
+                                            <Chip size="small" variant="outlined" sx={{ ml: 1 }}
+                                                label={t('backups.tagPolicies.fromController', 'From the federation controller')} />
+                                        )}
+                                    </TableCell>
+                                    <TableCell>{row.tag_name ?? '-'}</TableCell>
+                                    <TableCell>{row.priority}</TableCell>
+                                    <TableCell>
+                                        {t('backups.tagPolicies.hostsCount', '{{applied}} of {{tagged}} tagged',
+                                            { applied: row.hosts_applied, tagged: row.hosts_tagged })}
+                                    </TableCell>
+                                    <TableCell align="right">
+                                        {canManage && row.managed_by !== 'federation' && (
+                                            <>
+                                                <Tooltip title={t('backups.tagPolicies.edit', 'Change')}>
+                                                    <IconButton size="small" aria-label={t('backups.tagPolicies.edit', 'Change')}
+                                                        onClick={() => { setEditing(row); setOpen(true); }}>
+                                                        <EditIcon fontSize="small" />
+                                                    </IconButton>
+                                                </Tooltip>
+                                                <Tooltip title={t('backups.tagPolicies.remove', 'Remove')}>
+                                                    <IconButton size="small" aria-label={t('backups.tagPolicies.remove', 'Remove')}
+                                                        onClick={() => void remove(row)}>
+                                                        <DeleteIcon fontSize="small" />
+                                                    </IconButton>
+                                                </Tooltip>
+                                            </>
+                                        )}
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                )}
+            </AttentionCard>
             <TagPolicyDialog open={open} tags={tags} existing={editing}
                 onClose={() => setOpen(false)} onSaved={saved} />
         </>

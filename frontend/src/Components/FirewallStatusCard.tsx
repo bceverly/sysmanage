@@ -331,12 +331,11 @@ const FirewallStatusCard: React.FC<FirewallStatusCardProps> = ({
     return (
       <Card>
         <CardContent>
-          <Box display="flex" justifyContent="center" alignItems="center" minHeight="150px">
+          <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '150px' }}>
             <CircularProgress />
           </Box>
           {awaitingKey && (
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}
-              data-testid="firewall-awaiting">
+            <Typography variant="caption" data-testid="firewall-awaiting" sx={{ color: 'text.secondary', display: 'block', mt: 1 }}>
               {t('security.awaitingAgent', 'Waiting for the agent to report the change. This can take a few minutes.')}
             </Typography>
           )}
@@ -498,16 +497,16 @@ const FirewallStatusCard: React.FC<FirewallStatusCardProps> = ({
           {firewallStatus?.firewall_name ? (
             <Stack spacing={2}>
               <Box>
-                <Typography variant="body2" color="text.secondary" gutterBottom>
+                <Typography variant="body2" gutterBottom sx={{ color: 'text.secondary' }}>
                   {t('security.firewallSoftware', 'Firewall Software')}
                 </Typography>
-                <Typography variant="body1" fontWeight="medium">
+                <Typography variant="body1" sx={{ fontWeight: 'medium' }}>
                   {firewallStatus.firewall_name}
                 </Typography>
               </Box>
 
               <Box>
-                <Typography variant="body2" color="text.secondary" gutterBottom>
+                <Typography variant="body2" gutterBottom sx={{ color: 'text.secondary' }}>
                   {t('security.status', 'Status')}
                 </Typography>
                 {firewallStatus.enabled ? (
@@ -530,11 +529,11 @@ const FirewallStatusCard: React.FC<FirewallStatusCardProps> = ({
               {/* Firewall Roles - only show if user can view and there are roles */}
               {canViewFirewallRoles && (
                 <Box>
-                  <Typography variant="body2" color="text.secondary" gutterBottom>
+                  <Typography variant="body2" gutterBottom sx={{ color: 'text.secondary' }}>
                     {t('security.firewallRoles', 'Firewall Roles')}
                   </Typography>
                   {hostFirewallRoles.length === 0 ? (
-                    <Typography variant="body2" color="text.secondary" fontStyle="italic">
+                    <Typography variant="body2" sx={{ color: 'text.secondary', fontStyle: 'italic' }}>
                       {t('security.noFirewallRolesAssigned', 'No firewall roles assigned')}
                     </Typography>
                   ) : (
@@ -555,7 +554,7 @@ const FirewallStatusCard: React.FC<FirewallStatusCardProps> = ({
 
               {ipv4Ports.length > 0 && (
                 <Box>
-                  <Typography variant="body2" color="text.secondary" gutterBottom>
+                  <Typography variant="body2" gutterBottom sx={{ color: 'text.secondary' }}>
                     {t('security.ipv4OpenPorts', 'IPv4 Open Ports')}
                   </Typography>
                   <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
@@ -573,7 +572,7 @@ const FirewallStatusCard: React.FC<FirewallStatusCardProps> = ({
 
               {ipv6Ports.length > 0 && (
                 <Box>
-                  <Typography variant="body2" color="text.secondary" gutterBottom>
+                  <Typography variant="body2" gutterBottom sx={{ color: 'text.secondary' }}>
                     {t('security.ipv6OpenPorts', 'IPv6 Open Ports')}
                   </Typography>
                   <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
@@ -591,7 +590,7 @@ const FirewallStatusCard: React.FC<FirewallStatusCardProps> = ({
 
               {ipv4Ports.length === 0 && ipv6Ports.length === 0 && (
                 <Box>
-                  <Typography variant="body2" color="text.secondary">
+                  <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                     {t('security.noOpenPorts', 'No open ports detected')}
                   </Typography>
                 </Box>
@@ -599,7 +598,7 @@ const FirewallStatusCard: React.FC<FirewallStatusCardProps> = ({
 
               {firewallStatus.last_updated && (
                 <Box>
-                  <Typography variant="body2" color="text.secondary" gutterBottom>
+                  <Typography variant="body2" gutterBottom sx={{ color: 'text.secondary' }}>
                     {t('security.lastUpdated', 'Last Updated')}
                   </Typography>
                   <Typography variant="body2">
@@ -694,7 +693,7 @@ const FirewallStatusCard: React.FC<FirewallStatusCardProps> = ({
           ) : (
             <Box sx={{ display: 'flex', alignItems: 'center', py: 2 }}>
               <WarningIcon sx={{ mr: 1, color: 'warning.main' }} />
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                 {t('security.noFirewallDetected', 'No firewall detected')}
               </Typography>
             </Box>
@@ -729,7 +728,7 @@ const FirewallStatusCard: React.FC<FirewallStatusCardProps> = ({
               <Typography variant="subtitle2" gutterBottom>
                 {t('security.addRole', 'Add Role')}
               </Typography>
-              <Stack direction="row" spacing={2} alignItems="center">
+              <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
                 <FormControl sx={{ minWidth: 250 }} size="small">
                   <InputLabel>{t('security.selectRole', 'Select Role')}</InputLabel>
                   <Select
@@ -761,7 +760,7 @@ const FirewallStatusCard: React.FC<FirewallStatusCardProps> = ({
                 {t('security.assignedRoles', 'Assigned Roles')}
               </Typography>
               {pendingRoles.length === 0 ? (
-                <Typography variant="body2" color="text.secondary" fontStyle="italic">
+                <Typography variant="body2" sx={{ color: 'text.secondary', fontStyle: 'italic' }}>
                   {t('security.noRolesAssigned', 'No roles assigned')}
                 </Typography>
               ) : (

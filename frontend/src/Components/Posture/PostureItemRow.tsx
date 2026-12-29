@@ -52,7 +52,7 @@ const Coverage: React.FC<{ item: PostureItem }> = ({ item }) => {
         <Typography variant="body2">
             {t('posture.coverage.summary', '{{ok}} of {{total}} hosts pass', { ok: c.hosts_ok, total: c.hosts_total })}
             {c.hosts_unknown > 0 && (
-                <Typography component="span" variant="body2" color="warning.main">
+                <Typography component="span" variant="body2" sx={{ color: 'warning.main' }}>
                     {' '}{t('posture.coverage.unknown', '(not reported: {{n}})', { n: c.hosts_unknown })}
                 </Typography>
             )}
@@ -154,7 +154,7 @@ const PostureItemRow: React.FC<Props> = ({ item, onAction, onRevoke }) => {
                                 <Alert key={`${g.evidence}-${g.reason}`} severity="warning" sx={{ mb: 1 }}>{gapLabel(t, g.reason)}</Alert>
                             ))}
                             {item.remedy && <Typography variant="body2" sx={{ mb: 1 }}>{remedyText(t, item.remedy)}</Typography>}
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                                 {t('posture.checkedAt', 'Last checked {{date}}', { date: when(item.evaluated_at) })} ({item.rule_key})
                             </Typography>
                             <Typography variant="subtitle2" sx={{ mt: 1 }}>{t('posture.history.title', 'History')}</Typography>

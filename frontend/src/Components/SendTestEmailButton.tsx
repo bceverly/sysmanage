@@ -77,7 +77,7 @@ const SendTestEmailButton: React.FC = () => {
       <Dialog open={open} onClose={close} maxWidth="sm" fullWidth>
         <DialogTitle>{t('emailConfig.testDialogTitle', 'Test Email Configuration')}</DialogTitle>
         <DialogContent>
-          <Typography variant="body2" color="text.secondary" gutterBottom sx={{ mb: 2 }}>
+          <Typography variant="body2" gutterBottom sx={{ color: 'text.secondary', mb: 2 }}>
             {t(
               'emailConfig.testDialogBody',
               'Send a test email to verify your SMTP configuration is working correctly.',

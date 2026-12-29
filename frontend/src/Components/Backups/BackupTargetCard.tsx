@@ -294,27 +294,33 @@ const BackupTargetCard: React.FC<{
         <Card variant="outlined" sx={{ mb: 2 }}>
             <CardContent sx={{ pb: 1, '&:last-child': { pb: 1 } }}>
                 {/* The name and what matters at a glance; every change top right. */}
-                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} alignItems={{ sm: 'center' }} sx={{ mb: 1 }}>
-                    <Stack direction="row" spacing={1} alignItems="center" sx={{ flexGrow: 1, minWidth: 0 }}>
+                <Stack
+                    direction={{ xs: 'column', sm: 'row' }}
+                    spacing={1}
+                    sx={{
+                        alignItems: { sm: 'center' },
+                        mb: 1
+                    }}>
+                    <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexGrow: 1, minWidth: 0 }}>
                         <StorageIcon />
                         <Typography variant="h6" noWrap>
                             {target ? target.name : t('backups.target.none', 'No backup target yet')}
                         </Typography>
                         {target?.location && (
-                            <Typography variant="body2" color="text.secondary" noWrap>{target.location}</Typography>
+                            <Typography variant="body2" noWrap sx={{ color: 'text.secondary' }}>{target.location}</Typography>
                         )}
                         {several && target?.is_default && (
                             <Chip size="small" color="primary" variant="outlined"
                                 label={t('backups.targets.default', 'Default for new hosts')} />
                         )}
                         {several && target && (
-                            <Typography variant="body2" color="text.secondary" noWrap>
+                            <Typography variant="body2" noWrap sx={{ color: 'text.secondary' }}>
                                 {t('backups.targets.hostCount', 'Hosts: {{n}}', { n: target.hosts ?? 0 })}
                             </Typography>
                         )}
                     </Stack>
                     {canManage && (
-                        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap justifyContent="flex-end">
+                        <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                             {target && (
                                 <Button variant="outlined" size="small" onClick={() => setTransportOpen(true)}>
                                     {t('backups.target.changeTransport', 'Change how hosts reach storage')}
@@ -338,7 +344,7 @@ const BackupTargetCard: React.FC<{
                 </Stack>
                 {defaultError && <Alert severity="error" sx={{ mb: 1 }}>{defaultError}</Alert>}
                 {!target && (
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                         {t('backups.target.introProxy',
                             'Every host reaches one storage host through restate-proxy. Hosts only add to their own repository; the storage host seals, prunes and checks.')}
                     </Typography>
@@ -363,7 +369,7 @@ const BackupTargetCard: React.FC<{
                             sx={{ mt: 1, bgcolor: 'transparent', '&::before': { display: 'none' } }}>
                             <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ px: 0, minHeight: 0 }}
                                 aria-controls={`backup-target-details-${target.id}`} id={`backup-target-details-header-${target.id}`}>
-                                <Typography variant="body2" color="text.secondary">
+                                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                                     {t('backups.target.details', 'Details')}
                                 </Typography>
                             </AccordionSummary>
@@ -383,7 +389,7 @@ const BackupTargetCard: React.FC<{
                                         : t('backups.target.signingOff', 'Off (Professional+)')}
                                 </Typography>
                                 {onProxy && target.storage_restate_proxy_version && (
-                                    <Typography variant="body2" color="text.secondary">
+                                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                                         {t('backups.target.proxyVersion', 'restate-proxy {{version}} on {{host}}', {
                                             version: target.storage_restate_proxy_version,
                                             host: target.storage_hostname,
@@ -391,7 +397,7 @@ const BackupTargetCard: React.FC<{
                                     </Typography>
                                 )}
                                 {versions.length > 0 && (
-                                    <Typography variant="body2" color="text.secondary">
+                                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                                         {t('backups.target.restateVersions', 'restate versions in use')}: {versions.join(', ')}
                                     </Typography>
                                 )}

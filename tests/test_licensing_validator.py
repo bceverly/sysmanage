@@ -627,6 +627,14 @@ class TestVerifySignature:
 class TestValidateLicense:
     """Tests for validate_license function."""
 
+    @pytest.fixture(autouse=True)
+    def _fake_keys_are_not_pinned(self, monkeypatch):
+        """These licenses are fakes with signature checks mocked: never treat
+        them as signed by a pinned key.  An earlier test can leave the real
+        pinned key in the process-wide cache, and since the post-quantum layer
+        became required (2026-12-29) a pinned classical-only key is refused."""
+        monkeypatch.setattr("backend.licensing.validator.is_pinned", lambda _pem: False)
+
     def test_validate_license_invalid_format(self):
         """Test validate_license with invalid format."""
         from backend.licensing.validator import validate_license

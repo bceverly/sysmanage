@@ -63,7 +63,7 @@ const PendingEligibility: React.FC<Props> = ({ pending, waits }) => {
         </Alert>
       )}
       {pending.updates.length === 0 ? (
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           {t('autoUpdates.noPending', 'No pending updates.')}
         </Typography>
       ) : (

@@ -4,7 +4,8 @@
 
 import { useNavigate } from "react-router";
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
-import { DataGrid, GridColDef, GridRowSelectionModel, GridSortModel } from '@mui/x-data-grid';
+import { DataGrid, GridColDef, GridSortModel, GridRowId } from '@mui/x-data-grid';
+import { selectedIds, useSelectionModel } from '../utils/gridSelection';
 import Box from '@mui/material/Box';
 import { Autocomplete, FormControlLabel, Switch, TextField, ToggleButton, ToggleButtonGroup, Tooltip } from '@mui/material';
 import { useTranslation } from 'react-i18next';
@@ -36,7 +37,8 @@ import FirstBootSnippetsButton from '../Components/FirstBootSnippetsButton';
 const Hosts = () => {
     const [tableData, setTableData] = useState<SysManageHost[]>([]);
     const [filteredData, setFilteredData] = useState<SysManageHost[]>([]);
-    const [selection, setSelection] = useState<GridRowSelectionModel>([]);
+    const [selection, setSelection] = useState<GridRowId[]>([]);
+    const selectionModel = useSelectionModel(selection);
     const [loading, setLoading] = useState<boolean>(true);
     const [bulkRebootOpen, setBulkRebootOpen] = useState<boolean>(false);
     const [searchTerm, setSearchTerm] = useState<string>('');
@@ -704,15 +706,14 @@ const Hosts = () => {
                     columnVisibilityModel={columnVisibilityModel || { id: false }}
                     pageSizeOptions={safePageSizeOptions}
                     checkboxSelection
-                    rowSelectionModel={selection || []}
-                    onRowSelectionModelChange={setSelection}
+                    rowSelectionModel={selectionModel}
+                    disableRowSelectionExcludeModel
+                    onRowSelectionModelChange={(model) => setSelection(selectedIds(model))}
                     localeText={{
-                        MuiTablePagination: {
-                            labelRowsPerPage: t('common.rowsPerPage'),
-                            labelDisplayedRows: ({ from, to, count }: { from: number, to: number, count: number }) => {
-                                const countDisplay = count === -1 ? `${t('common.of')} ${to}` : count;
-                                return `${from}-${to} ${t('common.of')} ${countDisplay}`;
-                            },
+                        paginationRowsPerPage: t('common.rowsPerPage'),
+                        paginationDisplayedRows: ({ from, to, count }: { from: number, to: number, count: number }) => {
+                            const countDisplay = count === -1 ? `${t('common.of')} ${to}` : count;
+                            return `${from}-${to} ${t('common.of')} ${countDisplay}`;
                         },
                         noRowsLabel: t('hosts.noRows'),
                         noResultsOverlayLabel: t('hosts.noResults'),

@@ -285,7 +285,7 @@ const FederationRoleCard: React.FC = () => {
         <Typography variant="h6" gutterBottom>
           {t("federationRole.heading", "Federation Role")}
         </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+        <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
           {t(
             "federationRole.intro",
             "Choose how this server participates in a multi-site federation. This is independent of the air-gap role on the left -- a server can be both. Takes effect after the next restart.",
@@ -325,9 +325,7 @@ const FederationRoleCard: React.FC = () => {
                         <Typography
                           component="span"
                           variant="caption"
-                          color="success.main"
-                          sx={{ ml: 1 }}
-                        >
+                          sx={{ color: 'success.main', ml: 1 }}>
                           {t("federationRole.currentTag", "(current)")}
                         </Typography>
                       )}
@@ -336,9 +334,7 @@ const FederationRoleCard: React.FC = () => {
                 />
                 <Typography
                   variant="body2"
-                  color="text.secondary"
-                  sx={{ ml: 4, mt: 0.5 }}
-                >
+                  sx={{ color: 'text.secondary', ml: 4, mt: 0.5 }}>
                   {opt.description}
                 </Typography>
               </Box>
@@ -369,7 +365,7 @@ const FederationRoleCard: React.FC = () => {
             <Typography variant="subtitle2" gutterBottom>
               {t("federationRole.identity.title", "This server's identity key")}
             </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
               {t(
                 "federationRole.identity.help",
                 "Copy this public key and paste it into the peer's federation card so each side can record the other's identity fingerprint and verify it out of band. The private key never leaves this server.",
@@ -411,7 +407,7 @@ const FederationRoleCard: React.FC = () => {
                 </Button>
               </Box>
             ) : (
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                 {t("federationRole.identity.pending", "Generating identity key…")}
               </Typography>
             )}
@@ -420,7 +416,7 @@ const FederationRoleCard: React.FC = () => {
             <Typography variant="subtitle2" gutterBottom>
               {t("federationRole.peers.title", "Peer identity keys")}
             </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
               {t(
                 "federationRole.peers.help",
                 "Record a peer's public key here to verify its identity fingerprint out of band. The federation connection itself is secured by the TLS certificate pinned during enrollment -- these keys are for human verification, not access control.",
@@ -448,7 +444,7 @@ const FederationRoleCard: React.FC = () => {
                 </ListItem>
               ))}
               {peers.length === 0 && (
-                <Typography variant="body2" color="text.secondary" sx={{ px: 2 }}>
+                <Typography variant="body2" sx={{ color: 'text.secondary', px: 2 }}>
                   {t("federationRole.peers.empty", "No peer identity keys recorded yet.")}
                 </Typography>
               )}
@@ -493,9 +489,7 @@ const FederationRoleCard: React.FC = () => {
                 </Typography>
                 <Typography
                   variant="body2"
-                  color="text.secondary"
-                  sx={{ mb: 1 }}
-                >
+                  sx={{ color: 'text.secondary', mb: 1 }}>
                   {t(
                     "federationRole.enroll.help",
                     "Point this site at its coordinator and paste the one-time enrollment token the coordinator issued (from its Sites page). This site calls back to complete the handshake and begin syncing.",
@@ -513,10 +507,8 @@ const FederationRoleCard: React.FC = () => {
                 ) : (
                   <Typography
                     variant="body2"
-                    color="text.secondary"
-                    sx={{ mb: 1 }}
                     data-testid="federation-enroll-status"
-                  >
+                    sx={{ color: 'text.secondary', mb: 1 }}>
                     {t(
                       "federationRole.enroll.notEnrolled",
                       "Not yet enrolled with a coordinator.",

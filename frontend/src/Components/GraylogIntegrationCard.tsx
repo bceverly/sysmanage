@@ -250,7 +250,7 @@ const GraylogIntegrationCard: React.FC = () => {
           title={t('graylog.title', 'Graylog Integration')}
         />
         <CardContent>
-          <Box display="flex" justifyContent="center" py={2}>
+          <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
             <CircularProgress />
           </Box>
         </CardContent>
@@ -284,7 +284,7 @@ const GraylogIntegrationCard: React.FC = () => {
         <Grid container spacing={2}>
           {/* Status */}
           <Grid size={12}>
-            <Box display="flex" alignItems="center" gap={1} mb={2}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
               <Typography variant="subtitle2">
                 {t('graylog.status.label', 'Status')}:
               </Typography>
@@ -304,7 +304,7 @@ const GraylogIntegrationCard: React.FC = () => {
             </Box>
             {/* Input Ports */}
             {healthStatus?.healthy && (healthStatus?.has_gelf_tcp || healthStatus?.has_syslog_tcp || healthStatus?.has_syslog_udp || healthStatus?.has_windows_sidecar) && (
-              <Box display="flex" alignItems="center" gap={1} mb={2} flexWrap="wrap">
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2, flexWrap: 'wrap' }}>
                 <Typography variant="subtitle2">
                   {t('graylog.inputs.label', 'Inputs')}:
                 </Typography>
@@ -462,7 +462,7 @@ const GraylogIntegrationCard: React.FC = () => {
 
           {/* Save Button */}
           <Grid size={12}>
-            <Box display="flex" justifyContent="flex-end" gap={1}>
+            <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
               <Button
                 onClick={checkHealth}
                 disabled={!settings.enabled || checkingHealth}

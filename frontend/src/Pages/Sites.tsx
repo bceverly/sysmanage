@@ -286,7 +286,7 @@ const Sites: React.FC = () => {
           )}
         </Box>
       </Box>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+      <Typography variant="body2" sx={{ color: 'text.secondary', mb: 3 }}>
         {t(
           "sites.subtitle",
           "Subordinate SysManage servers enrolled with this coordinator.",
@@ -367,7 +367,7 @@ const Sites: React.FC = () => {
                         />
                       </Box>
                       {site.location_label && (
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                           {site.location_label}
                         </Typography>
                       )}
@@ -390,7 +390,7 @@ const Sites: React.FC = () => {
                           })}
                         </Typography>
                         {site.last_sync_at && (
-                          <Typography variant="caption" color="text.secondary">
+                          <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                             {t("sites.lastSync", "Synced {{when}}", {
                               when: formatRelative(site.last_sync_at) ?? "",
                             })}

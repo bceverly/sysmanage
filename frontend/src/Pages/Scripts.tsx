@@ -24,7 +24,7 @@ import {
   DialogContent,
   DialogActions
 } from '@mui/material';
-import { GridColDef, GridRowSelectionModel } from '@mui/x-data-grid';
+import { GridColDef, GridRowId } from '@mui/x-data-grid';
 import {
   scriptsService,
   Script,
@@ -83,14 +83,14 @@ const Scripts: React.FC = () => {
   const [executionResult, setExecutionResult] = useState<ScriptExecution | null>(null);
 
   // Script Library state
-  const [selectedScripts, setSelectedScripts] = useState<GridRowSelectionModel>([]);
+  const [selectedScripts, setSelectedScripts] = useState<GridRowId[]>([]);
   const [viewingScript, setViewingScript] = useState<Script | null>(null);
   const [showAddScriptDialog, setShowAddScriptDialog] = useState(false);
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [searchColumn, setSearchColumn] = useState<string>('name');
 
   // Execution History state
-  const [selectedExecutions, setSelectedExecutions] = useState<GridRowSelectionModel>([]);
+  const [selectedExecutions, setSelectedExecutions] = useState<GridRowId[]>([]);
   const [viewingExecution, setViewingExecution] = useState<ScriptExecution | null>(null);
   const [showExecutionDialog, setShowExecutionDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);

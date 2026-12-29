@@ -43,7 +43,7 @@ const commandOf = (text: string): string | null => {
 
 const Field: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
     <Box sx={{ mb: 1.5 }}>
-        <Typography variant="caption" color="text.secondary" display="block">{label}</Typography>
+        <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>{label}</Typography>
         {children}
     </Box>
 );
@@ -87,7 +87,7 @@ const ComplianceCheckDialog: React.FC<{ hostId: string; ruleId: string; onClose:
                 )}
                 {check && (
                     <>
-                        <Stack direction="row" spacing={1} sx={{ mb: 2 }} flexWrap="wrap">
+                        <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', mb: 2 }}>
                             <Chip size="small" label={ruleId} />
                             {check.benchmark && <Chip size="small" variant="outlined" label={check.benchmark} />}
                             {check.severity && (
@@ -114,7 +114,7 @@ const ComplianceCheckDialog: React.FC<{ hostId: string; ruleId: string; onClose:
                         </Field>
                         {check.remediation && (
                             <Field label={t('advisor.check.fix', 'How to fix it')}>
-                                <Stack direction="row" spacing={1} alignItems="center">
+                                <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                                     <Typography variant="body2" sx={{ fontFamily: command ? 'monospace' : undefined }}>
                                         {command ?? check.remediation}
                                     </Typography>

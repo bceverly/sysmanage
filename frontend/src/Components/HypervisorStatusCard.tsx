@@ -458,7 +458,7 @@ const HypervisorActions: React.FC<HypervisorActionsProps> = ({
 
       {/* Not available message */}
       {showUnavailableMsg && (
-        <Typography variant="caption" color="text.disabled" sx={{ fontStyle: 'italic' }}>
+        <Typography variant="caption" sx={{ color: 'text.disabled', fontStyle: 'italic' }}>
           {stateInfo.state === 'no_kernel_support'
             ? t('hostDetail.hypervisor.noKernelSupportMessage', 'Kernel does not support this hypervisor')
             : t('hostDetail.hypervisor.notAvailableMessage', 'Not available on this platform')}
@@ -525,7 +525,7 @@ const HypervisorStatusCard: React.FC<HypervisorStatusCardProps> = ({
             <Typography variant="subtitle1" sx={{ fontWeight: 'bold', lineHeight: 1.2 }}>
               {hypervisorInfo.name}
             </Typography>
-            <Typography variant="caption" color="text.secondary">
+            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
               {hypervisorInfo.description}
             </Typography>
           </Box>

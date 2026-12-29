@@ -68,7 +68,7 @@ const AboutDialog: React.FC<AboutDialogProps> = ({ open, onClose, serverInfo }) 
     const unknown = t('about.unknown', 'Unknown');
     const row = (label: string, value: React.ReactNode, testId?: string) => (
         <Box sx={{ display: 'flex', gap: 1, mb: 0.5 }}>
-            <Typography variant="body2" color="text.secondary" sx={{ minWidth: 140 }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary', minWidth: 140 }}>
                 {label}
             </Typography>
             <Typography variant="body2" data-testid={testId}>{value}</Typography>

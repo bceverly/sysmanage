@@ -57,7 +57,7 @@ export const TargetOffsite: React.FC<{
             </Typography>
             <OffsiteSeal target={target} />
             {from.length > 0 && (
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                     {t('backups.offsite.holds', 'Holds the off-site copies of: {{names}}',
                         { names: from.join(', ') })}
                 </Typography>
@@ -85,7 +85,7 @@ const OffsiteSeal: React.FC<{ target: BackupTarget }> = ({ target }) => {
         );
     }
     return (
-        <Typography variant="body2" color="text.secondary" data-testid={`offsite-sealed-${target.id}`}>
+        <Typography variant="body2" data-testid={`offsite-sealed-${target.id}`} sx={{ color: 'text.secondary' }}>
             {seal.keep_days
                 ? t('backups.offsite.immutable', 'Immutable: append-only for this site, and sealed there for {{days}} days.',
                     { days: seal.keep_days })

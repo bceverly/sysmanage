@@ -76,7 +76,7 @@ const Counts: React.FC<{ summary: DiscoverySummary }> = ({ summary }) => {
                     </Stack>
                 )}
                 {summary.networks.length > 0 && (
-                    <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                    <Typography variant="body2" sx={{ color: 'text.secondary', mt: 1 }}>
                         {summary.networks
                             .map(n => t('assetDiscovery.counts.onNetwork', '{{count}} on {{network}}', { count: n.unmanaged, network: n.network }))
                             .join(' - ')}
@@ -235,7 +235,7 @@ const AssetDiscovery: React.FC = () => {
     return (
         <Box sx={{ p: 2 }}>
             <Typography variant="h5">{t('assetDiscovery.title', 'Network Discovery')}</Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
                 {t('assetDiscovery.subtitle', 'Devices your agents see on their networks that SysManage does not manage.')}
             </Typography>
             <DiscoveryPolicyCard key={summary.policy.updated_at ?? 'never'} policy={summary.policy}
@@ -271,7 +271,7 @@ const AssetDiscovery: React.FC = () => {
                     <DeviceTable devices={devices} selectable={status === 'unmanaged' && canManage}
                         selected={selected} onToggle={toggle} onToggleAll={toggleAll} />
                     {total > devices.length && (
-                        <Typography variant="caption" color="text.secondary">
+                        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                             {t('assetDiscovery.table.more', 'Showing {{shown}} of {{total}}. Narrow the list with the filters above.', { shown: devices.length, total })}
                         </Typography>
                     )}

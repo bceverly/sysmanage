@@ -176,7 +176,7 @@ const PlatformConfigCard: React.FC<PlatformConfigCardProps> = ({
             />
           </Stack>
           {canManage && (
-          <Stack direction="row" spacing={1} justifyContent="flex-end">
+          <Stack direction="row" spacing={1} sx={{ justifyContent: 'flex-end' }}>
             <Button color="error" onClick={removeConfig} disabled={busy}>
               {t('mirror.deletePlatform', 'Remove platform')}
             </Button>

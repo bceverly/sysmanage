@@ -106,9 +106,15 @@ const AttentionCard: React.FC<AttentionCardProps> = ({
     };
     return (
         <Paper variant="outlined" sx={{ p: 2, mb: 3, overflowX: 'auto' }} data-testid={`backup-card-${id}`}>
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} alignItems={{ sm: 'center' }}
-                justifyContent="space-between" sx={{ mb: 1 }}>
-                <Stack direction="row" spacing={1} alignItems="center" sx={{ minWidth: 0 }}>
+            <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                spacing={1}
+                sx={{
+                    alignItems: { sm: 'center' },
+                    justifyContent: "space-between",
+                    mb: 1
+                }}>
+                <Stack direction="row" spacing={1} sx={{ alignItems: 'center', minWidth: 0 }}>
                     <Typography variant="h6" noWrap>{title}</Typography>
                     {worst && (worst === 'error' || worst === 'warning') && (
                         <Chip size="small" color={worst} data-testid={`backup-card-${id}-badge`}
@@ -116,13 +122,13 @@ const AttentionCard: React.FC<AttentionCardProps> = ({
                     )}
                 </Stack>
                 {actions && (
-                    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap justifyContent="flex-end">
+                    <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                         {actions}
                     </Stack>
                 )}
             </Stack>
             {summary && (
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }} component="div">
+                <Typography variant="body2" component="div" sx={{ color: 'text.secondary', mb: 1 }}>
                     {summary}
                 </Typography>
             )}

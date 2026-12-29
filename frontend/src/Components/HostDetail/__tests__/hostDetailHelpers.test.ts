@@ -43,7 +43,11 @@ import type { SysManageHost, UserAccount, UserGroup } from '../../../Services/ho
 const t = ((key: string, fallback?: string) => fallback ?? key) as unknown as TFunction;
 
 const host = (overrides: Partial<SysManageHost> = {}) =>
-    ({ id: '1', fqdn: 'h.example.test', ...overrides }) as SysManageHost;
+    (({
+        id: '1',
+        fqdn: 'h.example.test',
+        ...overrides
+    }) as SysManageHost);
 
 describe('status + color mapping', () => {
     test('getStatusColor is binary on "up"', () => {

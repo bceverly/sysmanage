@@ -107,7 +107,7 @@ const HardwareHealth: React.FC = () => {
         return error ? (
             <Alert severity="error">{t('hardwareHealth.loadError', 'Could not load the fleet hardware.')}</Alert>
         ) : (
-            <Box display="flex" justifyContent="center" sx={{ mt: 4 }}><CircularProgress /></Box>
+            <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}><CircularProgress /></Box>
         );
     }
 

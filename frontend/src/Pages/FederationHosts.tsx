@@ -282,7 +282,7 @@ const FederationHosts: React.FC = () => {
       <Typography variant="h5" component="h1" gutterBottom>
         {t("federationHosts.title", "Cross-Site Hosts")}
       </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+      <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
         {t(
           "federationHosts.subtitle",
           "Every host across all enrolled sites, from the coordinator's synced directory.",
@@ -467,7 +467,7 @@ const FederationHosts: React.FC = () => {
                     <Stack
                       direction="row"
                       spacing={1}
-                      justifyContent="flex-end"
+                      sx={{ justifyContent: 'flex-end' }}
                     >
                       <Button
                         size="small"
@@ -578,7 +578,7 @@ const FederationHosts: React.FC = () => {
                   </Link>
                 </Typography>
               ) : (
-                <Typography variant="caption" color="text.secondary">
+                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                   {t(
                     "federationHosts.detail.noLiveLink",
                     "Live detail link unavailable (owning site has no URL).",
@@ -614,9 +614,7 @@ const DetailRow: React.FC<{ label: string; value: string }> = ({
   <Stack direction="row" spacing={2}>
     <Typography
       variant="body2"
-      color="text.secondary"
-      sx={{ minWidth: 120, fontWeight: 500 }}
-    >
+      sx={{ color: 'text.secondary', minWidth: 120, fontWeight: 500 }}>
       {label}
     </Typography>
     <Typography variant="body2" sx={{ wordBreak: "break-all" }}>

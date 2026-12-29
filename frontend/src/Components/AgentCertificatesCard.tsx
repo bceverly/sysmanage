@@ -104,7 +104,7 @@ const AgentCertificatesCard: React.FC = () => {
                     {t('agentCertificates.title', 'Agent certificates (mutual TLS)')}
                 </Typography>
                 <Divider sx={{ my: 1.5 }} />
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
                     {t('agentCertificates.intro', 'Each agent gets a client certificate for a key it generates itself, renews it before it expires, and presents it on every connection. Agents also pin this server, so a proxy or another server presenting a different certificate is refused.')}
                 </Typography>
                 {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
@@ -126,7 +126,7 @@ const AgentCertificatesCard: React.FC = () => {
                         </Button>
                     )}
                 </Box>
-                <Typography variant="caption" color="text.secondary" component="p" sx={{ mb: 2 }}>
+                <Typography variant="caption" component="p" sx={{ color: 'text.secondary', mb: 2 }}>
                     {modeHelp[mode]}
                 </Typography>
                 {data.recommended_mode && data.mode !== data.recommended_mode && (
@@ -174,7 +174,7 @@ const AgentCertificatesCard: React.FC = () => {
                         <Button variant="outlined" size="small" disabled={asking} onClick={() => void askAll()}>
                             {t('agentCertificates.requestNow', 'Ask these hosts for a certificate now')}
                         </Button>
-                        <Typography variant="caption" color="text.secondary" component="p" sx={{ mt: 0.5 }}>
+                        <Typography variant="caption" component="p" sx={{ color: 'text.secondary', mt: 0.5 }}>
                             {t('agentCertificates.requestHelp', 'Each agent asks for its certificate now and reconnects to present it, instead of waiting for its daily check.')}
                         </Typography>
                     </Box>

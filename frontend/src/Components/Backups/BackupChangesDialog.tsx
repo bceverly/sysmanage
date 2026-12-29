@@ -88,7 +88,7 @@ const BackupChangesDialog: React.FC<{ hostId: string; fqdn: string; onClose: () 
             <DialogContent>
                 {error && <Alert severity="error">{error}</Alert>}
                 {!error && !done && (
-                    <Stack direction="row" spacing={1} alignItems="center">
+                    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                         <CircularProgress size={16} />
                         <Typography variant="body2">{t('backups.changes.running', 'Comparing the host with its newest snapshot...')}</Typography>
                     </Stack>
@@ -128,7 +128,7 @@ const BackupChangesDialog: React.FC<{ hostId: string; fqdn: string; onClose: () 
                             </Table>
                         )}
                         {(diff.truncated || diff.changes.length > SHOWN) && (
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                                 {t('backups.changes.more', 'Only the first changes are shown.')}
                             </Typography>
                         )}

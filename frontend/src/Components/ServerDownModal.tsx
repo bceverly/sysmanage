@@ -109,7 +109,6 @@ const ServerDownModal: React.FC<ServerDownModalProps> = ({ open }) => {
       open={open}
       maxWidth="sm"
       fullWidth
-      disableEscapeKeyDown
       aria-labelledby="server-down-dialog-title"
       slotProps={{
         paper: {
@@ -146,7 +145,7 @@ const ServerDownModal: React.FC<ServerDownModalProps> = ({ open }) => {
         </Alert>
 
         <Box sx={{ mb: 3 }}>
-          <Typography variant="body2" color="text.secondary" gutterBottom>
+          <Typography variant="body2" gutterBottom sx={{ color: 'text.secondary' }}>
             {t('serverDown.details', 'Connection Details:')}
           </Typography>
           
@@ -172,7 +171,7 @@ const ServerDownModal: React.FC<ServerDownModalProps> = ({ open }) => {
                 <Typography variant="body2">
                   {t('serverDown.nextRetry', 'Next retry in:')}
                 </Typography>
-                <Typography variant="body2" fontWeight="bold">
+                <Typography variant="body2" sx={{ fontWeight: 'bold' }}>
                   {formatTimeRemaining(status.nextRetryIn)}
                 </Typography>
               </Box>
@@ -192,7 +191,7 @@ const ServerDownModal: React.FC<ServerDownModalProps> = ({ open }) => {
           )}
 
           {status.error && (
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary', mt: 1 }}>
               {t('serverDown.error', 'Error')}: {status.error}
             </Typography>
           )}

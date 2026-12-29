@@ -150,7 +150,7 @@ export const NewRunDialog: React.FC<NewRunDialogProps> = ({
           <Typography variant="subtitle2" sx={{ mt: 1 }}>
             {t('airgapCollections.dialog.mirrorsTitle', 'Mirrors')}
           </Typography>
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" sx={{ color: 'text.secondary' }}>
             {t(
               'airgapCollections.dialog.mirrorsHelper',
               'Pick one or more configured mirrors. The bundle is built from a fresh snapshot of each mirror tree taken at run creation. All picks must share a host.',
@@ -196,8 +196,8 @@ export const NewRunDialog: React.FC<NewRunDialogProps> = ({
                       {m.name}{' '}
                       <Typography
                         variant="caption"
-                        color="text.secondary"
                         component="span"
+                        sx={{ color: 'text.secondary' }}
                       >
                         ({m.package_manager}
                         {m.known_version_id ? '' : ' -- no catalog version!'})

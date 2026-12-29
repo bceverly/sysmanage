@@ -16,7 +16,7 @@ const CleanupFleetReport: React.FC<{ report: FleetReport }> = ({ report }) => {
   const { t } = useTranslation();
   if (report.hosts.length === 0) {
     return (
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
         {t('cleanupPolicies.report.empty', 'No host has a cleanup plan yet. Run a policy (report only is enough) to measure.')}
       </Typography>
     );
@@ -37,7 +37,7 @@ const CleanupFleetReport: React.FC<{ report: FleetReport }> = ({ report }) => {
         )}
       </Typography>
       {report.hosts_unmeasured > 0 && (
-        <Typography variant="caption" color="text.secondary" component="div" sx={{ mb: 1 }}>
+        <Typography variant="caption" component="div" sx={{ color: 'text.secondary', mb: 1 }}>
           {t(
             'cleanupPolicies.report.unmeasured',
             'Hosts whose agent does not report sizes yet: {{n}}. Their packages are counted, not their bytes.',

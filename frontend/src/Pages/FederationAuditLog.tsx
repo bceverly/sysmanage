@@ -232,7 +232,7 @@ const FederationAuditLog: React.FC = () => {
       <Typography variant="h5" component="h1" gutterBottom>
         {t("audit.title", "Federation Audit Log")}
       </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+      <Typography variant="body2" sx={{ color: 'text.secondary', mb: 3 }}>
         {t(
           "audit.subtitle",
           "Every cross-site operation logged centrally by the coordinator.",

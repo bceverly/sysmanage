@@ -44,7 +44,7 @@ beforeAll(() => {
   // fell through to the real network.  That went unnoticed for as long as the
   // warning was only scrollback.
   server.listen({
-    onUnhandledRequest: 'error',
+    onUnhandledFrame: 'error',
   });
 
   if (isCI) {

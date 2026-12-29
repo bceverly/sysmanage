@@ -4554,6 +4554,7 @@ ar	92000417ce7c0ecd	model
 ar	92064da445301667	model
 ar	9215600adf131970	model
 ar	922e36f6d0f76b13	model
+ar	9235d01d7ebcf56c	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 ar	9238640001795c55	model
 ar	924e271cd3584201	model
 ar	9257c58e64d3b1f5	human column header for the run's time; 'time' is the intended sense (hand-checked 2026-11-16)
@@ -5959,6 +5960,7 @@ ar	bf6c0aae3fd1688e	model
 ar	bf6c65fe7763fb3b	human hand-translated for child host sizing (28.32)
 ar	bf785d49cc525113	model
 ar	bf8420a2a2fafa79	model
+ar	bf887be4416f05c1	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 ar	bf8e1b1de58726c1	model
 ar	bf911fd9a7e2269b	model
 ar	bf9ebc52923d66b6	model
@@ -6403,6 +6405,7 @@ ar	ccaaf9b24e8c82c3	model
 ar	ccab596319945226	model
 ar	ccb1e3a880027b7e	model
 ar	ccc50c7c32887210	model
+ar	ccc6189dace944f4	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 ar	ccc8d3be93655197	human hand-translated by Claude for the Restart SysManage now button (engine-update banner), reviewed against the English source and existing terminology
 ar	ccd1631b508b9905	model
 ar	ccd7e079aafb4fad	model
@@ -13098,6 +13101,7 @@ de	a60b2245b90448fa	model
 de	a60d593b197525b0	model
 de	a6132eef8dd10a8e	model
 de	a617a6cd30ed4f93	model
+de	a6211df3f1bb8b97	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 de	a6229049cded03ab	model
 de	a6234f89c13c1972	model
 de	a624015f9d613601	model
@@ -14963,6 +14967,7 @@ de	e155ca9797c71f74	human hand translation for backups of hosts that are gone, r
 de	e1590c1595f94272	model
 de	e16719f8c2035277	model
 de	e1686635c8914d0f	model
+de	e16918a49c6287ac	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 de	e169ad6de37ce979	model
 de	e1728b37e90adc54	model
 de	e1750beee926f451	model
@@ -15203,6 +15208,7 @@ de	e8b48478c5eeabf5	human hand-translated (28.16 release upgrades); placeholders
 de	e8b968b7ba770b4d	model
 de	e8be718528e28f66	model
 de	e8cc7c97cec553ce	model
+de	e8de2aa912a1ba31	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 de	e8e7d4f58424eada	model
 de	e8e84f63916748e4	model
 de	e8e97c147f0e0fca	model
@@ -19196,6 +19202,7 @@ es	6b73e34e79eaca60	human Hand-translated (new vulnerability feed descriptions, 
 es	6b75071cc85dcb78	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
 es	6b7b126c934d2c5e	model
 es	6b7b406d8a2937d5	model
+es	6b83384a5cbd1369	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 es	6b9892e4b261742c	model
 es	6b9b36e3669ecf70	model
 es	6ba1b18d7ea9c7fd	model
@@ -19813,6 +19820,7 @@ es	7ef8f2e63bb8209b	model
 es	7efd6e9a88aa3b9b	model
 es	7f093fbb22c185f2	model
 es	7f0ba28435bc18d1	model
+es	7f0e282b3148118c	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 es	7f0ff879ce8e6c02	model
 es	7f2844668093c95d	model
 es	7f4f5085643dfa83	model
@@ -20687,6 +20695,7 @@ es	9b67a1fc785101e2	model
 es	9b83d1b5f31743af	human Hand-translated (clone to a virtual machine), reviewed
 es	9b8e68be475d17a8	model
 es	9b9348122f83db39	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
+es	9b9ee98a3b65f36a	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 es	9b9f8720c8b228d9	model
 es	9ba51c530f37ba63	model
 es	9babc620f3a1941e	model
@@ -30024,6 +30033,7 @@ fr	c9ca1122c51e3762	human Hand-translated 2026-12-18 (four-eyes for fleet-wide p
 fr	c9cfb6988c3ee343	model
 fr	c9dcaf48eb11ec57	model
 fr	c9e5601d1d7b6440	model
+fr	c9ece791f95d85df	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 fr	c9f07f32f8e8842a	human hand-translated by Claude, reviewed against the English (2026-11-13)
 fr	c9f08b31431f1766	model
 fr	c9f1c948fa4a777b	model
@@ -31213,6 +31223,7 @@ fr	f01648ad725a2b97	model
 fr	f01b08918a487c19	model
 fr	f0209834cbcc2905	model
 fr	f022acc36e6e772e	model
+fr	f02e77387f5eb4da	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 fr	f03248f843a58b14	model
 fr	f032e43598a4b9e9	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 fr	f033ecbec4f427bb	model
@@ -31273,6 +31284,7 @@ fr	f1e904593b690f19	model
 fr	f1f3048f49dbfafa	model
 fr	f2022f409d3484f1	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 fr	f207723fb4f28dbd	human hand-translated for ROADMAP 28.16 platform parity (G1/G8/G11/G22/G26), reviewed
+fr	f207c9907e472359	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 fr	f20b89d8234765ea	model
 fr	f221fde7ef44d445	model
 fr	f227dd3570fe4d3a	model
@@ -31988,6 +32000,7 @@ hi	091c721fc240836b	model
 hi	09234e4b363b05bd	model
 hi	092b28fcba16eb8e	model
 hi	092ef7ce3cc4a7d4	human hand-translated for ROADMAP 28.16 platform parity (G6/G8/G21), reviewed
+hi	09372c3180a3c2b0	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 hi	09594b22db8aec63	model
 hi	09597c0d7363303f	model
 hi	095b805544363e38	human the NTP stratum term, qualified with NTP so it reads as the technical term
@@ -32299,6 +32312,7 @@ hi	1310dcc95e6eaf62	model
 hi	131db1677298ff2f	model
 hi	1321199fd0fad126	model
 hi	1321455dfe047a56	model
+hi	1337e797ad9ed756	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 hi	134d1b7bfc5415d6	model
 hi	13553b9c4866e870	model
 hi	135bb9b17ee52e90	model
@@ -32434,6 +32448,7 @@ hi	17058703e5fed452	model
 hi	17075a8688310feb	model
 hi	171096fc7c9a70a2	model
 hi	171a8f0936164b14	model
+hi	171c2aa869a73a72	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 hi	1726a596fd9b07d6	model
 hi	172b7fc08ad96bb8	human Hand-translated (Backups Overview loading state, 2026-12-05), reviewed for meaning
 hi	172c3f087ef8571e	model
@@ -40627,6 +40642,7 @@ it	1e50e97cc74ea09a	human hand-translated for child host sizing (28.32)
 it	1e683d5c74c42398	model
 it	1e70e7c86a464a18	model
 it	1e7578b2bf45cec9	model
+it	1e75c38f6b173f40	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 it	1e760509cece0a3c	model
 it	1e89d7336dfb80c2	model
 it	1e8a970f5f864e50	human hand-translated by Claude for the Restart SysManage now button (engine-update banner), reviewed against the English source and existing terminology
@@ -42706,6 +42722,7 @@ it	61809b63b4bbc429	model
 it	618198e9ee478aee	human hand translation, reviewed (backup job progress and storage-in-use lines, 2026-12-20)
 it	61868dba5c74b885	model
 it	619cd41e92417a66	model
+it	61a39ec3209342a7	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 it	61aa5e76520ba9ed	model
 it	61c88aa8da25f875	human hand-translated by Claude, reviewed against the English (2026-11-13)
 it	61cbc02afea96203	model
@@ -44757,6 +44774,7 @@ it	a49b8cf971696e1b	model
 it	a4a0ff1000a07254	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
 it	a4a1fc08e8c60440	model
 it	a4a5455cc2cc58ca	model
+it	a4a9bc66a2bf3ac7	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 it	a4ad0531d7024fbb	model
 it	a4b7d28129c8f6e5	model
 it	a4b800d83a42075b	model
@@ -50488,6 +50506,7 @@ ja	5f49afbce58e88f0	model
 ja	5f4c9e530a456fa9	model
 ja	5f72dbbe5cf2f4d4	model
 ja	5f7986fbc93d7451	human hand-translated (ROADMAP 28.24 cloud copy expiry warning), reviewed
+ja	5f7a4024479e5424	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 ja	5f8026bf9b504661	model
 ja	5f98c8827e0e0d58	model
 ja	5fa8a6dc48992e7b	model
@@ -50965,6 +50984,7 @@ ja	6f521ec5f08f6ced	model
 ja	6f61852aa0927007	model
 ja	6f7139abce33f9dc	model
 ja	6f7af99516eccd67	model
+ja	6f7ca8137599252a	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 ja	6f88ba09174eb1d8	model
 ja	6f9f835c8ba1d1aa	model
 ja	6fae16aa854aa361	human hand-translated 2026-12-15 (fixed server error messages, no exception text), reviewed against English and existing terms; GPU verifier passed
@@ -53153,6 +53173,7 @@ ja	b5457721564d13c9	model
 ja	b54d9b3adf18ea25	model
 ja	b54e5ecc81967a37	model
 ja	b551138ae18e3109	model (verified in sysmanage-docs)
+ja	b552174a281f11ba	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 ja	b55d211e7fe836a8	model
 ja	b578c77e9ecb35d7	model
 ja	b57d5f3317ad0ead	model
@@ -55832,6 +55853,7 @@ ko	0a39ab27162a203a	model
 ko	0a45ef46b1e211ec	model
 ko	0a46b352aace428d	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 ko	0a5ce6a61524342b	model
+ko	0a5e56cd697eca92	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 ko	0a604d942282f766	model
 ko	0a681738b3c1bed4	model
 ko	0a71c22401347a29	model
@@ -58316,6 +58338,7 @@ ko	596195814a210be8	model
 ko	5971d57b919d8103	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 ko	5973c74e3399ae40	model
 ko	5975bdb60db2140c	model
+ko	597684a765694252	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 ko	5977601e86a9bcda	model
 ko	5977a92a899373ba	model
 ko	59781bdac369c8e5	model
@@ -60485,6 +60508,7 @@ ko	a0f50b013594e4bd	model
 ko	a104f0610d4ac093	model
 ko	a1059b0071171ce5	model
 ko	a13865a801b1d836	model
+ko	a13d50db6f18fdb1	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 ko	a13faa244f16c0ef	model
 ko	a14e3174331456cd	model
 ko	a1596a6d59d79318	model
@@ -69512,6 +69536,7 @@ nl	c76c71a08b941bbb	model (verified in sysmanage-docs)
 nl	c77b5a5969d23bd4	model
 nl	c7881e15cfda6e2e	model
 nl	c7925b2824be9d28	model
+nl	c798fdfdf5a5458a	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 nl	c7991118ca9ed2df	model
 nl	c79f3045fb84b843	model
 nl	c7a6e639820acf73	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
@@ -70472,6 +70497,7 @@ nl	e46bc25e9cb9e951	model
 nl	e46db5fa781e0166	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 nl	e4726bb6a3e4934e	model
 nl	e47bb9eaf9932efc	model
+nl	e48ac7a6795782f7	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 nl	e49913db5debb89b	model
 nl	e49a719b0cc7e73d	model
 nl	e49ec54339c847a4	model
@@ -70830,6 +70856,7 @@ nl	f0e72544dbbe9cb8	model
 nl	f0e8afa54aa7280e	model
 nl	f0f52ed723566490	model
 nl	f103e7be4f1e1dfa	model
+nl	f10bb9d82871848b	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 nl	f113fee218198130	model
 nl	f1280de48bcfb0d4	model
 nl	f12ad867572d460e	model
@@ -75645,6 +75672,7 @@ pt	8fe0cb458fe262cc	model
 pt	8feaa14d82e625a1	model
 pt	8feae6d1aac59c60	model
 pt	8ff83c55cfeeba56	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
+pt	900662b26a9ac550	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 pt	900cf35ce37a02b6	model
 pt	9019e0bd575afe2c	model
 pt	901a8603c9864921	model
@@ -76473,6 +76501,7 @@ pt	aa37f3c53b88dd56	model
 pt	aa3bc9c98f09d604	human hand-translated 2026-12-15 (fixed server error messages, no exception text), reviewed against English and existing terms; GPU verifier passed
 pt	aa4859208fbaa682	model
 pt	aa4b0f82fcaeb5ee	model
+pt	aa4f80e68c16d61b	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 pt	aa56065f3d4f8e77	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 pt	aa5cd5384c239a85	model
 pt	aa6193b9f8a20900	model
@@ -77270,6 +77299,7 @@ pt	c33482340f91c302	model
 pt	c340390605034b87	model
 pt	c34b28f05f0d2be9	model
 pt	c35038809ee8aae1	model
+pt	c354713733209c86	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 pt	c35a6aff088eb675	model
 pt	c35b6a70d8ab0e23	model
 pt	c35ca2cdca950be2	model
@@ -82132,6 +82162,7 @@ ru	6012a1ef01be285c	model
 ru	6024097772b8ed25	model
 ru	602becdb083ce6c3	model
 ru	60334a14e62deec7	model
+ru	6033eb7208597b01	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 ru	603e6c4d329f7ac6	model
 ru	6040130b7d6934d9	model
 ru	60441a5eb4751bac	model
@@ -82856,6 +82887,7 @@ ru	7793d6500fd2569a	model
 ru	77962ee910122f61	model
 ru	77b305e2518dfec9	model
 ru	77be5fb403cd8340	model
+ru	77cb2e8f65085df8	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 ru	77e33568bb75e0f5	model
 ru	77e643043394caea	model
 ru	77ef6addcc648336	model
@@ -83609,6 +83641,7 @@ ru	8fd302e320b86311	model
 ru	8fe1a7ad41c43ada	model
 ru	8fe454f6f2db0095	model
 ru	8fec9740d618f6e4	model
+ru	8fed6ba9f867fb7e	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 ru	8ff9d7ae5047fd09	model
 ru	8ffdc96ebe4286ac	model
 ru	900d1a67603977bf	model
@@ -87856,6 +87889,7 @@ zh_CN	165e1c9d447ebce0	model
 zh_CN	16640be07f77a1e7	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 zh_CN	1679941723e4acd8	model
 zh_CN	1679dd0e1e5fdb49	model
+zh_CN	167b21eb10710e34	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 zh_CN	167dfac9912bccfb	model
 zh_CN	1686857e0b2102bf	model
 zh_CN	169739eb1e99c5fe	model
@@ -88002,6 +88036,7 @@ zh_CN	1bcd2f2b7480b53c	model
 zh_CN	1bdaf07a5248f9f9	model
 zh_CN	1be01e7ce8849c5a	model
 zh_CN	1bf4d6dfdbfa004c	model
+zh_CN	1c035ba5b61008ba	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 zh_CN	1c104c0b0b3cb9e8	model
 zh_CN	1c1907a788ab213e	model
 zh_CN	1c20de71206e0b52	model
@@ -92653,6 +92688,7 @@ zh_CN	b3c2c0e41c9506bb	model
 zh_CN	b3ea799c41c78637	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 zh_CN	b3f7d383138c9300	model
 zh_CN	b3fd8b8287b73d90	model
+zh_CN	b3ff107f99d2f9e2	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 zh_CN	b40214b360eac7fc	model
 zh_CN	b426bbe1c3ed4ed5	model
 zh_CN	b428b36419fe032c	model
@@ -95463,6 +95499,7 @@ zh_TW	0c58254363cae53e	model
 zh_TW	0c59d0f567c7ce35	model
 zh_TW	0c601e7d8af05e9b	model
 zh_TW	0c64eaf68d37f906	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
+zh_TW	0c75c12beeb3254b	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 zh_TW	0c7cf48e64e42c00	model
 zh_TW	0c80f6c513b6fa7b	model
 zh_TW	0c82fabb25918746	model
@@ -97800,6 +97837,7 @@ zh_TW	584e613801e13477	model
 zh_TW	5851db47ada06532	model
 zh_TW	586be2c4c672a478	model
 zh_TW	58742ec7f894e57d	model
+zh_TW	58849322e5c4d409	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 zh_TW	5887cbbe64736d27	model
 zh_TW	588ea47aac2d21c0	model
 zh_TW	5890ce760f600bd4	model
@@ -101411,6 +101449,7 @@ zh_TW	cdff92b419183d60	model
 zh_TW	ce0aa95260a1cfaa	model
 zh_TW	ce0e603073bf63f0	model
 zh_TW	ce16b3c3d199df4c	model
+zh_TW	ce1e8073e6b71f37	human human: hand-translated by Claude for the apple_sign_in_busy state; Connect / Photos row / two-factor wording matches the existing cloudBackup.reason strings in this locale
 zh_TW	ce29ab12abf9f21b	model
 zh_TW	ce2d1c40d612ddc3	model
 zh_TW	ce35dd0a91261e1e	model

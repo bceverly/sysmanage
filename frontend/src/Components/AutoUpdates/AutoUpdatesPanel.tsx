@@ -172,7 +172,7 @@ const AutoUpdatesPanel: React.FC = () => {
           </Select>
         </FormControl>
         {problems.length === 0 ? (
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
             {t('autoUpdates.noProblems', 'No automatic run needs attention.')}
           </Typography>
         ) : (

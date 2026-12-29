@@ -127,7 +127,7 @@ const Advisor: React.FC = () => {
 
     return (
         <Box sx={{ p: 2 }}>
-            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
+            <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                 <Typography variant="h5">{t('advisor.title', 'Advisor')}</Typography>
                 <Button startIcon={evaluating ? <CircularProgress size={16} /> : <RefreshIcon />}
                     onClick={evaluate} disabled={evaluating}>

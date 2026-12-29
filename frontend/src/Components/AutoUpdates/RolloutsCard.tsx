@@ -52,7 +52,7 @@ const Fleet: React.FC<{ stage: RolloutStage; current: boolean }> = ({ stage, cur
           {fleetName(t, stage)}
         </Typography>
         <Chip size="small" label={soaking ? t('autoUpdates.fleet.soaking', 'Soaking') : fleetStatusLabel(t, stage.status)} />
-        <Typography variant="caption" color="text.secondary">
+        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
           {t('autoUpdates.fleet.hosts', '{{count}} host(s)', { count: stage.host_ids.length })}
           {counts && stage.status !== 'pending'
             ? ` -- ${t('autoUpdates.fleet.counts', '{{applied}} applied, {{failed}} failed, {{inFlight}} in progress, {{other}} not applied', {
@@ -99,7 +99,7 @@ const Fleet: React.FC<{ stage: RolloutStage; current: boolean }> = ({ stage, cur
                 </Typography>
               )}
               {host.reason && (
-                <Typography variant="caption" color="text.secondary">
+                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                   {skipReasonLabel(t, host.reason)}
                 </Typography>
               )}
@@ -177,7 +177,7 @@ const RolloutsCard: React.FC = () => {
                   color={rolloutStatusColor(rollout.status)}
                   label={rolloutStatusLabel(t, rollout.status)}
                 />
-                <Typography variant="caption" color="text.secondary">
+                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                   {t('autoUpdates.rollout.started', 'started {{when}}', {
                     when: formatUTCTimestamp(rollout.started_at ?? '', '--'),
                   })}
@@ -203,7 +203,7 @@ const RolloutsCard: React.FC = () => {
                 </Alert>
               )}
               {rollout.status === 'canceled' && rollout.end_reason && (
-                <Typography variant="caption" color="text.secondary" component="div" sx={{ mb: 1 }}>
+                <Typography variant="caption" component="div" sx={{ color: 'text.secondary', mb: 1 }}>
                   {t('autoUpdates.rollout.canceledBy', 'Canceled by {{who}}: {{reason}}', {
                     who: rollout.ended_by ?? '',
                     reason: rollout.end_reason,

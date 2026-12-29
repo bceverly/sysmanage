@@ -281,7 +281,7 @@ const AuthenticationProvidersSettings: React.FC = () => {
             <Typography variant="h6" sx={{ mb: 2 }}>
               {t('idp.settingsTitle', 'Authentication Settings')}
             </Typography>
-            <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} alignItems="center">
+            <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ alignItems: 'center' }}>
               <FormControlLabel
                 control={
                   <Switch
@@ -315,7 +315,7 @@ const AuthenticationProvidersSettings: React.FC = () => {
 
       <Card variant="outlined">
         <CardContent>
-          <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
+          <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
             <Typography variant="h6">
               {t('idp.providersTitle', 'Identity Providers')}
             </Typography>
@@ -324,7 +324,7 @@ const AuthenticationProvidersSettings: React.FC = () => {
             </Button>
           </Stack>
           {providers.length === 0 ? (
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
               {t('idp.empty', 'No identity providers configured yet.')}
             </Typography>
           ) : (
@@ -767,7 +767,7 @@ const AuthenticationProvidersSettings: React.FC = () => {
             </Button>
           </Stack>
           {mappings.length === 0 ? (
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
               {t('idp.mapping.empty', 'No mappings yet.')}
             </Typography>
           ) : (

@@ -31,7 +31,12 @@ import type { SysManageHost } from "../../Services/hosts";
 import PackageManagerRepairNotice from "../../Components/PackageManagerRepairNotice";
 
 const host = (over: Partial<SysManageHost>): SysManageHost =>
-  ({ id: "h1", fqdn: "beast", active: true, ...over }) as SysManageHost;
+  (({
+    id: "h1",
+    fqdn: "beast",
+    active: true,
+    ...over
+  }) as SysManageHost);
 
 const UNSAFE = host({
   package_manager_needs_repair: true, package_manager_repairable: true,

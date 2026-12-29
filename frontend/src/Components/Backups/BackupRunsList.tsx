@@ -53,8 +53,8 @@ const PausedServices: React.FC<{ run: BackupRun }> = ({ run }) => {
     return (
         <>
             {pausedServicesOf(run).map(paused => (
-                <Typography key={paused.service} variant="caption" display="block"
-                    color={paused.ok ? 'text.secondary' : 'warning.main'}>
+                <Typography key={paused.service} variant="caption" color={paused.ok ? 'text.secondary' : 'warning.main'}
+                    sx={{ display: 'block' }}>
                     {pausedText(t, paused)}
                 </Typography>
             ))}
@@ -94,7 +94,9 @@ const BackupRunsList: React.FC<{
         return <Alert severity="error">{t('backups.runs.loadError', 'Could not load the backup jobs.')}</Alert>;
     }
     if (runs.length === 0) {
-        return <Typography variant="body2" color="text.secondary">{t('backups.runs.empty', 'No backup jobs yet.')}</Typography>;
+        return (
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>{t('backups.runs.empty', 'No backup jobs yet.')}</Typography>
+        );
     }
     return (
         <>

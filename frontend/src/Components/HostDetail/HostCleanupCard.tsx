@@ -183,7 +183,7 @@ const CleanupPanel: React.FC<{ hostId: string }> = ({ hostId }) => {
         )}
         {state.refusal && <Alert severity="info" sx={{ mb: 1 }}>{refusalText(t, state.refusal)}</Alert>}
         {latest && (
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+          <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
             {statusText(t, latest)} -- {formatUTCTimestamp(latest.completed_at ?? latest.created_at ?? '', '--')}
           </Typography>
         )}
@@ -197,7 +197,7 @@ const CleanupPanel: React.FC<{ hostId: string }> = ({ hostId }) => {
           </Box>
         )}
         {plan && agentNeeds.length > 0 && (
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+          <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
             {t('cleanup.agentNeeds', 'Kept because SysManage needs them: {{names}}', {
               names: agentNeeds.join(', '),
             })}

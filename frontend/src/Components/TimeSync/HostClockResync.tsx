@@ -24,9 +24,9 @@ const ResyncRow: React.FC<{ row: ClockResync }> = ({ row }) => {
     const { t } = useTranslation();
     const when = row.requested_at ? new Date(`${row.requested_at}Z`).toLocaleString() : '';
     return (
-        <Stack direction="row" spacing={1} alignItems="center" sx={{ flexWrap: 'wrap', rowGap: 0.5 }}>
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 0.5 }}>
             <Chip size="small" color={resyncStatusColor(row.status)} label={resyncStatusLabel(t, row.status)} />
-            <Typography variant="caption" color="text.secondary">{when}</Typography>
+            <Typography variant="caption" sx={{ color: 'text.secondary' }}>{when}</Typography>
             {row.status === 'succeeded' && row.reported_after_ms !== null && (
                 <Typography variant="caption">
                     {t('timeSync.resync.after', 'Service now reports {{offset}}', {
@@ -87,7 +87,7 @@ const HostClockResync: React.FC<{ hostId: string; onDone?: () => void }> = ({ ho
 
     return (
         <Box sx={{ mt: 2 }}>
-            <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 1 }}>
+            <Stack direction="row" spacing={2} sx={{ alignItems: 'center', mb: 1 }}>
                 <Tooltip title={canResync ? '' : t('timeSync.resync.needsRole', 'Requires the Resync Host Clock role.')}>
                     <span>
                         <Button

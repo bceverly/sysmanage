@@ -120,7 +120,7 @@ const EscrowLine: React.FC<{ status: TenantKeyStatus; canManage: boolean; onOpen
     const escrow = status.key?.escrow;
     if (escrow) {
         return (
-            <Stack direction="row" spacing={2} alignItems="center">
+            <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
                 <Typography variant="body2">
                     {t('backups.tenantKey.escrowKept', 'A sealed copy is with the operator (left {{when}} by {{who}}).',
                         { when: escrow.saved_at ?? '', who: escrow.saved_by ?? '' })}
@@ -141,7 +141,9 @@ const EscrowLine: React.FC<{ status: TenantKeyStatus; canManage: boolean; onOpen
                 ? canManage && <Button size="small" sx={{ alignSelf: 'flex-start' }} onClick={onOpen}>
                     {t('backups.tenantKey.escrowButton', 'Leave a sealed copy with the operator')}
                 </Button>
-                : <Typography variant="body2" color="text.secondary">
+                : <Typography variant="body2" sx={{
+                color: "text.secondary"
+            }}>
                     {t('backups.tenantKey.noOperatorKey', 'The operator has not set up an escrow key, so no sealed copy can be left.')}
                 </Typography>}
         </Stack>
@@ -189,7 +191,9 @@ const BackupTenantKeyCard: React.FC<Props> = ({ canManage, refreshKey }) => {
                                 { fingerprint: key.fingerprint, kind: kindLabel(t, key.kind), when: key.saved_at ?? '', who: key.saved_by ?? '',
                                     hosts: status.hosts ?? 0 })}
                         </Typography>
-                        : <Typography variant="body2" color="text.secondary">
+                        : <Typography variant="body2" sx={{
+                        color: "text.secondary"
+                    }}>
                             {t('backups.tenantKey.none', 'No key is set: new repositories are encrypted with keys the service holds.')}
                         </Typography>}
                     {key && (status.waiting ?? 0) > 0 && <Alert severity="info">

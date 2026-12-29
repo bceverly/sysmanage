@@ -116,7 +116,7 @@ const PostQuantumCard: React.FC = () => {
                     {t('postQuantum.card.title', 'Post-quantum key exchange')}
                 </Typography>
                 <Divider sx={{ my: 1.5 }} />
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
                     {t('postQuantum.card.intro', 'Traffic recorded today can be decrypted once a large quantum computer exists, unless its key exchange was post-quantum. Refusing classical connections makes every agent use post-quantum key exchange; an agent that cannot is refused with a reason naming what to upgrade.')}
                 </Typography>
                 {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}

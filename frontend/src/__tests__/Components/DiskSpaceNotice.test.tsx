@@ -27,7 +27,12 @@ import type { SysManageHost } from "../../Services/hosts";
 import DiskSpaceNotice from "../../Components/DiskSpaceNotice";
 
 const host = (over: Partial<SysManageHost>): SysManageHost =>
-  ({ id: "h1", fqdn: "fp.example", active: true, ...over }) as SysManageHost;
+  (({
+    id: "h1",
+    fqdn: "fp.example",
+    active: true,
+    ...over
+  }) as SysManageHost);
 const FULL = host({ disk_nearly_full: true, disk_used_percent: 99.3, disk_fullest_mount: "/",
   disk_available_bytes: 1363148 });
 const OLD_AGENT = host({ id: "h2", fqdn: "old.example", disk_nearly_full: true, disk_used_percent: 91.2 });

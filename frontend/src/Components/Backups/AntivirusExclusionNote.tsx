@@ -91,12 +91,12 @@ const AntivirusExclusionNote: React.FC<{ equip?: BackupEquipState | null }> = ({
     const blocked = equip?.defender_exclusion === 'blocked' || equip?.defender_exclusion === 'failed';
     return (
         <Tooltip title={blocked && equip?.detail ? `${help} (${equip.detail})` : help} placement="bottom-start">
-            <Stack direction="row" spacing={0.5} alignItems="flex-start" sx={{ mt: 0.5 }}>
+            <Stack direction="row" spacing={0.5} sx={{ alignItems: 'flex-start', mt: 0.5 }}>
                 <InfoOutlinedIcon fontSize="inherit" color="action" sx={{ mt: '2px' }} />
                 <Stack spacing={0.25}>
                     {lines.map(line => (
-                        <Typography key={line.text} variant="caption" display="block"
-                            color={line.warn ? 'warning.main' : 'text.secondary'}>
+                        <Typography key={line.text} variant="caption" color={line.warn ? 'warning.main' : 'text.secondary'}
+                            sx={{ display: 'block' }}>
                             {line.text}
                         </Typography>
                     ))}

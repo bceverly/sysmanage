@@ -113,7 +113,7 @@ const HostCell: React.FC<{ row: BackupHost }> = ({ row }) => {
     const { t } = useTranslation();
     return (
         <TableCell sx={{ maxWidth: 280 }}>
-            <Stack direction="row" spacing={0.5} alignItems="center">
+            <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
                 <Tooltip title={row.fqdn}>
                     <Typography variant="body2" noWrap>{row.fqdn}</Typography>
                 </Tooltip>
@@ -125,21 +125,31 @@ const HostCell: React.FC<{ row: BackupHost }> = ({ row }) => {
                 )}
             </Stack>
             {row.needs_server_policy && (
-                <Typography variant="caption" color="warning.main" display="block" data-testid="backup-needs-server-policy">
+                <Typography variant="caption" data-testid="backup-needs-server-policy" sx={{ color: 'warning.main', display: 'block' }}>
                     {t('backups.hosts.needsServerPolicy', 'The SysManage server: back it up as the server')}
                 </Typography>
             )}
             {(row.policy?.restate_version || row.restate_version) && (
                 // The policy's names the restate a running backup uses; the
                 // host's is what its agent last reported.
-                <Typography variant="caption" color="text.secondary" display="block" sx={NOWRAP}>
+                <Typography
+                    variant="caption"
+                    sx={[{
+                        color: "text.secondary",
+                        display: "block"
+                    }, ...(Array.isArray(NOWRAP) ? NOWRAP : [NOWRAP])]}>
                     {t('backups.hosts.restateVersion', 'restate {{version}}', {
                         version: row.policy?.restate_version || row.restate_version,
                     })}
                 </Typography>
             )}
             {row.restate_proxy_version && (
-                <Typography variant="caption" color="text.secondary" display="block" sx={NOWRAP}>
+                <Typography
+                    variant="caption"
+                    sx={[{
+                        color: "text.secondary",
+                        display: "block"
+                    }, ...(Array.isArray(NOWRAP) ? NOWRAP : [NOWRAP])]}>
                     {t('backups.hosts.restateProxyVersion', 'restate-proxy {{version}}', { version: row.restate_proxy_version })}
                 </Typography>
             )}
@@ -230,7 +240,7 @@ const BackupHostsTable: React.FC<{
                                 <TableCell sx={NOWRAP}>
                                     <When iso={row.last_good_capture?.finished_at} />
                                     {row.snapshot_count > 0 && (
-                                        <Typography variant="caption" display="block" color="text.secondary">
+                                        <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary' }}>
                                             {t('backups.hosts.snapshots', 'Snapshots: {{n}}', { n: row.snapshot_count })}
                                         </Typography>
                                     )}

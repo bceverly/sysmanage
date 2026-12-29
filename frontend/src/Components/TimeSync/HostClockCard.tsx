@@ -41,7 +41,7 @@ import {
 
 const Field: React.FC<{ label: string; value: React.ReactNode }> = ({ label, value }) => (
     <Grid size={{ xs: 12, sm: 6 }}>
-        <Typography variant="caption" color="text.secondary">{label}</Typography>
+        <Typography variant="caption" sx={{ color: 'text.secondary' }}>{label}</Typography>
         <Typography variant="body2">{value}</Typography>
     </Grid>
 );
@@ -74,7 +74,7 @@ const History: React.FC<{ clock: HostClock }> = ({ clock }) => {
     const { t } = useTranslation();
     if (clock.history.length < 2) {
         return (
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary', mt: 2 }}>
                 {t('timeSync.card.noHistory', 'The offset history fills in as the host stays connected (one point every 15 minutes).')}
             </Typography>
         );
@@ -95,7 +95,7 @@ const History: React.FC<{ clock: HostClock }> = ({ clock }) => {
                 <ChartsReferenceLine y={-warning} lineStyle={{ strokeDasharray: '4 4' }} />
             </LineChart>
             {uncertain > 0 && (
-                <Typography variant="caption" color="text.secondary" data-testid="clock-uncertain-points">
+                <Typography variant="caption" data-testid="clock-uncertain-points" sx={{ color: 'text.secondary' }}>
                     {t('timeSync.card.uncertainPoints', '{{count}} measurements too uncertain to judge are not drawn.', { count: uncertain })}
                 </Typography>
             )}
@@ -183,11 +183,11 @@ const HostClockCard: React.FC<{ hostId: string }> = ({ hostId }) => {
         }
         return (
             <>
-                <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 2 }}>
+                <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 2 }}>
                     <Tooltip title={statusHelp(t, clock.status)}>
                         <Chip color={statusColor(clock.status)} label={statusLabel(t, clock.status)} />
                     </Tooltip>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                         {t('timeSync.card.bounds', 'Bounds {{warning}} / {{critical}} ({{source}})', {
                             warning: formatOffset(t, clock.bounds.warning_ms).replace('+', ''),
                             critical: formatOffset(t, clock.bounds.critical_ms).replace('+', ''),
@@ -215,7 +215,7 @@ const HostClockCard: React.FC<{ hostId: string }> = ({ hostId }) => {
     return (
         <Card>
             <CardContent>
-                <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 2 }}>
+                <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 2 }}>
                     <AccessTimeIcon />
                     <Typography variant="h6">{t('timeSync.card.title', 'Clock')}</Typography>
                 </Stack>

@@ -77,7 +77,7 @@ const ExclusionList: React.FC<Props> = ({ exclusions, showRevoked, canManage, on
                 control={<Switch checked={showRevoked} onChange={e => onShowRevoked(e.target.checked)} />}
                 label={t('assetDiscovery.exclusions.showRevoked', 'Show revoked decisions')} />
             {exclusions.length === 0 ? (
-                <Typography color="text.secondary" sx={{ py: 3 }}>
+                <Typography sx={{ color: 'text.secondary', py: 3 }}>
                     {t('assetDiscovery.exclusions.empty', 'No devices have been marked as known.')}
                 </Typography>
             ) : (
@@ -104,14 +104,14 @@ const ExclusionList: React.FC<Props> = ({ exclusions, showRevoked, canManage, on
                                 <TableCell>
                                     {row.reason}
                                     {row.revoked_at && (
-                                        <Typography variant="caption" display="block" color="text.secondary">
+                                        <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary' }}>
                                             {t('assetDiscovery.exclusions.revokedBy', 'Revoked by {{who}}: {{why}}', { who: row.revoked_by, why: row.revoke_reason })}
                                         </Typography>
                                     )}
                                 </TableCell>
                                 <TableCell>
                                     {row.created_by}
-                                    <Typography variant="caption" display="block" color="text.secondary">{formatSeen(row.created_at)}</Typography>
+                                    <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary' }}>{formatSeen(row.created_at)}</Typography>
                                 </TableCell>
                                 <TableCell>{formatSeen(row.last_seen_at ?? null)}</TableCell>
                                 <TableCell align="right">

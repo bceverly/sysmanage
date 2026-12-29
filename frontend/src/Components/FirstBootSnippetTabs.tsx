@@ -79,7 +79,7 @@ const FirstBootSnippetTabs: React.FC<Props> = ({ snippets }) => {
                     <Tab key={k} label={labels[k]} id={`first-boot-tab-${k}`} />
                 ))}
             </Tabs>
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5, mb: 1 }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary', mt: 1.5, mb: 1 }}>
                 {help[kind]}
             </Typography>
             <TextField

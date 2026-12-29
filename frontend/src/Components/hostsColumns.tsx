@@ -457,7 +457,7 @@ export function buildHostColumns({
 
                 // Handle negative differences (clock skew)
                 const absDiff = Math.abs(diffSeconds);
-                let timeText = '';
+                let timeText: string;
 
                 if (absDiff < 60) {
                     timeText = diffSeconds < 0 ? t('hosts.justNow', 'just now') : t('hosts.secondsAgo', '{{seconds}}s ago', { seconds: absDiff });

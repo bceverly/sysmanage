@@ -220,7 +220,7 @@ const BackupGoneHosts: React.FC<{ canManage: boolean; refreshKey?: number }> = (
             <TableCell>
               {e.fqdn ?? e.repo_dir}
               {e.target && (
-                <Typography variant="caption" display="block" color="text.secondary">
+                <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary' }}>
                   {e.copy_of ? t('backups.gone.copyOn', 'Off-site copy on {{target}}', { target: e.target }) : e.target}
                 </Typography>
               )}

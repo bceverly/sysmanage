@@ -137,7 +137,7 @@ const SweepPanel: React.FC<Props> = ({ runs, networks, allowed, canManage, onSwe
                 </Button>
             )}
             {runs.length === 0 ? (
-                <Typography color="text.secondary" sx={{ py: 3 }}>
+                <Typography sx={{ color: 'text.secondary', py: 3 }}>
                     {t('assetDiscovery.sweep.none', 'No network has been swept yet.')}
                 </Typography>
             ) : (
@@ -158,7 +158,7 @@ const SweepPanel: React.FC<Props> = ({ runs, networks, allowed, canManage, onSwe
                                 <TableCell>
                                     <Chip size="small" color={STATUS_COLOR[run.status]} label={statusLabel(t, run.status)} />
                                     {run.reason && (
-                                        <Typography variant="caption" display="block" color="text.secondary">{run.reason}</Typography>
+                                        <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary' }}>{run.reason}</Typography>
                                     )}
                                 </TableCell>
                                 <TableCell>
@@ -169,7 +169,7 @@ const SweepPanel: React.FC<Props> = ({ runs, networks, allowed, canManage, onSwe
                                 <TableCell>{run.agent_fqdn ?? '-'}</TableCell>
                                 <TableCell>
                                     {run.requested_by}
-                                    <Typography variant="caption" display="block" color="text.secondary">{formatSeen(run.requested_at)}</Typography>
+                                    <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary' }}>{formatSeen(run.requested_at)}</Typography>
                                 </TableCell>
                             </TableRow>
                         ))}

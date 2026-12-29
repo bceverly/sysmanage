@@ -54,12 +54,12 @@ const BackupTargetQuota: React.FC<{ target: BackupTarget }> = ({ target }) => {
     const percent = quota?.percent ?? null;
     return (
         <Box sx={{ mt: 1 }} data-testid="backup-target-quota">
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                 {t('backups.quota.provided', "Storage from your provider's pool")}
             </Typography>
             {quota && (
                 <>
-                    <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                    <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
                         <Typography variant="body2">
                             {quota.quota_bytes
                                 ? t('backups.quota.usage', '{{used}} of {{quota}} ({{percent}}%)', {
@@ -80,13 +80,13 @@ const BackupTargetQuota: React.FC<{ target: BackupTarget }> = ({ target }) => {
                             aria-label={t('backups.quota.provided', "Storage from your provider's pool")} />
                     )}
                     {quota.min_keep_last ? (
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                             {t('backups.quota.minKeep', 'Your plan keeps at least {{n}} snapshots of each host',
                                 { n: quota.min_keep_last })}
                         </Typography>
                     ) : null}
                     {(quota.state === 'over' || quota.state === 'blocked') && (
-                        <Typography variant="caption" color="text.secondary">
+                        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                             {t('backups.quota.safety',
                                 'Restores, browsing, key export and existing snapshots are never blocked.')}
                         </Typography>

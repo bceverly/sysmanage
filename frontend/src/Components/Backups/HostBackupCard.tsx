@@ -124,7 +124,7 @@ const HostBackupCard: React.FC<{ hostId: string }> = ({ hostId }) => {
     return (
         <Card>
             <CardContent>
-                <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
+                <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 1 }}>
                     <BackupIcon />
                     <Typography variant="h6" sx={{ flexGrow: 1 }}>{t('backups.card.title', 'Backup')}</Typography>
                     {data.policy?.encryption && <EncryptedChip kind={data.policy.encryption.key_kind} />}
@@ -142,7 +142,7 @@ const HostBackupCard: React.FC<{ hostId: string }> = ({ hostId }) => {
                     "Running now" deep in the card (2026-12-19). */}
                 {data.running && <Box sx={{ mb: 1 }}><RunProgress run={data.running} /></Box>}
                 {heldNote(t, data) && (
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{heldNote(t, data)}</Typography>
+                    <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>{heldNote(t, data)}</Typography>
                 )}
                 {!data.equipped && data.reason && (
                     <Alert severity="warning" sx={{ mb: 1 }}>
@@ -158,7 +158,7 @@ const HostBackupCard: React.FC<{ hostId: string }> = ({ hostId }) => {
                 <StorageReachNote hostId={hostId} reach={data.reach} canManage={canManage} onChanged={() => void load()} />
                 <AntivirusExclusionNote equip={data.equip} />
                 {!data.target && (
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                         {t('backups.card.noTarget', 'No backup target is set up yet.')}
                     </Typography>
                 )}

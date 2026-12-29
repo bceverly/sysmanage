@@ -80,7 +80,7 @@ describe('OpenBAOBanner', () => {
     expect(screen.getByText(
       'Until it is back, SysManage cannot read or store stored SSH keys and certificates, automation script secrets, and Mac volume owner passwords for macOS updates.',
     )).toBeInTheDocument();
-    expect(screen.getByTestId('openbao-banner').querySelector('.MuiAlert-filledError')).not.toBeNull();
+    expect(screen.getByTestId('openbao-banner').querySelector('.MuiAlert-filled.MuiAlert-colorError')).not.toBeNull();
     // A safety warning: no close button.
     expect(screen.queryByRole('button', { name: /close/i })).toBeNull();
     fireEvent.click(screen.getByText('OpenBAO settings'));
@@ -108,7 +108,7 @@ describe('OpenBAOBanner', () => {
       '3 secrets are waiting to be deleted from OpenBAO; they will be removed automatically when it accepts.',
     )).toBeInTheDocument();
     const banner = screen.getByTestId('openbao-banner');
-    expect(banner.querySelector('.MuiAlert-filledWarning')).not.toBeNull();
+    expect(banner.querySelector('.MuiAlert-filled.MuiAlert-colorWarning')).not.toBeNull();
     expect(screen.queryByText(/cannot read or store/)).toBeNull();
   });
 

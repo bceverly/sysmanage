@@ -283,7 +283,7 @@ const SitesMap: React.FC = () => {
             <Typography variant="h5" component="h1">
               {t("sitesMap.title", "Federation Sites Map")}
             </Typography>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
               {t(
                 "sitesMap.subtitle",
                 "Geographic distribution of subordinate site servers.",

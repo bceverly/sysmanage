@@ -264,7 +264,7 @@ const ConfigDrift: React.FC = () => {
             <Typography variant="h5" sx={{ mb: 1 }}>
                 {t('configDrift.title', 'Configuration Drift')}
             </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
                 {t(
                     'configDrift.intro',
                     'Hosts that no longer match the profile assigned to them. Drift is ' +
@@ -343,11 +343,11 @@ const ConfigDrift: React.FC = () => {
                                 <Typography variant="subtitle2">
                                     {finding.task_name}
                                 </Typography>
-                                <Typography variant="body2" color="text.secondary">
+                                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                                     {finding.detail ||
                                         t('configDrift.noDetail', 'No further detail reported.')}
                                 </Typography>
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                                     {/* Label and timestamp are separate on purpose. As
                                         'First seen {{when}}' the placeholder was pinned to
                                         the end of the sentence, which Hindi (SOV, time

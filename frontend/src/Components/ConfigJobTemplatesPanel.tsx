@@ -227,9 +227,7 @@ const ConfigJobTemplatesPanel: React.FC<Props> = ({
                             <Stack
                                 direction="row"
                                 spacing={2}
-                                alignItems="center"
-                                flexWrap="wrap"
-                            >
+                                sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
                                 <Typography variant="subtitle1" sx={{ flexGrow: 1 }}>
                                     {row.name}
                                 </Typography>
@@ -268,7 +266,7 @@ const ConfigJobTemplatesPanel: React.FC<Props> = ({
                                     </Button>
                                 )}
                             </Stack>
-                            <Typography variant="body2" color="text.secondary">
+                            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                                 {profileName(row.profile_id)}
                                 {' → '}
                                 {inventoryName(row.inventory_id)}

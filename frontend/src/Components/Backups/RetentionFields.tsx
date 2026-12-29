@@ -38,7 +38,7 @@ const RetentionFields: React.FC<{
 
     if (!licensed) {
         return any ? (
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                 {t('backups.policy.gfsReadOnly',
                     'Also keeps the newest of the last {{daily}} days, {{weekly}} weeks and {{monthly}} months (changing these needs Professional+).',
                     { daily: counts.keep_daily ?? 0, weekly: counts.keep_weekly ?? 0, monthly: counts.keep_monthly ?? 0 })}
@@ -67,7 +67,7 @@ const RetentionFields: React.FC<{
 
     return (
         <Stack spacing={1}>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                 {t('backups.policy.gfsHelp',
                     'Also keep the newest snapshot of each of the last N days, weeks and months that have one (0 = not used).')}
             </Typography>

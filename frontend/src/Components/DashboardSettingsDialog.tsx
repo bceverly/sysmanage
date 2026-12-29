@@ -140,7 +140,7 @@ const DashboardSettingsDialog: React.FC<DashboardSettingsDialogProps> = ({
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle>
-        <Box display="flex" alignItems="center" gap={1}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <SettingsIcon />
           <Typography variant="h6">
             {t('dashboard.settings.title', 'Dashboard Settings')}
@@ -150,7 +150,7 @@ const DashboardSettingsDialog: React.FC<DashboardSettingsDialogProps> = ({
 
       <DialogContent>
         {loading ? (
-          <Box display="flex" justifyContent="center" py={3}>
+          <Box sx={{ display: 'flex', justifyContent: 'center', py: 3 }}>
             <CircularProgress />
           </Box>
         ) : (
@@ -161,14 +161,14 @@ const DashboardSettingsDialog: React.FC<DashboardSettingsDialogProps> = ({
               </Alert>
             )}
 
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
               {t(
                 'dashboard.settings.description',
                 'Select which cards to display on your dashboard'
               )}
             </Typography>
 
-            <Box display="flex" gap={1} mb={2}>
+            <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
               <Button variant="outlined" size="small" onClick={handleCheckAll}>
                 {t('dashboard.settings.checkAll', 'Check All')}
               </Button>

@@ -32,7 +32,8 @@ import {
   DialogActions,
   Stack
 } from '@mui/material';
-import { DataGrid, GridColDef, GridRowSelectionModel } from '@mui/x-data-grid';
+import { DataGrid, GridColDef, GridRowId } from '@mui/x-data-grid';
+import { selectedIds, useSelectionModel } from '../utils/gridSelection';
 import { useTablePageSize } from '../hooks/useTablePageSize';
 import { useColumnVisibility } from '../hooks/useColumnVisibility';
 import ColumnVisibilityButton from '../Components/ColumnVisibilityButton';
@@ -68,7 +69,8 @@ const Secrets: React.FC = () => {
   const [pendingDeleteAction, setPendingDeleteAction] = useState<(() => Promise<void>) | null>(null);
 
   // Selection state
-  const [selectedSecrets, setSelectedSecrets] = useState<GridRowSelectionModel>([]);
+  const [selectedSecrets, setSelectedSecrets] = useState<GridRowId[]>([]);
+  const selectedSecretsModel = useSelectionModel(selectedSecrets);
 
   // Table pagination
   const { pageSize, pageSizeOptions } = useTablePageSize();
@@ -567,16 +569,15 @@ const Secrets: React.FC = () => {
               }}
               pageSizeOptions={safePageSizeOptions}
               checkboxSelection
-              rowSelectionModel={selectedSecrets}
-              onRowSelectionModelChange={setSelectedSecrets}
+              rowSelectionModel={selectedSecretsModel}
+              disableRowSelectionExcludeModel
+              onRowSelectionModelChange={(model) => setSelectedSecrets(selectedIds(model))}
               disableRowSelectionOnClick
               localeText={{
-                MuiTablePagination: {
-                  labelRowsPerPage: t('common.rowsPerPage', 'Rows per page'),
-                  labelDisplayedRows: ({ from, to, count }: { from: number, to: number, count: number }) => {
-                    const countDisplay = count === -1 ? t('common.of', 'of') + ' ' + to : count;
-                    return from + '-' + to + ' ' + t('common.of', 'of') + ' ' + countDisplay;
-                  },
+                paginationRowsPerPage: t('common.rowsPerPage', 'Rows per page'),
+                paginationDisplayedRows: ({ from, to, count }: { from: number, to: number, count: number }) => {
+                  const countDisplay = count === -1 ? t('common.of', 'of') + ' ' + to : count;
+                  return from + '-' + to + ' ' + t('common.of', 'of') + ' ' + countDisplay;
                 },
                 noRowsLabel: t('secrets.noSecrets', 'No secrets found'),
                 noResultsOverlayLabel: t('secrets.noSecrets', 'No secrets found'),

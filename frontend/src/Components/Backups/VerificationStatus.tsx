@@ -61,8 +61,8 @@ export const VerificationCaption: React.FC<{ verification?: Verification | null 
         return null;
     }
     return (
-        <Typography variant="caption" display="block"
-            color={verification.state === 'failed' ? 'error.main' : 'warning.main'}>
+        <Typography variant="caption" color={verification.state === 'failed' ? 'error.main' : 'warning.main'}
+            sx={{ display: 'block' }}>
             {t('backups.verify.title', 'Full-read verification')}: {verificationText(t, verification)}
         </Typography>
     );
@@ -77,7 +77,7 @@ export const VerificationField: React.FC<{
     const licensed = useModuleLicensed('backup_engine');
     if (!licensed) {
         return days > 0 ? (
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                 {t('backups.verify.readOnly',
                     'Reads the whole repository back every {{days}} days (changing this needs Professional+).',
                     { days })}

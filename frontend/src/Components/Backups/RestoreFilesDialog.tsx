@@ -64,7 +64,7 @@ const RunOutcome: React.FC<{ run: BackupRun }> = ({ run }) => {
     const { t } = useTranslation();
     if (!FINISHED.has(run.status)) {
         return (
-            <Stack direction="row" spacing={1} alignItems="center">
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                 <CircularProgress size={18} />
                 <Typography variant="body2">{runStatusLabel(t, run)}</Typography>
             </Stack>
@@ -101,7 +101,7 @@ const RunOutcome: React.FC<{ run: BackupRun }> = ({ run }) => {
             <RestoreNotes run={run} />
             <PackageRestoreSummary run={run} />
             {result.content_read === false && (
-                <Typography variant="caption" display="block" color="text.secondary">
+                <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary' }}>
                     {t('backups.restore.planned',
                         'Planned from the snapshot index. The backed-up data was not read, so its integrity was not checked here; the weekly check does that.')}
                 </Typography>

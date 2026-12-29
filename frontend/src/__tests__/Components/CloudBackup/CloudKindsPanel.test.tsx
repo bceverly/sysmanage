@@ -125,6 +125,21 @@ describe("CloudKindsPanel", () => {
     expect(screen.getByText("into icloud-0000abcd/notes")).toBeInTheDocument();
   });
 
+  test("Notes waiting on a refused Photos sign-in say when to press Connect there", async () => {
+    const future = new Date(Date.now() + 3 * 3600 * 1000).toISOString();
+    vi.mocked(getCloudOverview).mockResolvedValue({ ...OVERVIEW, accounts: [{
+      ...ACCOUNT, status: "needs_sign_in", state_reason: "apple_sign_in_busy", retry_at: future,
+      kinds: { ...ACCOUNT.kinds, notes: { ...KIND, kind: "notes", notes_source: "cloud", status: "failed",
+        state_message: "x", last_run: { ...RUN, kind: "notes", action: "download", status: "failed",
+          reason: "apple_busy", waiting_code: false } } },
+    }] } as never);
+    vi.mocked(connectCloudAccount).mockResolvedValue({} as never);
+    render(<CloudBackupSection onError={vi.fn()} />);
+    // The problem line at the top and the Notes row.
+    expect((await screen.findAllByText(/Press Connect on its Photos row once after .+ pressing sooner keeps/)).length).toBe(2);
+    expect(screen.queryByText(/Apple is limiting requests/)).not.toBeInTheDocument();
+  });
+
   test("Notes needing a sign-in send Connect to the account's Photos sign-in", async () => {
     // Notes copies the Photos sign-in; its own Check never asks Apple for a
     // code (production, 2026-12-19).
@@ -141,6 +156,39 @@ describe("CloudKindsPanel", () => {
     await waitFor(() => expect(connectCloudAccount).toHaveBeenCalledTimes(connects.length));
     expect(connectCloudAccount).toHaveBeenCalledWith("a1");
     expect(connectCloudKind).not.toHaveBeenCalled();
+  });
+
+  test("the Photos Connect stands out when Notes needs a sign-in, even while Apple limits Photos", async () => {
+    // Production 2026-12-29: Photos "Waiting for Apple" kept its Connect a
+    // faint text button, so the Notes message pointed at a button nobody saw.
+    const overview = withKinds({
+      notes: { ...KIND, kind: "notes", notes_source: "cloud", status: "needs_sign_in", ready: false, state_message: "x" },
+    });
+    overview.accounts[0] = { ...overview.accounts[0], status: "cooling_down",
+      session_created_at: "2026-12-17T09:05:37Z", retry_at: "2026-12-29T17:34:27" } as never;
+    vi.mocked(getCloudOverview).mockResolvedValue(overview as never);
+    render(<CloudBackupSection onError={vi.fn()} />);
+    const connect = await screen.findByTestId("cloud-photos-connect");
+    expect(connect).toHaveClass("MuiButton-contained");
+    expect(connect).not.toBeDisabled();
+  });
+
+  test("Run now is off while the account needs a new sign-in", async () => {
+    const overview = withKinds({});
+    overview.accounts[0] = { ...overview.accounts[0], status: "needs_sign_in",
+      session_created_at: "2026-12-17T09:05:37Z" } as never;
+    vi.mocked(getCloudOverview).mockResolvedValue(overview as never);
+    render(<CloudBackupSection onError={vi.fn()} />);
+    expect(await screen.findByTestId("cloud-photos-run-now")).toBeDisabled();
+    expect(screen.getByTestId("cloud-photos-connect")).not.toBeDisabled();
+  });
+
+  test("the Photos Connect stays a quiet text button when nothing needs a sign-in", async () => {
+    const overview = withKinds({});
+    overview.accounts[0] = { ...overview.accounts[0], status: "ok", session_created_at: "2026-12-17T09:05:37Z" } as never;
+    vi.mocked(getCloudOverview).mockResolvedValue(overview as never);
+    render(<CloudBackupSection onError={vi.fn()} />);
+    expect(await screen.findByTestId("cloud-photos-connect")).toHaveClass("MuiButton-text");
   });
 
   test("Notes can still be turned on when the storage host cannot read iCloud", async () => {

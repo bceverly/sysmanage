@@ -36,29 +36,29 @@ vi.mock("@mui/x-data-grid", () => ({
   }: {
     rows?: any[];
     columns?: any[];
-    onRowSelectionModelChange?: (_ids: unknown[]) => void;
+    onRowSelectionModelChange?: (_model: { type: 'include'; ids: Set<unknown> }) => void;
     localeText?: any;
   }) => (
     <div data-testid="grid">
       <span data-testid="locale">
-        {localeText?.MuiTablePagination?.labelDisplayedRows({
+        {localeText?.paginationDisplayedRows({
           from: 1,
           to: 2,
           count: -1,
         })}
         |
-        {localeText?.MuiTablePagination?.labelDisplayedRows({
+        {localeText?.paginationDisplayedRows({
           from: 1,
           to: 2,
           count: 7,
         })}
         |{localeText?.footerRowSelected(1)}|{localeText?.footerRowSelected(3)}
       </span>
-      <button onClick={() => onRowSelectionModelChange?.([rows?.[0]?.id])}>
+      <button onClick={() => onRowSelectionModelChange?.({ type: 'include', ids: new Set([rows?.[0]?.id]) })}>
         select-one
       </button>
       <button
-        onClick={() => onRowSelectionModelChange?.((rows ?? []).map((r) => r.id))}
+        onClick={() => onRowSelectionModelChange?.({ type: 'include', ids: new Set((rows ?? []).map((r) => r.id)) })}
       >
         select-all
       </button>

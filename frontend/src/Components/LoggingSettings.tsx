@@ -358,7 +358,7 @@ const LoggingSettings: React.FC = () => {
             <Typography variant="h6" gutterBottom>
                 {t('logging.title', 'Logging')}
             </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
                 {t(
                     'logging.intro',
                     'Configure logging for the server and per-OS agent defaults. ' +

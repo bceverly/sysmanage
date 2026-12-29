@@ -121,8 +121,10 @@ export const AddPasskeyDialog: React.FC<AddDialogProps> = ({ open, busy, allowCo
           id="passkey-name"
           label={t('passkeys.add.nameLabel', 'Name (for example, Work laptop)')}
           value={name}
-          inputProps={{ maxLength: 100 }}
           onChange={(e) => setName(e.target.value)}
+          slotProps={{
+            htmlInput: { maxLength: 100 }
+          }}
         />
         <ProofFields proof={proof} onChange={setProof} allowCode={allowCode} codeKind={codeKind} />
       </DialogContent>
@@ -165,8 +167,10 @@ export const RenamePasskeyDialog: React.FC<RenameDialogProps> = ({ open, initial
           id="passkey-rename"
           label={t('passkeys.rename.label', 'Name')}
           value={name}
-          inputProps={{ maxLength: 100 }}
           onChange={(e) => setName(e.target.value)}
+          slotProps={{
+            htmlInput: { maxLength: 100 }
+          }}
         />
       </DialogContent>
       <DialogActions>

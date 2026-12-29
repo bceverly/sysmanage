@@ -105,13 +105,13 @@ const PreviewTable: React.FC<{ result: ImportResult }> = ({ result }) => {
   const shown = result.rows.slice(0, MAX_SHOWN_ROWS);
   return (
     <Box data-testid="asset-tag-import-preview">
-      <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 1 }}>
+      <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', mb: 1 }}>
         {STATUS_ORDER.filter(s => result.summary[s]).map(s => (
           <Chip key={s} size="small" color={STATUS_COLOR[s]} label={`${statusText(t, s)}: ${result.summary[s]}`} />
         ))}
       </Stack>
       {result.rows.length > MAX_SHOWN_ROWS && (
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+        <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
           {t('assetTags.import.truncated', 'Showing the first {{shown}} of {{total}} rows.', {
             shown: MAX_SHOWN_ROWS,
             total: result.rows.length,
@@ -189,12 +189,12 @@ const HeldTagsPanel: React.FC<{
   return (
     <Box data-testid="asset-tag-held">
       <Typography variant="subtitle1">{t('assetTags.held.title', 'Pending tags')}</Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+      <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
         {t('assetTags.held.explain', 'Tags for machines that have not reported in yet. Each is applied the first time a machine with that UUID or serial number reports in without a tag.')}
       </Typography>
       {failed && <Alert severity="error">{t('assetTags.held.loadFailed', 'Pending tags could not be loaded.')}</Alert>}
       {!failed && held.length === 0 && (
-        <Typography variant="body2" color="text.secondary">{t('assetTags.held.none', 'No tags are pending.')}</Typography>
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>{t('assetTags.held.none', 'No tags are pending.')}</Typography>
       )}
       {held.length > 0 && (
         <Table size="small">
@@ -244,7 +244,7 @@ const AssetTagImportExport: React.FC = () => {
       />
       <CardContent>
         {noticeAlert(t, s.notice)}
-        <Stack direction="row" spacing={2} sx={{ mb: 2 }} flexWrap="wrap" useFlexGap>
+        <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: 'wrap', mb: 2 }}>
           <Button variant="outlined" onClick={() => void s.download()}>
             {t('assetTags.import.export', 'Export CSV')}
           </Button>

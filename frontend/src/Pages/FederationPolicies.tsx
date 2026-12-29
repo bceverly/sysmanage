@@ -491,7 +491,7 @@ const FederationPolicies: React.FC = () => {
           <Typography variant="h5" component="h1">
             {t("policies.title", "Federation Policies")}
           </Typography>
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
             {t(
               "policies.subtitle",
               "Centrally-defined policies pushed to subordinate sites.",
@@ -573,7 +573,7 @@ const FederationPolicies: React.FC = () => {
                       {policy.name}
                     </Typography>
                     {policy.description && (
-                      <Typography variant="caption" color="text.secondary">
+                      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                         {policy.description}
                       </Typography>
                     )}
@@ -920,10 +920,8 @@ const FederationPolicies: React.FC = () => {
                       {assignment.last_push_error && (
                         <Typography
                           variant="caption"
-                          color="error.main"
                           component="div"
-                          sx={{ mt: 0.25, wordBreak: "break-word" }}
-                        >
+                          sx={{ color: 'error.main', mt: 0.25, wordBreak: 'break-word' }}>
                           {assignment.last_push_error}
                         </Typography>
                       )}
@@ -941,7 +939,7 @@ const FederationPolicies: React.FC = () => {
                       <Checkbox edge="start" checked={checked} tabIndex={-1} />
                       <ListItemText
                         primary={
-                          <Stack direction="row" spacing={1} alignItems="center">
+                          <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                             <span>{site.name}</span>
                             {isDead && (
                               <Chip

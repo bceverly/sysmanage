@@ -244,7 +244,7 @@ const MirrorListCard: React.FC<MirrorListCardProps> = ({
   return (
     <Card variant="outlined">
       <CardContent>
-        <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
+        <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
           <Typography variant="h6">
             {t('mirror.listTitle', 'Mirror Repositories')}
           </Typography>
@@ -429,7 +429,7 @@ const MirrorListCard: React.FC<MirrorListCardProps> = ({
               {mirrors.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={9} align="center">
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                       {t('mirror.empty', 'No mirrors configured for this platform yet.')}
                     </Typography>
                   </TableCell>

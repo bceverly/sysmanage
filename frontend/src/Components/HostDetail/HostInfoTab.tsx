@@ -21,7 +21,7 @@ import {
 import ComputerIcon from "@mui/icons-material/Computer";
 import InfoIcon from "@mui/icons-material/Info";
 import StorageIcon from "@mui/icons-material/Storage";
-import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
+import HelpOutlineIcon from "@mui/icons-material/HelpOutlineOutlined";
 import MedicalServicesIcon from "@mui/icons-material/MedicalServices";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import LocalOfferIcon from "@mui/icons-material/LocalOffer";

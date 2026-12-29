@@ -51,7 +51,9 @@ const DiscoveryPolicyCard: React.FC<Props> = ({ policy, canManage, onSave }) => 
     return (
         <Card variant="outlined" sx={{ mb: 2 }}>
             <CardContent>
-                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ sm: 'center' }}>
+                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{
+                    alignItems: { sm: 'center' }
+                }}>
                     <FormControlLabel
                         control={<Switch checked={enabled} disabled={!canManage} onChange={e => setEnabled(e.target.checked)} />}
                         label={t('assetDiscovery.policy.enabled', 'Agents listen for devices on their networks')} />
@@ -87,7 +89,7 @@ const DiscoveryPolicyCard: React.FC<Props> = ({ policy, canManage, onSave }) => 
                     )}
                 </Stack>
                 {policy.updated_by && (
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                         {t('assetDiscovery.policy.lastChanged', 'Last changed by {{who}} on {{when}}', { who: policy.updated_by, when: formatSeen(policy.updated_at) })}
                     </Typography>
                 )}

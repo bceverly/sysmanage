@@ -49,7 +49,7 @@ const AntivirusSwapSetting: React.FC<{ canManage: boolean }> = ({ canManage }) =
                     <Typography variant="h6" component="h3">
                         {t('antivirus.swap.title', 'Hosts with little memory')}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                         {t('antivirus.swap.help',
                             'ClamAV needs about 3.5 GB of memory and swap combined, and is not deployed to a host with less. With this on, SysManage first adds a swap file to such a Linux or BSD host (whole GB, at most 8 GB, never on ZFS or btrfs, and only where enough disk space stays free), then deploys ClamAV.')}
                     </Typography>

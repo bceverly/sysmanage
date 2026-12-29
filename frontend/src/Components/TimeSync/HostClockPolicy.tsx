@@ -47,19 +47,19 @@ const HostClockPolicy: React.FC<{ verdict: HostNtpPolicy | null }> = ({ verdict 
     const applied = applyText(t, verdict.apply_status);
     return (
         <Box sx={{ mt: 2 }}>
-            <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 1 }}>
                 <Typography variant="subtitle2">{t('timeSync.policy.title', 'NTP policy')}</Typography>
                 {policyChip(t, verdict.compliant, verdict.findings.length)}
             </Stack>
             {verdict.policy && (
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                     {t('timeSync.policy.wants', 'Policy servers: {{servers}}', {
                         servers: verdict.policy.servers.join(', '),
                     })}
                 </Typography>
             )}
             {verdict.configured_servers && (
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                     {t('timeSync.policy.has', 'Configured on the host: {{servers}}', {
                         servers: verdict.configured_servers.join(', ') || '-',
                     })}

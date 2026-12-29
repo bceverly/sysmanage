@@ -75,7 +75,7 @@ const ScriptViewDialog: React.FC<ScriptViewDialogProps> = ({
                   variant="outlined"
                 />
               </Box>
-              <Typography variant="caption" display="block" gutterBottom>
+              <Typography variant="caption" gutterBottom sx={{ display: 'block' }}>
                 {t('scripts.updatedAt')}: {formatTimestamp(viewingScript.updated_at)}
               </Typography>
             </Box>

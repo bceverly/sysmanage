@@ -16,7 +16,13 @@ const t = ((key: string, text: string, values: Record<string, unknown>) =>
   `${key}|${text.replace(/\{\{(\w+)\}\}/g, (_m, name) => String(values[name]))}`) as unknown as TFunction;
 
 const held = (over: Partial<RestoreRequest>): RestoreRequest =>
-  ({ id: "r1", kind: "sched_cfg_assign", name: "web baseline", hosts: 12, ...over }) as RestoreRequest;
+  (({
+    id: "r1",
+    kind: "sched_cfg_assign",
+    name: "web baseline",
+    hosts: 12,
+    ...over
+  }) as RestoreRequest);
 
 test("a held assignment schedule names the profile and its hosts", () => {
   expect(fleetWhat(t, held({}))).toBe(

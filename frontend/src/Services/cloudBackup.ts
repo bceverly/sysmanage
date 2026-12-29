@@ -99,6 +99,11 @@ export interface CloudAccount {
   until_found: number;
   status: CloudAccountStatus;
   state_message: string | null;
+  /** Why the account needs someone, when the page words it itself:
+   *  "apple_sign_in_busy" (Apple wants a new sign-in but refuses sign-ins
+   *  for now; retry_at is then the time not to press Connect before).
+   *  Absent from an older server. */
+  state_reason?: string | null;
   session_created_at: string | null;
   session_expires_at: string | null;
   session_expiring: boolean;

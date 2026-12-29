@@ -37,7 +37,7 @@ const ProbeRow: React.FC<{ probe: DrillProbe; onChange: (p: DrillProbe) => void;
 }) => {
   const { t } = useTranslation();
   return (
-    <Stack direction="row" spacing={1} alignItems="center">
+    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
       <TextField select size="small" value={probe.kind} sx={{ minWidth: 120 }}
         onChange={(e) => onChange({ kind: e.target.value as DrillProbe['kind'] })}>
         <MenuItem value="service">{t('backups.drill.service', 'Service')}</MenuItem>
@@ -147,7 +147,9 @@ const RestoreDrillDialog: React.FC<{ hostId: string; fqdn: string; onClose: () =
           </Stack>
           {network.trim()
             ? <Alert severity="warning">{t('backups.drill.notIsolated', 'This drill is not isolated: the copy joins {{network}}, where it can reach the services of the host it was copied from. Leave the network empty to use the isolated drill network.', { network: network.trim() })}</Alert>
-            : <Typography variant="caption" color="text.secondary">{t('backups.drill.isolatedHelp', 'The copy runs on a network of its own that SysManage makes on the hypervisor host, fenced so it can reach only the storage host\'s restate-proxy, the package sources the copied host itself uses and SysManage, over IPv4 and IPv6: never the LAN or the live services of the host it was copied from. If the fence cannot be put up, the drill does not run.')}</Typography>}
+            : <Typography variant="caption" sx={{
+            color: "text.secondary"
+          }}>{t('backups.drill.isolatedHelp', 'The copy runs on a network of its own that SysManage makes on the hypervisor host, fenced so it can reach only the storage host\'s restate-proxy, the package sources the copied host itself uses and SysManage, over IPv4 and IPv6: never the LAN or the live services of the host it was copied from. If the fence cannot be put up, the drill does not run.')}</Typography>}
           <Typography variant="subtitle2">{t('backups.drill.checks', 'Checks (booting and enrolling is always the first)')}</Typography>
           {probes.map((entry) => (
             <ProbeRow key={entry.uid} probe={entry.probe}

@@ -220,7 +220,7 @@ const BackupApprovalsCard: React.FC<{
             onChange={(e) => act(() => setFourEyes(e.target.checked),
               t('backups.approvals.settingFailed', 'The setting could not be saved.'))} />}
           label={t('backups.approvals.setting', 'Restores over a host\'s own files need a second approver')} />
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+        <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
           {t('backups.approvals.help', 'A request no one approves within {{hours}} hours expires. Restores into staging and previews never wait.', { hours: data.ttl_hours })}
         </Typography>
         {data.fleet && (
@@ -229,7 +229,7 @@ const BackupApprovalsCard: React.FC<{
               t('backups.approvals.settingFailed', 'The setting could not be saved.'))} />
         )}
         {data.fleet && (
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+          <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
             {data.fleet.enabled
               ? t('backups.approvals.fleetSummaryOn', 'A command aimed at more than {{count}} hosts at once waits for a second person with the role the command needs. One host is never held.', { count: data.fleet.hosts })
               : t('backups.approvals.fleetSummaryOff', 'Commands aimed at many hosts at once do not need a second approver.')}

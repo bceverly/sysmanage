@@ -7379,7 +7379,10 @@
       "advancedDataProtection": "This Apple ID has Advanced Data Protection on, so its notes can only be read on a device that approves it. Choose a Mac signed into this Apple ID to export them instead (Edit, From a Mac).",
       "notesNotInIcloud": "This Apple ID keeps no notes in iCloud. Turn on Notes for iCloud on one of its devices, then press Check.",
       "writeRefused": "SysManage stopped a request that could have changed something in iCloud, so the run ended. Nothing in iCloud was changed. The details below show the request.",
-      "timedOut": "The run took too long and was stopped. Nothing is lost: it carries on next time."
+      "timedOut": "The run took too long and was stopped. Nothing is lost: it carries on next time.",
+      "signInBusy": "Apple wants a new sign-in for this account, but is refusing sign-ins for now. Press Connect once after {{time}} and enter the two-factor code; pressing sooner keeps Apple's block going.",
+      "notesSignInBusy": "Apple wants a new sign-in for this account, but is refusing sign-ins for now. Press Connect on its Photos row once after {{time}} and enter the two-factor code (Notes uses the same sign-in); pressing sooner keeps Apple's block going.",
+      "appleSignInBusy": "Apple wants a new sign-in for this account, but is refusing sign-ins for now. Wait a few hours, then press Connect once and enter the two-factor code; pressing sooner keeps Apple's block going."
     },
     "dashboard": {
       "needsSignIn": "iCloud accounts that need sign-in: {{n}}",

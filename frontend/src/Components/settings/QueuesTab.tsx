@@ -15,7 +15,8 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { DataGrid, GridColDef, GridRowSelectionModel } from '@mui/x-data-grid';
+import { DataGrid, GridColDef, GridRowId } from '@mui/x-data-grid';
+import { selectedIds, useSelectionModel } from '../../utils/gridSelection';
 import {
   Box,
   Button,
@@ -44,7 +45,8 @@ const QueuesTab: React.FC = () => {
   const { t } = useTranslation();
 
   const [queueMessages, setQueueMessages] = useState<QueueMessage[]>([]);
-  const [selectedMessages, setSelectedMessages] = useState<GridRowSelectionModel>([]);
+  const [selectedMessages, setSelectedMessages] = useState<GridRowId[]>([]);
+  const selectedMessagesModel = useSelectionModel(selectedMessages);
   const [queueLoading, setQueueLoading] = useState<boolean>(true);
   const [messageDetailOpen, setMessageDetailOpen] = useState(false);
   const [selectedMessage, setSelectedMessage] = useState<QueueMessage | null>(null);
@@ -201,8 +203,9 @@ const QueuesTab: React.FC = () => {
           columns={queueColumns}
           loading={queueLoading}
           checkboxSelection
-          onRowSelectionModelChange={setSelectedMessages}
-          rowSelectionModel={selectedMessages}
+          onRowSelectionModelChange={(model) => setSelectedMessages(selectedIds(model))}
+          rowSelectionModel={selectedMessagesModel}
+          disableRowSelectionExcludeModel
           columnVisibilityModel={getQueueColumnVisibilityModel()}
           paginationModel={paginationModel}
           onPaginationModelChange={setPaginationModel}

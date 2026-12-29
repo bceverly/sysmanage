@@ -21,13 +21,13 @@ vi.mock('../api', () => ({
 }));
 
 const ok = (data: unknown) =>
-    ({
+    (({
         data,
         status: 200,
         statusText: 'OK',
         headers: {},
-        config: {} as unknown,
-    }) as never;
+        config: {} as unknown
+    }) as never);
 
 describe('Hosts API Service', () => {
     let logSpy: ReturnType<typeof vi.spyOn>;

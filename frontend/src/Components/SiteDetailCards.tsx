@@ -61,9 +61,7 @@ export function SiteAlertsCard({
                 <Stack
                   direction="row"
                   spacing={1}
-                  alignItems="center"
-                  sx={{ flexWrap: "wrap" }}
-                >
+                  sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
                   <Chip
                     label={a.severity}
                     size="small"
@@ -90,8 +88,8 @@ export function SiteAlertsCard({
                 </Stack>
                 <Typography
                   variant="caption"
-                  color="text.secondary"
                   component="div"
+                  sx={{ color: 'text.secondary' }}
                 >
                   {a.message}
                 </Typography>
@@ -122,7 +120,7 @@ export function SiteRollupCard({
             {t("sites.detail.rollupTitle", "Compliance & vulnerabilities")}
           </Typography>
           {compliance.length === 0 && !vuln ? (
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
               {t(
                 "sites.detail.rollupEmpty",
                 "No compliance or vulnerability data synced from this site yet.",
@@ -132,7 +130,7 @@ export function SiteRollupCard({
             <Stack spacing={2}>
               {compliance.length > 0 && (
                 <Box>
-                  <Typography variant="caption" color="text.secondary">
+                  <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                     {t("sites.detail.rollupCompliance", "Compliance")}
                   </Typography>
                   <Stack
@@ -163,7 +161,7 @@ export function SiteRollupCard({
               )}
               {vuln && (
                 <Box>
-                  <Typography variant="caption" color="text.secondary">
+                  <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                     {t(
                       "sites.detail.rollupVulnerabilities",
                       "Vulnerabilities ({{hosts}} hosts affected)",
@@ -230,10 +228,7 @@ export function SiteCommandsCard({
         <CardContent>
           <Stack
             direction="row"
-            justifyContent="space-between"
-            alignItems="center"
-            sx={{ mb: 1 }}
-          >
+            sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
             <Typography variant="h6">
               {t("sites.detail.activeCommands", "Active commands")}
             </Typography>
@@ -247,12 +242,12 @@ export function SiteCommandsCard({
             </Button>
           </Stack>
           {commands === null && (
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
               {t("sites.detail.activeCommandsLoading", "Loading…")}
             </Typography>
           )}
           {commands !== null && commands.length === 0 && (
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
               {t("sites.detail.activeCommandsEmpty", "No active commands.")}
             </Typography>
           )}
@@ -280,9 +275,7 @@ export function SiteCommandsCard({
                     <Stack
                       direction="row"
                       spacing={1}
-                      alignItems="center"
-                      sx={{ flexWrap: "wrap" }}
-                    >
+                      sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
                       <Typography
                         variant="body2"
                         sx={{ fontFamily: "monospace" }}
@@ -305,8 +298,8 @@ export function SiteCommandsCard({
                     </Stack>
                     <Typography
                       variant="caption"
-                      color="text.secondary"
                       component="div"
+                      sx={{ color: 'text.secondary' }}
                     >
                       {cmd.dispatched_at
                         ? t(
@@ -319,10 +312,8 @@ export function SiteCommandsCard({
                     {cmd.last_push_error && (
                       <Typography
                         variant="caption"
-                        color="error.main"
                         component="div"
-                        sx={{ mt: 0.25, wordBreak: "break-word" }}
-                      >
+                        sx={{ color: 'error.main', mt: 0.25, wordBreak: 'break-word' }}>
                         {cmd.last_push_error}
                       </Typography>
                     )}

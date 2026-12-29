@@ -115,8 +115,8 @@ export const RestoreNotes: React.FC<{ run: BackupRun; warningsOnly?: boolean }> 
     return (
         <>
             {notes.map(note => (
-                <Typography key={note.text} variant={warningsOnly ? 'caption' : 'body2'} display="block"
-                    color={note.warning ? 'warning.main' : 'text.secondary'}>
+                <Typography key={note.text} variant={warningsOnly ? 'caption' : 'body2'} color={note.warning ? 'warning.main' : 'text.secondary'}
+                    sx={{ display: 'block' }}>
                     {note.text}
                 </Typography>
             ))}

@@ -190,8 +190,8 @@ const UbuntuProEnrollmentDialog: React.FC<UbuntuProEnrollmentDialogProps> = ({
               primary={host.fqdn}
               secondary={host.ipv4}
               slotProps={{
-                primary: { fontSize: '0.875rem' },
-                secondary: { fontSize: '0.75rem' }
+                primary: { sx: { fontSize: '0.875rem' } },
+                secondary: { sx: { fontSize: '0.75rem' } }
               }}
             />
           </ListItem>
@@ -201,7 +201,7 @@ const UbuntuProEnrollmentDialog: React.FC<UbuntuProEnrollmentDialogProps> = ({
             <ListItemText
               primary={t('ubuntuPro.enrollment.andMore', 'And {{count}} more...', { count: hosts.length - 5 })}
               slotProps={{
-                primary: { fontSize: '0.875rem', fontStyle: 'italic' }
+                primary: { sx: { fontSize: '0.875rem', fontStyle: 'italic' } }
               }}
             />
           </ListItem>
@@ -315,7 +315,7 @@ const UbuntuProEnrollmentDialog: React.FC<UbuntuProEnrollmentDialogProps> = ({
       ))}
 
       <Box sx={{ mt: 2 }}>
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           {t('ubuntuPro.enrollment.resultsNote',
             'Please check the host details or agent logs for more information about the enrollment process.')}
         </Typography>
@@ -329,10 +329,9 @@ const UbuntuProEnrollmentDialog: React.FC<UbuntuProEnrollmentDialogProps> = ({
       onClose={handleClose}
       maxWidth="md"
       fullWidth
-      disableEscapeKeyDown={loading}
     >
       <DialogTitle>
-        <Box display="flex" alignItems="center" gap={1}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <SecurityIcon />
           {t('ubuntuPro.enrollment.title', 'Ubuntu Pro Enrollment')}
         </Box>

@@ -186,7 +186,7 @@ const ServerRoleSettings: React.FC = () => {
       <Typography variant="h5" gutterBottom>
         {t('serverRole.menuTitle', 'Server Role')}
       </Typography>
-      <Grid container spacing={2} alignItems="flex-start">
+      <Grid container spacing={2} sx={{ alignItems: 'flex-start' }}>
         {/* Left card: air-gap topology role (existing). */}
         <Grid size={{ xs: 12, md: 6 }}>
           <Card variant="outlined">
@@ -194,7 +194,7 @@ const ServerRoleSettings: React.FC = () => {
       <Typography variant="h6" gutterBottom>
         {t('serverRole.heading', 'Air-Gap Role')}
       </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+      <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
         {t(
           'serverRole.intro',
           'Choose how this SysManage server participates in an air-gapped deployment. Most servers should stay on Standard. The role takes effect after the next server restart.',
@@ -234,9 +234,7 @@ const ServerRoleSettings: React.FC = () => {
                       <Typography
                         component="span"
                         variant="caption"
-                        color="success.main"
-                        sx={{ ml: 1 }}
-                      >
+                        sx={{ color: 'success.main', ml: 1 }}>
                         {t('serverRole.currentTag', '(current)')}
                       </Typography>
                     )}
@@ -245,9 +243,7 @@ const ServerRoleSettings: React.FC = () => {
               />
               <Typography
                 variant="body2"
-                color="text.secondary"
-                sx={{ ml: 4, mt: 0.5 }}
-              >
+                sx={{ color: 'text.secondary', ml: 4, mt: 0.5 }}>
                 {opt.description}
               </Typography>
             </Box>
@@ -268,7 +264,7 @@ const ServerRoleSettings: React.FC = () => {
             : t('serverRole.save', 'Save Air-Gap Role')}
         </Button>
         {selectedRole !== currentRole && (
-          <Typography variant="caption" color="warning.main">
+          <Typography variant="caption" sx={{ color: 'warning.main' }}>
             {t(
               'serverRole.restartHint',
               'Restart the SysManage server after saving for the new role to take full effect.',

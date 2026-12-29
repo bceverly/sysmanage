@@ -23,7 +23,8 @@ import {
     Typography,
     Chip,
 } from '@mui/material';
-import { DataGrid, GridColDef, GridRowSelectionModel } from '@mui/x-data-grid';
+import { DataGrid, GridColDef, GridRowId } from '@mui/x-data-grid';
+import { selectedIds, useSelectionModel } from '../utils/gridSelection';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { useTranslation } from 'react-i18next';
 import { useColumnVisibility } from '../hooks/useColumnVisibility';
@@ -128,7 +129,8 @@ const ThirdPartyRepositories: React.FC<ThirdPartyRepositoriesProps> = ({
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState<string | null>(null);
-    const [selectedRows, setSelectedRows] = useState<GridRowSelectionModel>([]);
+    const [selectedRows, setSelectedRows] = useState<GridRowId[]>([]);
+    const selectedRowsModel = useSelectionModel(selectedRows);
     const [addDialogOpen, setAddDialogOpen] = useState<boolean>(false);
     const [canAdd, setCanAdd] = useState<boolean>(false);
     const [canDelete, setCanDelete] = useState<boolean>(false);
@@ -651,13 +653,14 @@ const ThirdPartyRepositories: React.FC<ThirdPartyRepositoriesProps> = ({
                             isRowSelectable={(params) => !params.row.isDefault}
                             onRowSelectionModelChange={(newSelection) => {
                                 // Filter out any default repository IDs that might have been selected
-                                const filteredSelection = newSelection.filter(id => {
+                                const filteredSelection = selectedIds(newSelection).filter(id => {
                                     const row = combinedRepositories.find(r => r.id === id);
                                     return row && !row.isDefault;
                                 });
                                 setSelectedRows(filteredSelection);
                             }}
-                            rowSelectionModel={selectedRows}
+                            rowSelectionModel={selectedRowsModel}
+                            disableRowSelectionExcludeModel
                             paginationModel={paginationModel}
                             onPaginationModelChange={setPaginationModel}
                             pageSizeOptions={safePageSizeOptions}
@@ -693,13 +696,13 @@ const ThirdPartyRepositories: React.FC<ThirdPartyRepositoriesProps> = ({
                 <DialogTitle>{t('thirdPartyRepos.addRepository')}</DialogTitle>
                 <DialogContent>
                     <Box sx={{ pt: 2 }}>
-                        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                        <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
                             {getRepoTypeHelperText()}
                         </Typography>
 
                         {/* Debug: Show OS Name */}
                         {osName && (
-                            <Typography variant="caption" color="text.secondary" sx={{ mb: 2, display: 'block' }}>
+                            <Typography variant="caption" sx={{ color: 'text.secondary', mb: 2, display: 'block' }}>
                                 {t('thirdPartyRepos.detectedOs', 'Detected OS')}: {osName}
                             </Typography>
                         )}
@@ -726,10 +729,10 @@ const ThirdPartyRepositories: React.FC<ThirdPartyRepositoriesProps> = ({
                                 />
                                 {constructedRepo && (
                                     <Box sx={{ mb: 2, p: 2, bgcolor: 'action.hover', border: 1, borderColor: 'divider', borderRadius: 1 }}>
-                                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
+                                        <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 0.5 }}>
                                             {t('thirdPartyRepos.ppaIdentifier', 'PPA Identifier')}:
                                         </Typography>
-                                        <Typography variant="body2" color="text.primary" sx={{ fontFamily: 'monospace', fontWeight: 500 }}>
+                                        <Typography variant="body2" sx={{ color: 'text.primary', fontFamily: 'monospace', fontWeight: 500 }}>
                                             {constructedRepo}
                                         </Typography>
                                     </Box>
@@ -759,10 +762,10 @@ const ThirdPartyRepositories: React.FC<ThirdPartyRepositoriesProps> = ({
                                 />
                                 {constructedRepo && (
                                     <Box sx={{ mb: 2, p: 2, bgcolor: 'action.hover', border: 1, borderColor: 'divider', borderRadius: 1 }}>
-                                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
+                                        <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 0.5 }}>
                                             {t('thirdPartyRepos.coprIdentifier', 'COPR Identifier')}:
                                         </Typography>
-                                        <Typography variant="body2" color="text.primary" sx={{ fontFamily: 'monospace', fontWeight: 500 }}>
+                                        <Typography variant="body2" sx={{ color: 'text.primary', fontFamily: 'monospace', fontWeight: 500 }}>
                                             {constructedRepo}
                                         </Typography>
                                     </Box>
@@ -808,10 +811,12 @@ const ThirdPartyRepositories: React.FC<ThirdPartyRepositoriesProps> = ({
                                 />
                                 {constructedRepo && (
                                     <Box sx={{ mb: 2, p: 2, bgcolor: 'action.hover', border: 1, borderColor: 'divider', borderRadius: 1 }}>
-                                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
+                                        <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 0.5 }}>
                                             {t('thirdPartyRepos.obsRepoUrl', 'OBS Repository URL')}:
                                         </Typography>
-                                        <Typography variant="body2" color="text.primary" sx={{ fontFamily: 'monospace', fontWeight: 500, wordBreak: 'break-all' }}>
+                                        <Typography
+                                            variant="body2"
+                                            sx={{ color: 'text.primary', fontFamily: 'monospace', fontWeight: 500, wordBreak: 'break-all' }}>
                                             {constructedRepo}
                                         </Typography>
                                     </Box>
@@ -841,10 +846,10 @@ const ThirdPartyRepositories: React.FC<ThirdPartyRepositoriesProps> = ({
                                 />
                                 {constructedRepo && (
                                     <Box sx={{ mb: 2, p: 2, bgcolor: 'action.hover', border: 1, borderColor: 'divider', borderRadius: 1 }}>
-                                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
+                                        <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 0.5 }}>
                                             {t('thirdPartyRepos.tapIdentifier', 'Tap Identifier')}:
                                         </Typography>
-                                        <Typography variant="body2" color="text.primary" sx={{ fontFamily: 'monospace', fontWeight: 500 }}>
+                                        <Typography variant="body2" sx={{ color: 'text.primary', fontFamily: 'monospace', fontWeight: 500 }}>
                                             {constructedRepo}
                                         </Typography>
                                     </Box>
@@ -879,16 +884,18 @@ const ThirdPartyRepositories: React.FC<ThirdPartyRepositoriesProps> = ({
                                 />
                                 {constructedRepo && (
                                     <Box sx={{ mb: 2, p: 2, bgcolor: 'action.hover', border: 1, borderColor: 'divider', borderRadius: 1 }}>
-                                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
+                                        <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 0.5 }}>
                                             {t('thirdPartyRepos.pkgsrcIdentifier', 'Repository Name')}:
                                         </Typography>
-                                        <Typography variant="body2" color="text.primary" sx={{ fontFamily: 'monospace', fontWeight: 500 }}>
+                                        <Typography variant="body2" sx={{ color: 'text.primary', fontFamily: 'monospace', fontWeight: 500 }}>
                                             {constructedRepo}
                                         </Typography>
-                                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1, mb: 0.5 }}>
+                                        <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mt: 1, mb: 0.5 }}>
                                             {t('thirdPartyRepos.urlLabel', 'URL')}:
                                         </Typography>
-                                        <Typography variant="body2" color="text.primary" sx={{ fontFamily: 'monospace', fontWeight: 500, wordBreak: 'break-all' }}>
+                                        <Typography
+                                            variant="body2"
+                                            sx={{ color: 'text.primary', fontFamily: 'monospace', fontWeight: 500, wordBreak: 'break-all' }}>
                                             {pkgsrcUrl}
                                         </Typography>
                                     </Box>
@@ -932,22 +939,24 @@ const ThirdPartyRepositories: React.FC<ThirdPartyRepositoriesProps> = ({
                                 />
                                 {constructedRepo && (
                                     <Box sx={{ mb: 2, p: 2, bgcolor: 'action.hover', border: 1, borderColor: 'divider', borderRadius: 1 }}>
-                                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
+                                        <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 0.5 }}>
                                             {t('thirdPartyRepos.windowsIdentifier', 'Repository Name')}:
                                         </Typography>
-                                        <Typography variant="body2" color="text.primary" sx={{ fontFamily: 'monospace', fontWeight: 500 }}>
+                                        <Typography variant="body2" sx={{ color: 'text.primary', fontFamily: 'monospace', fontWeight: 500 }}>
                                             {constructedRepo}
                                         </Typography>
-                                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1, mb: 0.5 }}>
+                                        <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mt: 1, mb: 0.5 }}>
                                             {t('thirdPartyRepos.typeLabel', 'Type')}:
                                         </Typography>
-                                        <Typography variant="body2" color="text.primary" sx={{ fontFamily: 'monospace', fontWeight: 500 }}>
+                                        <Typography variant="body2" sx={{ color: 'text.primary', fontFamily: 'monospace', fontWeight: 500 }}>
                                             {windowsRepoType}
                                         </Typography>
-                                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1, mb: 0.5 }}>
+                                        <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mt: 1, mb: 0.5 }}>
                                             {t('thirdPartyRepos.urlLabel', 'URL')}:
                                         </Typography>
-                                        <Typography variant="body2" color="text.primary" sx={{ fontFamily: 'monospace', fontWeight: 500, wordBreak: 'break-all' }}>
+                                        <Typography
+                                            variant="body2"
+                                            sx={{ color: 'text.primary', fontFamily: 'monospace', fontWeight: 500, wordBreak: 'break-all' }}>
                                             {windowsRepoUrl}
                                         </Typography>
                                     </Box>

@@ -305,7 +305,7 @@ const UserDetail = () => { // NOSONAR
 
     if (loading) {
         return (
-            <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
+            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
                 <CircularProgress />
             </Box>
         );
@@ -482,7 +482,7 @@ const UserDetail = () => { // NOSONAR
                                     <Typography variant="body2" color="textSecondary">
                                         {t('users.status', 'Status')}
                                     </Typography>
-                                    <Box display="flex" alignItems="center" mt={1}>
+                                    <Box sx={{ display: 'flex', alignItems: 'center', mt: 1 }}>
                                         {user.is_locked ? (
                                             <>
                                                 <LockIcon color="error" sx={{ mr: 1 }} />
@@ -564,7 +564,7 @@ const UserDetail = () => { // NOSONAR
                             {(() => {
                                 if (rolesLoading) {
                                     return (
-                                        <Box display="flex" justifyContent="center" py={3}>
+                                        <Box sx={{ display: 'flex', justifyContent: 'center', py: 3 }}>
                                             <CircularProgress />
                                         </Box>
                                     );

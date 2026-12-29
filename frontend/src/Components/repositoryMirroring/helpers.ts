@@ -40,9 +40,9 @@ export const hostMatchesPm = (
   if (pm === 'apt') return /\b(ubuntu|debian|mint|kali|raspbian|pop!_os|elementary)\b/.test(release);
   if (pm === 'dnf') {
     return (
-      /\.el\d/.test(release) ||  // kernel uname tag, e.g. el9, el8
-      /\.fc\d/.test(release) ||  // Fedora kernel tag
-      /\b(rhel|red hat|fedora|oracle linux|rocky|alma|centos|amazon linux|amzn)\b/.test(release)
+      // Fedora kernel tag
+      (/\.el\d/.test(release) ||  // kernel uname tag, e.g. el9, el8
+                                                                                                                  /\.fc\d/.test(release) || /\b(rhel|red hat|fedora|oracle linux|rocky|alma|centos|amazon linux|amzn)\b/.test(release))
     );
   }
   if (pm === 'zypper') {

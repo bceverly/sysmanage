@@ -58,7 +58,7 @@ const PolicyRow: React.FC<{
 }> = ({ policy, target, canEdit, onRemove }) => {
     const { t } = useTranslation();
     return (
-        <Stack direction="row" spacing={1} alignItems="center" sx={{ flexWrap: 'wrap', rowGap: 0.5 }}>
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 0.5 }}>
             <Typography variant="body2" sx={{ minWidth: 160 }}>{target}</Typography>
             <Typography variant="body2" sx={{ fontFamily: 'monospace' }}>{policy.servers.join(', ')}</Typography>
             <Chip
@@ -149,13 +149,13 @@ const NtpPolicySettings: React.FC<Props> = ({ tags, sites }) => {
         <Card sx={{ mt: 3 }}>
             <CardContent>
                 <Typography variant="h6">{t('timeSync.policy.title', 'NTP policy')}</Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
                     {t('timeSync.policy.intro', "The NTP servers hosts should use, for the whole fleet or per site or tag. A tag's policy wins over a site's, a site's over the fleet's. Applied, SysManage writes the host's time service configuration and enables it at boot; report only, it shows the differences.")}
                 </Typography>
                 {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
                 <Stack spacing={1} sx={{ mb: 2 }}>
                     {(policies ?? []).length === 0 && (
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                             {t('timeSync.policy.none', 'No NTP policy: hosts keep their own time servers.')}
                         </Typography>
                     )}
@@ -163,7 +163,7 @@ const NtpPolicySettings: React.FC<Props> = ({ tags, sites }) => {
                         <PolicyRow key={p.id} policy={p} target={targetName(p)} canEdit={canEdit} onRemove={() => void remove(p)} />
                     ))}
                 </Stack>
-                <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} alignItems="flex-start">
+                <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ alignItems: 'flex-start' }}>
                     <FormControl size="small" sx={{ minWidth: 160 }}>
                         <InputLabel id="ntp-scope">{t('timeSync.bounds.scope', 'Applies to')}</InputLabel>
                         <Select

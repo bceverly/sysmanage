@@ -36,10 +36,22 @@ import TargetPicker from "../../Components/Backups/TargetPicker";
 import type { BackupOverview, BackupTarget } from "../../Services/backups";
 
 const target = (id: string, name: string, extra: Partial<BackupTarget> = {}) =>
-  ({ id, name, storage_host_id: `nas-${id}`, is_default: false, ...extra }) as BackupTarget;
+  (({
+    id,
+    name,
+    storage_host_id: `nas-${id}`,
+    is_default: false,
+    ...extra
+  }) as BackupTarget);
 
 const overview = (targets: BackupTarget[]): BackupOverview =>
-  ({ target: targets[0] ?? null, targets, hosts: [], counts: {}, restate_versions: [] }) as BackupOverview;
+  (({
+    target: targets[0] ?? null,
+    targets,
+    hosts: [],
+    counts: {},
+    restate_versions: []
+  }) as BackupOverview);
 
 const BRIEF = [
   { id: "a", name: "NAS", location: "Office", is_default: true, hosts: 3, tag_policies: 0 },

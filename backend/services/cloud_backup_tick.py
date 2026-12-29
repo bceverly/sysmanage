@@ -20,6 +20,13 @@ host:
    the backup target's ``max_concurrent`` with the fleet's captures;
 3. an account that needs sign-in is never started on schedule (it would
    only fail again); the Backups page says so;
+3b. when Apple refuses the SIGN-IN a run had to make (its saved session ran
+   out, icloudpd logged 421 and signed in again with the password, and Apple
+   answered 503: production, 2026-12-29), nothing is retried by itself: a
+   new sign-in wants the two-factor code, and every try is one more sign-in
+   that keeps Apple's block going.  The account reads "Needs sign-in" with a
+   time not to press Connect before (the cooldowns below, counted over the
+   sign-ins Apple refused in a row); pressing sooner is allowed;
 3a. when Apple refuses to serve a download (HTTP 503: it limits how fast one
    account downloads), the download is tried again by itself -- schedule on
    or off -- after a cooldown that doubles, 1 h, 2 h, 4 h, 8 h, then 12 h.
@@ -95,6 +102,33 @@ def apple_stopped(detail) -> bool:
         if _LOG_PREFIX.sub("", line.strip()).startswith(APPLE_BUSY_MARKERS):
             return True
     return False
+
+
+# Apple refused the sign-in a run made because its saved session had run out
+# (3b above).  The agent reports it as "apple_sign_in_busy"; an older agent
+# as "apple_busy", told apart here by icloudpd's 421 line and no sign-in.
+APPLE_SIGN_IN_BUSY = "apple_sign_in_busy"
+SESSION_LAPSED_MARKER = "Authentication required for Account"
+SIGNED_IN_MARKER = "Authentication completed successfully"
+
+
+def _messages(detail):
+    for line in (detail or "").splitlines():
+        yield _LOG_PREFIX.sub("", line.strip())
+
+
+def sign_in_refused(detail, action: Optional[str] = None) -> bool:
+    """Whether Apple refused a SIGN-IN rather than a download: the run never
+    signed in, Apple refused it, and the saved session had run out (or the
+    run was a sign-in itself)."""
+    messages = list(_messages(detail))
+    if any(m.startswith(SIGNED_IN_MARKER) for m in messages):
+        return False
+    if not apple_stopped(detail):
+        return False
+    return action == cloud.CONNECT or any(
+        m.startswith(SESSION_LAPSED_MARKER) for m in messages
+    )
 
 
 APPLE_COOLDOWNS = tuple(timedelta(hours=h) for h in (1, 2, 4, 8, 12))
@@ -205,6 +239,47 @@ def apple_retry_at(db: Session, account: models.CloudBackupAccount):
     waiting on Apple (or has stopped trying: schedule off, too many tries)."""
     refused = apple_refusals(db, account.id)
     if not refused or (len(refused) >= APPLE_MAX_TRIES and not account.enabled):
+        return None
+    cooldown = APPLE_COOLDOWNS[min(len(refused), len(APPLE_COOLDOWNS)) - 1]
+    last = refused[0]
+    return (last.finished_at or last.queued_at) + cooldown
+
+
+def _reason_of(run: models.CloudBackupRun) -> Optional[str]:
+    return (cloud.parse_json(run.result) or {}).get("reason")
+
+
+def sign_in_refusals(db: Session, account_id) -> List[models.CloudBackupRun]:
+    """The account's latest Photos runs whose sign-in Apple refused, newest
+    first, back to the last one that ended any other way."""
+    recent = (
+        db.query(models.CloudBackupRun)
+        .filter(models.CloudBackupRun.kind.is_(None))
+        .filter(
+            models.CloudBackupRun.account_id == account_id,
+            models.CloudBackupRun.action.in_(cloud.TRANSFER_ACTIONS + (cloud.CONNECT,)),
+            models.CloudBackupRun.status.in_(cloud.FINAL),
+        )
+        .order_by(models.CloudBackupRun.queued_at.desc())
+        .limit(APPLE_MAX_TRIES)
+        .all()
+    )
+    refused = []
+    for run in recent:
+        if _reason_of(run) != APPLE_SIGN_IN_BUSY:
+            break
+        refused.append(run)
+    return refused
+
+
+def sign_in_not_before(db: Session, account: models.CloudBackupAccount):
+    """When pressing Connect stops feeding Apple's block on sign-ins, or None
+    when the account is not waiting on one.  Each sign-in Apple refused in a
+    row doubles the wait (``APPLE_COOLDOWNS``)."""
+    if account.state != cloud.STATE_NEEDS_SIGN_IN:
+        return None
+    refused = sign_in_refusals(db, account.id)
+    if not refused:
         return None
     cooldown = APPLE_COOLDOWNS[min(len(refused), len(APPLE_COOLDOWNS)) - 1]
     last = refused[0]

@@ -223,6 +223,29 @@ APPLE_INDEXING_MESSAGE = (
 )
 
 
+# The agent's own words (sysmanage-agent cloud_backup/runner.py) for Apple
+# refusing the sign-in a run had to make, for an agent older than the
+# "apple_sign_in_busy" reason.
+APPLE_SIGN_IN_BUSY_MESSAGE = (
+    "Apple wants a new sign-in for this account, but is refusing sign-ins for "
+    "now. Wait a few hours, then press Connect once and enter the two-factor "
+    "code; trying sooner keeps Apple's block going."
+)
+
+
+def _sign_in_refused(run, status: str, payload: Dict[str, Any], detail) -> bool:
+    """Apple refused the SIGN-IN a Photos run made, reported by an agent
+    that called it "apple_busy" (or "tool_failed"): a new sign-in is needed,
+    so it is never retried by itself (production, 2026-12-29)."""
+    return (
+        run.kind is None
+        and status == cloud.FAILED
+        and run.action in cloud.TRANSFER_ACTIONS + (cloud.CONNECT,)
+        and _reason(payload, detail) == tick.APPLE_BUSY
+        and tick.sign_in_refused(detail, run.action)
+    )
+
+
 def _stopped_by_apple(run, status: str, detail: Optional[str]) -> bool:
     """A download reported good although Apple cut it off.
 
@@ -261,6 +284,13 @@ def _judged(run, payload: Dict[str, Any], detail) -> Tuple[str, Dict[str, Any]]:
             **payload,
             "reason": tick.APPLE_BUSY,
             "message": APPLE_BUSY_MESSAGE,
+        }
+    if _sign_in_refused(run, status, payload, detail):
+        status = cloud.NEEDS_SIGN_IN
+        payload = {
+            **payload,
+            "reason": tick.APPLE_SIGN_IN_BUSY,
+            "message": APPLE_SIGN_IN_BUSY_MESSAGE,
         }
     if status == cloud.FAILED and _reason(payload, detail) == tick.APPLE_INDEXING:
         payload = {**payload, "message": APPLE_INDEXING_MESSAGE}

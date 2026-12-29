@@ -17,10 +17,12 @@ import { kindLabel, reasonsText, statusColor, statusHelp, statusLabel } from './
 const Problems: React.FC<{ row: FleetHost }> = ({ row }) => {
     const { t } = useTranslation();
     if (row.problems.length === 0) {
-        return <Typography variant="body2" color="text.secondary">-</Typography>;
+        return (
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>-</Typography>
+        );
     }
     return (
-        <Stack direction="column" justifyContent="center" sx={{ height: '100%', py: 0.5 }}>
+        <Stack direction="column" sx={{ justifyContent: 'center', height: '100%', py: 0.5 }}>
             {row.problems.map(p => (
                 <Typography key={`${p.kind}/${p.id}`} variant="body2" noWrap>
                     <strong>{kindLabel(t, p.kind)} {p.name}</strong>: {reasonsText(t, p.reasons)}

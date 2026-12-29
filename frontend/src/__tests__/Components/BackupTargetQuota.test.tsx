@@ -33,7 +33,13 @@ const quota = (extra: Partial<TargetQuota> = {}): TargetQuota => ({
 });
 
 const target = (extra: Partial<BackupTarget> = {}) =>
-  ({ id: "t", name: "Pool one", pool_id: "p", quota: quota(), ...extra }) as BackupTarget;
+  (({
+    id: "t",
+    name: "Pool one",
+    pool_id: "p",
+    quota: quota(),
+    ...extra
+  }) as BackupTarget);
 
 test("the tenant's own storage shows no quota", () => {
   const { container } = render(<BackupTargetQuota target={target({ pool_id: null })} />);

@@ -207,7 +207,7 @@ const InstallProxy: React.FC<{ target: BackupTarget }> = ({ target }) => {
         }
     };
     return (
-        <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5 }}>
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mt: 0.5 }}>
             <Button size="small" variant="outlined" disabled={busy} onClick={() => void install()}
                 data-testid="backup-install-proxy">
                 {t('backups.audit.proxyInstall', 'Install restate-proxy')}

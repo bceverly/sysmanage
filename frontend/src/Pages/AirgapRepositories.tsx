@@ -289,19 +289,19 @@ const AirgapRepositories: React.FC = () => {
           </Typography>
           <Box sx={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
             <Box>
-              <Typography variant="caption" color="text.secondary">
+              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                 {t('airgap.repositories.aggregate.totalRepos', 'Total repositories')}
               </Typography>
               <Typography variant="h5">{aggregate.totalRepos}</Typography>
             </Box>
             <Box>
-              <Typography variant="caption" color="text.secondary">
+              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                 {t('airgap.repositories.aggregate.totalPackages', 'Total packages')}
               </Typography>
               <Typography variant="h5">{aggregate.totalPackages}</Typography>
             </Box>
             <Box>
-              <Typography variant="caption" color="text.secondary">
+              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                 {t('airgap.repositories.aggregate.oldestFreshness', 'Oldest freshness')}
               </Typography>
               <Typography variant="h5">
@@ -313,7 +313,7 @@ const AirgapRepositories: React.FC = () => {
               </Typography>
             </Box>
             <Box>
-              <Typography variant="caption" color="text.secondary">
+              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                 {t('airgap.repositories.aggregate.staleRepos', 'Stale repos (> {{days}}d)', {
                   days: aggregate.staleThresholdDays,
                 })}
@@ -357,7 +357,7 @@ const AirgapRepositories: React.FC = () => {
             {(repos || []).length === 0 && (
               <TableRow>
                 <TableCell colSpan={6} align="center">
-                  <Typography variant="body2" color="text.secondary" sx={{ py: 2 }}>
+                  <Typography variant="body2" sx={{ color: 'text.secondary', py: 2 }}>
                     {t('airgap.repositories.table.empty', 'No repositories ingested yet.')}
                   </Typography>
                 </TableCell>

@@ -37,7 +37,7 @@ const ONE_LINE = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'elli
 /** A caption on one line; the full text (and more) on hover. */
 const Line: React.FC<{ text: string; tip?: string; color: string; busy?: boolean }> = ({ text, tip, color, busy }) => (
     <Tooltip title={tip ?? text} placement="bottom-start">
-        <Stack direction="row" spacing={0.75} alignItems="center" sx={{ mt: 0.5 }}>
+        <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', mt: 0.5 }}>
             {busy && <CircularProgress size={12} />}
             <Typography variant="caption" color={color} sx={ONE_LINE}>{text}</Typography>
         </Stack>
@@ -91,7 +91,11 @@ export const RunProgress: React.FC<{ run: BackupRun }> = ({ run }) => {
                 {percent === null
                     ? <LinearProgress />
                     : <LinearProgress variant="determinate" value={percent} />}
-                <Typography variant="caption" color="text.secondary" sx={ONE_LINE}>
+                <Typography
+                    variant="caption"
+                    sx={[{
+                        color: "text.secondary"
+                    }, ...(Array.isArray(ONE_LINE) ? ONE_LINE : [ONE_LINE])]}>
                     {progressText(t, run)}
                 </Typography>
             </Stack>
@@ -185,7 +189,7 @@ const BackupStatusCell: React.FC<{ row: BackupHost; storageHost: boolean; storag
     const detail = detailLine(t, row);
     return (
         <>
-            <Stack direction="row" alignItems="center">
+            <Stack direction="row" sx={{ alignItems: 'center' }}>
                 <Chip size="small" color={statusColor(row.status)} label={statusLabel(t, row.status)} />
                 <NetworkMountsIcon mounts={row.policy?.network_mounts} />
             </Stack>

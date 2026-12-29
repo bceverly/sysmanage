@@ -79,7 +79,7 @@ const ConfigureEmptyState: React.FC<ConfigureEmptyStateProps> = ({
             platform: PLATFORM_FAMILY_LABEL[platform],
           })}
         </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+        <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
           {t(
             'mirror.configureSubtitle',
             'Pick the host that will run this platform\'s mirror plans. Only hosts whose platform matches the tab are listed.',
@@ -90,7 +90,7 @@ const ConfigureEmptyState: React.FC<ConfigureEmptyStateProps> = ({
             {error}
           </Alert>
         )}
-        <Stack direction="row" spacing={2} alignItems="center">
+        <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
           <Autocomplete
             sx={{ minWidth: 360 }}
             options={eligible}
@@ -136,7 +136,7 @@ const ConfigureEmptyState: React.FC<ConfigureEmptyStateProps> = ({
           </Box>
         )}
         {eligible.length === 0 && (
-          <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block' }}>
+          <Typography variant="caption" sx={{ color: 'text.secondary', mt: 1, display: 'block' }}>
             {t(
               'mirror.noEligibleHosts',
               'No registered {{family}} hosts available -- register one and refresh.',

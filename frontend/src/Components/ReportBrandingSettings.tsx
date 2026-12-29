@@ -217,7 +217,7 @@ const ReportBrandingSettings: React.FC = () => {
                     }}
                   />
                 ) : (
-                  <Typography variant="body2" color="text.secondary">
+                  <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                     {t('reportBranding.noLogo', 'No logo set')}
                   </Typography>
                 )}

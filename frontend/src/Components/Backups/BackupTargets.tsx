@@ -65,7 +65,7 @@ const BackupTargets: React.FC<{
                     several={several} canMakeDefault={licensed} targets={every} />
             ))}
             {canManage && licensed && (
-                <Stack direction="row" justifyContent="flex-end" sx={{ mb: 2 }}>
+                <Stack direction="row" sx={{ justifyContent: 'flex-end', mb: 2 }}>
                     <Button variant="outlined" size="small" onClick={() => setAdding(true)}
                         data-testid="add-backup-target">
                         {t('backups.targets.add', 'Add another target')}

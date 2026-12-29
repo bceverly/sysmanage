@@ -118,21 +118,22 @@ const DashboardCard: React.FC<DashboardCardProps> = ({
     note = null,
 }) => (
     <Box
-        height={250}
-        width={250}
         onClick={loading ? undefined : onClick}
         sx={{
+            height: 250,
+            width: 250,
             border: '1px solid white',
             borderRadius: 3,
             cursor: loading ? 'default' : 'pointer',
+
             '&:hover': loading ? {} : {
                 backgroundColor: 'rgba(255, 255, 255, 0.1)',
                 borderColor: '#90caf9',
             },
+
             transition: 'background-color 0.2s, border-color 0.2s',
             padding: 2
-        }}
-    >
+        }}>
         {/* A fixed two-line title area, so a long title (or a longer
             translation) never pushes the gauge out of the card: past two
             lines it ends in an ellipsis, with the whole title on hover. */}
@@ -153,9 +154,9 @@ const DashboardCard: React.FC<DashboardCardProps> = ({
         >
             {loading ? <Skeleton width="80%" /> : title}
         </Typography>
-        <Stack direction={{ xs: 'column', md: 'row' }} spacing={{ xs: 1, md: 3 }} alignItems="center">
+        <Stack direction={{ xs: 'column', md: 'row' }} spacing={{ xs: 1, md: 3 }} sx={{ alignItems: 'center' }}>
             {loading ? (
-                <Box display="flex" justifyContent="center" alignItems="center" width={200} height={GAUGE_HEIGHT}>
+                <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', width: 200, height: GAUGE_HEIGHT }}>
                     <CircularProgress size={60} />
                 </Box>
             ) : (
@@ -177,10 +178,19 @@ const DashboardCard: React.FC<DashboardCardProps> = ({
             )}
         </Stack>
         {note && !loading && (
-            <Typography align="center" variant="caption" color="warning.main" component="div"
+            <Typography
+                align="center"
+                variant="caption"
+                component="div"
                 title={note}
-                sx={{ overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2,
-                      WebkitBoxOrient: 'vertical', overflowWrap: 'anywhere' }}>
+                sx={{
+                    color: "warning.main",
+                    overflow: 'hidden',
+                    display: '-webkit-box',
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: 'vertical',
+                    overflowWrap: 'anywhere'
+                }}>
                 {note}
             </Typography>
         )}
@@ -494,7 +504,7 @@ const Dashboard = () => {
             <DiskSpaceNotice />
 
             {loading && !firstLoadTimedOut ? (
-                <Box display="flex" justifyContent="center" alignItems="center" py={10}>
+                <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', py: 10 }}>
                     <CircularProgress size={60} aria-label={t('common.loading', 'Loading...')} />
                 </Box>
             ) : (

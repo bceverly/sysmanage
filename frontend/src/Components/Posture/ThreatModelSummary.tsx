@@ -75,7 +75,7 @@ const VersionCompare: React.FC<{ versions: ThreatModelVersion[]; current: number
     };
     return (
         <>
-            <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 2 }}>
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mt: 2 }}>
                 <FormControl size="small" sx={{ minWidth: 160 }}>
                     <InputLabel id="tm-from">{t('threatModel.diff.from', 'Compare with')}</InputLabel>
                     <Select labelId="tm-from" value={from} label={t('threatModel.diff.from', 'Compare with')}
@@ -101,14 +101,14 @@ const ThreatModelSummary: React.FC<Props> = ({ model, versions, onEdit }) => {
     return (
         <Card variant="outlined" sx={{ mb: 2 }}>
             <CardContent>
-                <Stack direction="row" justifyContent="space-between" alignItems="center">
+                <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
                     <Typography variant="overline">
                         {t('threatModel.summary.title', 'Threat model, version {{version}}', { version: model.model_version })}
                     </Typography>
                     <Button size="small" onClick={onEdit}>{t('threatModel.summary.edit', 'Update threat model')}</Button>
                 </Stack>
                 {model.created_at && (
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                         {t('threatModel.summary.savedBy', 'Saved by {{user}} on {{date}}',
                             { user: model.created_by ?? '-', date: new Date(model.created_at).toLocaleString(appLocale()) })}
                     </Typography>

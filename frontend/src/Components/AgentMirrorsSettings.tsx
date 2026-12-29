@@ -249,7 +249,7 @@ const AgentMirrorsSettings: React.FC = () => {
         )}
 
         {channels.length === 0 && !loading && (
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
             {t(
               'agentMirrors.noEngine',
               'The provisioning engine is not licensed on this server, so there are no channels to configure.',

@@ -105,7 +105,7 @@ const PostQuantumChannelCard: React.FC = () => {
                     {t('postQuantum.channel.title', 'Post-quantum agent channel')}
                 </Typography>
                 <Divider sx={{ my: 1.5 }} />
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
                     {t('postQuantum.channel.intro', "Inside every agent connection, the agent and this server run a second key exchange that is authenticated with this server's ML-DSA key, and then encrypt every message with it. A middleman with a forged TLS certificate can then neither read commands nor send its own.")}
                 </Typography>
                 {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}

@@ -52,7 +52,7 @@ const ConfigJobs: React.FC = () => {
             <Typography variant="h5" sx={{ mb: 1 }}>
                 {t('configFleet.title', 'Fleet Configuration Jobs')}
             </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
                 {t(
                     'configFleet.intro',
                     'Run one configuration profile across many hosts at once. A job ' +

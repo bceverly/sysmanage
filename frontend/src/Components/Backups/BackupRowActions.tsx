@@ -200,7 +200,7 @@ const BackupRowActions: React.FC<{
 
     const primaryBlocked = actionBlocked(t, row, primary);
     return (
-        <Stack direction="row" spacing={0.5} justifyContent="flex-end" alignItems="center">
+        <Stack direction="row" spacing={0.5} sx={{ justifyContent: 'flex-end', alignItems: 'center' }}>
             <Tooltip title={primaryBlocked ?? ''}>
                 {/* a span: a disabled button takes no hover */}
                 <span>

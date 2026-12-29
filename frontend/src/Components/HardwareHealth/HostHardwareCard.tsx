@@ -51,7 +51,7 @@ const ComponentRows: React.FC<{ rows: HardwareComponent[] }> = ({ rows }) => {
                         <TableCell sx={{ whiteSpace: 'nowrap' }}>{kindLabel(t, c.kind)}</TableCell>
                         <TableCell>
                             <Typography variant="body2">{c.name}</Typography>
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                                 {metricsText(t, c.metrics)}
                             </Typography>
                         </TableCell>
@@ -72,8 +72,8 @@ const Sources: React.FC<{ hardware: HostHardware }> = ({ hardware }) => {
         return null;
     }
     return (
-        <Stack direction="row" spacing={1} sx={{ mt: 2, flexWrap: 'wrap', rowGap: 1 }} alignItems="center">
-            <Typography variant="caption" color="text.secondary">
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mt: 2, flexWrap: 'wrap', rowGap: 1 }}>
+            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                 {t('hardwareHealth.card.sources', 'Sources:')}
             </Typography>
             {hardware.sources.map(s => (
@@ -164,7 +164,7 @@ const HostHardwareCard: React.FC<{ hostId: string }> = ({ hostId }) => {
     return (
         <Card sx={{ mt: 2 }}>
             <CardContent>
-                <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 2 }}>
+                <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 2 }}>
                     <MemoryIcon />
                     <Typography variant="h6">{t('hardwareHealth.card.title', 'Hardware health')}</Typography>
                     {hardware && (
@@ -173,7 +173,7 @@ const HostHardwareCard: React.FC<{ hostId: string }> = ({ hostId }) => {
                         </Tooltip>
                     )}
                     {hardware?.reported_at && (
-                        <Typography variant="caption" color="text.secondary">
+                        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                             {t('hardwareHealth.card.reportedAt', 'Reported {{when}}', {
                                 when: new Date(`${hardware.reported_at}Z`).toLocaleString(),
                             })}

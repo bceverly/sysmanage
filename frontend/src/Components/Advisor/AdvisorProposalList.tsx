@@ -155,7 +155,7 @@ const AdvisorProposalList: React.FC<Props> = ({ proposals, onChanged, hideHost }
                     {withdrawn > 0 && (
                         <TableRow>
                             <TableCell colSpan={hideHost ? 5 : 6}>
-                                <Typography variant="body2" color="text.secondary" component="span">
+                                <Typography variant="body2" component="span" sx={{ color: 'text.secondary' }}>
                                     {t('advisor.proposal.withdrawnCount',
                                         'Withdrawn because the finding went away: {{count}}', { count: withdrawn })}
                                 </Typography>

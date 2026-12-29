@@ -124,7 +124,7 @@ const BuilderFields: React.FC<FieldsProps> = props => {
   const { draft, readOnly, invalid, update } = props;
   const helper = useInvalidText(invalid);
   return (
-    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems="flex-start" flexWrap="wrap" useFlexGap>
+    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} useFlexGap sx={{ alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <TextField
         size="small"
         label={t('assetTags.scheme.prefix', 'Prefix')}
@@ -182,7 +182,9 @@ const TagChips: React.FC<{ tags: string[]; color: 'success' | 'error'; testId: s
 }) => {
   const { t } = useTranslation();
   if (tags.length === 0) {
-    return <Typography variant="body2" color="text.secondary">{t('assetTags.scheme.noExamples', 'No examples.')}</Typography>;
+    return (
+      <Typography variant="body2" sx={{ color: 'text.secondary' }}>{t('assetTags.scheme.noExamples', 'No examples.')}</Typography>
+    );
   }
   return (
     <Box data-testid={testId} sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
@@ -199,7 +201,7 @@ const PreviewValue: React.FC<{ label: string; value: string | null; testId: stri
   testId,
 }) => (
   <Box>
-    <Typography variant="caption" color="text.secondary">{label}</Typography>
+    <Typography variant="caption" sx={{ color: 'text.secondary' }}>{label}</Typography>
     <Typography data-testid={testId} sx={{ ...monoSx, fontSize: '1.1rem' }}>
       {value ?? '-'}
     </Typography>
@@ -215,7 +217,7 @@ const PreviewPanel: React.FC<{
   const { t } = useTranslation();
   return (
     <Box data-testid="asset-tag-preview">
-      <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
+      <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 1 }}>
         <Typography variant="subtitle1">{t('assetTags.scheme.previewTitle', 'Live preview')}</Typography>
         {previewing && <CircularProgress size={16} aria-label={t('assetTags.scheme.previewing', 'Updating preview')} />}
       </Stack>
@@ -226,7 +228,7 @@ const PreviewPanel: React.FC<{
       )}
       {preview && (
         <Stack spacing={1.5}>
-          <Stack direction="row" spacing={4} flexWrap="wrap" useFlexGap>
+          <Stack direction="row" spacing={4} useFlexGap sx={{ flexWrap: 'wrap' }}>
             {mode === 'builder' && (
               <PreviewValue label={t('assetTags.scheme.sampleTag', 'Sample tag')} value={preview.preview} testId="asset-tag-sample" />
             )}
@@ -237,7 +239,7 @@ const PreviewPanel: React.FC<{
           <Typography variant="body2">{t('assetTags.scheme.examplesFail', 'Tags that fail')}</Typography>
           <TagChips tags={preview.examples.fail} color="error" testId="asset-tag-fail" />
           {preview.tagged > 0 && (
-            <Typography variant="body2" color="text.secondary" data-testid="asset-tag-draft-nonconforming">
+            <Typography variant="body2" data-testid="asset-tag-draft-nonconforming" sx={{ color: 'text.secondary' }}>
               {t(
                 'assetTags.scheme.draftNonconforming',
                 'With this draft, {{bad}} of {{total}} existing tags would not conform.',
@@ -282,7 +284,7 @@ const ConformancePanel: React.FC<{ saved: SchemeReport }> = ({ saved }) => {
         {conformanceMessage(t, saved.tagged, bad.length)}
       </Alert>
       {bad.length > 0 && <TagChips tags={bad} color="error" testId="asset-tag-nonconforming" />}
-      <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+      <Typography variant="body2" sx={{ color: 'text.secondary', mt: 1 }}>
         {t(
           'assetTags.scheme.reportOnly',
           'SysManage only reports tags that do not conform. It never rewrites existing tags; change them on each machine if needed.',
@@ -321,7 +323,7 @@ const SchemeFields: React.FC<FieldsProps> = props => {
         }
         label={t('assetTags.scheme.enforce', 'Enforce at entry')}
       />
-      <Typography variant="body2" color="text.secondary" sx={{ mt: -1.5 }}>
+      <Typography variant="body2" sx={{ color: 'text.secondary', mt: -1.5 }}>
         {t(
           'assetTags.scheme.enforceHelp',
           'When on, a tag that does not fit the scheme is refused when it is entered. When off, it is accepted and reported.',

@@ -7379,7 +7379,10 @@
       "advancedDataProtection": "Voor deze Apple ID staat geavanceerde gegevensbescherming aan, dus de notities kunnen alleen worden gelezen op een apparaat dat dit goedkeurt. Kies in plaats daarvan een Mac die met deze Apple ID is aangemeld om ze te exporteren (Bewerken, Van een Mac).",
       "notesNotInIcloud": "Deze Apple ID bewaart geen notities in iCloud. Schakel Notities voor iCloud in op een van de apparaten en druk dan op Controleren.",
       "writeRefused": "SysManage heeft een verzoek tegengehouden dat iets in iCloud had kunnen wijzigen, dus is de uitvoering beëindigd. Er is niets in iCloud gewijzigd. De details hieronder tonen het verzoek.",
-      "timedOut": "De uitvoering duurde te lang en is gestopt. Er gaat niets verloren: de volgende keer gaat hij verder."
+      "timedOut": "De uitvoering duurde te lang en is gestopt. Er gaat niets verloren: de volgende keer gaat hij verder.",
+      "signInBusy": "Apple wil een nieuwe aanmelding voor dit account, maar weigert aanmeldingen op dit moment. Klik na {{time}} één keer op Verbinden en voer de tweefactorcode in; eerder klikken houdt de blokkade van Apple in stand.",
+      "notesSignInBusy": "Apple wil een nieuwe aanmelding voor dit account, maar weigert aanmeldingen op dit moment. Klik na {{time}} één keer op Verbinden in de rij onder Foto's en voer de tweefactorcode in (Notities gebruikt dezelfde aanmelding); eerder klikken houdt de blokkade van Apple in stand.",
+      "appleSignInBusy": "Apple wil een nieuwe aanmelding voor dit account, maar weigert aanmeldingen op dit moment. Wacht een paar uur, klik dan één keer op Verbinden en voer de tweefactorcode in; eerder klikken houdt de blokkade van Apple in stand."
     },
     "dashboard": {
       "needsSignIn": "iCloud-accounts die een aanmelding nodig hebben: {{n}}",

@@ -23,7 +23,9 @@ import { useModuleLicensed } from '../../hooks/useModuleLicensed';
 const PathList: React.FC<{ title: string; paths: string[]; help?: string }> = ({ title, paths, help }) => (
     <Box>
         <Typography variant="subtitle2">{title}</Typography>
-        {help && <Typography variant="body2" color="text.secondary">{help}</Typography>}
+        {help && <Typography variant="body2" sx={{
+            color: "text.secondary"
+        }}>{help}</Typography>}
         <Box component="ul" sx={{ m: 0, pl: 3, fontFamily: 'monospace', fontSize: '0.85rem', overflowWrap: 'anywhere' }}>
             {paths.map(path => <li key={path}>{path}</li>)}
         </Box>

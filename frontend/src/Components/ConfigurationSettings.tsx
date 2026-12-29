@@ -256,7 +256,7 @@ const ConfigurationSettings: React.FC = () => {
       <Typography variant="h6" gutterBottom>
         {t("configuration.title", "Configuration")}
       </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+      <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
         {t(
           "configuration.description",
           "Server-wide operational settings. Saved values are stored in the database and override sysmanage.yaml.",

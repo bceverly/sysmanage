@@ -138,6 +138,43 @@ describe("CloudBackupSection", () => {
     expect(screen.queryByText(/Apple is limiting downloads/)).not.toBeInTheDocument();
   });
 
+  test("says Apple refuses the new sign-in until a time, not that it is throttling", async () => {
+    // Production, 2026-12-29: the session ran out (421) and Apple refused the
+    // sign-in with the password (503); retrying only kept the block going.
+    const future = new Date(Date.now() + 3 * 3600 * 1000).toISOString();
+    vi.mocked(getCloudOverview).mockResolvedValue({
+      ...OVERVIEW, enabled: true, accounts: [{
+        ...ACCOUNT, status: "needs_sign_in", session_created_at: "2026-12-01T10:00:00Z",
+        state_reason: "apple_sign_in_busy", retry_at: future,
+        last_run: { ...RUN, action: "reconcile", status: "needs_sign_in", reason: "apple_sign_in_busy", waiting_code: false },
+      }],
+    } as never);
+    render(<CloudBackupSection onError={vi.fn()} />);
+    expect(await screen.findByText("Needs sign-in")).toBeInTheDocument();
+    expect(screen.queryByText("Waiting for Apple")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Apple is limiting downloads/)).not.toBeInTheDocument();
+    // Named twice: in the problems at the top and on the Photos row.
+    expect(screen.getAllByText(/refusing sign-ins for now. Press Connect once after .+ pressing sooner keeps Apple's block going/).length).toBe(2);
+    // Connect still works (the user decides), but does not invite a press.
+    const connect = screen.getByTestId("cloud-photos-connect");
+    expect(connect).toBeEnabled();
+    expect(connect.className).toMatch(/MuiButton-outlined/);
+  });
+
+  test("once Apple's wait is over it is a plain new sign-in", async () => {
+    vi.mocked(getCloudOverview).mockResolvedValue({
+      ...OVERVIEW, enabled: true, accounts: [{
+        ...ACCOUNT, status: "needs_sign_in", session_created_at: "2026-12-01T10:00:00Z",
+        state_reason: "apple_sign_in_busy", retry_at: new Date(Date.now() - 3600 * 1000).toISOString(),
+        last_run: { ...RUN, action: "reconcile", status: "needs_sign_in", reason: "apple_sign_in_busy", waiting_code: false },
+      }],
+    } as never);
+    render(<CloudBackupSection onError={vi.fn()} />);
+    expect((await screen.findAllByText(/Apple wants a new sign-in for this account. Press Connect and enter/)).length).toBe(2);
+    expect(screen.queryByText(/pressing sooner/)).not.toBeInTheDocument();
+    expect(screen.getByTestId("cloud-photos-connect").className).toMatch(/MuiButton-contained/);
+  });
+
   test("sends the password once with a new account", async () => {
     vi.mocked(getCloudOverview).mockResolvedValue({ ...OVERVIEW, enabled: true } as never);
     vi.mocked(createCloudAccount).mockResolvedValue(ACCOUNT as never);

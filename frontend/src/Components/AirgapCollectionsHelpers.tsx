@@ -170,7 +170,7 @@ const BurnSetCaption: React.FC<{ row: CollectionRun }> = ({ row }) => {
   const total = row.disc_count ?? 0;
   if (row.status === 'AWAITING_MEDIA') {
     return (
-      <Typography variant="caption" color="warning.main">
+      <Typography variant="caption" sx={{ color: 'warning.main' }}>
         {t(
           'airgapCollections.burnSet.awaitingMedia',
           'Disc {{burned}} of {{total}} burned. Load a blank disc.',
@@ -181,7 +181,7 @@ const BurnSetCaption: React.FC<{ row: CollectionRun }> = ({ row }) => {
   }
   if (row.status === 'BURNING') {
     return (
-      <Typography variant="caption" color="text.secondary">
+      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
         {t('airgapCollections.burnSet.burning', 'Disc {{disc}} of {{total}}', {
           disc: burned + 1,
           total,
@@ -216,7 +216,7 @@ export const RunStatusCell: React.FC<{ row: CollectionRun }> = ({ row }) => {
       <Chip size="small" label={row.status} color={statusColor(row.status)} />
       <BurnSetCaption row={row} />
       {elapsed && (
-        <Typography variant="caption" color="text.secondary">
+        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
           {elapsed}
         </Typography>
       )}

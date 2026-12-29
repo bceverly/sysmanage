@@ -183,7 +183,7 @@ const ApiKeys: React.FC = () => {
             headerName: t('apiKeys.expires', 'Expires'),
             width: 260,
             renderCell: (params) => (
-                <Stack direction="row" spacing={1} alignItems="center" sx={{ height: '100%' }}>
+                <Stack direction="row" spacing={1} sx={{ alignItems: 'center', height: '100%' }}>
                     <span>{formatDate(params.value)}</span>
                     {params.row.expiry_backfilled && (
                         <Chip
@@ -223,10 +223,7 @@ const ApiKeys: React.FC = () => {
         <Box sx={{ p: 3 }}>
             <Stack
                 direction="row"
-                justifyContent="space-between"
-                alignItems="center"
-                sx={{ mb: 2 }}
-            >
+                sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                 <Typography variant="h5">{t('apiKeys.title', 'API Keys')}</Typography>
                 <Button
                     variant="contained"
@@ -237,7 +234,7 @@ const ApiKeys: React.FC = () => {
                 </Button>
             </Stack>
 
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
                 {t(
                     'apiKeys.description',
                     'API keys let automation authenticate to the API as you. Treat them like passwords.',
@@ -328,7 +325,7 @@ const ApiKeys: React.FC = () => {
                             'Copy this key now -- it will not be shown again.',
                         )}
                     </Alert>
-                    <Stack direction="row" spacing={1} alignItems="center">
+                    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                         <TextField
                             value={createdKey || ''}
                             fullWidth
@@ -343,7 +340,7 @@ const ApiKeys: React.FC = () => {
                         </IconButton>
                     </Stack>
                     {copied && (
-                        <Typography variant="caption" color="success.main">
+                        <Typography variant="caption" sx={{ color: 'success.main' }}>
                             {t('common.copied', 'Copied')}
                         </Typography>
                     )}

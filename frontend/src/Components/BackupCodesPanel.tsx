@@ -28,7 +28,7 @@ const BackupCodesPanel: React.FC<BackupCodesPanelProps> = ({ codes, onDone, warn
   return (
     <Card variant="outlined" sx={{ mb: 3 }} data-testid="backup-codes-panel">
       <CardContent>
-        <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2 }}>
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 2 }}>
           <KeyIcon color="warning" />
           <Typography variant="h6">{t('mfa.backupCodesTitle', 'Save your backup codes')}</Typography>
         </Stack>

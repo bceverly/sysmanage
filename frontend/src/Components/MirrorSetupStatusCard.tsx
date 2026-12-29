@@ -235,16 +235,17 @@ const MirrorSetupStatusCard: React.FC<Props> = ({
       <CardContent>
         <Stack
           direction={{ xs: 'column', md: 'row' }}
-          justifyContent="space-between"
-          alignItems={{ xs: 'flex-start', md: 'center' }}
           spacing={1}
-        >
+          sx={{
+            justifyContent: "space-between",
+            alignItems: { xs: 'flex-start', md: 'center' }
+          }}>
           <Box>
             <Typography variant="h6">
               {t('mirror.setupStatus.title', 'Mirror Setup Status')}
               {hostFqdn ? `: ${hostFqdn}` : ''}
             </Typography>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
               {t(
                 'mirror.setupStatus.subtitle',
                 'Tooling required to run {{pm}} mirror plans on this host',
@@ -326,7 +327,7 @@ const MirrorSetupStatusCard: React.FC<Props> = ({
 
         {status && !neverProbed && (
           <Box sx={{ mt: 2 }}>
-            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+            <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
               {toolsToShow.map(({ key, label }) => {
                 const present = status.tools[key] === 'present';
                 return (
@@ -340,7 +341,7 @@ const MirrorSetupStatusCard: React.FC<Props> = ({
                 );
               })}
             </Stack>
-            <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block' }}>
+            <Typography variant="caption" sx={{ color: 'text.secondary', mt: 1, display: 'block' }}>
               {ready
                 ? t(
                     'mirror.setupStatus.ready',

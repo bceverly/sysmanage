@@ -102,7 +102,7 @@ export const ScheduleLines: React.FC<{ copy: CloudCopy }> = ({ copy }) => {
         <Stack spacing={0.25}>
             <Typography variant="body2">{interval}</Typography>
             {auto && !auto.fits && (
-                <Typography variant="body2" color="warning.main">
+                <Typography variant="body2" sx={{ color: 'warning.main' }}>
                     {t('backups.cloudCopy.schedule.noFit', 'Even with 90 days, the fulls need {{percent}}% of the shortest night: raise the upload cap or leave data out.', {
                         percent: auto.load_percent ?? '-',
                     })}
@@ -116,20 +116,20 @@ export const ScheduleLines: React.FC<{ copy: CloudCopy }> = ({ copy }) => {
                 </Typography>
             )}
             {plan.cycle_too_slow && (
-                <Typography variant="body2" color="warning.main">
+                <Typography variant="body2" sx={{ color: 'warning.main' }}>
                     {t('backups.cloudCopy.schedule.slow', 'A full of everything needs {{nights}} nights at {{rate}}, more than half of the full interval ({{days}} days).', {
                         nights: plan.cycle_nights, rate: rateText(plan.rate_bps), days: plan.interval_days,
                     })}
                 </Typography>
             )}
             {plan.late.length > 0 && (
-                <Typography variant="body2" color="warning.main">
+                <Typography variant="body2" sx={{ color: 'warning.main' }}>
                     {t('backups.cloudCopy.schedule.late', 'Full overdue, so the newest restore points expire early: {{names}}', {
                         names: plan.late.join(', '),
                     })}
                 </Typography>
             )}
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                 {t('backups.cloudCopy.schedule.cost', 'Monthly cost estimate: about {{first}} in the first year, {{steady}} once every yearly copy is kept.', {
                     first: '$' + plan.monthly_usd_first_year.toFixed(2), steady: '$' + plan.monthly_usd_steady.toFixed(2),
                 })}

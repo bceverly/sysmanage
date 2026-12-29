@@ -304,7 +304,7 @@ const HostCompliancePanel: React.FC<HostCompliancePanelProps> = ({ hostId }) => 
         <AirgapComplianceBucketsCard hostId={hostId} />
         <Card>
           <CardContent>
-            <Typography color="text.secondary">
+            <Typography sx={{ color: 'text.secondary' }}>
               {t(
                 'compliance.noProfiles',
                 'No compliance profiles defined. Create one in Settings → Compliance Profiles.',

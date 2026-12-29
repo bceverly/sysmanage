@@ -598,7 +598,7 @@ const HostDefaultsSettings: React.FC = () => { // NOSONAR
                 {t('hostDefaults.addNewRepository', 'Add New Default Repository')}
               </Typography>
               <Stack spacing={2}>
-                <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} alignItems="flex-start">
+                <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ alignItems: 'flex-start' }}>
                   <FormControl sx={{ minWidth: 200 }}>
                     <InputLabel>{t('hostDefaults.operatingSystem', 'Operating System')}</InputLabel>
                     <Select
@@ -752,7 +752,7 @@ const HostDefaultsSettings: React.FC = () => { // NOSONAR
                   {t('hostDefaults.addNewPackageManager', 'Add New Enabled Package Manager')}
                 </Typography>
                 <Stack spacing={2}>
-                  <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} alignItems="flex-start">
+                  <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ alignItems: 'flex-start' }}>
                     <FormControl sx={{ minWidth: 200 }}>
                       <InputLabel>{t('hostDefaults.operatingSystem', 'Operating System')}</InputLabel>
                       <Select
@@ -845,7 +845,7 @@ const HostDefaultsSettings: React.FC = () => { // NOSONAR
                       </Typography>
                       <Box sx={{ ml: 2 }}>
                         {pmDefaultManagers[osName] && (
-                          <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                          <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
                             {t('hostDefaults.defaultLabel', 'Default')}: {pmDefaultManagers[osName]}
                           </Typography>
                         )}

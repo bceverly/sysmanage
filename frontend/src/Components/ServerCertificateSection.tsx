@@ -94,7 +94,7 @@ const ServerCertificateSection: React.FC<Props> = ({ status, canChange, saving, 
                         {t('serverCertificate.acme', 'Issued through ACME: {{guess}}', { guess: acme[report?.acme ?? 'unlikely'] })}
                     </Typography>
                     {(report?.chain ?? []).map((cert) => (
-                        <Typography key={cert.subject + cert.not_after} variant="body2" color="text.secondary">
+                        <Typography key={cert.subject + cert.not_after} variant="body2" sx={{ color: 'text.secondary' }}>
                             {t('serverCertificate.chainEntry', 'Chain: {{name}}, {{signature}}, {{key}}', { name: cert.subject_cn ?? cert.subject, signature: cert.signature_algorithm, key: keyText(cert) })}
                         </Typography>
                     ))}
@@ -142,7 +142,7 @@ const ServerCertificateSection: React.FC<Props> = ({ status, canChange, saving, 
                     {t('serverCertificate.bannerHidden', 'The banner about this certificate is hidden by security.server_certificate_banner: false in sysmanage.yaml.')}
                 </Alert>
             )}
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
                 {t('serverCertificate.bannerHowTo', 'To hide the banner about this certificate, set security.server_certificate_banner: false in sysmanage.yaml and restart SysManage.')}
             </Typography>
             <Button variant="outlined" size="small" disabled={saving || !canChange} onClick={onRefresh}

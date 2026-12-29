@@ -153,9 +153,7 @@ const TrackedImagesExpandRow: React.FC<TrackedImagesExpandRowProps> = ({
             <Stack
               direction="row"
               spacing={1}
-              sx={{ mb: 1 }}
-              alignItems="center"
-            >
+              sx={{ alignItems: 'center', mb: 1 }}>
               <TextField
                 size="small"
                 label={t('mirror.image.registry', 'Registry')}
@@ -188,7 +186,7 @@ const TrackedImagesExpandRow: React.FC<TrackedImagesExpandRowProps> = ({
               </Button>
             </Stack>
             {images?.length === 0 && (
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                 {t(
                   'mirror.image.empty',
                   'No images tracked yet. Add one above, then use "Capture images".',

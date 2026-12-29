@@ -63,13 +63,13 @@ const TemperatureLimitControl: React.FC<{
             <Typography variant="subtitle2">
                 {t('hardwareHealth.tempLimit.title', 'Temperature warning limit')}
             </Typography>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                 {limit === null
                     ? t('hardwareHealth.tempLimit.none', 'Each sensor warns at the limit its hardware declares.')
                     : t('hardwareHealth.tempLimit.active', 'This host warns at {{limit}} C instead of each sensor\'s own limit.', { limit })}
             </Typography>
             {canManage && (
-            <Stack direction="row" spacing={1} alignItems="flex-start">
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'flex-start' }}>
                 <TextField
                     size="small"
                     type="number"
@@ -97,7 +97,7 @@ const TemperatureLimitControl: React.FC<{
                 )}
             </Stack>
             )}
-            <Typography variant="caption" color="text.secondary">
+            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                 {t(
                     'hardwareHealth.tempLimit.help',
                     'The hardware\'s critical limit always still applies. A change takes effect at the host\'s next report; past events are not rewritten.',

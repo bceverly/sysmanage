@@ -22,7 +22,7 @@ interface Props {
 const ScoreLine: React.FC<{ score: number | null; level: AdvisorHostScore['level'] }> = ({ score, level }) => {
     const { t } = useTranslation();
     return (
-        <Stack direction="row" spacing={2} alignItems="center">
+        <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
             <Typography variant="h4" component="span">
                 {score === null ? '--' : Math.round(score)}
             </Typography>
@@ -35,7 +35,7 @@ const FleetDetail: React.FC<{ fleet: AdvisorFleetScore }> = ({ fleet }) => {
     const { t } = useTranslation();
     return (
         <>
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary', mt: 1 }}>
                 {t('advisor.summary.fleetAssessed', '{{assessed}} of {{total}} hosts assessed', {
                     assessed: fleet.assessed_hosts,
                     total: fleet.total_hosts,

@@ -105,7 +105,7 @@ const RuleRow: React.FC<{ entry: AdvisorFeedEntry }> = ({ entry }) => {
                 </TableCell>
                 <TableCell>
                     <Typography variant="body2">{title}</Typography>
-                    <Typography variant="caption" color="text.secondary">{entry.key}</Typography>
+                    <Typography variant="caption" sx={{ color: 'text.secondary' }}>{entry.key}</Typography>
                 </TableCell>
                 <TableCell>{lensLabel(t, entry.rule?.lens)}</TableCell>
                 <TableCell align="right">{entry.risk ?? '--'}</TableCell>

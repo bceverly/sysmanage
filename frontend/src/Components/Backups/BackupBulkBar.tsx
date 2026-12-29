@@ -110,7 +110,7 @@ const BackupBulkBar: React.FC<{
     return (
         <Box sx={{ mb: 1 }}>
             {selected.length > 0 && (
-                <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
+                <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 1 }}>
                     <Typography variant="body2">
                         {t('backups.bulk.selected', 'Hosts selected: {{n}}', { n: selected.length })}
                     </Typography>

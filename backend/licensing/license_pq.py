@@ -57,7 +57,9 @@ logger = get_logger("backend.licensing.license_pq")
 
 ALGORITHM = "ML-DSA-87"
 CONTEXT = b"SysManage license v1\n"
-REQUIRE_PQ_SIGNATURE = False
+# Flipped 2026-12-29: every license in use was reissued with the ML-DSA
+# layer (prod and gdr-t14) and the old licenses were revoked.
+REQUIRE_PQ_SIGNATURE = True
 _MLDSA87_PUBLIC_BYTES = 2592
 _MLDSA87_SIGNATURE_BYTES = 4627
 

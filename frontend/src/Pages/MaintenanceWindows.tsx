@@ -401,7 +401,7 @@ const MaintenanceWindows: React.FC = () => {
                     {t('maintenanceWindows.addWindow', 'Schedule Maintenance')}
                 </Button>
             </Box>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
                 {t(
                     'maintenanceWindows.intro',
                     'Define when updates and remote commands may run. Hosts inside an ' +
@@ -514,7 +514,7 @@ const MaintenanceWindows: React.FC = () => {
 
                         {form.recurrence === 'weekly' && (
                             <Box>
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                                     {t('maintenanceWindows.daysOfWeek', 'Days of week')}
                                 </Typography>
                                 <Box>

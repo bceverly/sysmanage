@@ -5,11 +5,17 @@
 import js from '@eslint/js';
 import typescript from '@typescript-eslint/eslint-plugin';
 import typescriptParser from '@typescript-eslint/parser';
+import { createRequire } from 'node:module';
 import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 import security from 'eslint-plugin-security';
 import noUnsanitized from 'eslint-plugin-no-unsanitized';
 import i18next from 'eslint-plugin-i18next';
+
+// eslint-plugin-react's version 'detect' calls context.getFilename(), which
+// ESLint 10 removed ("contextOrFilename.getFilename is not a function"), so
+// the installed React version is read here instead.
+const reactVersion = createRequire(import.meta.url)('react/package.json').version;
 
 export default [
   js.configs.recommended,
@@ -94,7 +100,7 @@ export default [
     },
     settings: {
       react: {
-        version: 'detect'
+        version: reactVersion
       }
     }
   }

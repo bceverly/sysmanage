@@ -253,10 +253,10 @@ const RepositoryOSFields: React.FC<RepositoryOSFieldsProps> = (props) => {
       {/* Show constructed repository */}
       {constructedRepo && (
         <Box sx={{ p: 2, bgcolor: 'action.hover', border: 1, borderColor: 'divider', borderRadius: 1 }}>
-          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
+          <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 0.5 }}>
             {t('thirdPartyRepos.constructedIdentifier', 'Repository Identifier')}:
           </Typography>
-          <Typography variant="body2" color="text.primary" sx={{ fontFamily: 'monospace', fontWeight: 500 }}>
+          <Typography variant="body2" sx={{ color: 'text.primary', fontFamily: 'monospace', fontWeight: 500 }}>
             {constructedRepo}
           </Typography>
         </Box>

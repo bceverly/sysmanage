@@ -4,7 +4,8 @@
 
 import { useNavigate } from "react-router";
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
-import { DataGrid, GridColDef, GridRowSelectionModel } from '@mui/x-data-grid';
+import { DataGrid, GridColDef, GridRowId } from '@mui/x-data-grid';
+import { selectedIds, useSelectionModel } from '../utils/gridSelection';
 import { useTranslation } from 'react-i18next';
 import { useTablePageSize } from '../hooks/useTablePageSize';
 import { useColumnVisibility } from '../hooks/useColumnVisibility';
@@ -41,7 +42,8 @@ import { appLocale } from '../utils/locale';
 const Users = () => {
     const [tableData, setTableData] = useState<SysManageUser[]>([]);
     const [filteredData, setFilteredData] = useState<SysManageUser[]>([]);
-    const [selection, setSelection] = useState<GridRowSelectionModel>([]);
+    const [selection, setSelection] = useState<GridRowId[]>([]);
+    const selectionModel = useSelectionModel(selection);
     const [loading, setLoading] = useState<boolean>(true);
     const [addDialogOpen, setAddDialogOpen] = useState(false);
     const [editDialogOpen, setEditDialogOpen] = useState(false);
@@ -109,7 +111,7 @@ const Users = () => {
             headerName: t('users.status'), 
             width: 120,
             renderCell: (params) => (
-                <Box display="flex" alignItems="center">
+                <Box sx={{ display: 'flex', alignItems: 'center' }}>
                     {params.value ? (
                         <>
                             <LockIcon color="error" sx={{ mr: 1 }} />
@@ -458,15 +460,14 @@ const Users = () => {
                     }}
                     pageSizeOptions={safePageSizeOptions}
                     checkboxSelection
-                    rowSelectionModel={selection}
-                    onRowSelectionModelChange={setSelection}
+                    rowSelectionModel={selectionModel}
+                    disableRowSelectionExcludeModel
+                    onRowSelectionModelChange={(model) => setSelection(selectedIds(model))}
                     localeText={{
-                        MuiTablePagination: {
-                            labelRowsPerPage: t('common.rowsPerPage'),
-                            labelDisplayedRows: ({ from, to, count }: { from: number, to: number, count: number }) => {
-                                const countDisplay = count === -1 ? t('common.of') + ' ' + to : count;
-                                return from + '-' + to + ' ' + t('common.of') + ' ' + countDisplay;
-                            },
+                        paginationRowsPerPage: t('common.rowsPerPage'),
+                        paginationDisplayedRows: ({ from, to, count }: { from: number, to: number, count: number }) => {
+                            const countDisplay = count === -1 ? t('common.of') + ' ' + to : count;
+                            return from + '-' + to + ' ' + t('common.of') + ' ' + countDisplay;
                         },
                         noRowsLabel: t('users.noRows'),
                         noResultsOverlayLabel: t('users.noResults'),

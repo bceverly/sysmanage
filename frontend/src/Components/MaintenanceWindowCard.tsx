@@ -84,7 +84,7 @@ const MaintenanceWindowCard: React.FC<Props> = ({ hostId }) => {
                 </Box>
 
                 {status.state === 'override' && status.override && (
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                         {t(
                             'maintenanceWindows.overrideActive',
                             'Emergency override active until {{time}}',
@@ -93,7 +93,7 @@ const MaintenanceWindowCard: React.FC<Props> = ({ hostId }) => {
                     </Typography>
                 )}
                 {status.state === 'blocked' && status.active_blackout && (
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                         {t('maintenanceWindows.inBlackout', 'In blackout: {{name}}', {
                             name: status.active_blackout,
                         })}
@@ -101,7 +101,7 @@ const MaintenanceWindowCard: React.FC<Props> = ({ hostId }) => {
                 )}
                 {status.next_window && (
                     <Box sx={{ mt: 1 }}>
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                             {status.state === 'in_window'
                                 ? t('maintenanceWindows.currentWindow', 'Current window')
                                 : t('maintenanceWindows.nextWindow', 'Next window')}
@@ -109,13 +109,13 @@ const MaintenanceWindowCard: React.FC<Props> = ({ hostId }) => {
                         <Typography variant="body1">
                             {status.next_window.name}
                         </Typography>
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                             {formatUTCTimestamp(status.next_window.starts_at)}
                         </Typography>
                     </Box>
                 )}
                 {status.state === 'unrestricted' && (
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                         {t(
                             'maintenanceWindows.unrestrictedHint',
                             'No maintenance window applies -- changes run immediately.',

@@ -101,7 +101,7 @@ const FederationReportPanel: React.FC = () => {
 
   return (
     <Box data-testid="federation-report-panel">
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+      <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
         {t(
           "federationReport.subtitle",
           "Aggregate host, compliance, and vulnerability rollups across sites.",

@@ -98,7 +98,7 @@ const FleetFourEyesSetting: React.FC<{
   const changed = count !== fleet.hosts || minutes !== savedWindow;
 
   return (
-    <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 1, flexWrap: 'wrap' }}>
+    <Stack direction="row" spacing={2} sx={{ alignItems: 'center', mb: 1, flexWrap: 'wrap' }}>
       <FormControlLabel
         control={<Switch checked={fleet.enabled} disabled={!fleet.can_edit}
           slotProps={{ input: { role: 'switch', 'aria-label': t('backups.approvals.fleetSetting', 'Commands aimed at many hosts at once need a second approver') } }}

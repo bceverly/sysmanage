@@ -71,7 +71,7 @@ const EmergencyOverrideDialog: React.FC<Props> = ({ hostId, open, onClose, onDon
             </DialogTitle>
             <DialogContent>
                 <Stack spacing={2} sx={{ mt: 1, minWidth: 320 }}>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                         {t(
                             'maintenanceWindows.overrideExplain',
                             'Temporarily allow changes to reach this host regardless ' +

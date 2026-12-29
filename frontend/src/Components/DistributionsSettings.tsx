@@ -3,7 +3,8 @@
 // See the LICENSE file in the project root for the full terms.
 
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
-import { DataGrid, GridColDef, GridRowSelectionModel } from '@mui/x-data-grid';
+import { DataGrid, GridColDef, GridRowId } from '@mui/x-data-grid';
+import { selectedIds, useSelectionModel } from '../utils/gridSelection';
 import { useTranslation } from 'react-i18next';
 import { useTablePageSize } from '../hooks/useTablePageSize';
 import { useColumnVisibility } from '../hooks/useColumnVisibility';
@@ -54,7 +55,8 @@ const CONTAINER_CHILD_TYPES = new Set(['wsl', 'lxd']);
 const DistributionsSettings: React.FC = () => {
     const [tableData, setTableData] = useState<Distribution[]>([]);
     const [filteredData, setFilteredData] = useState<Distribution[]>([]);
-    const [selection, setSelection] = useState<GridRowSelectionModel>([]);
+    const [selection, setSelection] = useState<GridRowId[]>([]);
+    const selectionModel = useSelectionModel(selection);
     const [loading, setLoading] = useState<boolean>(true);
     const [addDialogOpen, setAddDialogOpen] = useState(false);
     const [editDialogOpen, setEditDialogOpen] = useState(false);
@@ -528,7 +530,7 @@ const DistributionsSettings: React.FC = () => {
             <Typography variant="h5">
                 {t('distributions.title', 'Child Host Distributions')}
             </Typography>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                 {t('distributions.description', 'Manage the available distributions for creating child hosts (WSL instances, containers, VMs).')}
             </Typography>
 
@@ -560,8 +562,9 @@ const DistributionsSettings: React.FC = () => {
                     pageSizeOptions={safePageSizeOptions}
                     checkboxSelection
                     disableRowSelectionOnClick
-                    rowSelectionModel={selection}
-                    onRowSelectionModelChange={setSelection}
+                    rowSelectionModel={selectionModel}
+                    disableRowSelectionExcludeModel
+                    onRowSelectionModelChange={(model) => setSelection(selectedIds(model))}
                     columnVisibilityModel={getColumnVisibilityModel()}
                     onColumnVisibilityModelChange={(newModel) => {
                         const hidden = Object.entries(newModel)

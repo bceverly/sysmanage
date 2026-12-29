@@ -76,7 +76,7 @@ const HeldCommandsPanel: React.FC = () => {
     return (
         <Box sx={{ mt: 3 }} data-testid="held-commands-panel">
             <Typography variant="h6">{t('maintenanceWindows.held.title', 'Held commands')}</Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
                 {t('maintenanceWindows.held.intro',
                     'Commands waiting for a maintenance window. They run when the window opens, or now if you release the host.')}
             </Typography>
@@ -147,7 +147,7 @@ const HeldCommandsPanel: React.FC = () => {
                         {cancelItem ? heldCommandText(t, cancelItem) : ''}
                         {cancelItem?.fqdn ? ` -- ${cancelItem.fqdn}` : ''}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                    <Typography variant="body2" sx={{ color: 'text.secondary', mt: 1 }}>
                         {t('maintenanceWindows.held.cancelExplain', 'It will not run. This is audited.')}
                     </Typography>
                 </DialogContent>

@@ -171,7 +171,7 @@ const LiveQueryPanel: React.FC<Props> = ({ hostIds }) => {
             <Typography variant="h6">
                 {t('queryPacks.liveTitle', 'Live Query')}
             </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
                 {t(
                     'queryPacks.liveIntro',
                     'Run one query across the selected hosts now. Dispatch is bounded, so hosts are asked in waves rather than all at once.',
@@ -215,7 +215,7 @@ const LiveQueryPanel: React.FC<Props> = ({ hostIds }) => {
 
             {live && (
                 <Box sx={{ mt: 2 }}>
-                    <Stack direction="row" spacing={1} alignItems="center">
+                    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                         <Chip
                             size="small"
                             label={t(
@@ -261,7 +261,7 @@ const LiveQueryPanel: React.FC<Props> = ({ hostIds }) => {
 
                     {(live.targets ?? []).map((target) => (
                         <Box key={target.run_id} sx={{ mt: 1 }} data-testid="live-target">
-                            <Stack direction="row" spacing={1} alignItems="center">
+                            <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                                 <Chip
                                     size="small"
                                     color={TARGET_COLOR[target.status] ?? 'default'}

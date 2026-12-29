@@ -31,6 +31,7 @@ import {
   GridColDef,
   GridRenderCellParams,
 } from '@mui/x-data-grid';
+import { selectedIds, useSelectionModel } from '../utils/gridSelection';
 import {
   Add as AddIcon,
   Edit as EditIcon,
@@ -110,6 +111,7 @@ const FirewallRolesSettings: React.FC = () => {
 
   // Selection state for grid
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
+  const selectedRowsModel = useSelectionModel(selectedRows);
 
   // Check permissions
   useEffect(() => {
@@ -439,7 +441,7 @@ const FirewallRolesSettings: React.FC = () => {
         return (
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, py: 0.5 }}>
             {ipv4Ports.length === 0 ? (
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                 {t('firewallRoles.noIPv4Ports')}
               </Typography>
             ) : (
@@ -475,7 +477,7 @@ const FirewallRolesSettings: React.FC = () => {
         return (
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, py: 0.5 }}>
             {ipv6Ports.length === 0 ? (
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                 {t('firewallRoles.noIPv6Ports')}
               </Typography>
             ) : (
@@ -591,9 +593,10 @@ const FirewallRolesSettings: React.FC = () => {
                   checkboxSelection
                   disableRowSelectionOnClick
                   onRowSelectionModelChange={(newSelection) => {
-                    setSelectedRows(newSelection as string[]);
+                    setSelectedRows(selectedIds<string>(newSelection));
                   }}
-                  rowSelectionModel={selectedRows}
+                  rowSelectionModel={selectedRowsModel}
+                  disableRowSelectionExcludeModel
                   getRowHeight={() => 'auto'}
                   sx={{
                     '& .MuiDataGrid-cell': {
@@ -614,7 +617,7 @@ const FirewallRolesSettings: React.FC = () => {
               </Box>
             );
           })()}
-          <Stack direction="row" spacing={2} sx={{ mt: 2 }} justifyContent="flex-start">
+          <Stack direction="row" spacing={2} sx={{ justifyContent: 'flex-start', mt: 2 }}>
             {canAdd && (
               <Button
                 variant="contained"
@@ -660,7 +663,7 @@ const FirewallRolesSettings: React.FC = () => {
               <Typography variant="subtitle2" gutterBottom>
                 {t('firewallRoles.addPort')}
               </Typography>
-              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems="flex-start" flexWrap="wrap">
+              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ alignItems: 'flex-start', flexWrap: 'wrap' }}>
                 <FormControl sx={{ minWidth: 200 }}>
                   <InputLabel>{t('firewallRoles.selectPort')}</InputLabel>
                   <Select
@@ -750,12 +753,12 @@ const FirewallRolesSettings: React.FC = () => {
 
             {/* IPv4 Ports Display */}
             <Box>
-              <Typography variant="subtitle2" gutterBottom color="success.main">
+              <Typography variant="subtitle2" gutterBottom sx={{ color: 'success.main' }}>
                 {t('firewallRoles.openIPv4Ports')} ({ipv4PortsForDialog.length})
               </Typography>
               <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, minHeight: 40 }}>
                 {ipv4PortsForDialog.length === 0 ? (
-                  <Typography variant="body2" color="text.secondary">
+                  <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                     {t('firewallRoles.noIPv4Ports')}
                   </Typography>
                 ) : (
@@ -777,12 +780,12 @@ const FirewallRolesSettings: React.FC = () => {
 
             {/* IPv6 Ports Display */}
             <Box>
-              <Typography variant="subtitle2" gutterBottom color="info.main">
+              <Typography variant="subtitle2" gutterBottom sx={{ color: 'info.main' }}>
                 {t('firewallRoles.openIPv6Ports')} ({ipv6PortsForDialog.length})
               </Typography>
               <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, minHeight: 40 }}>
                 {ipv6PortsForDialog.length === 0 ? (
-                  <Typography variant="body2" color="text.secondary">
+                  <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                     {t('firewallRoles.noIPv6Ports')}
                   </Typography>
                 ) : (
@@ -821,7 +824,7 @@ const FirewallRolesSettings: React.FC = () => {
         <DialogContent>
           <Typography>{t('firewallRoles.confirmDelete')}</Typography>
           {roleToDelete && (
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary', mt: 1 }}>
               {roleToDelete.name}
             </Typography>
           )}

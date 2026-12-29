@@ -310,7 +310,7 @@ const MapView: React.FC = () => {
         <Typography variant="h5" component="h1">
           {t("map.title", "Host Map")}
         </Typography>
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           {t(
             "map.subtitle",
             "Geographic distribution of agents that have reported a public IP.",

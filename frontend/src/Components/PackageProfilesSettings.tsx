@@ -39,7 +39,7 @@ import {
   Add as AddIcon,
   Delete as DeleteIcon,
   Edit as EditIcon,
-  RemoveCircleOutline as RemoveIcon,
+  RemoveCircleOutlineOutlined as RemoveIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import {
@@ -291,7 +291,7 @@ const PackageProfilesSettings: React.FC = () => {
     }
     if (profiles.length === 0) {
       return (
-        <Typography color="text.secondary">
+        <Typography sx={{ color: 'text.secondary' }}>
           {t('packageProfiles.empty', 'No compliance profiles defined yet.')}
         </Typography>
       );
@@ -386,7 +386,7 @@ const PackageProfilesSettings: React.FC = () => {
             </Box>
 
             {form.constraints.length === 0 ? (
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                 {t('packageProfiles.noConstraints', 'No constraints -- add at least one.')}
               </Typography>
             ) : (

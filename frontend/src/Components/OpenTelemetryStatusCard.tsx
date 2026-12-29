@@ -72,7 +72,7 @@ const OpenTelemetryStatusCard: React.FC = () => {
     return (
       <Card>
         <CardContent>
-          <Box display="flex" justifyContent="center" alignItems="center" py={3}>
+          <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', py: 3 }}>
             <CircularProgress />
           </Box>
         </CardContent>
@@ -85,8 +85,8 @@ const OpenTelemetryStatusCard: React.FC = () => {
   return (
     <Card>
       <CardContent>
-        <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-          <Box display="flex" alignItems="center" gap={1}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <TrendingUpIcon color={isEnabled ? 'success' : 'disabled'} />
             <Typography variant="h6">
               {t('telemetry.opentelemetry.title', 'OpenTelemetry Status')}
@@ -109,8 +109,8 @@ const OpenTelemetryStatusCard: React.FC = () => {
         )}
 
         <Stack spacing={2}>
-          <Box display="flex" alignItems="center" gap={1}>
-            <Typography variant="body2" color="text.secondary">
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
               {t('telemetry.opentelemetry.status', 'Status')}:
             </Typography>
             <Chip
@@ -156,7 +156,7 @@ const OpenTelemetryStatusCard: React.FC = () => {
                     <Typography variant="subtitle2" gutterBottom>
                       {t('telemetry.opentelemetry.instrumentation', 'Instrumentation')}
                     </Typography>
-                    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                    <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
                       {status.instrumentation.fastapi && (
                         <Chip label={t('telemetry.instrumentation.fastapi', 'FastAPI')} size="small" color="primary" />
                       )}
@@ -184,7 +184,7 @@ const OpenTelemetryStatusCard: React.FC = () => {
                     <Stack direction="row" spacing={2}>
                       {status.metrics_count !== undefined && (
                         <Box>
-                          <Typography variant="body2" color="text.secondary">
+                          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                             {t('telemetry.opentelemetry.metricsCount', 'Metrics')}
                           </Typography>
                           <Typography variant="h6">{status.metrics_count}</Typography>
@@ -192,7 +192,7 @@ const OpenTelemetryStatusCard: React.FC = () => {
                       )}
                       {status.traces_count !== undefined && (
                         <Box>
-                          <Typography variant="body2" color="text.secondary">
+                          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                             {t('telemetry.opentelemetry.tracesCount', 'Traces')}
                           </Typography>
                           <Typography variant="h6">{status.traces_count}</Typography>

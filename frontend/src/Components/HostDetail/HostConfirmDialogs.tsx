@@ -219,7 +219,7 @@ const HostConfirmDialogs: React.FC<HostConfirmDialogsProps> = ({
                                     ))}
                                 </TableBody>
                             </Table>
-                            <Typography id="reboot-dialog-description" variant="body2" color="text.secondary">
+                            <Typography id="reboot-dialog-description" variant="body2" sx={{ color: 'text.secondary' }}>
                                 {rebootPreCheckData.has_container_engine
                                     ? t('hosts.rebootOrchestration.proceedOrchestrated', 'Click "Orchestrated Reboot" to safely reboot {{hostname}}.', { hostname: host?.fqdn })
                                     : t('hosts.rebootOrchestration.proceedAnyway', 'Click "Reboot Anyway" to reboot {{hostname}} without stopping child hosts first.', { hostname: host?.fqdn })

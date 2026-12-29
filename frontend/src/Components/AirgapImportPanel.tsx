@@ -292,7 +292,7 @@ const AirgapImportPanel: React.FC<Props> = ({ onComplete }) => {
               </Typography>
               <Chip size="small" color={runColor(run.status)} label={runLabel(run.status)} />
               {run.status === 'COMPLETE' && run.file_count != null && (
-                <Typography variant="caption" color="text.secondary">
+                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                   {t('airgapImport.runStats', '{{files}} files · {{size}}', {
                     files: run.file_count,
                     size: fmtBytes(run.byte_count),

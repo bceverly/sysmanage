@@ -102,7 +102,7 @@ const SnapshotBrowser: React.FC<{
                 <Alert severity="error">{run?.message || t('backups.browse.error', 'This folder could not be listed.')}</Alert>
             )}
             {!error && !listing && !failed && (
-                <Stack direction="row" spacing={1} alignItems="center">
+                <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                     <CircularProgress size={16} />
                     <Typography variant="body2">{t('backups.browse.loading', 'Reading the snapshot index...')}</Typography>
                 </Stack>
@@ -146,7 +146,7 @@ const SnapshotBrowser: React.FC<{
                 </Table>
             )}
             {listing?.truncated && (
-                <Typography variant="caption" color="warning.main">
+                <Typography variant="caption" sx={{ color: 'warning.main' }}>
                     {t('backups.browse.truncated', 'This folder has more entries than can be shown; type a path to reach the rest.')}
                 </Typography>
             )}

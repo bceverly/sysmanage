@@ -612,15 +612,12 @@ const AirgapCollections: React.FC = () => {
     <Box sx={{ p: 4 }}>
       <Stack
         direction="row"
-        alignItems="center"
-        justifyContent="space-between"
-        sx={{ mb: 2 }}
-      >
+        sx={{ alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
         <Box>
           <Typography variant="h4" gutterBottom>
             {t('airgapCollections.title', 'Air-Gap Collection Runs')}
           </Typography>
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
             {t(
               'airgapCollections.subtitle',
               'Trigger one-shot collection runs that mirror configured repositories, build a signed ISO, and write a manifest for ingestion on the air-gapped side.',
@@ -652,7 +649,7 @@ const AirgapCollections: React.FC = () => {
           </Box>
         )}
         {!loading && runs.length === 0 && (
-          <Typography color="text.secondary">
+          <Typography sx={{ color: 'text.secondary' }}>
             {t(
               'airgapCollections.empty',
               'No collection runs yet. Click "New Collection Run" to start one.',

@@ -214,7 +214,7 @@ const AntivirusStatusCard: React.FC<AntivirusStatusCardProps> = ({
     return (
       <Card sx={sx}>
         <CardContent>
-          <Box display="flex" justifyContent="center" alignItems="center" minHeight="150px">
+          <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '150px' }}>
             <CircularProgress />
           </Box>
         </CardContent>
@@ -247,17 +247,17 @@ const AntivirusStatusCard: React.FC<AntivirusStatusCardProps> = ({
         {antivirusStatus?.software_name ? (
           <Stack spacing={2}>
             <Box>
-              <Typography variant="body2" color="text.secondary" gutterBottom>
+              <Typography variant="body2" gutterBottom sx={{ color: 'text.secondary' }}>
                 {t('security.software', 'Software')}
               </Typography>
-              <Typography variant="body1" fontWeight="medium">
+              <Typography variant="body1" sx={{ fontWeight: 'medium' }}>
                 {antivirusStatus.software_name}
               </Typography>
             </Box>
 
             {antivirusStatus.version && (
               <Box>
-                <Typography variant="body2" color="text.secondary" gutterBottom>
+                <Typography variant="body2" gutterBottom sx={{ color: 'text.secondary' }}>
                   {t('security.version', 'Version')}
                 </Typography>
                 <Typography variant="body1">
@@ -268,7 +268,7 @@ const AntivirusStatusCard: React.FC<AntivirusStatusCardProps> = ({
 
             {antivirusStatus.install_path && (
               <Box>
-                <Typography variant="body2" color="text.secondary" gutterBottom>
+                <Typography variant="body2" gutterBottom sx={{ color: 'text.secondary' }}>
                   {t('security.installPath', 'Installation Path')}
                 </Typography>
                 <Typography variant="body1" sx={{ fontFamily: 'monospace', fontSize: '0.9rem' }}>
@@ -278,7 +278,7 @@ const AntivirusStatusCard: React.FC<AntivirusStatusCardProps> = ({
             )}
 
             <Box>
-              <Typography variant="body2" color="text.secondary" gutterBottom>
+              <Typography variant="body2" gutterBottom sx={{ color: 'text.secondary' }}>
                 {t('security.status', 'Status')}
               </Typography>
               {getStatusChip(antivirusStatus.enabled ?? undefined)}
@@ -286,7 +286,7 @@ const AntivirusStatusCard: React.FC<AntivirusStatusCardProps> = ({
 
             {antivirusStatus.last_updated && (
               <Box>
-                <Typography variant="body2" color="text.secondary" gutterBottom>
+                <Typography variant="body2" gutterBottom sx={{ color: 'text.secondary' }}>
                   {t('security.lastUpdated', 'Last Updated')}
                 </Typography>
                 <Typography variant="body2">
@@ -298,7 +298,7 @@ const AntivirusStatusCard: React.FC<AntivirusStatusCardProps> = ({
         ) : (
           <Box sx={{ display: 'flex', alignItems: 'center', py: 2 }}>
             <WarningIcon sx={{ mr: 1, color: 'warning.main' }} />
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
               {t('security.noAntivirusDetected', 'No antivirus software detected')}
             </Typography>
           </Box>

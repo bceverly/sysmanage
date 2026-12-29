@@ -22,7 +22,7 @@ export const FirstFitCaption: React.FC<{ fit: FirstFit | null }> = ({ fit }) => 
     if (!fit || fit.fits) return null;
     return (
         <Tooltip title={largestLines(fit).join('\n')} placement="bottom-start">
-            <Typography variant="caption" display="block" color="warning.main" sx={{ whiteSpace: 'pre-line' }}>
+            <Typography variant="caption" sx={{ display: 'block', color: 'warning.main', whiteSpace: 'pre-line' }}>
                 {t('backups.firstFit.short', 'First backup may not fit')}
             </Typography>
         </Tooltip>

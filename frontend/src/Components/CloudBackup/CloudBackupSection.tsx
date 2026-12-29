@@ -30,7 +30,9 @@ import CloudAccountDialog from './CloudAccountDialog';
 import CloudCodeDialog from './CloudCodeDialog';
 import CloudEnablePanel from './CloudEnablePanel';
 import CloudKindsPanel, { ServiceHead } from './CloudKindsPanel';
-import { accountStatusColor, accountStatusLabel, actionLabel, reasonText } from './cloudBackupLabels';
+import {
+    accountStatusColor, accountStatusLabel, actionLabel, reasonText, signInBusy, signInBusyText, signInTooSoon,
+} from './cloudBackupLabels';
 import { cloudProblems, serviceLabel } from './cloudProblems';
 import type { CloudProblem, CloudService } from './cloudProblems';
 
@@ -230,7 +232,7 @@ const AccountsTable: React.FC<{
                     <TableRow key={account.id}>
                         <TableCell>
                             <Typography variant="body2">{account.display_name}</Typography>
-                            <Typography variant="caption" color="text.secondary">{account.apple_id}</Typography>
+                            <Typography variant="caption" sx={{ color: 'text.secondary' }}>{account.apple_id}</Typography>
                         </TableCell>
                         <TableCell>
                             <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', rowGap: 1 }}>
@@ -246,7 +248,7 @@ const AccountsTable: React.FC<{
                         </TableCell>
                         <TableCell align="right">
                             {canManage && (
-                                <Stack direction="row" spacing={1} justifyContent="flex-end">
+                                <Stack direction="row" spacing={1} sx={{ justifyContent: 'flex-end' }}>
                                     <Button size="small" onClick={() => onEdit(account)}>{t('common.edit', 'Edit')}</Button>
                                     <Button size="small" color="error" onClick={() => onDelete(account)}>{t('common.delete', 'Delete')}</Button>
                                 </Stack>
@@ -274,12 +276,22 @@ const CloudAccountRow: React.FC<RowProps> = ({ account, canManage, onConnect, on
     const busy = photosBusy(account);
     const signedIn = account.session_created_at !== null;
     const problem = account.status === 'needs_sign_in' || account.status === 'failed';
+    // A kind (Notes, Drive...) that needs a sign-in tells the user to press
+    // Connect on this row, so the button must stand out then too (2026-12-29:
+    // a faint text button beside "Waiting for Apple" was not found).
+    const kindNeedsSignIn = Object.values(account.kinds ?? {}).some(kind => kind?.status === 'needs_sign_in');
+    // Apple wants a new sign-in but refuses sign-ins until retry_at: Connect
+    // still works (the user decides), but does not invite a press too soon.
+    const tooSoon = signInTooSoon(account);
+    let connectVariant: 'text' | 'outlined' | 'contained' = 'contained';
+    if (tooSoon) connectVariant = 'outlined';
+    else if (signedIn && !problem && !kindNeedsSignIn) connectVariant = 'text';
     const progress = account.current_run?.progress;
     return (
         <TableRow>
             <TableCell>
                 <Typography variant="body2">{account.display_name}</Typography>
-                <Typography variant="caption" color="text.secondary">
+                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                     {t('cloudBackup.table.library', 'photo library {{library}}', { library: account.library })}
                 </Typography>
             </TableCell>
@@ -292,7 +304,7 @@ const CloudAccountRow: React.FC<RowProps> = ({ account, canManage, onConnect, on
                     </Typography>
                 )}
                 {account.status === 'cooling_down' && (
-                    <Typography variant="caption" color="warning.main" sx={{ display: 'block', maxWidth: 360 }}>
+                    <Typography variant="caption" sx={{ color: 'warning.main', display: 'block', maxWidth: 360 }}>
                         {run?.reason === 'apple_indexing'
                             ? t('cloudBackup.table.indexingRetryAt',
                                 "Apple is still preparing this library for download, which it does the first time a library is reached from outside Apple's own devices. Nothing is wrong: SysManage tries again at {{time}}.",
@@ -302,13 +314,18 @@ const CloudAccountRow: React.FC<RowProps> = ({ account, canManage, onConnect, on
                                 { time: formatTime(account.retry_at) })}
                     </Typography>
                 )}
-                {problem && (
+                {problem && signInBusy(account) && (
+                    <Typography variant="caption" data-testid="cloud-sign-in-busy" sx={{ color: 'warning.main', display: 'block', maxWidth: 360 }}>
+                        {signInBusyText(t, 'photos', account)}
+                    </Typography>
+                )}
+                {problem && !signInBusy(account) && (
                     <Typography variant="caption" color="error" sx={{ display: 'block', maxWidth: 360 }}>
                         {reasonText(t, run?.reason ?? null, account.state_message)}
                     </Typography>
                 )}
                 {!busy && run?.status === 'ok' && run.action === 'libraries' && (
-                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', maxWidth: 360 }}>
+                    <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', maxWidth: 360 }}>
                         {account.libraries.length > 1
                             ? t('cloudBackup.table.librariesFound', 'Libraries found: {{names}}. Choose one with Edit.',
                                 { names: account.libraries.join(', ') })
@@ -316,7 +333,7 @@ const CloudAccountRow: React.FC<RowProps> = ({ account, canManage, onConnect, on
                     </Typography>
                 )}
                 {!busy && run?.status === 'ok' && run.action !== 'connect' && run.action !== 'libraries' && (
-                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                    <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
                         {t('cloudBackup.table.lastRun', 'Last run: {{downloaded}} new, {{present}} already present, {{failed}} failed',
                             { downloaded: formatCount(run.downloaded ?? 0), present: formatCount(run.present ?? 0), failed: formatCount(run.failed ?? 0) })}
                     </Typography>
@@ -330,23 +347,27 @@ const CloudAccountRow: React.FC<RowProps> = ({ account, canManage, onConnect, on
             <TableCell>
                 {signedIn ? formatTime(account.session_expires_at) : '--'}
                 {account.session_expiring && account.status !== 'needs_sign_in' && (
-                    <Typography variant="caption" color="warning.main" sx={{ display: 'block' }}>
+                    <Typography variant="caption" sx={{ color: 'warning.main', display: 'block' }}>
                         {t('cloudBackup.table.expiring', 'Ends soon: press Connect')}
                     </Typography>
                 )}
             </TableCell>
             <TableCell align="right">
                 {canManage && (
-                    <Stack direction="row" spacing={1} justifyContent="flex-end" sx={{ flexWrap: 'wrap', rowGap: 1 }}>
+                    <Stack direction="row" spacing={1} sx={{ justifyContent: 'flex-end', flexWrap: 'wrap', rowGap: 1 }}>
                         {account.status === 'waiting_code' && (
                             <Button size="small" variant="contained" onClick={onCode} data-testid="cloud-enter-code">
                                 {t('cloudBackup.account.enterCode', 'Enter code')}
                             </Button>
                         )}
-                        <Button size="small" variant={signedIn && !problem ? 'text' : 'contained'} disabled={busy} onClick={onConnect}>
+                        <Button size="small" variant={connectVariant} disabled={busy} onClick={onConnect}
+                            data-testid="cloud-photos-connect">
                             {t('cloudBackup.account.connect', 'Connect')}
                         </Button>
-                        <Button size="small" disabled={busy || !signedIn} onClick={onRun}>{t('cloudBackup.account.runNow', 'Run now')}</Button>
+                        {/* A session that needs a new sign-in cannot download, and every run
+                            is one more sign-in attempt Apple may refuse (2026-12-29). */}
+                        <Button size="small" disabled={busy || !signedIn || account.status === 'needs_sign_in'} onClick={onRun}
+                            data-testid="cloud-photos-run-now">{t('cloudBackup.account.runNow', 'Run now')}</Button>
                         <Button size="small" disabled={busy || !signedIn} onClick={onLibraries}>
                             {t('cloudBackup.account.libraries', 'List libraries')}
                         </Button>

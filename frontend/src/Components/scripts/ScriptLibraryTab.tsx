@@ -10,8 +10,9 @@ import {
   DataGrid,
   GridColDef,
   GridColumnVisibilityModel,
-  GridRowSelectionModel,
+  GridRowId,
 } from '@mui/x-data-grid';
+import { selectedIds, useSelectionModel } from '../../utils/gridSelection';
 import { Script } from '../../Services/scripts';
 import SearchBox from '../SearchBox';
 import ColumnVisibilityButton from '../ColumnVisibilityButton';
@@ -33,8 +34,8 @@ interface ScriptLibraryTabProps {
   paginationModel: { page: number; pageSize: number };
   setPaginationModel: (model: { page: number; pageSize: number }) => void;
   pageSizeOptions: number[];
-  selectedScripts: GridRowSelectionModel;
-  setSelectedScripts: (model: GridRowSelectionModel) => void;
+  selectedScripts: GridRowId[];
+  setSelectedScripts: (ids: GridRowId[]) => void;
   canAddScript: boolean;
   canDeleteScript: boolean;
   onAddScript: () => void;
@@ -65,6 +66,7 @@ const ScriptLibraryTab: React.FC<ScriptLibraryTabProps> = ({
   onDeleteSelected,
 }) => {
   const { t } = useTranslation();
+  const selectionModel = useSelectionModel(selectedScripts);
 
   return (
     <Box sx={{
@@ -114,8 +116,9 @@ const ScriptLibraryTab: React.FC<ScriptLibraryTabProps> = ({
           columnVisibilityModel={columnVisibilityModel}
           pageSizeOptions={pageSizeOptions}
           checkboxSelection
-          rowSelectionModel={selectedScripts}
-          onRowSelectionModelChange={setSelectedScripts}
+          rowSelectionModel={selectionModel}
+          disableRowSelectionExcludeModel
+          onRowSelectionModelChange={(model) => setSelectedScripts(selectedIds(model))}
           disableRowSelectionOnClick
           localeText={buildDataGridLocaleText(t, t('scripts.noScripts'))}
         />

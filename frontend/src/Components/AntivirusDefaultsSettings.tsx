@@ -199,7 +199,7 @@ const AntivirusDefaultsSettings: React.FC = () => {
 
   if (loading) {
     return (
-      <Box display="flex" justifyContent="center" alignItems="center" minHeight="200px">
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '200px' }}>
         <CircularProgress />
       </Box>
     );
@@ -211,14 +211,14 @@ const AntivirusDefaultsSettings: React.FC = () => {
         <CardContent>
           <Stack spacing={3}>
             {/* Header with Edit Icon */}
-            <Box display="flex" alignItems="center" justifyContent="space-between">
-              <Box display="flex" alignItems="center" gap={2}>
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                 <SecurityIcon color="primary" fontSize="large" />
                 <Box>
                   <Typography variant="h5" component="h2">
                     {t('antivirus.title', 'Antivirus')}
                   </Typography>
-                  <Typography variant="body2" color="text.secondary">
+                  <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                     {t('antivirus.description', 'Configure default antivirus software for each operating system')}
                   </Typography>
                 </Box>
@@ -252,10 +252,10 @@ const AntivirusDefaultsSettings: React.FC = () => {
                       {osList.map((osName) => (
                         <Grid size={{ xs: 12, sm: 6, md: 4 }} key={osName}>
                           <Box sx={{ p: 1.5, border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
-                            <Typography variant="body2" fontWeight="medium">
+                            <Typography variant="body2" sx={{ fontWeight: 'medium' }}>
                               {osName}
                             </Typography>
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                               {antivirusDefaults[osName] || t('antivirus.none', 'None')} {/* nosemgrep: detect-object-injection */}
                             </Typography>
                           </Box>
@@ -279,7 +279,7 @@ const AntivirusDefaultsSettings: React.FC = () => {
                     <Grid container spacing={2}>
                       {osList.map((osName) => (
                         <Grid size={{ xs: 12, sm: 6, md: 4 }} key={osName}>
-                          <Typography variant="body2" fontWeight="medium" gutterBottom>
+                          <Typography variant="body2" gutterBottom sx={{ fontWeight: 'medium' }}>
                             {osName}
                           </Typography>
                           <FormControl fullWidth size="small">
@@ -312,7 +312,7 @@ const AntivirusDefaultsSettings: React.FC = () => {
                 ))}
 
                 {/* Save and Cancel Buttons */}
-                <Box display="flex" justifyContent="flex-end" gap={2} sx={{ mt: 3 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, mt: 3 }}>
                   <Button
                     variant="outlined"
                     startIcon={<CancelIcon />}

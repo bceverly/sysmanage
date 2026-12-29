@@ -78,14 +78,14 @@ const EventState: React.FC<{ event: HardwareEvent }> = ({ event }) => {
     const { t } = useTranslation();
     if (event.resolved_at) {
         return (
-            <Typography variant="caption" color="text.secondary">
+            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                 {t('hardwareHealth.events.resolvedBy', 'Resolved by {{user}}', { user: event.resolved_by ?? '' })}
             </Typography>
         );
     }
     if (event.acknowledged_at) {
         return (
-            <Typography variant="caption" color="text.secondary">
+            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                 {t('hardwareHealth.events.acknowledgedBy', 'Acknowledged by {{user}}', { user: event.acknowledged_by ?? '' })}
             </Typography>
         );
@@ -128,7 +128,7 @@ const HardwareEventsList: React.FC<{
 
     if (events.length === 0) {
         return (
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                 {t('hardwareHealth.events.none', 'No hardware events.')}
             </Typography>
         );
@@ -199,7 +199,7 @@ const HardwareEventsList: React.FC<{
                             <TableCell>
                                 <Typography variant="body2">{reasonsText(t, event.reasons)}</Typography>
                                 {event.note && (
-                                    <Typography variant="caption" color="text.secondary">{event.note}</Typography>
+                                    <Typography variant="caption" sx={{ color: 'text.secondary' }}>{event.note}</Typography>
                                 )}
                             </TableCell>
                             {/* never wrap the actions: a long reason squeezed "Acknowledge"
@@ -208,7 +208,7 @@ const HardwareEventsList: React.FC<{
                                 style beats the cell's, so the buttons say nowrap themselves;
                                 in a table the reason column wraps instead. */}
                             <TableCell align="right" sx={{ whiteSpace: 'nowrap', width: '1%' }}>
-                                <Stack direction="row" spacing={1} justifyContent="flex-end" alignItems="center">
+                                <Stack direction="row" spacing={1} sx={{ justifyContent: 'flex-end', alignItems: 'center' }}>
                                     <EventState event={event} />
                                     {canChange && !event.acknowledged_at && (
                                         <Button size="small" sx={NO_WRAP} onClick={() => setPending({ event, action: 'acknowledge' })}>

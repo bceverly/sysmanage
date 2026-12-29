@@ -24,7 +24,7 @@ const CloudCopyOtherDatasets: React.FC<{
     const { t } = useTranslation();
     if (!listed) {
         return (
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                 {t('backups.cloudCopy.others.none', "Check the bucket to list the storage host's other datasets and what each would cost.")}
             </Typography>
         );
@@ -36,7 +36,7 @@ const CloudCopyOtherDatasets: React.FC<{
     return (
         <Box>
             <Typography variant="subtitle2">{t('backups.cloudCopy.others.title', 'Other datasets on the storage host')}</Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
                 {t('backups.cloudCopy.others.reported', 'As the storage host reported them {{when}}. Each full copy kept is billed again.', {
                     when: listed.reported_at ? formatTime(listed.reported_at) : '-',
                 })}
@@ -45,7 +45,7 @@ const CloudCopyOtherDatasets: React.FC<{
                 <Typography variant="body2">{t('backups.cloudCopy.others.allIn', 'Every dataset on the storage host is already in the copy.')}</Typography>
             )}
             {left.map(d => (
-                <Stack key={d.name} direction="row" spacing={1} alignItems="center" sx={{ py: 0.25 }}>
+                <Stack key={d.name} direction="row" spacing={1} sx={{ alignItems: 'center', py: 0.25 }}>
                     <Typography variant="body2" sx={{ fontFamily: 'monospace', flexGrow: 1, wordBreak: 'break-all' }}>{d.name}</Typography>
                     <Typography variant="body2" sx={{ whiteSpace: 'nowrap' }}>
                         {d.monthly_usd === undefined

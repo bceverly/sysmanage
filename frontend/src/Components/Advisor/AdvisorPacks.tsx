@@ -46,7 +46,7 @@ const PackCard: React.FC<{ pack: AdvisorPack; onChoose: (pack: AdvisorPack, choi
     return (
         <Card variant="outlined" sx={{ mb: 2 }}>
             <CardContent>
-                <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
+                <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 1 }}>
                     <Typography variant="h6">{packName(t, pack.slug, pack.name)}</Typography>
                     <Chip size="small" label={`v${pack.version}`} />
                     {pack.deprecated && (

@@ -7379,7 +7379,10 @@
       "advancedDataProtection": "Für diese Apple ID ist der erweiterte Datenschutz aktiv, daher können ihre Notizen nur auf einem Gerät gelesen werden, das dies genehmigt. Wählen Sie stattdessen einen Mac, der mit dieser Apple ID angemeldet ist, um sie zu exportieren (Bearbeiten, Von einem Mac).",
       "notesNotInIcloud": "Diese Apple ID speichert keine Notizen in iCloud. Schalten Sie auf einem ihrer Geräte Notizen für iCloud ein und klicken Sie dann auf Überprüfen.",
       "writeRefused": "SysManage hat eine Anfrage gestoppt, die etwas in iCloud hätte ändern können, daher wurde der Lauf beendet. In iCloud wurde nichts geändert. Die Details unten zeigen die Anfrage.",
-      "timedOut": "Der Lauf hat zu lange gedauert und wurde gestoppt. Nichts geht verloren: Er wird beim nächsten Mal fortgesetzt."
+      "timedOut": "Der Lauf hat zu lange gedauert und wurde gestoppt. Nichts geht verloren: Er wird beim nächsten Mal fortgesetzt.",
+      "signInBusy": "Apple verlangt eine neue Anmeldung für dieses Konto, lehnt Anmeldungen aber derzeit ab. Klicken Sie nach {{time}} einmal auf Verbinden und geben Sie den Zwei-Faktor-Code ein; ein früherer Klick verlängert die Sperre von Apple.",
+      "notesSignInBusy": "Apple verlangt eine neue Anmeldung für dieses Konto, lehnt Anmeldungen aber derzeit ab. Klicken Sie nach {{time}} einmal in seiner Zeile unter Fotos auf Verbinden und geben Sie den Zwei-Faktor-Code ein (Notizen verwendet dieselbe Anmeldung); ein früherer Klick verlängert die Sperre von Apple.",
+      "appleSignInBusy": "Apple verlangt eine neue Anmeldung für dieses Konto, lehnt Anmeldungen aber derzeit ab. Warten Sie einige Stunden, klicken Sie dann einmal auf Verbinden und geben Sie den Zwei-Faktor-Code ein; ein früherer Klick verlängert die Sperre von Apple."
     },
     "dashboard": {
       "needsSignIn": "iCloud-Konten, die eine Anmeldung benötigen: {{n}}",

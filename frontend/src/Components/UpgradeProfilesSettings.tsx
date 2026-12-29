@@ -40,7 +40,7 @@ import {
   Edit as EditIcon,
   Pause as PauseIcon,
   PlayArrow as PlayArrowIcon,
-  PlayCircleOutline as ResumeIcon,
+  PlayCircleOutlineOutlined as ResumeIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import axiosInstance from '../Services/api';
@@ -509,7 +509,7 @@ const UpgradeProfilesSettings: React.FC = () => {
     }
     if (profiles.length === 0) {
       return (
-        <Typography color="text.secondary">
+        <Typography sx={{ color: 'text.secondary' }}>
           {t('upgradeProfiles.empty', 'No update profiles defined yet.')}
         </Typography>
       );

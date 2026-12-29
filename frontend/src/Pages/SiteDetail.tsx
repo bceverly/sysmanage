@@ -420,12 +420,12 @@ const SiteDetail: React.FC = () => {
             {site.name}
           </Typography>
           {site.location_label && (
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
               {site.location_label}
             </Typography>
           )}
         </Box>
-        <Stack direction="row" spacing={1} alignItems="center">
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
           {/* Per-site action surface (Phase 12.3): a batch dispatch is
               the primary per-site action; disabled unless the site is
               actively enrolled (a suspended/removed site can't actuate). */}
@@ -474,7 +474,7 @@ const SiteDetail: React.FC = () => {
               </Typography>
               <Stack spacing={1}>
                 <Box>
-                  <Typography variant="caption" color="text.secondary">
+                  <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                     {t("sites.detail.url", "URL")}
                   </Typography>
                   <Typography variant="body2" sx={{ wordBreak: "break-all" }}>
@@ -482,7 +482,7 @@ const SiteDetail: React.FC = () => {
                   </Typography>
                 </Box>
                 <Box>
-                  <Typography variant="caption" color="text.secondary">
+                  <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                     {t("sites.detail.enrolledAt", "Enrolled at")}
                   </Typography>
                   <Typography variant="body2">
@@ -490,7 +490,7 @@ const SiteDetail: React.FC = () => {
                   </Typography>
                 </Box>
                 <Box>
-                  <Typography variant="caption" color="text.secondary">
+                  <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                     {t("sites.detail.syncInterval", "Sync interval")}
                   </Typography>
                   <Typography variant="body2">
@@ -502,7 +502,7 @@ const SiteDetail: React.FC = () => {
                   </Typography>
                 </Box>
                 <Box>
-                  <Typography variant="caption" color="text.secondary">
+                  <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                     {t("sites.detail.hostCount", "Host count")}
                   </Typography>
                   <Typography variant="body2">{site.host_count}</Typography>
@@ -538,11 +538,8 @@ const SiteDetail: React.FC = () => {
                   <>
                     <Stack
                       direction="row"
-                      justifyContent="space-between"
-                      alignItems="center"
-                      sx={{ mb: 1 }}
-                    >
-                      <Stack direction="row" spacing={1} alignItems="center">
+                      sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+                      <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                         <Typography variant="h6">
                           {t("sites.detail.connection", "Connection")}
                         </Typography>
@@ -562,7 +559,7 @@ const SiteDetail: React.FC = () => {
                     </Stack>
                     <Stack spacing={1}>
                       <Box>
-                        <Typography variant="caption" color="text.secondary">
+                        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                           {t("sites.detail.lastSyncAt", "Last sync at")}
                         </Typography>
                         <Typography variant="body2">
@@ -571,7 +568,7 @@ const SiteDetail: React.FC = () => {
                         </Typography>
                       </Box>
                       <Box>
-                        <Typography variant="caption" color="text.secondary">
+                        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                           {t("sites.detail.lastSyncStatus", "Last sync status")}
                         </Typography>
                         <Typography variant="body2">
@@ -579,7 +576,7 @@ const SiteDetail: React.FC = () => {
                         </Typography>
                       </Box>
                       <Box>
-                        <Typography variant="caption" color="text.secondary">
+                        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                           {t(
                             "sites.detail.backlogDepth",
                             "Pending upstream queue",
@@ -594,7 +591,7 @@ const SiteDetail: React.FC = () => {
                         <Box>
                           <Typography
                             variant="caption"
-                            color="text.secondary"
+                            sx={{ color: 'text.secondary' }}
                           >
                             {t(
                               "sites.detail.agentVersionMin",
@@ -620,10 +617,7 @@ const SiteDetail: React.FC = () => {
             <CardContent>
               <Stack
                 direction="row"
-                justifyContent="space-between"
-                alignItems="center"
-                sx={{ mb: 1 }}
-              >
+                sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
                 <Typography variant="h6">
                   {t("sites.detail.syncTimeline", "Sync timeline")}
                 </Typography>
@@ -642,7 +636,7 @@ const SiteDetail: React.FC = () => {
               {syncTimeline && syncTimeline.events.length > 0 ? (
                 <Stack spacing={1}>
                   <Box>
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                       {t(
                         "sites.detail.syncLatency",
                         "Upstream sync latency (recent)",
@@ -658,7 +652,7 @@ const SiteDetail: React.FC = () => {
                     </Box>
                   </Box>
                   <Box>
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                       {t(
                         "sites.detail.syncHealthHistogram",
                         "Sync success / failure (recent)",
@@ -671,14 +665,14 @@ const SiteDetail: React.FC = () => {
                       />
                     </Box>
                   </Box>
-                  <Typography variant="body2" color="text.secondary">
+                  <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                     {t("sites.detail.syncPoints", "{{n}} sync events", {
                       n: syncTimeline.events.length,
                     })}
                   </Typography>
                 </Stack>
               ) : (
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                   {t(
                     "sites.detail.syncTimelineEmpty",
                     "No sync events recorded yet.",
@@ -687,7 +681,7 @@ const SiteDetail: React.FC = () => {
               )}
               {syncTimeline?.sysmanage_version && (
                 <Box sx={{ mt: 1 }}>
-                  <Typography variant="caption" color="text.secondary">
+                  <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                     {t("sites.detail.siteVersion", "Reported version")}
                   </Typography>
                   <Typography variant="body2" data-testid="site-version">
@@ -698,7 +692,7 @@ const SiteDetail: React.FC = () => {
               {syncTimeline?.capabilities &&
                 syncTimeline.capabilities.length > 0 && (
                   <Box sx={{ mt: 1 }}>
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                       {t("sites.detail.siteCapabilities", "Capabilities")}
                     </Typography>
                     <Stack

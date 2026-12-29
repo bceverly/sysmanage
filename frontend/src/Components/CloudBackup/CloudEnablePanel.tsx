@@ -50,13 +50,13 @@ const CloudEnablePanel: React.FC<Props> = ({ data, canManage, onChanged }) => {
                     'Runs on your backup storage host, {{host}}. iCloud Photos are downloaded straight into the backup storage, beside the hosts\' backups and never inside one.',
                     { host })}
             </Typography>
-            <Stack direction="row" spacing={2} alignItems="center" sx={{ flexWrap: 'wrap', rowGap: 1 }}>
+            <Stack direction="row" spacing={2} sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 1 }}>
                 {data.enabled && (
                     <Chip color="success" size="small" label={t('cloudBackup.enable.on', 'Enabled: icloudpd {{version}}',
                         { version: enable?.tool_version ?? '' })} />
                 )}
                 {running && (
-                    <Stack direction="row" spacing={1} alignItems="center">
+                    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                         <CircularProgress size={16} />
                         <Typography variant="body2">
                             {t('cloudBackup.enable.running', 'Installing icloudpd and preparing the storage on {{host}}...', { host })}
@@ -85,7 +85,7 @@ const CloudEnablePanel: React.FC<Props> = ({ data, canManage, onChanged }) => {
                 </Alert>
             )}
             {data.enabled && data.tools && Object.keys(data.tools).length > 0 && (
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
+                <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mt: 1 }}>
                     {(['rclone', 'vdirsyncer', 'pyicloud'] as const).map(name => {
                         const found = data.tools?.[name];
                         if (!found) return null;
@@ -97,7 +97,7 @@ const CloudEnablePanel: React.FC<Props> = ({ data, canManage, onChanged }) => {
                 </Typography>
             )}
             {data.enabled && enable?.cloud_root && (
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
+                <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mt: 1 }}>
                     {t('cloudBackup.enable.root', 'Photos are kept under {{path}} (prepared {{when}}).',
                         { path: enable.cloud_root, when: formatTime(enable.finished_at) })}
                 </Typography>

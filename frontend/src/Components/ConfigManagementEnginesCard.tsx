@@ -206,11 +206,7 @@ const ConfigManagementEnginesCard: React.FC<
       <Card sx={sx}>
         <CardContent>
           <Box
-            display="flex"
-            justifyContent="center"
-            alignItems="center"
-            minHeight="150px"
-          >
+            sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '150px' }}>
             <CircularProgress />
           </Box>
         </CardContent>
@@ -267,7 +263,7 @@ const ConfigManagementEnginesCard: React.FC<
               {engines.map((row) => (
                 <TableRow key={row.engine}>
                   <TableCell>
-                    <Stack direction="row" spacing={1} alignItems="center">
+                    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                       <span>{row.engine}</span>
                       {row.requires_license && (
                         <Chip
@@ -283,10 +279,10 @@ const ConfigManagementEnginesCard: React.FC<
                     </Stack>
                   </TableCell>
                   <TableCell>
-                    <Stack direction="row" spacing={1} alignItems="center">
+                    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                       {statusChip(row)}
                       {row.installed_version && (
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                           {row.installed_version}
                         </Typography>
                       )}

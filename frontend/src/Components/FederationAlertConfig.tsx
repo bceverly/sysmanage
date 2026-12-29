@@ -169,7 +169,7 @@ const FederationAlertConfig: React.FC = () => {
         <Typography variant="h6" gutterBottom>
           {t("federationAlertConfig.title", "Alert thresholds")}
         </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+        <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
           {t(
             "federationAlertConfig.subtitle",
             "Leave a field blank to use the built-in default.",

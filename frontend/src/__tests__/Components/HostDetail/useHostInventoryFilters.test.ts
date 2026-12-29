@@ -22,29 +22,37 @@ import { describe, test, expect } from "vitest";
 import { useHostInventoryFilters } from "../../../Components/HostDetail/useHostInventoryFilters";
 
 const disk = (over = {}) =>
-  ({
+  (({
     name: "disk0",
     mount_point: "/",
     is_physical: true,
-    ...over,
-  }) as never;
+    ...over
+  }) as never);
 
 const iface = (over = {}) =>
-  ({
+  (({
     name: "eth0",
     ipv4_address: "10.0.0.1",
     ipv6_address: null,
-    ...over,
-  }) as never;
+    ...over
+  }) as never);
 
 const user = (over = {}) =>
-  ({ username: "alice", is_system_user: false, ...over }) as never;
+  (({
+    username: "alice",
+    is_system_user: false,
+    ...over
+  }) as never);
 
 const group = (over = {}) =>
-  ({ group_name: "staff", is_system_group: false, ...over }) as never;
+  (({
+    group_name: "staff",
+    is_system_group: false,
+    ...over
+  }) as never);
 
 const args = (over = {}) =>
-  ({
+  (({
     host: null,
     storageDevices: [],
     networkInterfaces: [],
@@ -54,8 +62,8 @@ const args = (over = {}) =>
     networkFilter: "all",
     userFilter: "all",
     groupFilter: "all",
-    ...over,
-  }) as never;
+    ...over
+  }) as never);
 
 const run = (over = {}) =>
   renderHook(() => useHostInventoryFilters(args(over))).result.current;

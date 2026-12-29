@@ -54,7 +54,7 @@ const Finding: React.FC<{ result: AdvisorResult; hostId: string }> = ({ result, 
         <ListItem alignItems="flex-start" divider>
             <ListItemText
                 primary={
-                    <Stack direction="row" spacing={1} alignItems="center">
+                    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                         <Typography>{result.title ?? result.key}</Typography>
                         <Chip size="small" label={lensLabel(t, result.lens)} />
                         <Chip size="small" color="error" variant="outlined"
@@ -66,16 +66,15 @@ const Finding: React.FC<{ result: AdvisorResult; hostId: string }> = ({ result, 
                         {(result.remediation ?? []).map(line => {
                             const check = checkOf(result, line);
                             return check ? (
-                                <Link key={line} component="button" variant="body2" display="block"
-                                    sx={{ textAlign: 'left' }} onClick={() => setOpen(check)}>
+                                <Link key={line} component="button" variant="body2" onClick={() => setOpen(check)} sx={{ display: 'block', textAlign: 'left' }}>
                                     {line}
                                 </Link>
                             ) : (
-                                <Typography key={line} variant="body2" component="span" display="block">{line}</Typography>
+                                <Typography key={line} variant="body2" component="span" sx={{ display: 'block' }}>{line}</Typography>
                             );
                         })}
                         {(result.match_count ?? 0) > (result.remediation ?? []).length && (
-                            <Typography variant="caption" component="span" display="block">
+                            <Typography variant="caption" component="span" sx={{ display: 'block' }}>
                                 {t('advisor.host.moreMatches', '{{count}} matches in total', { count: result.match_count })}
                             </Typography>
                         )}

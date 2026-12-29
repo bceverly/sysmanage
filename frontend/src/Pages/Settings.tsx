@@ -4,7 +4,8 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 
-import { DataGrid, GridColDef, GridRowSelectionModel } from '@mui/x-data-grid';
+import { DataGrid, GridColDef, GridRowId } from '@mui/x-data-grid';
+import { selectedIds, useSelectionModel } from '../utils/gridSelection';
 import {
   Typography,
   Button,
@@ -83,7 +84,8 @@ const Settings: React.FC = () => {
   const [tags, setTags] = useState<Tag[]>([]);
   const [filteredTags, setFilteredTags] = useState<Tag[]>([]);
   const [tagsLoading, setTagsLoading] = useState<boolean>(true);
-  const [selectedTags, setSelectedTags] = useState<GridRowSelectionModel>([]);
+  const [selectedTags, setSelectedTags] = useState<GridRowId[]>([]);
+  const selectedTagsModel = useSelectionModel(selectedTags);
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [searchColumn, setSearchColumn] = useState<string>('name');
   
@@ -705,8 +707,9 @@ const Settings: React.FC = () => {
           columns={columns}
           loading={tagsLoading}
           checkboxSelection
-          onRowSelectionModelChange={setSelectedTags}
-          rowSelectionModel={selectedTags}
+          onRowSelectionModelChange={(model) => setSelectedTags(selectedIds(model))}
+          rowSelectionModel={selectedTagsModel}
+          disableRowSelectionExcludeModel
           columnVisibilityModel={getTagsColumnVisibilityModel()}
           paginationModel={tagsPaginationModel}
           onPaginationModelChange={setTagsPaginationModel}

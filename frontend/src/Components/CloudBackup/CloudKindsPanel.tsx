@@ -20,7 +20,9 @@ import type { CloudAccount, CloudKind, CloudKindName, CloudOverview } from '../.
 import { formatBytes, formatCount, formatTime } from '../Backups/backupLabels';
 import CloudCodeDialog from './CloudCodeDialog';
 import CloudKindDialog from './CloudKindDialog';
-import { accountStatusColor, accountStatusLabel, kindLabel, kindSupportText, serviceReasonText } from './cloudBackupLabels';
+import {
+    accountStatusColor, accountStatusLabel, kindLabel, kindSupportText, serviceReasonText, signInBusy, signInBusyText,
+} from './cloudBackupLabels';
 
 interface Props {
     kind: CloudKindName;
@@ -116,9 +118,17 @@ const KindNote: React.FC<{ kind: CloudKindName; row: CloudKind; account: CloudAc
     const problem = row.status === 'needs_sign_in' || row.status === 'failed';
     if (problem && row.session_expiring && row.state_message === null) {
         return (
-            <Typography variant="caption" color="warning.main" sx={{ display: 'block', maxWidth: 420 }}>
+            <Typography variant="caption" sx={{ color: 'warning.main', display: 'block', maxWidth: 420 }}>
                 {t('cloudBackup.kind.driveEndsSoon', 'The iCloud Drive sign-in ends {{time}}: press Connect and enter the two-factor code before then.',
                     { time: formatTime(row.session_expires_at) })}
+            </Typography>
+        );
+    }
+    if (problem && kind === 'notes' && row.notes_source !== 'mac' && signInBusy(account)) {
+        // Notes from iCloud copy the Photos sign-in, which Apple refuses for now.
+        return (
+            <Typography variant="caption" sx={{ color: 'warning.main', display: 'block', maxWidth: 420 }}>
+                {signInBusyText(t, kind, account)}
             </Typography>
         );
     }
@@ -131,14 +141,14 @@ const KindNote: React.FC<{ kind: CloudKindName; row: CloudKind; account: CloudAc
     }
     if (kind === 'notes' && row.notes_source !== 'mac' && !account.password_set) {
         return (
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', maxWidth: 420 }}>
+            <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', maxWidth: 420 }}>
                 {t('cloudBackup.kind.needsPassword', 'Add the Apple ID password to this account (Edit) first.')}
             </Typography>
         );
     }
     if ((kind === 'contacts' || kind === 'calendars') && !account.app_password_set) {
         return (
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', maxWidth: 420 }}>
+            <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', maxWidth: 420 }}>
                 {t('cloudBackup.kind.needsAppPassword', 'Add an app-specific password to this account (Edit) first.')}
             </Typography>
         );
@@ -146,14 +156,14 @@ const KindNote: React.FC<{ kind: CloudKindName; row: CloudKind; account: CloudAc
     const found = row.details?.collections;
     if (found && found.length > 0) {
         return (
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', maxWidth: 420 }}>
+            <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', maxWidth: 420 }}>
                 {t('cloudBackup.kind.found', 'Found: {{names}}', { names: found.join(', ') })}
             </Typography>
         );
     }
     if (kind === 'notes' && row.details?.unreadable) {
         return (
-            <Typography variant="caption" color="warning.main" sx={{ display: 'block', maxWidth: 420 }}>
+            <Typography variant="caption" sx={{ color: 'warning.main', display: 'block', maxWidth: 420 }}>
                 {t('cloudBackup.kind.unreadable', 'Notes that could not be read from iCloud: {{n}}. A Mac export (Edit, From a Mac) can bring them.',
                     { n: formatCount(row.details.unreadable) })}
             </Typography>
@@ -161,7 +171,7 @@ const KindNote: React.FC<{ kind: CloudKindName; row: CloudKind; account: CloudAc
     }
     if (kind === 'notes' && row.details?.locked) {
         return (
-            <Typography variant="caption" color="warning.main" sx={{ display: 'block', maxWidth: 420 }}>
+            <Typography variant="caption" sx={{ color: 'warning.main', display: 'block', maxWidth: 420 }}>
                 {t('cloudBackup.kind.locked', 'Locked notes left out: {{n}}. Unlock them in Notes to include them.', { n: formatCount(row.details.locked) })}
             </Typography>
         );
@@ -184,7 +194,9 @@ const KindRow: React.FC<RowProps> = ({ kind, row, account, unsupported, canManag
         <TableRow>
             <TableCell sx={{ width: 220 }}>
                 <Typography variant="body2">{account.display_name}</Typography>
-                {row && <Typography variant="caption" color="text.secondary">{where}</Typography>}
+                {row && <Typography variant="caption" sx={{
+                    color: "text.secondary"
+                }}>{where}</Typography>}
             </TableCell>
             <TableCell>
                 {row ? (
@@ -193,7 +205,7 @@ const KindRow: React.FC<RowProps> = ({ kind, row, account, unsupported, canManag
                         <KindNote kind={kind} row={row} account={account} />
                     </>
                 ) : (
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                         {unsupported ?? t('cloudBackup.kind.off', 'Off')}
                     </Typography>
                 )}
@@ -237,7 +249,7 @@ const KindActions: React.FC<ActionProps> = ({ kind, row, busy, blocked, onEdit, 
     }
     const signIn = kind === 'drive' ? t('cloudBackup.account.connect', 'Connect') : t('cloudBackup.kind.check', 'Check');
     return (
-        <Stack direction="row" spacing={1} justifyContent="flex-end" sx={{ flexWrap: 'wrap', rowGap: 1 }}>
+        <Stack direction="row" spacing={1} sx={{ justifyContent: 'flex-end', flexWrap: 'wrap', rowGap: 1 }}>
             {row.status === 'waiting_code' && (
                 <Button size="small" variant="contained" onClick={onCode} data-testid={`cloud-kind-code-${kind}`}>
                     {t('cloudBackup.account.enterCode', 'Enter code')}

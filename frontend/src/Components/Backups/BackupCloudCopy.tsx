@@ -80,13 +80,15 @@ const RunLine: React.FC<{ run: CloudCopyRun | undefined }> = ({ run }) => {
     const progress = inFlight(run) ? progressText(run.progress, t) : null;
     return (
         <>
-        <Typography variant="body2">
-            {t('backups.cloudCopy.lastRun', 'Last job: {{action}} {{status}}, {{when}}', {
-                action: labels[run.action], status: statuses[run.status], when: formatTime(run.finished_at ?? run.queued_at),
-            })}
-            {run.message ? ` - ${run.message}` : ''}
-        </Typography>
-        {progress && <Typography variant="body2" color="text.secondary">{progress}</Typography>}
+            <Typography variant="body2">
+                {t('backups.cloudCopy.lastRun', 'Last job: {{action}} {{status}}, {{when}}', {
+                    action: labels[run.action], status: statuses[run.status], when: formatTime(run.finished_at ?? run.queued_at),
+                })}
+                {run.message ? ` - ${run.message}` : ''}
+            </Typography>
+            {progress && <Typography variant="body2" sx={{
+                color: "text.secondary"
+            }}>{progress}</Typography>}
         </>
     );
 };
@@ -167,7 +169,7 @@ const CopyPanel: React.FC<{
 
     return (
         <Stack spacing={1} sx={{ mb: 2 }}>
-            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
                 <Typography variant="subtitle1">
                     {t('backups.cloudCopy.where', '{{target}} to s3://{{bucket}}/{{prefix}} ({{region}}, {{storageClass}})', {
                         target: targetName, bucket: copy.bucket, prefix: copy.prefix, region: copy.region,
@@ -225,7 +227,7 @@ const CopyPanel: React.FC<{
             )}
             {error && <Alert severity="error">{error}</Alert>}
             {notice && <Alert severity="success" onClose={() => setNotice('')}>{notice}</Alert>}
-            <Stack direction="row" spacing={1} flexWrap="wrap">
+            <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }}>
                 {canManage && copy.licensed && (
                     <Button size="small" onClick={act(() => runCloudCopy(copy.id))}>{t('backups.cloudCopy.runNow', 'Run now')}</Button>
                 )}
@@ -296,26 +298,26 @@ const BackupCloudCopy: React.FC<{ canManage: boolean; canRestore: boolean; refre
 
     return (
         <>
-        <AttentionCard id="cloud-copy" title={t('backups.cloudCopy.title', 'Cloud copy (off-site)')}
-            summary={summary} items={items}
-            actions={canManage && data.licensed && free ? (
-                <Button size="small" variant="outlined" onClick={() => setOpen({ what: 'setup', copy: null })}>
-                    {t('backups.cloudCopy.setUp', 'Set up the cloud copy')}
-                </Button>
-            ) : undefined}>
-            {data.copies.length > 0 && (
-                <>
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                        {t('backups.cloudCopy.intro', "Two is one, one is none: an encrypted copy of the storage host's backups in your own S3 bucket, for the day the site is gone.")}
-                    </Typography>
-                    {data.copies.map(copy => (
-                        <CopyPanel key={copy.id} copy={copy} targetName={name(copy.target_id)} canManage={canManage}
-                                   canRestore={canRestore} onChanged={changed} onRefresh={refresh}
-                                   onOpen={what => setOpen({ what, copy })} />
-                    ))}
-                </>
-            )}
-        </AttentionCard>
+            <AttentionCard id="cloud-copy" title={t('backups.cloudCopy.title', 'Cloud copy (off-site)')}
+                summary={summary} items={items}
+                actions={canManage && data.licensed && free ? (
+                    <Button size="small" variant="outlined" onClick={() => setOpen({ what: 'setup', copy: null })}>
+                        {t('backups.cloudCopy.setUp', 'Set up the cloud copy')}
+                    </Button>
+                ) : undefined}>
+                {data.copies.length > 0 && (
+                    <>
+                        <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
+                            {t('backups.cloudCopy.intro', "Two is one, one is none: an encrypted copy of the storage host's backups in your own S3 bucket, for the day the site is gone.")}
+                        </Typography>
+                        {data.copies.map(copy => (
+                            <CopyPanel key={copy.id} copy={copy} targetName={name(copy.target_id)} canManage={canManage}
+                                       canRestore={canRestore} onChanged={changed} onRefresh={refresh}
+                                       onOpen={what => setOpen({ what, copy })} />
+                        ))}
+                    </>
+                )}
+            </AttentionCard>
             {(open.what === 'setup' || open.what === 'edit') && (
                 <CloudCopyDialog copy={open.copy} overview={data} onClose={() => setOpen({ what: null, copy: null })} onSaved={changed} />
             )}

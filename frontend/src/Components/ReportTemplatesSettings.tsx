@@ -283,7 +283,7 @@ const ReportTemplatesSettings: React.FC = () => {
     }
     if (templates.length === 0) {
       return (
-        <Typography color="text.secondary">
+        <Typography sx={{ color: 'text.secondary' }}>
           {t('reportTemplates.empty', 'No report templates defined yet.')}
         </Typography>
       );
@@ -378,7 +378,7 @@ const ReportTemplatesSettings: React.FC = () => {
                 {t('reportTemplates.fieldsLabel', 'Fields (in order)')}
               </Typography>
               {availableFields.length === 0 ? (
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                   {t(
                     'reportTemplates.noFields',
                     'Pick a base report type to see available fields.',

@@ -27,10 +27,10 @@ vi.mock("@mui/x-data-grid", () => ({
   }: {
     rows: Array<Record<string, unknown>>;
     columns: Array<Record<string, unknown>>;
-    onRowSelectionModelChange: (_ids: unknown[]) => void;
+    onRowSelectionModelChange: (_model: { type: 'include'; ids: Set<unknown> }) => void;
   }) => (
     <div data-testid="grid">
-      <button type="button" onClick={() => onRowSelectionModelChange(rows.map((r) => r.id))}>
+      <button type="button" onClick={() => onRowSelectionModelChange({ type: 'include', ids: new Set(rows.map((r) => r.id)) })}>
         select-all-rows
       </button>
       {rows.map((r) => (

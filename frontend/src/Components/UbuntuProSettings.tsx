@@ -165,7 +165,7 @@ const UbuntuProSettings: React.FC = () => {
 
   if (loading) {
     return (
-      <Box display="flex" justifyContent="center" alignItems="center" height="200px">
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '200px' }}>
         <CircularProgress />
       </Box>
     );
@@ -177,20 +177,20 @@ const UbuntuProSettings: React.FC = () => {
         <CardContent>
           <Stack spacing={3}>
             {/* Header */}
-            <Box display="flex" alignItems="center" gap={1}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
               <SecurityIcon color="primary" />
               <Typography variant="h6">
                 {t('ubuntuPro.settings.title', 'Ubuntu Pro Settings')}
               </Typography>
             </Box>
 
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
               {t('ubuntuPro.settings.description',
                 'Configure a master Ubuntu Pro key for bulk enrollment of hosts. This key will be pre-filled in enrollment dialogs.')}
             </Typography>
 
             {/* Status indicators */}
-            <Box display="flex" gap={2}>
+            <Box sx={{ display: 'flex', gap: 2 }}>
               {keyStatus?.has_master_key && (
                 <Chip
                   icon={<SecurityIcon />}
@@ -267,7 +267,7 @@ const UbuntuProSettings: React.FC = () => {
               }
               label={t('ubuntuPro.fields.autoAttachEnabled', 'Auto-attach Enabled')}
             />
-            <Typography variant="caption" color="text.secondary" sx={{ mt: -1 }}>
+            <Typography variant="caption" sx={{ color: 'text.secondary', mt: -1 }}>
               {t('ubuntuPro.fields.autoAttachEnabledHelp',
                 'Automatically attach new Ubuntu hosts to Pro using the master key')}
             </Typography>

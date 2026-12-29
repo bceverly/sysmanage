@@ -102,7 +102,7 @@ export const BandwidthDialog: React.FC<{
             <DialogContent>
                 <Stack spacing={2} sx={{ mt: 1 }}>
                     {error && <Alert severity="error">{error}</Alert>}
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                         {t('backups.bandwidth.intro',
                             'Hold each host to a rate during the hours you name, by the storage host\'s own clock: for example 2MiB/s from 08 to 18, so a backup that runs late stays out of the working day\'s link. Rates are 512KiB/s, 2MiB/s, 1GiB/s or unlimited, and 64KiB/s at the least.')}
                     </Typography>
@@ -184,7 +184,7 @@ const BackupProxyBandwidth: React.FC<{
                 </Button>
             )}
             {note && (
-                <Typography variant="caption" color="text.secondary" display="block">{note}</Typography>
+                <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>{note}</Typography>
             )}
             {inline && (
                 <BandwidthDialog open={open} target={target} onClose={() => setOpen(false)} onSaved={onChanged} />

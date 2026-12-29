@@ -59,7 +59,7 @@ export const doCheckOpenTelemetryEligibility = async (
         if (axiosError.response) {
             throw serverError(axiosError, 'Failed to check OpenTelemetry eligibility')
         }
-        throw new Error('Network error while checking OpenTelemetry eligibility')
+        throw new Error('Network error while checking OpenTelemetry eligibility', { cause: error })
     }
 }
 
@@ -81,7 +81,7 @@ export const doDeployOpenTelemetry = async (
         if (axiosError.response) {
             throw serverError(axiosError, 'Failed to deploy OpenTelemetry')
         }
-        throw new Error('Network error while deploying OpenTelemetry')
+        throw new Error('Network error while deploying OpenTelemetry', { cause: error })
     }
 }
 
@@ -103,7 +103,7 @@ export const doGetOpenTelemetryStatus = async (
         if (axiosError.response) {
             throw serverError(axiosError, 'Failed to get OpenTelemetry status')
         }
-        throw new Error('Network error while getting OpenTelemetry status')
+        throw new Error('Network error while getting OpenTelemetry status', { cause: error })
     }
 }
 
@@ -125,7 +125,7 @@ export const doStartOpenTelemetry = async (
         if (axiosError.response) {
             throw serverError(axiosError, 'Failed to start OpenTelemetry')
         }
-        throw new Error('Network error while starting OpenTelemetry')
+        throw new Error('Network error while starting OpenTelemetry', { cause: error })
     }
 }
 
@@ -147,7 +147,7 @@ export const doStopOpenTelemetry = async (
         if (axiosError.response) {
             throw serverError(axiosError, 'Failed to stop OpenTelemetry')
         }
-        throw new Error('Network error while stopping OpenTelemetry')
+        throw new Error('Network error while stopping OpenTelemetry', { cause: error })
     }
 }
 
@@ -169,7 +169,7 @@ export const doRestartOpenTelemetry = async (
         if (axiosError.response) {
             throw serverError(axiosError, 'Failed to restart OpenTelemetry')
         }
-        throw new Error('Network error while restarting OpenTelemetry')
+        throw new Error('Network error while restarting OpenTelemetry', { cause: error })
     }
 }
 
@@ -191,7 +191,7 @@ export const doConnectOpenTelemetryToGrafana = async (
         if (axiosError.response) {
             throw serverError(axiosError, 'Failed to connect OpenTelemetry to Grafana')
         }
-        throw new Error('Network error while connecting OpenTelemetry to Grafana')
+        throw new Error('Network error while connecting OpenTelemetry to Grafana', { cause: error })
     }
 }
 
@@ -213,7 +213,7 @@ export const doDisconnectOpenTelemetryFromGrafana = async (
         if (axiosError.response) {
             throw serverError(axiosError, 'Failed to disconnect OpenTelemetry from Grafana')
         }
-        throw new Error('Network error while disconnecting OpenTelemetry from Grafana')
+        throw new Error('Network error while disconnecting OpenTelemetry from Grafana', { cause: error })
     }
 }
 
@@ -235,6 +235,6 @@ export const doRemoveOpenTelemetry = async (
         if (axiosError.response) {
             throw serverError(axiosError, 'Failed to remove OpenTelemetry')
         }
-        throw new Error('Network error while removing OpenTelemetry')
+        throw new Error('Network error while removing OpenTelemetry', { cause: error })
     }
 }

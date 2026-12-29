@@ -134,7 +134,7 @@ const DefaultPackageMirrorsCard: React.FC = () => {
         <Typography variant="h6" sx={{ mb: 1 }}>
           {t('hostDefaults.mirror.title', 'Default Package Mirrors')}
         </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+        <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
           {t(
             'hostDefaults.mirror.subtitle',
             'For each supported (platform, version) pair, pick which mirror new and existing hosts of that family use as their default. Cloud means hosts hit the public upstream directly. Only mirrors that have completed a successful sync are eligible.',
@@ -170,7 +170,7 @@ const DefaultPackageMirrorsCard: React.FC = () => {
                     <TableCell>{row.label}</TableCell>
                     <TableCell>{row.os_family}</TableCell>
                     <TableCell>
-                      <Stack direction="row" spacing={1} alignItems="center">
+                      <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                         <FormControl size="small" sx={{ minWidth: 240 }}>
                           <Select
                             value={value}
@@ -192,7 +192,7 @@ const DefaultPackageMirrorsCard: React.FC = () => {
                         </FormControl>
                         {saving === key && <CircularProgress size={20} />}
                         {row.eligible_mirrors.length === 0 && (
-                          <Typography variant="caption" color="text.secondary">
+                          <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                             {t(
                               'hostDefaults.mirror.noEligible',
                               'No synced mirrors available',

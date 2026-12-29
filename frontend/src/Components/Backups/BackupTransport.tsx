@@ -78,7 +78,7 @@ export const TransportDialog: React.FC<{
             <DialogContent>
                 <Stack spacing={2} sx={{ mt: 1 }}>
                     {error && <Alert severity="error">{error}</Alert>}
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                         {t('backups.transport.proxyIntroOnly',
                             'Run restate-proxy on the storage host. Each host makes its own token for it, which never leaves the host, and the storage host writes the grants. Backups, restores, browsing and comparisons all go through the proxy.')}
                     </Typography>
@@ -152,7 +152,7 @@ const BackupTransport: React.FC<{
             {t('backups.transport.title', 'How hosts reach the storage')}:{' '}
             {via()}
             {proxy && !pending && !target.transport?.proxy_ca && (
-                <Typography variant="caption" color="text.secondary" display="block">
+                <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
                     {certificate
                         ? t('backups.transport.certIssued',
                             'Certificate from the SysManage CA, valid until {{date}}',

@@ -37,13 +37,13 @@ vi.mock("@mui/x-data-grid", () => ({
   }: {
     rows?: any[];
     columns?: any[];
-    onRowSelectionModelChange?: (_ids: unknown[]) => void;
+    onRowSelectionModelChange?: (_model: { type: 'include'; ids: Set<unknown> }) => void;
     isRowSelectable?: (_p: { row: any }) => boolean;
   }) => (
     <div data-testid="grid">
       {/* Deliberately passes default rows too: the page must drop them. */}
       <button
-        onClick={() => onRowSelectionModelChange?.((rows ?? []).map((r) => r.id))}
+        onClick={() => onRowSelectionModelChange?.({ type: 'include', ids: new Set((rows ?? []).map((r) => r.id)) })}
       >
         select-all
       </button>

@@ -25,5 +25,8 @@ test("its natural width is every trigger side by side plus the gaps", () => {
     item.getBoundingClientRect = () => ({ width } as DOMRect);
     bar.appendChild(item);
   }
+  // Attached: jsdom 31 computes no style for a detached element, as browsers do.
+  document.body.appendChild(bar);
   expect(neededWidth(bar)).toBe(80 + 100 + 120 + 2 * 4);
+  bar.remove();
 });

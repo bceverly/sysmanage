@@ -149,9 +149,7 @@ const ConfigJobsPanel: React.FC<Props> = ({ canCancel, refreshToken }) => {
                             <Stack
                                 direction="row"
                                 spacing={2}
-                                alignItems="center"
-                                flexWrap="wrap"
-                            >
+                                sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
                                 <Typography variant="subtitle1" sx={{ flexGrow: 1 }}>
                                     {job.template_name || job.profile_name || job.id}
                                 </Typography>
@@ -193,7 +191,7 @@ const ConfigJobsPanel: React.FC<Props> = ({ canCancel, refreshToken }) => {
                             {/* Counts, not just a bar: "3,997 of 4,000, 3 failed"
                                 is the sentence an operator needs, and a bar at
                                 99.9% looks identical to one at 100%. */}
-                            <Typography variant="body2" color="text.secondary">
+                            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                                 {t(
                                     'configFleet.progress',
                                     '{{done}} of {{total}} -- {{ok}} succeeded, {{failed}} failed, {{skipped}} skipped',
@@ -207,7 +205,7 @@ const ConfigJobsPanel: React.FC<Props> = ({ canCancel, refreshToken }) => {
                                 )}
                             </Typography>
                             {job.detail && (
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                                     {job.detail}
                                 </Typography>
                             )}
@@ -234,7 +232,7 @@ const ConfigJobsPanel: React.FC<Props> = ({ canCancel, refreshToken }) => {
                                 key={target.id}
                                 direction="row"
                                 spacing={2}
-                                alignItems="center"
+                                sx={{ alignItems: 'center' }}
                             >
                                 <Chip
                                     size="small"
@@ -245,19 +243,19 @@ const ConfigJobsPanel: React.FC<Props> = ({ canCancel, refreshToken }) => {
                                     {target.host_fqdn || target.host_id}
                                 </Typography>
                                 {target.finished_at && (
-                                    <Typography variant="caption" color="text.secondary">
+                                    <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                                         {formatUTCTimestamp(target.finished_at)}
                                     </Typography>
                                 )}
                                 {target.detail && (
-                                    <Typography variant="caption" color="text.secondary">
+                                    <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                                         {target.detail}
                                     </Typography>
                                 )}
                             </Stack>
                         ))}
                         {targets.length === 0 && (
-                            <Typography variant="body2" color="text.secondary">
+                            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                                 {t('configFleet.noTargets', 'No hosts to show.')}
                             </Typography>
                         )}

@@ -66,7 +66,7 @@ const OldRepository: React.FC<{
                 )}
             </Typography>
             {move.removable_from && (
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                     {t('backups.move.sealed', 'The old target seals its backups, so the old repository can be removed from {{date}}.',
                         { date: formatTime(move.removable_from) })}
                 </Typography>

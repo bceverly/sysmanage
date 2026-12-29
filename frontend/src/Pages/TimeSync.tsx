@@ -83,7 +83,7 @@ const TimeSync: React.FC = () => {
         return error ? (
             <Alert severity="error">{t('timeSync.loadError', 'Could not load the fleet clocks.')}</Alert>
         ) : (
-            <Box display="flex" justifyContent="center" sx={{ mt: 4 }}><CircularProgress /></Box>
+            <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}><CircularProgress /></Box>
         );
     }
 

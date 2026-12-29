@@ -17,7 +17,9 @@ five minutes, with the target's free download slots:
    Notes from iCloud share the target's slots with the captures and the
    photo downloads; a Notes export on a Mac runs there and takes no slot;
 3. when Apple refuses Drive's download, it is tried again after 24.12's
-   cooldowns, schedule on or off.
+   cooldowns, schedule on or off;
+4. Notes from iCloud are not started on schedule while Apple refuses the
+   account's Photos sign-in (they use it): each try would be one more sign-in.
 
 A run's result lands on its kind, never on the account's Photos status: an
 authentication failure is "Needs sign-in", never "nothing new".
@@ -87,6 +89,18 @@ def ready(account: models.CloudBackupAccount, row: models.CloudBackupKind) -> bo
     return row.export_host_id is not None
 
 
+def waits_for_photos_sign_in(
+    db: Session, account: models.CloudBackupAccount, row: models.CloudBackupKind
+) -> bool:
+    """Notes from iCloud use the account's Photos sign-in.  While Apple wants
+    a new one and refuses sign-ins (2026-12-29), a scheduled Notes run would
+    be one more refused sign-in that keeps Apple's block going: it waits for
+    the operator's Connect on the Photos row instead."""
+    return (
+        kinds.notes_in_cloud(row) and tick.sign_in_not_before(db, account) is not None
+    )
+
+
 def due(
     db: Session,
     account: models.CloudBackupAccount,
@@ -97,6 +111,8 @@ def due(
     if row.run_requested_at is not None:
         return ready(account, row)
     if not ready(account, row) or not tick.in_window(row, now):
+        return False
+    if waits_for_photos_sign_in(db, account, row):
         return False
     retry = apple_retry_at(db, row)
     if retry is not None:

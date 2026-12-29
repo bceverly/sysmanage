@@ -6,8 +6,8 @@
 // send (ROADMAP 24.12).
 
 import type { TFunction } from 'i18next';
-import { formatCount } from '../Backups/backupLabels';
-import type { CloudAccountStatus, CloudKindName, CloudRun, CloudSummary } from '../../Services/cloudBackup';
+import { formatCount, formatTime } from '../Backups/backupLabels';
+import type { CloudAccount, CloudAccountStatus, CloudKindName, CloudRun, CloudSummary } from '../../Services/cloudBackup';
 
 type ChipColor = 'default' | 'success' | 'warning' | 'error' | 'info';
 
@@ -66,6 +66,37 @@ export const serviceReasonText = (t: TFunction, kind: string, reason: string | n
     return reasonText(t, reason, fallback);
 };
 
+export const APPLE_SIGN_IN_BUSY = 'apple_sign_in_busy';
+
+/** Whether Apple wants a new sign-in for the account but refuses sign-ins
+ *  for now (production, 2026-12-29).  Kinds that copy the Photos sign-in
+ *  (Notes from iCloud) wait on it too. */
+export const signInBusy = (account: CloudAccount): boolean => account.state_reason === APPLE_SIGN_IN_BUSY;
+
+/** Whether pressing Connect now would only keep Apple's block going. */
+export const signInTooSoon = (account: CloudAccount, now: number = Date.now()): boolean =>
+    signInBusy(account) && account.retry_at !== null && Date.parse(account.retry_at) > now;
+
+/** What to do while Apple refuses sign-ins: press Connect once after the
+ *  server's time, never sooner.  Once that time has passed it is a plain new
+ *  sign-in.  Notes says to press it on the Photos row (it has no sign-in of
+ *  its own). */
+export const signInBusyText = (t: TFunction, service: string, account: CloudAccount, now: number = Date.now()): string => {
+    const time = formatTime(account.retry_at);
+    if (service === 'notes') {
+        return signInTooSoon(account, now)
+            ? t('cloudBackup.reason.notesSignInBusy',
+                "Apple wants a new sign-in for this account, but is refusing sign-ins for now. Press Connect on its Photos row once after {{time}} and enter the two-factor code (Notes uses the same sign-in); pressing sooner keeps Apple's block going.",
+                { time })
+            : serviceReasonText(t, 'notes', 'session_expired', null);
+    }
+    return signInTooSoon(account, now)
+        ? t('cloudBackup.reason.signInBusy',
+            "Apple wants a new sign-in for this account, but is refusing sign-ins for now. Press Connect once after {{time}} and enter the two-factor code; pressing sooner keeps Apple's block going.",
+            { time })
+        : reasonText(t, 'session_expired', null);
+};
+
 /** Why a job or Enable failed, as something an operator can act on.  The
  *  codes come from the storage host's agent (cloud_backup/runner.py, tool.py
  *  and operations.py); an unknown one falls back to the agent's message. */
@@ -90,6 +121,9 @@ export const reasonText = (t: TFunction, reason: string | null, fallback: string
         case 'apple_busy':
             return t('cloudBackup.reason.appleBusy',
                 'Apple kept refusing downloads for this account, so SysManage stopped trying. Nothing is lost: press Run now to carry on.');
+        case 'apple_sign_in_busy':
+            return t('cloudBackup.reason.appleSignInBusy',
+                "Apple wants a new sign-in for this account, but is refusing sign-ins for now. Wait a few hours, then press Connect once and enter the two-factor code; pressing sooner keeps Apple's block going.");
         case 'apple_indexing':
             return t('cloudBackup.reason.appleIndexing',
                 'Apple was still preparing this library for download every time SysManage tried, so it stopped trying. Nothing is wrong: press Run now to try again.');

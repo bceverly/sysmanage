@@ -566,7 +566,7 @@ const AirGapBundlesSettings: React.FC = () => {
     }
     if (bundles.length === 0) {
       return (
-        <Typography color="text.secondary">
+        <Typography sx={{ color: 'text.secondary' }}>
           {t(
             'airgapBundles.empty',
             'No bundles yet. Click a build button above to create one.',

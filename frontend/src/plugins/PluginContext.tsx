@@ -9,13 +9,11 @@
  * components re-render when plugins are registered.
  */
 
-// Declare Vite's import.meta.env types
+// import.meta.env comes from vite/client (tsconfig "types"); this adds the
+// variables the frontend reads.
 declare global {
-    interface ImportMeta {
-        env: {
-            VITE_BACKEND_PORT?: string;
-            [key: string]: string | undefined;
-        };
+    interface ImportMetaEnv {
+        readonly VITE_BACKEND_PORT?: string;
     }
 }
 

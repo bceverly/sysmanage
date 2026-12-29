@@ -172,10 +172,7 @@ const SitesTiles: React.FC = () => {
     <Box sx={{ p: 3 }}>
       <Stack
         direction="row"
-        justifyContent="space-between"
-        alignItems="center"
-        sx={{ mb: 2, flexWrap: "wrap", gap: 1 }}
-      >
+        sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 2, flexWrap: 'wrap', gap: 1 }}>
         <Typography variant="h5" component="h1">
           {t("sitesTiles.title", "Federation Dashboard")}
         </Typography>
@@ -217,9 +214,7 @@ const SitesTiles: React.FC = () => {
           <Stack
             direction="row"
             spacing={1}
-            justifyContent="center"
-            sx={{ mt: 1, flexWrap: "wrap" }}
-          >
+            sx={{ justifyContent: 'center', mt: 1, flexWrap: 'wrap' }}>
             <Chip
               size="small"
               color="success"
@@ -297,10 +292,8 @@ const SitesTiles: React.FC = () => {
                   <CardContent>
                     <Stack
                       direction="row"
-                      justifyContent="space-between"
-                      alignItems="flex-start"
                       spacing={1}
-                    >
+                      sx={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
                       <Typography
                         variant="subtitle1"
                         sx={{ fontWeight: 600, wordBreak: "break-word" }}
@@ -310,7 +303,7 @@ const SitesTiles: React.FC = () => {
                       <Chip label={s.status} size="small" color={color} />
                     </Stack>
                     {s.location_label && (
-                      <Typography variant="caption" color="text.secondary">
+                      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                         {s.location_label}
                       </Typography>
                     )}
@@ -320,7 +313,7 @@ const SitesTiles: React.FC = () => {
                           n: s.host_count ?? 0,
                         })}
                       </Typography>
-                      <Typography variant="caption" color="text.secondary">
+                      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                         {t("sitesTiles.lastSync", "Synced {{when}}", {
                           when: relativeSync(s.last_sync_at, i18n.language),
                         })}

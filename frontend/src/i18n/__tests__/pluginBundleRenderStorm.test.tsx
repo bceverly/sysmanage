@@ -28,9 +28,12 @@
  * cannot defeat an actionability check.
  *
  * Also measured, because it was the other half of the theory: ``bindI18nStore:
- * 'added'`` makes NO difference to any of these numbers -- react-i18next
- * re-renders on a resource-bundle add either way. Any future work aimed at that
- * setting is aimed at the wrong thing.
+ * 'added'`` is not a source of extra renders. Up to react-i18next 16 a
+ * resource-bundle add re-rendered with or without it; since react-i18next 18
+ * (2026-12-29) it re-renders ONLY with it, so the setting (src/i18n/i18n.ts)
+ * is what lets a late plugin catalog paint at all, at one render per plugin.
+ * Any future work aimed at that setting as a render-storm cause is aimed at the
+ * wrong thing.
  *
  * So these tests do not guard a bug that exists. They pin the cheap shape in
  * place (so a future refactor that made registration asynchronous per language
@@ -141,11 +144,11 @@ describe('cost of mounting the Pro+ plugin bundles', () => {
         expect(renders.count - baseline).toBeLessThanOrEqual(2);
     });
 
-    it('bindI18nStore does not change the cost either way', async () => {
-        // Recorded so nobody re-derives the wrong lever. react-i18next
-        // re-renders on a bundle add with or without it; the setting exists so
-        // a catalog arriving late actually paints, which is a different
-        // concern from render volume.
+    it('bindI18nStore costs one render per plugin and is what repaints', async () => {
+        // Recorded so nobody re-derives the wrong lever. Since react-i18next 18
+        // a bundle add re-renders only with bindI18nStore set: without it a
+        // catalog arriving late never paints, and with it each plugin costs a
+        // single batched render, not a storm.
         const counts: number[] = [];
         for (const bind of ['added', false] as const) {
             const instance = await makeInstance(bind);
@@ -154,7 +157,9 @@ describe('cost of mounting the Pro+ plugin bundles', () => {
             await mountPluginsRealistically(instance, 3);
             counts.push(renders.count - baseline);
         }
-        expect(counts[0]).toBe(counts[1]);
+        expect(counts[0]).toBeGreaterThan(0);
+        expect(counts[0]).toBeLessThanOrEqual(3 + 2);
+        expect(counts[1]).toBe(0);
     });
 
     it('touching nothing costs nothing (control)', async () => {

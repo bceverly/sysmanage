@@ -101,10 +101,12 @@ const SwitchOffers: React.FC<{ offers: SwitchOffer[]; canManage: boolean; save: 
         <Stack spacing={1}>
             <Typography variant="subtitle2">{t('backups.keyHost.movedTitle', 'Moved hosts still on keys the service holds')}</Typography>
             {offers.map(offer => (
-                <Stack key={offer.host_id} direction="row" spacing={2} alignItems="center">
+                <Stack key={offer.host_id} direction="row" spacing={2} sx={{ alignItems: 'center' }}>
                     <Typography variant="body2" sx={{ minWidth: 200 }}>{offer.fqdn ?? offer.host_id}</Typography>
                     {offer.reason
-                        ? <Typography variant="body2" color="text.secondary">{switchReason(t, offer.reason, offer.rewrap_version ?? '')}</Typography>
+                        ? <Typography variant="body2" sx={{
+                        color: "text.secondary"
+                    }}>{switchReason(t, offer.reason, offer.rewrap_version ?? '')}</Typography>
                         : canManage && <Button size="small" variant="outlined" onClick={() => setOpen(offer)}>
                             {t('backups.keyHost.switchButton', 'Switch to my key')}
                         </Button>}
@@ -140,13 +142,17 @@ const BackupKeyHostSection: React.FC<{ status: TenantKeyStatus; canManage: boole
             {view.ready
                 ? <Alert severity="success">{t('backups.keyHost.ready', 'Ready: restores of backups on your key run on {{host}}.', { host: fqdn })}</Alert>
                 : <Alert severity={view.host ? 'warning' : 'info'}>{reasonText(t, view.reason, fqdn)}</Alert>}
-            {view.message && <Typography variant="body2" color="text.secondary">{view.message}</Typography>}
-            <Typography variant="body2" color="text.secondary">
+            {view.message && <Typography variant="body2" sx={{
+                color: "text.secondary"
+            }}>{view.message}</Typography>}
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                 {t('backups.keyHost.install',
                     'On the key host, as root: create {{dir}} owned by root and writable by root alone, then copy in your secret key (mode 600) and its public half: name.sec and name.pub for a post-quantum key, name.secret.asc and name.public.asc for an OpenPGP key. Then check the key host again.',
                     { dir: KEY_DIR })}
             </Typography>
-            {canManage && <Stack direction="row" spacing={1} alignItems="center">
+            {canManage && <Stack direction="row" spacing={1} sx={{
+                alignItems: "center"
+            }}>
                 <TextField select size="small" sx={{ minWidth: 260 }} value={choice} onChange={e => setChoice(e.target.value)}
                     label={t('backups.keyHost.choose', 'Choose a key host')}>
                     {view.candidates.map(host => (

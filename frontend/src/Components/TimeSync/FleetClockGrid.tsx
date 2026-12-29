@@ -59,9 +59,9 @@ const columns = (t: TFunction): GridColDef<FleetClock>[] => [
         valueGetter: (_value, row) => row.measured?.offset_ms ?? null,
         sortComparator: (a, b) => Math.abs(a ?? 0) - Math.abs(b ?? 0),
         renderCell: ({ row }) => (
-            <Stack direction="column" justifyContent="center" sx={{ height: '100%' }}>
+            <Stack direction="column" sx={{ justifyContent: 'center', height: '100%' }}>
                 <Typography variant="body2">{formatOffset(t, row.measured?.offset_ms)}</Typography>
-                <Typography variant="caption" color="text.secondary">
+                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                     {offsetDirection(t, row.measured?.offset_ms)}
                 </Typography>
             </Stack>

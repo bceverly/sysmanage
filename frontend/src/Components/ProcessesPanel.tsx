@@ -253,7 +253,7 @@ const ProcessesPanel: React.FC<ProcessesPanelProps> = ({
                 </Alert>
             )}
 
-            <Stack direction="row" spacing={2} alignItems="center" sx={{ flexShrink: 0 }}>
+            <Stack direction="row" spacing={2} sx={{ alignItems: 'center', flexShrink: 0 }}>
                 <Box sx={{ flexGrow: 1 }}>
                     <SearchBox
                         searchTerm={searchTerm}
@@ -275,7 +275,7 @@ const ProcessesPanel: React.FC<ProcessesPanelProps> = ({
             </Stack>
 
             {collectedAt && (
-                <Typography variant="caption" color="text.secondary" sx={{ flexShrink: 0 }}>
+                <Typography variant="caption" sx={{ color: 'text.secondary', flexShrink: 0 }}>
                     {t('processes.collectedAt', 'Snapshot taken')}:{' '}
                     {new Date(
                         collectedAt.endsWith('Z') ? collectedAt : `${collectedAt}Z`,

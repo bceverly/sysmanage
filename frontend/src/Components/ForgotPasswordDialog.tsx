@@ -100,7 +100,7 @@ const ForgotPasswordDialog: React.FC<ForgotPasswordDialogProps> = ({ open, onClo
                               'If an account with that email exists, a password reset link has been sent. Please check your email and follow the instructions to reset your password.')}
                         </Typography>
                     </Alert>
-                    <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
+                    <Typography variant="body2" sx={{ color: 'text.secondary', mt: 2 }}>
                         {t('forgotPassword.didntReceive',
                           "Didn't receive an email? Check your spam folder or try again.")}
                     </Typography>

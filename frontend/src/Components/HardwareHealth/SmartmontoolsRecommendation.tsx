@@ -118,7 +118,7 @@ const AutoSwitch: React.FC<{ status: SmartmontoolsStatus; onChanged: () => void 
                 label={t('hardwareHealth.smartmontools.auto', 'Install automatically wherever it is needed')}
             />
             {!status.licensed && (
-                <Typography variant="caption" color="text.secondary" component="div">
+                <Typography variant="caption" component="div" sx={{ color: 'text.secondary' }}>
                     {t('hardwareHealth.smartmontools.autoLicense',
                         'Automatic installation requires a SysManage Enterprise license.')}
                 </Typography>
@@ -172,7 +172,7 @@ export const FleetSmartmontools: React.FC<{ onChanged: () => void }> = ({ onChan
                         { n: status.hosts.length })}
                 </Typography>
                 {status.hosts.length > 0 && (
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                         {status.hosts.map(h => h.fqdn).join(', ')}
                     </Typography>
                 )}

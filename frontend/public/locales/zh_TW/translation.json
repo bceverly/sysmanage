@@ -7379,7 +7379,10 @@
       "advancedDataProtection": "此 Apple ID 已開啟進階資料保護，因此其備忘錄只能在核准的裝置上讀取。請改為選擇一台已登入此 Apple ID 的 Mac 來匯出它們（編輯，從 Mac）。",
       "notesNotInIcloud": "此 Apple ID 未在 iCloud 中保存任何備忘錄。請在它的一台裝置上為 iCloud 開啟「備忘錄」，然後按下「檢查」。",
       "writeRefused": "SysManage 攔截了一個可能變更 iCloud 內容的要求，因此本次執行已結束。iCloud 中沒有任何內容被變更。下方的詳細資訊顯示了該要求。",
-      "timedOut": "本次執行耗時過長，已被停止。沒有任何內容遺失：下次會繼續。"
+      "timedOut": "本次執行耗時過長，已被停止。沒有任何內容遺失：下次會繼續。",
+      "signInBusy": "Apple 要求此帳號重新登入，但目前拒絕登入。請在 {{time}} 之後按一次「連線」並輸入雙重認證碼；提前按會讓 Apple 的封鎖持續下去。",
+      "notesSignInBusy": "Apple 要求此帳號重新登入，但目前拒絕登入。請在 {{time}} 之後在其「照片」列按一次「連線」並輸入雙重認證碼（備忘錄使用同一登入）；提前按會讓 Apple 的封鎖持續下去。",
+      "appleSignInBusy": "Apple 要求此帳號重新登入，但目前拒絕登入。請等待幾個小時，然後按一次「連線」並輸入雙重認證碼；提前按會讓 Apple 的封鎖持續下去。"
     },
     "dashboard": {
       "needsSignIn": "需要登入的 iCloud 帳號：{{n}}",

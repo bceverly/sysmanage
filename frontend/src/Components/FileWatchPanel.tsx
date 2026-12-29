@@ -121,7 +121,7 @@ const FileWatchPanel: React.FC<Props> = ({ canEdit }) => {
 
     return (
         <Box>
-            <Stack direction="row" alignItems="center" sx={{ mb: 2 }} spacing={2}>
+            <Stack direction="row" spacing={2} sx={{ alignItems: 'center', mb: 2 }}>
                 <Typography variant="h6" sx={{ flexGrow: 1 }}>
                     {t('fileWatch.title', 'File watch lists')}
                 </Typography>
@@ -146,7 +146,7 @@ const FileWatchPanel: React.FC<Props> = ({ canEdit }) => {
             )}
 
             {!loading && watches.length === 0 && (
-                <Typography color="text.secondary">
+                <Typography sx={{ color: 'text.secondary' }}>
                     {t('fileWatch.empty', 'No file watch lists yet.')}
                 </Typography>
             )}

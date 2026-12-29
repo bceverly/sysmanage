@@ -640,3 +640,28 @@ class TestFailedDownloadLogging:
         with patch.object(pbl, "logger") as logger:
             asyncio.run(pbl.PluginBundleLoader._log_failed_download(self.URL, response))
         logger.error.assert_called_once()
+
+
+def test_an_html_error_page_logs_its_title():
+    """nginx's 400 for an oversized license header is HTML, not JSON: the log
+    line must say "Request Header Or Cookie Too Large", not a bare 400
+    (license server, 2026-12-29)."""
+    import asyncio  # noqa: PLC0415
+
+    from backend.licensing import plugin_bundle_loader as pbl  # noqa: PLC0415
+
+    response = MagicMock()
+    response.status = 400
+    response.json = AsyncMock(side_effect=ValueError("html"))
+    response.text = AsyncMock(
+        return_value="<html>\r\n<head><title>400 Request Header Or Cookie Too Large"
+        "</title></head></html>"
+    )
+    with patch.object(pbl, "logger") as logger:
+        asyncio.run(
+            pbl.PluginBundleLoader._log_failed_download(
+                TestFailedDownloadLogging.URL, response
+            )
+        )
+    logger.error.assert_called_once()
+    assert "Request Header Or Cookie Too Large" in logger.error.call_args.args[3]

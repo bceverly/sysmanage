@@ -104,7 +104,7 @@ const SnapshotsExpandRow: React.FC<SnapshotsExpandRowProps> = ({
             </Typography>
             {error && <Alert severity="error" sx={{ mb: 1 }}>{error}</Alert>}
             {snapshots?.length === 0 && (
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                 {t('mirror.snapshots.empty', 'No snapshots yet. Click the camera icon to take one.')}
               </Typography>
             )}

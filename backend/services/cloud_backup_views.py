@@ -103,6 +103,11 @@ def account_dict(db: Session, account: models.CloudBackupAccount) -> Dict[str, A
     current = _current_run(db, account.id)
     last = _last_run(db, account.id)
     retry_at = tick.apple_retry_at(db, account) if current is None else None
+    # Apple refused the new sign-in: "Needs sign-in", with the time before
+    # which pressing Connect only keeps Apple's block going (in retry_at).
+    not_before = tick.sign_in_not_before(db, account) if current is None else None
+    if not_before is not None:
+        retry_at = not_before
     return {
         "id": str(account.id),
         "provider": account.provider,
@@ -120,6 +125,8 @@ def account_dict(db: Session, account: models.CloudBackupAccount) -> Dict[str, A
         "status": status_of(account, current, retry_at),
         "retry_at": _iso(retry_at),
         "state_message": account.state_message,
+        # Why the account needs someone, when the page words it itself.
+        "state_reason": tick.APPLE_SIGN_IN_BUSY if not_before is not None else None,
         "session_created_at": _iso(account.session_created_at),
         "session_expires_at": _iso(tick.expires_at(account)),
         "session_expiring": tick.expiring(account, now),

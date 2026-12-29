@@ -30,7 +30,7 @@ const KeepNetworkField: React.FC<{
         label={installed
           ? t('backups.keepNetwork.installed', 'Keep the network settings the installer sets up, not the snapshot\'s')
           : t('backups.keepNetwork.onto', 'Keep the network settings of the host restored onto, not the snapshot\'s')} />
-      <Typography variant="caption" color="text.secondary" display="block" sx={{ ml: 4 }}>
+      <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', ml: 4 }}>
         {t('backups.keepNetwork.help', 'If you clear this box, the snapshot\'s network settings are restored as well, including any fixed address the old host had.')}
       </Typography>
     </Box>

@@ -105,13 +105,13 @@ const ThreatModelWizard: React.FC<Props> = ({ open, questionnaire, initial, onCl
             <DialogTitle>{t('threatModel.wizard.title', 'Describe your installation')}</DialogTitle>
             <LinearProgress variant="determinate" value={((index + 1) / questions.length) * 100} />
             <DialogContent>
-                <Typography variant="caption" color="text.secondary">
+                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                     {t('threatModel.wizard.step', 'Question {{current}} of {{total}}',
                         { current: index + 1, total: questions.length })}
                 </Typography>
                 <Typography variant="h6" sx={{ mt: 1 }}>{text.title}</Typography>
                 {text.why && (
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>{text.why}</Typography>
+                    <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>{text.why}</Typography>
                 )}
                 {question.kind === 'many' && (
                     <Typography variant="caption">{t('threatModel.wizard.chooseAll', 'Choose all that apply.')}</Typography>

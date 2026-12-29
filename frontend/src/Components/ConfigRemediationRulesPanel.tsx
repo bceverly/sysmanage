@@ -150,7 +150,7 @@ const ConfigRemediationRulesPanel: React.FC<Props> = ({ canEdit }) => {
 
     return (
         <Box>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
                 {t(
                     'configRemediation.intro',
                     'A rule points a drift finding at the profile that repairs it -- a ' +
@@ -194,9 +194,7 @@ const ConfigRemediationRulesPanel: React.FC<Props> = ({ canEdit }) => {
                             <Stack
                                 direction="row"
                                 spacing={2}
-                                alignItems="center"
-                                flexWrap="wrap"
-                            >
+                                sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
                                 <Typography variant="subtitle1" sx={{ flexGrow: 1 }}>
                                     {rule.name}
                                 </Typography>
@@ -236,13 +234,13 @@ const ConfigRemediationRulesPanel: React.FC<Props> = ({ canEdit }) => {
                                     </>
                                 )}
                             </Stack>
-                            <Typography variant="body2" color="text.secondary">
+                            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                                 <code>{rule.task_pattern}</code>
                                 {' → '}
                                 {rule.remediation_profile_name ||
                                     rule.remediation_profile_id}
                             </Typography>
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                                 {rule.profile_name
                                     ? t(
                                           'configRemediation.scoped',
@@ -352,7 +350,7 @@ const ConfigRemediationRulesPanel: React.FC<Props> = ({ canEdit }) => {
                                 'Repair automatically, without waiting for an operator',
                             )}
                         />
-                        <Typography variant="caption" color="text.secondary">
+                        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                             {t(
                                 'configRemediation.autoHelp',
                                 'An automatic repair runs the moment this drift is first ' +

@@ -101,10 +101,10 @@ const ServerBounds: React.FC<{ state: ReturnType<typeof useTimeSyncBounds> }> = 
     return (
         <Box sx={{ mb: 3 }}>
             <Typography variant="subtitle1">{t('timeSync.bounds.serverTitle', 'Server-wide bounds')}</Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
                 {t('timeSync.bounds.serverSource', 'Currently: {{source}}.', { source: sourceLabel(t, server.source) })}
             </Typography>
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems="flex-start">
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ alignItems: 'flex-start' }}>
                 <BoundPair
                     warning={warning}
                     critical={critical}
@@ -144,7 +144,7 @@ const AddOverride: React.FC<{ state: ReturnType<typeof useTimeSyncBounds> }> = (
     };
 
     return (
-        <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} alignItems="flex-start" sx={{ mt: 2 }}>
+        <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ alignItems: 'flex-start', mt: 2 }}>
             <FormControl size="small" sx={{ minWidth: 140 }}>
                 <InputLabel id="bound-scope">{t('timeSync.bounds.scope', 'Applies to')}</InputLabel>
                 <Select
@@ -202,7 +202,7 @@ const BoundsCard: React.FC<{ state: ReturnType<typeof useTimeSyncBounds> }> = ({
         <Card>
             <CardContent>
                 <Typography variant="h6">{t('timeSync.bounds.title', 'Clock offset bounds')}</Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
                     {t('timeSync.bounds.intro', "A host whose clock is off by the warning bound or more is shown as a warning; by the critical bound or more, as critical. The most specific bounds apply: a tag's, then a site's, then the tenant's, then the server-wide ones. A host with several tags is held to the tightest.")}
                 </Typography>
                 {!state.canEdit && (
@@ -214,7 +214,7 @@ const BoundsCard: React.FC<{ state: ReturnType<typeof useTimeSyncBounds> }> = ({
                 <ServerBounds state={state} />
                 <Typography variant="subtitle1">{t('timeSync.bounds.overridesTitle', 'Overrides')}</Typography>
                 {state.config.overrides.length === 0 ? (
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                         {t('timeSync.bounds.noOverrides', 'No overrides: every host uses the server-wide bounds.')}
                     </Typography>
                 ) : (

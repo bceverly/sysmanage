@@ -138,97 +138,97 @@ const Backups: React.FC = () => {
         return error ? (
             <Alert severity="error">{t('backups.loadError', 'Could not load the backups.')}</Alert>
         ) : (
-            <Box display="flex" justifyContent="center" sx={{ mt: 4 }}><CircularProgress /></Box>
+            <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}><CircularProgress /></Box>
         );
     }
 
     return (
         <AttentionProvider report={report}>
-        {!settled && (
-            <Box display="flex" justifyContent="center" sx={{ mt: 4 }} data-testid="backups-settling">
-                <CircularProgress />
+            {!settled && (
+                <Box data-testid="backups-settling" sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
+                    <CircularProgress />
+                </Box>
+            )}
+            <Box sx={settled ? undefined : { display: 'none' }}>
+                <Typography variant="h5" sx={{ mb: 2 }}>{t('backups.title', 'Backups')}</Typography>
+                <AttentionLoading id="page-roles" loading={!rolesKnown} />
+                <BackupEscrowBanner refreshKey={refreshKey} />
+                <BackupPageReports data={data} />
+                <Tabs value={tab} onChange={(_e, next: BackupTab) => openTab(next)} sx={{ mb: 2 }}
+                    variant="scrollable" allowScrollButtonsMobile aria-label={t('backups.title', 'Backups')}>
+                    {BACKUP_TABS.map(name => {
+                        const worst = worstOnTab(reports, name);
+                        const color = worst === 'error' || worst === 'warning' ? worst : 'info';
+                        return (
+                            <Tab key={name} value={name} id={`backups-tab-${name}`} aria-controls={`backups-tabpanel-${name}`}
+                                data-testid={`backups-tab-${name}`}
+                                label={counts[name] > 0 ? (
+                                    <Badge badgeContent={counts[name]} color={color} sx={{ pr: 1.5 }}
+                                        data-testid={`backups-tab-${name}-count`}>
+                                        {tabLabel(t, name)}
+                                    </Badge>
+                                ) : tabLabel(t, name)} />
+                        );
+                    })}
+                </Tabs>
+                <TabPanel tab="overview" shown={tab}>
+                    <BackupOverviewTab reports={reports} onOpen={openTab} />
+                </TabPanel>
+                <TabPanel tab="hosts" shown={tab}>
+                    <Stack direction="row" spacing={1} sx={{ mb: 2, flexWrap: 'wrap', rowGap: 1 }}>
+                        {BACKUP_STATUS_ORDER.filter(s => data.counts[s]).map(s => (
+                            <Chip key={s} variant={shown === s ? 'filled' : 'outlined'} color={statusColor(s)}
+                                label={`${statusLabel(t, s)}: ${data.counts[s]}`}
+                                onClick={() => setShown(current => (current === s ? null : s))}
+                                aria-pressed={shown === s} />
+                        ))}
+                        {shown && (
+                            <Chip variant="outlined" label={t('backups.hosts.showAll', 'Show all hosts')}
+                                onClick={() => setShown(null)} />
+                        )}
+                    </Stack>
+                    <Paper variant="outlined" sx={{ p: 2, mb: 3, overflowX: 'auto' }}>
+                        {data.hosts.length === 0 ? (
+                            <Alert severity="info">{t('backups.empty', 'There are no approved hosts yet.')}</Alert>
+                        ) : (
+                            <BackupHostsTable rows={shown ? data.hosts.filter(h => h.status === shown) : data.hosts} hasTarget={data.target !== null}
+                                storageHostId={storageHostIds(data)} storageJobs={storageJobsByHost(data)} canManage={canManage}
+                                canRestore={canRestore} onChanged={changed} onError={setMessage} onNotice={setNotice} />
+                        )}
+                    </Paper>
+                    <BackupTagPolicies canManage={canManage} onChanged={changed} onNotice={setNotice} onError={setMessage} />
+                    <MacFullDiskAccessCard show={data.hosts.some(h => familyOf(h) === 'macos')} />
+                </TabPanel>
+                <TabPanel tab="storage" shown={tab}>
+                    <BackupServerCard server={data.server} hosts={data.hosts} canManage={canManage} onChanged={changed} />
+                    <OpenBAOEscrowAlert refreshKey={refreshKey} />
+                    <BackupTargets data={data} canManage={canManage} onChanged={changed} />
+                    <BackupCloudCopy canManage={canManage} canRestore={canRestore} refreshKey={refreshKey} />
+                    <BackupGoneHosts canManage={canManage} refreshKey={refreshKey} />
+                    {canManage && <BackupKeyExportCard refreshKey={refreshKey} />}
+                    <BackupTenantKeyCard canManage={canManage} refreshKey={refreshKey} />
+                </TabPanel>
+                <TabPanel tab="restores" shown={tab}>
+                    <BackupReadinessCard canManage={canManage} refreshKey={refreshKey} />
+                    <BackupApprovalsCard canManage={canManage} canRestore={canRestore} onChanged={changed} />
+                    <BackupFleetRestoresCard canRestore={canRestore} hosts={data.hosts} refreshKey={refreshKey} />
+                    <BackupRecoveriesCard canRestore={canRestore} refreshKey={refreshKey} />
+                    <BackupLegalHoldsCard canManage={canManage} refreshKey={refreshKey} />
+                </TabPanel>
+                <TabPanel tab="cloud" shown={tab}>
+                    <CloudBackupSection onError={setMessage} />
+                </TabPanel>
+                <TabPanel tab="jobs" shown={tab}>
+                    <BackupRecentJobs hostNames={hostNames} refreshKey={refreshKey} canManage={canManage} onCleared={changed}
+                        shown={tab === 'jobs'} />
+                </TabPanel>
+                <Snackbar open={message !== null} autoHideDuration={6000} onClose={() => setMessage(null)}>
+                    <Alert severity="error" onClose={() => setMessage(null)}>{message}</Alert>
+                </Snackbar>
+                <Snackbar open={notice !== null && message === null} autoHideDuration={6000} onClose={() => setNotice(null)}>
+                    <Alert severity="info" onClose={() => setNotice(null)}>{notice}</Alert>
+                </Snackbar>
             </Box>
-        )}
-        <Box sx={settled ? undefined : { display: 'none' }}>
-            <Typography variant="h5" sx={{ mb: 2 }}>{t('backups.title', 'Backups')}</Typography>
-            <AttentionLoading id="page-roles" loading={!rolesKnown} />
-            <BackupEscrowBanner refreshKey={refreshKey} />
-            <BackupPageReports data={data} />
-            <Tabs value={tab} onChange={(_e, next: BackupTab) => openTab(next)} sx={{ mb: 2 }}
-                variant="scrollable" allowScrollButtonsMobile aria-label={t('backups.title', 'Backups')}>
-                {BACKUP_TABS.map(name => {
-                    const worst = worstOnTab(reports, name);
-                    const color = worst === 'error' || worst === 'warning' ? worst : 'info';
-                    return (
-                        <Tab key={name} value={name} id={`backups-tab-${name}`} aria-controls={`backups-tabpanel-${name}`}
-                            data-testid={`backups-tab-${name}`}
-                            label={counts[name] > 0 ? (
-                                <Badge badgeContent={counts[name]} color={color} sx={{ pr: 1.5 }}
-                                    data-testid={`backups-tab-${name}-count`}>
-                                    {tabLabel(t, name)}
-                                </Badge>
-                            ) : tabLabel(t, name)} />
-                    );
-                })}
-            </Tabs>
-            <TabPanel tab="overview" shown={tab}>
-                <BackupOverviewTab reports={reports} onOpen={openTab} />
-            </TabPanel>
-            <TabPanel tab="hosts" shown={tab}>
-                <Stack direction="row" spacing={1} sx={{ mb: 2, flexWrap: 'wrap', rowGap: 1 }}>
-                    {BACKUP_STATUS_ORDER.filter(s => data.counts[s]).map(s => (
-                        <Chip key={s} variant={shown === s ? 'filled' : 'outlined'} color={statusColor(s)}
-                            label={`${statusLabel(t, s)}: ${data.counts[s]}`}
-                            onClick={() => setShown(current => (current === s ? null : s))}
-                            aria-pressed={shown === s} />
-                    ))}
-                    {shown && (
-                        <Chip variant="outlined" label={t('backups.hosts.showAll', 'Show all hosts')}
-                            onClick={() => setShown(null)} />
-                    )}
-                </Stack>
-                <Paper variant="outlined" sx={{ p: 2, mb: 3, overflowX: 'auto' }}>
-                    {data.hosts.length === 0 ? (
-                        <Alert severity="info">{t('backups.empty', 'There are no approved hosts yet.')}</Alert>
-                    ) : (
-                        <BackupHostsTable rows={shown ? data.hosts.filter(h => h.status === shown) : data.hosts} hasTarget={data.target !== null}
-                            storageHostId={storageHostIds(data)} storageJobs={storageJobsByHost(data)} canManage={canManage}
-                            canRestore={canRestore} onChanged={changed} onError={setMessage} onNotice={setNotice} />
-                    )}
-                </Paper>
-                <BackupTagPolicies canManage={canManage} onChanged={changed} onNotice={setNotice} onError={setMessage} />
-                <MacFullDiskAccessCard show={data.hosts.some(h => familyOf(h) === 'macos')} />
-            </TabPanel>
-            <TabPanel tab="storage" shown={tab}>
-                <BackupServerCard server={data.server} hosts={data.hosts} canManage={canManage} onChanged={changed} />
-                <OpenBAOEscrowAlert refreshKey={refreshKey} />
-                <BackupTargets data={data} canManage={canManage} onChanged={changed} />
-                <BackupCloudCopy canManage={canManage} canRestore={canRestore} refreshKey={refreshKey} />
-                <BackupGoneHosts canManage={canManage} refreshKey={refreshKey} />
-                {canManage && <BackupKeyExportCard refreshKey={refreshKey} />}
-                <BackupTenantKeyCard canManage={canManage} refreshKey={refreshKey} />
-            </TabPanel>
-            <TabPanel tab="restores" shown={tab}>
-                <BackupReadinessCard canManage={canManage} refreshKey={refreshKey} />
-                <BackupApprovalsCard canManage={canManage} canRestore={canRestore} onChanged={changed} />
-                <BackupFleetRestoresCard canRestore={canRestore} hosts={data.hosts} refreshKey={refreshKey} />
-                <BackupRecoveriesCard canRestore={canRestore} refreshKey={refreshKey} />
-                <BackupLegalHoldsCard canManage={canManage} refreshKey={refreshKey} />
-            </TabPanel>
-            <TabPanel tab="cloud" shown={tab}>
-                <CloudBackupSection onError={setMessage} />
-            </TabPanel>
-            <TabPanel tab="jobs" shown={tab}>
-                <BackupRecentJobs hostNames={hostNames} refreshKey={refreshKey} canManage={canManage} onCleared={changed}
-                    shown={tab === 'jobs'} />
-            </TabPanel>
-            <Snackbar open={message !== null} autoHideDuration={6000} onClose={() => setMessage(null)}>
-                <Alert severity="error" onClose={() => setMessage(null)}>{message}</Alert>
-            </Snackbar>
-            <Snackbar open={notice !== null && message === null} autoHideDuration={6000} onClose={() => setNotice(null)}>
-                <Alert severity="info" onClose={() => setNotice(null)}>{notice}</Alert>
-            </Snackbar>
-        </Box>
         </AttentionProvider>
     );
 };

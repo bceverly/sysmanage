@@ -136,8 +136,7 @@ const AntivirusActionButtons: React.FC<AntivirusActionButtonsProps> = ({
         )}
       </Box>
       {awaitingKey && (
-        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}
-          data-testid="antivirus-awaiting">
+        <Typography variant="caption" data-testid="antivirus-awaiting" sx={{ color: 'text.secondary', display: 'block', mt: 1 }}>
           {t('security.awaitingAgent', 'Waiting for the agent to report the change. This can take a few minutes.')}
         </Typography>
       )}

@@ -161,7 +161,7 @@ function BackupSummary({ backup }: Readonly<{ backup: FederationBackupRollup }>)
       <SiteTargets targets={backup.targets} />
       {backup.attention_hosts.length > 0 && (
         <Box>
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" sx={{ color: 'text.secondary' }}>
             {t(
               "sites.detail.backupAttentionHosts",
               "Hosts to look at on the site",
@@ -192,12 +192,11 @@ function SiteTargets({
   if (!targets || targets.length === 0) return null;
   return (
     <Box data-testid="site-backup-targets">
-      <Typography variant="caption" color="text.secondary">
+      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
         {t("sites.detail.backupTargets", "Backup targets at the site")}
       </Typography>
       {targets.map((target, index) => (
-        <Stack key={`${target.name}-${index}`} direction="row" spacing={1} alignItems="center"
-          sx={{ flexWrap: "wrap" }}>
+        <Stack key={`${target.name}-${index}`} direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
           <Typography variant="body2">
             {target.location ? `${target.name} (${target.location})` : target.name}
           </Typography>
@@ -205,7 +204,7 @@ function SiteTargets({
             <Chip size="small" variant="outlined"
               label={t("sites.detail.backupTargetDefault", "Default")} />
           )}
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
             {t("sites.detail.backupTargetHosts", "Hosts: {{n}}", { n: target.hosts })}
             {target.used_percent !== null &&
               ` - ${t("sites.detail.backupTargetUsed", "{{percent}}% full", {
@@ -230,7 +229,7 @@ export function SiteBackupCard({
   let body: React.ReactNode;
   if (!backup) {
     body = (
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
         {t(
           "sites.detail.backupEmpty",
           "No backup status synced from this site yet.",
@@ -241,7 +240,7 @@ export function SiteBackupCard({
     body = <BackupSummary backup={backup} />;
   } else {
     body = (
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
         {t(
           "sites.detail.backupNotSetUp",
           "Backups are not set up on this site's server.",
@@ -259,9 +258,7 @@ export function SiteBackupCard({
           {body}
           <Typography
             variant="caption"
-            color="text.secondary"
-            sx={{ display: "block", mt: 2 }}
-          >
+            sx={{ color: 'text.secondary', display: 'block', mt: 2 }}>
             {t(
               "sites.detail.backupStaysAtSite",
               "Each site keeps its own backup storage; only this status comes here.",

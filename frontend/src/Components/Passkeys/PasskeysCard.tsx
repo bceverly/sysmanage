@@ -94,7 +94,7 @@ const PasskeyTable: React.FC<{
   const { t } = useTranslation();
   if (passkeys.length === 0) {
     return (
-      <Typography variant="body2" color="text.secondary" sx={{ my: 1 }}>
+      <Typography variant="body2" sx={{ color: 'text.secondary', my: 1 }}>
         {t('passkeys.list.empty', 'No passkeys yet.')}
       </Typography>
     );
@@ -164,12 +164,14 @@ const PasswordlessSwitch: React.FC<{
             checked={enabled}
             disabled={busy || policy !== 'allowed' || (!enabled && !usable)}
             onChange={(e) => onChange(e.target.checked)}
-            inputProps={{ 'aria-label': t('passkeys.passwordless.label', 'Sign in with a passkey only (passwordless)') }}
+            slotProps={{
+              input: { 'aria-label': t('passkeys.passwordless.label', 'Sign in with a passkey only (passwordless)') }
+            }}
           />
         }
         label={t('passkeys.passwordless.label', 'Sign in with a passkey only (passwordless)')}
       />
-      <Typography variant="body2" color="text.secondary">{help}</Typography>
+      <Typography variant="body2" sx={{ color: 'text.secondary' }}>{help}</Typography>
     </Box>
   );
 };
@@ -185,7 +187,7 @@ const BackupCodesLine: React.FC<{ summary: PasskeySummary; busy: boolean; onNew:
   if (summary.authenticator_enrolled || summary.passkeys.length === 0) return null;
   const left = summary.backup_codes_left ?? 0;
   return (
-    <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 2 }} data-testid="passkey-backup-codes">
+    <Stack direction="row" spacing={1} data-testid="passkey-backup-codes" sx={{ alignItems: 'center', mt: 2 }}>
       <Chip
         size="small"
         color={left > 2 ? 'default' : 'warning'}
@@ -286,11 +288,11 @@ const PasskeysCard: React.FC = () => {
   return (
     <Card variant="outlined" sx={{ mb: 3 }} data-testid="passkeys-card">
       <CardContent>
-        <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 1 }}>
           <FingerprintIcon color="primary" />
           <Typography variant="h6">{t('passkeys.title', 'Passkeys and security keys')}</Typography>
         </Stack>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+        <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
           {t(
             'passkeys.intro',
             "A passkey signs you in with your device's fingerprint, face or PIN, or with a security key. It only works on this server's own address, so a fake sign-in page cannot use it.",

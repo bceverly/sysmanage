@@ -476,7 +476,7 @@ const Profile: React.FC = () => {
         <Box sx={{ p: 3 }}>
             {/* Current Account Information */}
             <Box sx={{ mb: 3 }}>
-                <Typography variant="body2" color="text.secondary" gutterBottom>
+                <Typography variant="body2" gutterBottom sx={{ color: 'text.secondary' }}>
                     {t('userProfile.email', 'Email')}
                 </Typography>
                 <Typography variant="body1">
@@ -484,7 +484,7 @@ const Profile: React.FC = () => {
                 </Typography>
             </Box>
             <Box sx={{ mb: 3 }}>
-                <Typography variant="body2" color="text.secondary" gutterBottom>
+                <Typography variant="body2" gutterBottom sx={{ color: 'text.secondary' }}>
                     {t('userProfile.accountStatus', 'Account Status')}
                 </Typography>
                 <Typography variant="body1">
@@ -846,7 +846,7 @@ const Profile: React.FC = () => {
                     </Box>
 
                     {/* Help text */}
-                    <Typography variant="body2" color="text.secondary" textAlign="center">
+                    <Typography variant="body2" sx={{ color: 'text.secondary', textAlign: 'center' }}>
                         {t('userProfile.imageHelp', 
                         'Upload a profile image (PNG, JPEG, JPG, GIF, WEBP). Maximum size: 5MB. Image will be automatically resized to 512x512 pixels.')}
                     </Typography>

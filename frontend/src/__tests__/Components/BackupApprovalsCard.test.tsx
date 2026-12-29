@@ -169,7 +169,7 @@ test("the hosts grid's bulk kinds read as sentences", async () => {
 
 // waitFor's default 1 s ran out on a loaded CI runner (2026-12-26): the
 // save is a few mocked round trips, so give each wait 5 s.
-const SLOW = { timeout: 5000 };
+const SLOW = { timeout: 10000 }; // the full run under load took 5.3 s (2026-12-29)
 
 test("the fleet setting saves on and the host count", async () => {
   vi.mocked(setFleetFourEyes).mockResolvedValue({ enabled: true, hosts: 25 });

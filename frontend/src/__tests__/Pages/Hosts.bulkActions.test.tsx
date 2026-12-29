@@ -77,9 +77,9 @@ vi.mock('../../Components/HostsActionBar', () => ({
 vi.mock('@mui/x-data-grid', () => ({
   DataGrid: ({ rows, onRowSelectionModelChange }: {
     rows: Array<{ id: string }>;
-    onRowSelectionModelChange: (_ids: string[]) => void;
+    onRowSelectionModelChange: (_model: { type: 'include'; ids: Set<unknown> }) => void;
   }) => (
-    <button onClick={() => onRowSelectionModelChange(rows.map(r => r.id))}>select all</button>
+    <button onClick={() => onRowSelectionModelChange({ type: 'include', ids: new Set(rows.map(r => r.id)) })}>select all</button>
   ),
 }));
 

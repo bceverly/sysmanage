@@ -116,11 +116,7 @@ const ConfigProfileRunHistory: React.FC<ConfigProfileRunHistoryProps> = ({
       <Card sx={sx}>
         <CardContent>
           <Box
-            display="flex"
-            justifyContent="center"
-            alignItems="center"
-            minHeight="150px"
-          >
+            sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '150px' }}>
             <CircularProgress />
           </Box>
         </CardContent>
@@ -152,7 +148,7 @@ const ConfigProfileRunHistory: React.FC<ConfigProfileRunHistoryProps> = ({
         )}
 
         {!error && runs.length === 0 && (
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
             {t(
               "configManagement.runsEmpty",
               "No configuration profiles have been applied to this host yet.",
@@ -186,7 +182,7 @@ const ConfigProfileRunHistory: React.FC<ConfigProfileRunHistoryProps> = ({
                         : "-"}
                     </TableCell>
                     <TableCell>
-                      <Stack direction="row" spacing={1} alignItems="center">
+                      <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                         <span>
                           {run.profile_name ||
                             t("configManagement.runNoProfile", "No profile")}

@@ -24,7 +24,7 @@ import TableCell from '@mui/material/TableCell';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Autocomplete from '@mui/material/Autocomplete';
-import MailOutlineIcon from '@mui/icons-material/MailOutline';
+import MailOutlineIcon from '@mui/icons-material/MailOutlineOutlined';
 import SendIcon from '@mui/icons-material/Send';
 import DeleteIcon from '@mui/icons-material/Delete';
 import {
@@ -287,7 +287,7 @@ const InvitationsManager: React.FC = () => {
                         {t('invitations.existingHeading', 'Invitations')}
                     </Typography>
                     {invitations.length === 0 ? (
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                             {loading
                                 ? t('common.loading', 'Loading...')
                                 : t('invitations.none', 'No invitations yet')}

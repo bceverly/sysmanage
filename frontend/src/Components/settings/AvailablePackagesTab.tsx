@@ -100,13 +100,13 @@ const AvailablePackagesTab: React.FC<AvailablePackagesTabProps> = ({
               <Grid size={{ xs: 12, sm: 6, md: 4 }} key={`${summary.os_name}:${summary.os_version}`}>
                 <Card>
                   <CardContent>
-                    <Box display="flex" alignItems="center" mb={1}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
                       <StorageIcon sx={{ mr: 1, color: 'primary.main' }} />
                       <Typography variant="h6">
                         {summary.os_name} {summary.os_version}
                       </Typography>
                     </Box>
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                    <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
                       {t('availablePackages.totalPackages', 'Total Packages')}: {summary.total_packages.toLocaleString(appLocale())}
                     </Typography>
                     <Box>
@@ -144,7 +144,7 @@ const AvailablePackagesTab: React.FC<AvailablePackagesTabProps> = ({
         <Typography variant="h6" sx={{ mb: 2 }}>
           {t('availablePackages.search', 'Search Packages')}
         </Typography>
-        <Grid container spacing={2} alignItems="end">
+        <Grid container spacing={2} sx={{ alignItems: 'end' }}>
           <Grid size={{ xs: 12, md: 4 }}>
             <TextField
               fullWidth

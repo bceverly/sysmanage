@@ -118,16 +118,15 @@ const ReportCard: React.FC<ReportCardComponentProps> = ({
           </Typography>
           <Typography
             variant="body2"
-            color="text.secondary"
             sx={{
+              color: "text.secondary",
               flexGrow: 1,
               mb: 2,
               overflow: 'hidden',
               display: '-webkit-box',
               WebkitLineClamp: 3,
-              WebkitBoxOrient: 'vertical',
-            }}
-          >
+              WebkitBoxOrient: 'vertical'
+            }}>
             {report.description}
           </Typography>
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
@@ -447,7 +446,7 @@ const Reports: React.FC = () => {
           <ReportIcon sx={{ mr: 1, verticalAlign: 'middle' }} />
           {t('reports.title', 'Reports')}
         </Typography>
-        <Typography variant="body1" color="text.secondary">
+        <Typography variant="body1" sx={{ color: 'text.secondary' }}>
           {t('reports.subtitle', 'Generate comprehensive reports for hosts, users, and system analytics')}
         </Typography>
       </Box>
@@ -511,7 +510,7 @@ const Reports: React.FC = () => {
 
           {filteredReports.length === 0 && (
             <Box sx={{ textAlign: 'center', py: 4 }}>
-              <Typography variant="h6" color="text.secondary">
+              <Typography variant="h6" sx={{ color: 'text.secondary' }}>
                 {t('reports.noResults', 'No reports found matching your search')}
               </Typography>
             </Box>
@@ -565,7 +564,7 @@ const Reports: React.FC = () => {
 
           {filteredReports.length === 0 && (
             <Box sx={{ textAlign: 'center', py: 4 }}>
-              <Typography variant="h6" color="text.secondary">
+              <Typography variant="h6" sx={{ color: 'text.secondary' }}>
                 {t('reports.noResults', 'No reports found matching your search')}
               </Typography>
             </Box>
@@ -619,7 +618,7 @@ const Reports: React.FC = () => {
 
           {filteredReports.length === 0 && (
             <Box sx={{ textAlign: 'center', py: 4 }}>
-              <Typography variant="h6" color="text.secondary">
+              <Typography variant="h6" sx={{ color: 'text.secondary' }}>
                 {t('reports.noResults', 'No reports found matching your search')}
               </Typography>
             </Box>

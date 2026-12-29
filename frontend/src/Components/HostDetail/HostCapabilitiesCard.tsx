@@ -6,7 +6,7 @@ import React from 'react';
 import { Box, Card, CardContent, Chip, Divider, Tooltip, Typography } from '@mui/material';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
-import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
+import HelpOutlineIcon from '@mui/icons-material/HelpOutlineOutlined';
 import { useTranslation } from 'react-i18next';
 import { CapabilityPrivilege, capabilityReasonText } from '../../utils/hostAbility';
 import { formatUTCTimestamp } from '../../utils/dateUtils';
@@ -89,7 +89,7 @@ const HostCapabilitiesCard: React.FC<HostCapabilitiesCardProps> = ({ report, lim
                             {t('hostCapabilities.title', 'Agent Capabilities')}
                         </Typography>
                     </Box>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                         {t(
                             'hostCapabilities.unknown',
                             'This agent has not advertised its capabilities. Older agents do not report them; the host is not restricted.'
@@ -136,7 +136,7 @@ const HostCapabilitiesCard: React.FC<HostCapabilitiesCardProps> = ({ report, lim
                 </Box>
 
                 {updatedAt && (
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                         {t('hostCapabilities.updated', 'Reported')}: {formatUTCTimestamp(updatedAt)}
                     </Typography>
                 )}

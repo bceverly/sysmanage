@@ -129,7 +129,7 @@ const HardwareEventsBulkBar: React.FC<{
                 </Alert>
             )}
             {count > 0 && (
-                <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
                     <Typography variant="body2">
                         {selection.allMatching
                             ? t('hardwareHealth.events.allMatchingSelected', 'All unresolved events are selected ({{n}}).', {

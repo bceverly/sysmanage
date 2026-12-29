@@ -26,7 +26,12 @@ import { HostOffsite, TargetOffsite } from "../../Components/Backups/BackupOffsi
 import type { BackupTarget, OffsiteCopy } from "../../Services/backups";
 
 const target = (id: string, name: string, extra: Partial<BackupTarget> = {}) =>
-  ({ id, name, storage_host_id: `nas-${id}`, ...extra }) as BackupTarget;
+  (({
+    id,
+    name,
+    storage_host_id: `nas-${id}`,
+    ...extra
+  }) as BackupTarget);
 
 beforeEach(() => {
   vi.mocked(setReplicaTarget).mockReset();

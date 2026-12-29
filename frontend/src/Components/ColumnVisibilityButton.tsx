@@ -119,7 +119,7 @@ const ColumnVisibilityButton: React.FC<ColumnVisibilityButtonProps> = ({
 
           <Divider sx={{ my: 1 }} />
 
-          <Stack direction="row" spacing={1} justifyContent="space-between">
+          <Stack direction="row" spacing={1} sx={{ justifyContent: 'space-between' }}>
             <Button size="small" onClick={handleSelectAll}>
               {t('dataGrid.showAll', 'Show All')}
             </Button>

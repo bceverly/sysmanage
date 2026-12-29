@@ -142,9 +142,7 @@ const TrackedSnapsExpandRow: React.FC<TrackedSnapsExpandRowProps> = ({
             <Stack
               direction="row"
               spacing={1}
-              sx={{ mb: 1 }}
-              alignItems="center"
-            >
+              sx={{ alignItems: 'center', mb: 1 }}>
               <TextField
                 size="small"
                 label={t('mirror.snap.name', 'Snap name')}
@@ -170,7 +168,7 @@ const TrackedSnapsExpandRow: React.FC<TrackedSnapsExpandRowProps> = ({
               </Button>
             </Stack>
             {snaps?.length === 0 && (
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                 {t(
                   'mirror.snap.empty',
                   'No snaps tracked yet. Add one above, then use "Capture snaps".',

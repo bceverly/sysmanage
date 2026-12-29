@@ -278,7 +278,7 @@ const MfaEnrollmentCard: React.FC = () => {
     return (
       <Card variant="outlined" sx={{ mb: 3 }}>
         <CardContent>
-          <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2 }}>
+          <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 2 }}>
             <VerifiedUserIcon color="primary" />
             <Typography variant="h6">{t('mfa.enrollTitle', 'Set up Two-Factor Authentication')}</Typography>
           </Stack>
@@ -312,7 +312,7 @@ const MfaEnrollmentCard: React.FC = () => {
           <Typography variant="body2" sx={{ mb: 2 }}>
             {t('mfa.enrollStep2', '2. Enter the 6-digit code your app shows below to confirm.')}
           </Typography>
-          <Stack direction="row" spacing={2} alignItems="flex-start">
+          <Stack direction="row" spacing={2} sx={{ alignItems: 'flex-start' }}>
             <TextField
               size="small"
               autoFocus
@@ -343,7 +343,7 @@ const MfaEnrollmentCard: React.FC = () => {
     return (
       <Card variant="outlined" sx={{ mb: 3 }}>
         <CardContent>
-          <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
+          <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 1 }}>
             <VerifiedUserIcon color="success" />
             <Typography variant="h6">{t('mfa.enabledTitle', 'Two-Factor Authentication: Enabled')}</Typography>
           </Stack>
@@ -456,14 +456,14 @@ const MfaEnrollmentCard: React.FC = () => {
   return (
     <Card variant="outlined" sx={{ mb: 3 }}>
       <CardContent>
-        <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 1 }}>
           <VerifiedUserIcon color="action" />
           <Typography variant="h6">
             {t('mfa.notEnrolledTitle', 'Two-Factor Authentication')}
           </Typography>
         </Stack>
         {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+        <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
           {t(
             'mfa.notEnrolledDescription',
             'Add a second factor to your account. You\'ll be asked for a one-time code from an authenticator app each time you sign in.',

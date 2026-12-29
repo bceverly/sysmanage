@@ -185,7 +185,7 @@ const BackupReadinessCard: React.FC<{ canManage: boolean; refreshKey?: number }>
     <div data-testid="backup-readiness">
       <AttentionCard id="readiness" title={t('backups.readiness.title', 'Restore readiness')}
         summary={(
-          <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', rowGap: 1 }} alignItems="center">
+          <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 1 }}>
             {READINESS_ORDER.filter((s) => data.counts[s]).map((s) => (
               <Chip key={s} color={COLORS[s]} variant="outlined" label={`${readinessLabel(t, s)}: ${data.counts[s]}`} />
             ))}

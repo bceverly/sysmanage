@@ -12,6 +12,7 @@ bundles (IIFE JavaScript files served to the frontend).
 import asyncio
 import hashlib
 import os
+import re
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -39,6 +40,16 @@ DEFAULT_MODULES_PATH = "/var/lib/sysmanage/modules"
 
 # Plugin download timeout in seconds
 DOWNLOAD_TIMEOUT = 300
+
+
+async def _html_title(response) -> str:
+    """The <title> of a non-JSON error page, or "" (never raises)."""
+    try:
+        text = await response.text()
+    except Exception:  # pylint: disable=broad-except
+        return ""
+    match = re.search(r"<title>\s*([^<]{1,200}?)\s*</title>", str(text), re.I)
+    return match.group(1) if match else ""
 
 
 class PluginBundleLoader:
@@ -180,7 +191,10 @@ class PluginBundleLoader:
             body = await response.json(content_type=None)
             detail = str((body or {}).get("detail") or "")
         except Exception:  # pylint: disable=broad-except
-            pass  # a body that is not JSON: fall through to ERROR
+            # Not JSON: usually a proxy's HTML page.  Its <title> says why
+            # (2026-12-29: "400 Request Header Or Cookie Too Large" from the
+            # license server's nginx, logged as a bare "returned 400").
+            detail = await _html_title(response)
         if response.status == 429:
             # The license server is throttling this server; nothing is wrong
             # with the bundle, and the next update check fetches it.

@@ -50,7 +50,7 @@ const StorageReachNote: React.FC<{
 
     return (
         <Stack spacing={0.5} sx={{ mt: 0.5 }}>
-            <Typography variant="caption" color="warning.main" display="block">
+            <Typography variant="caption" sx={{ color: 'warning.main', display: 'block' }}>
                 {reachMessage(t, reach)}
             </Typography>
             {canManage && (
@@ -60,7 +60,9 @@ const StorageReachNote: React.FC<{
                     </Button>
                 </div>
             )}
-            {note && <Typography variant="caption" color="text.secondary">{note}</Typography>}
+            {note && <Typography variant="caption" sx={{
+                color: "text.secondary"
+            }}>{note}</Typography>}
         </Stack>
     );
 };

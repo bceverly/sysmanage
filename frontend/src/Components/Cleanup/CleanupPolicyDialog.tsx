@@ -166,7 +166,7 @@ const CleanupPolicyDialog: React.FC<Props> = ({ open, policy, tags, error, onClo
             }
             label={t('cleanupPolicies.caches', 'Clean the package caches')}
           />
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" sx={{ color: 'text.secondary' }}>
             {t(
               'cleanupPolicies.cachesHelp',
               'Never in the same run as a kernel removal: the removed kernel stays in the cache until the next run.',

@@ -130,13 +130,11 @@ export const buildDataGridLocaleText = (
   t: (key: string) => string,
   noRowsLabel: string,
 ) => ({
-  MuiTablePagination: {
-    labelRowsPerPage: t('common.rowsPerPage'),
-    labelDisplayedRows: ({ from, to, count }: { from: number; to: number; count: number }) => {
-      const ofLabel = t('common.of');
-      const countDisplay = count === -1 ? ofLabel + ' ' + to : count;
-      return from + '-' + to + ' ' + ofLabel + ' ' + countDisplay;
-    },
+  paginationRowsPerPage: t('common.rowsPerPage'),
+  paginationDisplayedRows: ({ from, to, count }: { from: number; to: number; count: number }) => {
+    const ofLabel = t('common.of');
+    const countDisplay = count === -1 ? ofLabel + ' ' + to : count;
+    return from + '-' + to + ' ' + ofLabel + ' ' + countDisplay;
   },
   noRowsLabel,
   noResultsOverlayLabel: noRowsLabel,
