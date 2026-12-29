@@ -205,8 +205,7 @@ def _last(db: Session, account_id, statuses) -> Optional[models.CloudBackupRun]:
 def _apple_busy(run: models.CloudBackupRun) -> bool:
     """A download Apple stopped -- refusing it, or still indexing the
     library: either way it is tried again after a cooldown."""
-    reason = (cloud.parse_json(run.result) or {}).get("reason")
-    return reason in (APPLE_BUSY, APPLE_INDEXING)
+    return _reason_of(run) in (APPLE_BUSY, APPLE_INDEXING)
 
 
 def apple_refusals(
@@ -246,7 +245,8 @@ def apple_retry_at(db: Session, account: models.CloudBackupAccount):
 
 
 def _reason_of(run: models.CloudBackupRun) -> Optional[str]:
-    return (cloud.parse_json(run.result) or {}).get("reason")
+    result: Optional[str] = run.result  # type: ignore[assignment]  # ORM column read as its value
+    return (cloud.parse_json(result) or {}).get("reason")
 
 
 def sign_in_refusals(db: Session, account_id) -> List[models.CloudBackupRun]:

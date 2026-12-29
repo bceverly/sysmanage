@@ -264,7 +264,9 @@ def test_ci_builds_one_package_per_openbsd_release():
     assert "build-nginx.sh" in job and "package-bsd.sh" in job
     assert "sysmanage-nginx-$VERSION-openbsd$NODOT.tgz" in job
     # The publish step's pattern carries it beside the server's packages.
-    assert 'cp "$RF"/sysmanage-*-openbsd*.tgz "repo/server/openbsd/packages/' in workflow
+    assert (
+        'cp "$RF"/sysmanage-*-openbsd*.tgz "repo/server/openbsd/packages/' in workflow
+    )
 
 
 def test_release_publishes_each_openbsd_package_under_its_declared_name():
