@@ -19,7 +19,7 @@ const TRADITIONAL = ['zh-tw', 'zh-hk', 'zh-mo', 'zh-hant'];
  * Chinese never loaded (2026-12-28).  Mapping here keeps both scripts. */
 export const catalogFor = (code: string | undefined | null): string => {
   if (!code) return 'en';
-  const lower = code.replace(/_/g, '-').toLowerCase();
+  const lower = code.replaceAll('_', '-').toLowerCase();
   if (lower === 'zh' || lower.startsWith('zh-')) {
     return TRADITIONAL.some((t) => lower === t || lower.startsWith(`${t}-`))
       ? 'zh_TW'

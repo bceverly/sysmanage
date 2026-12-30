@@ -292,3 +292,30 @@ def test_apkbuild_packs_on_every_alpine_processor_ci_builds():
     apkbuild = (PQ / "alpine" / "APKBUILD").read_text(encoding="utf-8")
     arches = set(re.search(r'^arch="([^"]*)"', apkbuild, re.M).group(1).split())
     assert legs <= arches or "all" in arches, legs - arches
+
+
+def test_the_container_build_gets_every_file_the_recipe_sources():
+    """build-nginx.sh sources files beside it.  The container image's
+    nginx-build stage copies only what the Dockerfile names and the
+    dockerignore lets through, so a sourced file missing from either broke
+    the v3.16.1.67 container image ("cannot open .../configure-args.sh").
+    The release cache key must hash them too, or a change is never rebuilt.
+    """
+    recipe = (PQ / "build-nginx.sh").read_text(encoding="utf-8")
+    sourced = set(re.findall(r'^\. "\$HERE/([^"]+)"', recipe, re.MULTILINE))
+    assert "configure-args.sh" in sourced and "pins" in sourced
+    dockerfile = (REPO / "container" / "Dockerfile").read_text(encoding="utf-8")
+    ignore = (REPO / "container" / "Dockerfile.dockerignore").read_text(
+        encoding="utf-8"
+    )
+    workflow = (REPO / ".github" / "workflows" / "build-and-release.yml").read_text(
+        encoding="utf-8"
+    )
+    cache_key = next(
+        line for line in workflow.splitlines() if "key: sysmanage-nginx-" in line
+    )
+    for name in sourced:
+        path = os.path.normpath(f"installer/nginx-pq/{name}")
+        assert path in dockerfile, f"container/Dockerfile does not COPY {path}"
+        assert f"!{path}\n" in ignore, f"the dockerignore drops {path}"
+        assert f"'{path}'" in cache_key, f"the nginx cache key skips {path}"

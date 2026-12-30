@@ -26,17 +26,19 @@ runner: the key never leaves CI) and attaches the signed copy to the release.
 The server serves a signed copy when one is installed at ``SIGNED_PROFILE``,
 else this unsigned one (an MDM signs what it delivers).
 
-Stdlib only: the release job runs this file as a script to write the profile
-it signs::
+Stdlib only: the release job runs this file as a script and redirects the
+profile it prints into the file it signs::
 
-    python3 backend/services/macos_fda_profile.py --write FILE
+    python3 backend/services/macos_fda_profile.py > FILE
+
+It takes no path: the shell's redirection names the file, so no argument can
+steer a write (SonarQube path traversal, 2026-12-29).
 """
 
 import argparse
 import os
 import plistlib
 import sys
-import tempfile
 import uuid
 from typing import Any, Dict, List, Optional
 
@@ -165,50 +167,10 @@ def profile(path: str = SIGNED_PROFILE) -> Dict[str, Any]:
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
-    parser.add_argument("--write", required=True, help="the file to write")
-    args = parser.parse_args(argv)
-    target = _output_path(args.write)
-    if target is None:
-        parser.error(
-            "--write must name a new or regular .mobileconfig file in an existing "
-            "directory under the current, temporary or runner's temporary "
-            "directory (no symbolic link)"
-        )
-    with open(target, "wb") as handle:
-        handle.write(unsigned_profile())
+    parser.parse_args(argv)
+    sys.stdout.buffer.write(unsigned_profile())
+    sys.stdout.buffer.flush()
     return 0
-
-
-def _allowed_roots() -> List[str]:
-    """Where --write may put the file: the current directory, the system's
-    temporary directory and the CI runner's (the release job writes to
-    $RUNNER_TEMP), each resolved."""
-    roots = [os.getcwd(), tempfile.gettempdir(), os.environ.get("RUNNER_TEMP", "")]
-    return [os.path.realpath(root) for root in roots if root]
-
-
-def _inside(path: str, root: str) -> bool:
-    try:
-        return os.path.commonpath([path, root]) == root
-    except ValueError:  # different drives, or a relative/absolute mix
-        return False
-
-
-def _output_path(given: str) -> Optional[str]:
-    """The file --write may create: a ``.mobileconfig`` in a directory that
-    exists under one of _allowed_roots() once resolved (no ``..`` or link
-    leads out of them), never a symbolic link or a non-regular file (a
-    build-time tool, but its argument is still checked rather than trusted)."""
-    if not given.endswith(".mobileconfig") or os.path.islink(given):
-        return None
-    target = os.path.realpath(given)
-    if not any(_inside(target, root) for root in _allowed_roots()):
-        return None
-    if not os.path.isdir(os.path.dirname(target)):
-        return None
-    if os.path.exists(target) and not os.path.isfile(target):
-        return None
-    return target
 
 
 if __name__ == "__main__":

@@ -17,6 +17,7 @@
 !frontend/src/
 !installer/nginx-pq/build-nginx.sh
 !installer/nginx-pq/pins
+!installer/nginx-pq/configure-args.sh
 !installer/bsd-python/pins
 !installer/ubuntu/sysmanage-nginx.conf
 !container/server/

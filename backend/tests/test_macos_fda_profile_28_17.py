@@ -7,7 +7,6 @@ SystemPolicyAllFiles to restate and the agent's Python by path plus code
 requirement (identifier + Team ID), the same bytes on every server, and the
 release's signed copy served when installed."""
 
-import os
 import plistlib
 import subprocess  # nosec B404
 import sys
@@ -83,56 +82,30 @@ def test_a_file_that_is_not_a_signed_profile_is_ignored(tmp_path):
 
 def test_the_release_job_can_write_it_with_the_stdlib_alone(tmp_path):
     out = tmp_path / "unsigned.mobileconfig"
-    done = subprocess.run(  # nosec B603  # our own script
-        [sys.executable, "-I", str(REPO / "backend/services/macos_fda_profile.py"),
-         "--write", str(out)],
-        capture_output=True, text=True, check=False, timeout=60,
-    )  # fmt: skip
+    with open(out, "wb") as handle:
+        done = subprocess.run(  # nosec B603  # our own script
+            [sys.executable, "-I", str(REPO / "backend/services/macos_fda_profile.py")],
+            stdout=handle, stderr=subprocess.PIPE, check=False, timeout=60,
+        )  # fmt: skip
     assert done.returncode == 0, done.stderr
     assert out.read_bytes() == fda.unsigned_profile()
 
 
-def test_the_cli_writes_only_a_mobileconfig_file(tmp_path):
-    def run(target):
-        return subprocess.run(  # nosec B603  # our own script
-            [sys.executable, "-I", str(REPO / "backend/services/macos_fda_profile.py"),
-             "--write", str(target)],
-            capture_output=True, text=True, check=False, timeout=60,
-        )  # fmt: skip
-
-    assert run(tmp_path / "x.txt").returncode != 0
-    assert run(tmp_path / "missing" / "x.mobileconfig").returncode != 0
-    real = tmp_path / "real.mobileconfig"
-    real.write_bytes(b"old")
-    link = tmp_path / "link.mobileconfig"
-    link.symlink_to(real)
-    assert run(link).returncode != 0 and real.read_bytes() == b"old"
+def test_the_cli_takes_no_path_to_write():
+    """No argument names a file (SonarQube path traversal): --write is
+    refused, and nothing but the profile goes to stdout."""
+    script = str(REPO / "backend/services/macos_fda_profile.py")
+    refused = subprocess.run(  # nosec B603  # our own script
+        [sys.executable, "-I", script, "--write", "x.mobileconfig"],
+        capture_output=True, check=False, timeout=60,
+    )  # fmt: skip
+    assert refused.returncode != 0 and refused.stdout == b""
 
 
-def test_the_cli_writes_only_under_the_current_or_a_temporary_directory(tmp_path):
-    """A path that resolves outside the current directory, the temporary
-    directory and $RUNNER_TEMP is refused, ``..`` included (SonarQube: path
-    traversal through the CLI argument)."""
-    work, temp, runner, outside = (tmp_path / n for n in ("work", "t", "r", "out"))
-    for folder in (work, temp, runner, outside):
-        folder.mkdir()
-
-    def run(target, **extra):
-        env = {k: v for k, v in os.environ.items() if k != "RUNNER_TEMP"}
-        env.update(TMPDIR=str(temp), **extra)
-        return subprocess.run(  # nosec B603  # our own script
-            [sys.executable, "-I", str(REPO / "backend/services/macos_fda_profile.py"),
-             "--write", str(target)],
-            capture_output=True, text=True, check=False, timeout=60, cwd=work, env=env,
-        )  # fmt: skip
-
-    assert run(outside / "x.mobileconfig").returncode != 0
-    assert run(work / ".." / "out" / "x.mobileconfig").returncode != 0
-    assert not (outside / "x.mobileconfig").exists()
-    for allowed in (work / "a.mobileconfig", temp / "b.mobileconfig"):
-        assert run(allowed).returncode == 0
-        assert allowed.read_bytes() == fda.unsigned_profile()
-    assert run(runner / "c.mobileconfig", RUNNER_TEMP=str(runner)).returncode == 0
+def test_the_release_job_redirects_the_profile_into_the_file_it_signs():
+    workflow = (REPO / ".github/workflows/build-and-release.yml").read_text()
+    assert "macos_fda_profile.py --write" not in workflow
+    assert 'macos_fda_profile.py > "$RUNNER_TEMP/fda-unsigned.mobileconfig"' in workflow
 
 
 def test_download_is_an_attachment_that_says_whether_it_is_signed(monkeypatch):

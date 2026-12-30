@@ -125,7 +125,7 @@ RUN mkdir /out && python /src/container/nginx/pq_snippet.py \
 
 # --------------------------------------------------------- sysmanage-nginx
 FROM ${DEBIAN_IMAGE} AS nginx-build
-COPY installer/nginx-pq/build-nginx.sh installer/nginx-pq/pins /build/installer/nginx-pq/
+COPY installer/nginx-pq/build-nginx.sh installer/nginx-pq/pins installer/nginx-pq/configure-args.sh /build/installer/nginx-pq/
 COPY installer/bsd-python/pins /build/installer/bsd-python/pins
 # The packages' recipe, unchanged: pinned sources refused unless their
 # SHA-256 matches, a binary that links only the C library, and a live check

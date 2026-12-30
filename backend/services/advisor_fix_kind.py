@@ -50,18 +50,28 @@ NO_FIX = "none"
 MACOS_PACKAGE = "macos"
 _NOT_UPDATE_STATES = (ON_REBOOT, NOT_IN_REPO)
 # A kernel build's ABI, "7.0.0-56" in "linux-headers-7.0.0-56-generic" or in
-# the version "7.0.0-56.56" (the vuln engine's kernel_scope.pxi pattern).
-# Linear time: a match starts only where a run of digits starts, and the
-# possessive runs never give digits back (a long run of digits that is no
-# ABI was quadratic, SonarQube 2026-12-28).  Same matches as (\d+)\.(\d+)...
-_KERNEL_ABI = re.compile(r"(?<!\d)(\d++)\.(\d++)\.(\d++)-(\d++)")
+# the version "7.0.0-56.56" (the vuln engine's kernel_scope.pxi pattern):
+# four whole runs of digits joined by ".", "." and "-".  Found by walking
+# the runs of digits rather than one pattern with four runs in it, so it is
+# linear on any input (SonarQube flagged the pattern twice, 2026-12-28 and
+# 2026-12-29).  Same matches as (?<!\d)(\d+)\.(\d+)\.(\d+)-(\d+).
+_DIGITS = re.compile(r"\d+")
+_ABI_JOINS = (".", ".", "-")
 # Named like kernel packages, but one package for every kernel: upgraded in place.
 _NOT_KERNEL_BUILDS = ("linux-libc-dev", "linux-firmware")
 
 
 def _abi(text) -> Optional[Tuple[int, ...]]:
-    match = _KERNEL_ABI.search(str(text or ""))
-    return tuple(int(x) for x in match.groups()) if match else None
+    text = str(text or "")
+    runs = [(m.start(), m.end()) for m in _DIGITS.finditer(text)]
+    for first in range(len(runs) - 3):
+        group = runs[first : first + 4]
+        if all(
+            group[i + 1][0] == group[i][1] + 1 and text[group[i][1]] == join
+            for i, join in enumerate(_ABI_JOINS)
+        ):
+            return tuple(int(text[a:b]) for a, b in group)
+    return None
 
 
 def kernel_package_abi(name) -> Optional[Tuple[int, ...]]:
