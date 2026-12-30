@@ -124,7 +124,7 @@ jobs:
         # cross-platform-actions v1.3.0 deprecated the `run:` input: the action
         # now just starts the VM (which persists across steps) and commands run
         # in it via `shell: cpa.sh {0}` in the next step.
-        uses: cross-platform-actions/action@30cde56b87a128507bebea9531205087890ee360 # v1.8.0
+        uses: cross-platform-actions/action@db61eca8a6cb4d8310b1822dc596b86eac820d4e # v1.9.0
         # Bound the boot.  When a guest image fails to come up, the action
         # retries "Waiting for VM to be ready..." -> ssh -> "Connection reset by
         # peer" forever with no attempt cap, so a dead VM consumed the job's
@@ -241,7 +241,7 @@ jobs:
       - name: Start OpenBSD VM
         # v1.3.0 deprecated `run:`; VM starts here, commands run via
         # `shell: cpa.sh {0}` in the next step.
-        uses: cross-platform-actions/action@30cde56b87a128507bebea9531205087890ee360 # v1.8.0
+        uses: cross-platform-actions/action@db61eca8a6cb4d8310b1822dc596b86eac820d4e # v1.9.0
         # Bound the boot.  When a guest image fails to come up, the action
         # retries "Waiting for VM to be ready..." -> ssh -> "Connection reset by
         # peer" forever with no attempt cap, so a dead VM consumed the job's
@@ -347,7 +347,7 @@ jobs:
       - name: Start NetBSD VM
         # v1.3.0 deprecated `run:`; VM starts here, commands run via
         # `shell: cpa.sh {0}` in the next step.
-        uses: cross-platform-actions/action@30cde56b87a128507bebea9531205087890ee360 # v1.8.0
+        uses: cross-platform-actions/action@db61eca8a6cb4d8310b1822dc596b86eac820d4e # v1.9.0
         # Bound the boot.  When a guest image fails to come up, the action
         # retries "Waiting for VM to be ready..." -> ssh -> "Connection reset by
         # peer" forever with no attempt cap, so a dead VM consumed the job's
