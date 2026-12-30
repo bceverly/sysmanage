@@ -394,7 +394,7 @@ channels:
     archs: [amd64, aarch64, riscv64, powerpc64le]
     targets: ["14.5", "15.1"]
     sources:
-      - {repo: server, job: bsd-runtime, key: release, where: {os: freebsd}}
+      - {repo: server, file: .github/workflows/bsd-runtime.yml, job: bsd-runtime, key: release, where: {os: freebsd}}
       - {repo: server, job: build-freebsd-pkg, key: major, compare: major}
 
   - id: agent-freebsd
@@ -409,7 +409,7 @@ channels:
     archs: [amd64, aarch64, riscv64, powerpc64le]
     targets: ["14.5", "15.1"]
     sources:
-      - {repo: agent, job: bsd-runtime, key: release, where: {os: freebsd}}
+      - {repo: agent, file: .github/workflows/bsd-runtime.yml, job: bsd-runtime, key: release, where: {os: freebsd}}
       - {repo: agent, job: build-freebsd, key: major, compare: major}
 
   # ----------------------------------------------------------------- OpenBSD
@@ -455,7 +455,7 @@ channels:
       "10": [amd64, aarch64]
       "11": [amd64, aarch64, riscv64]
     sources:
-      - {repo: server, job: bsd-runtime, key: release, where: {os: netbsd}, compare: major}
+      - {repo: server, file: .github/workflows/bsd-runtime.yml, job: bsd-runtime, key: release, where: {os: netbsd}, compare: major}
       - {repo: server, job: build-netbsd-pkg, key: major}
 
   - id: agent-netbsd
@@ -470,7 +470,7 @@ channels:
       "10": [amd64, aarch64]
       "11": [amd64, aarch64, riscv64]
     sources:
-      - {repo: agent, job: bsd-runtime, key: release, where: {os: netbsd}, compare: major}
+      - {repo: agent, file: .github/workflows/bsd-runtime.yml, job: bsd-runtime, key: release, where: {os: netbsd}, compare: major}
 
   # ---------------------------------------------- sysmanage-nginx (server only)
   # nginx with OpenSSL 3.5, built once per platform on a fixed base.  Pinned:

@@ -99,7 +99,7 @@ def _old_release(lc, rec, leg, report):
             "Keep it the release the amd64 bsd-runtime leg of that major builds on.",
             (
                 "Update the release in the bsd-runtime-cross matrix of both repos' "
-                ".github/workflows/build-and-release.yml."
+                ".github/workflows/bsd-runtime.yml."
             ),
             RERUN_STEP,
         ],
@@ -121,9 +121,10 @@ def _no_major(lc, os_id, rec, legs, report):
         [
             f"In {CROSS_TABLE} (sysmanage; then make sync-cross-tooling), add target "
             f"and set lines for {lc.name} {cycle} on each processor it supports.",
-            "Add the same legs to the bsd-runtime-cross matrix, the "
-            f"{lc.name} package job and the release's \"Check every BSD processor "
-            "shipped\" list of both repos' .github/workflows/build-and-release.yml "
+            "Add the same legs to the bsd-runtime-cross matrix of both repos' "
+            f".github/workflows/bsd-runtime.yml, and to the {lc.name} package job "
+            "and the release's \"Check every BSD processor shipped\" list of "
+            "their .github/workflows/build-and-release.yml "
             "(tests/test_cross_runtime.py checks they agree).",
             RERUN_STEP,
         ],

@@ -483,7 +483,8 @@ def test_the_alpine_build_tools_are_hash_pinned():
     Alpine 3.22, through the pinned pip's --build-constraint."""
     apkbuild = _read("installer/alpine/APKBUILD")
     assert "PIP_CONSTRAINT" not in apkbuild
-    assert apkbuild.count('--build-constraint "$_build_lock"') == 2
+    # download, wheel (source archives, ROADMAP 28.39) and install.
+    assert apkbuild.count('--build-constraint "$_build_lock"') == 3
     assert "_build_lock=requirements-lock-build.txt" in apkbuild
     assert (
         "_build_lock=installer/alpine/requirements-lock-alpine-build-old-rust.txt"
