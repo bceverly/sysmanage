@@ -364,7 +364,7 @@ jobs:
     # cleans the work tree (git clean -ffdx), which deleted coverage.xml,
     # so SonarCloud had no file and Codecov got nothing (2026-12-17).
     - name: Upload backend coverage to Codecov
-      uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+      uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
       with:
         token: ${{ secrets.CODECOV_TOKEN }}
         files: ./coverage.xml
@@ -420,7 +420,7 @@ jobs:
     - name: Create PR for backend coverage badge
       if: github.ref == 'refs/heads/main' && github.event_name == 'push' && matrix.python-version == '3.12'
       id: backend-pr
-      uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+      uses: peter-evans/create-pull-request@e5b5aa8e18f676760a46ca8f5678522165749f77 # v8.1.5
       with:
         token: ${{ secrets.AUTO_MERGE_TOKEN }}
         commit-message: "Update backend test coverage badge to ${{ steps.coverage.outputs.percentage }}% [skip ci]"
@@ -798,7 +798,7 @@ jobs:
     # the work tree (git clean -ffdx), which deleted frontend/coverage
     # (2026-12-17).
     - name: Upload frontend coverage to Codecov
-      uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+      uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
       with:
         token: ${{ secrets.CODECOV_TOKEN }}
         directory: ./frontend/coverage
@@ -881,7 +881,7 @@ jobs:
     - name: Create PR for frontend coverage badge
       if: github.ref == 'refs/heads/main' && github.event_name == 'push'
       id: frontend-pr
-      uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+      uses: peter-evans/create-pull-request@e5b5aa8e18f676760a46ca8f5678522165749f77 # v8.1.5
       with:
         token: ${{ secrets.AUTO_MERGE_TOKEN }}
         commit-message: "Update frontend test coverage badge to ${{ steps.frontend-coverage.outputs.percentage }}% [skip ci]"
@@ -1458,7 +1458,7 @@ jobs:
     - name: Create PR for UI tests badge
       if: github.ref == 'refs/heads/main' && github.event_name == 'push'
       id: ui-tests-pr
-      uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+      uses: peter-evans/create-pull-request@e5b5aa8e18f676760a46ca8f5678522165749f77 # v8.1.5
       with:
         token: ${{ secrets.AUTO_MERGE_TOKEN }}
         commit-message: "Update UI tests badge to ${{ steps.ui-tests.outputs.status }} [skip ci]"
@@ -1943,7 +1943,7 @@ jobs:
     - name: Create PR for performance badges
       if: github.ref == 'refs/heads/main' && github.event_name == 'push'
       id: performance-pr
-      uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+      uses: peter-evans/create-pull-request@e5b5aa8e18f676760a46ca8f5678522165749f77 # v8.1.5
       with:
         token: ${{ secrets.AUTO_MERGE_TOKEN }}
         commit-message: "Update performance test badges [skip ci]"
