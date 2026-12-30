@@ -521,6 +521,38 @@ class TestPluginBundleLoaderUpdatePlugins:
 
         assert result == {"failing_plugin": False}
 
+    @pytest.mark.asyncio
+    async def test_a_failed_update_keeps_the_installed_bundle(self, tmp_path):
+        """A license server answering 502 mid-update must not cost the
+        engine its UI: the installed bundle stays until a verified
+        replacement is renamed over it (2026-12-30)."""
+        from backend.licensing.plugin_bundle_loader import PluginBundleLoader
+
+        loader = PluginBundleLoader()
+        installed = tmp_path / "health_engine-plugin.iife.js"
+        installed.write_text("installed bundle")
+
+        async def refused(_url, _key, _temp):
+            loader.last_fetch_status = 502
+            return None
+
+        with (
+            patch.object(
+                loader, "check_for_plugin_updates", return_value=["health_engine"]
+            ),
+            patch.object(loader, "_get_modules_path", return_value=str(tmp_path)),
+            patch.object(
+                loader, "_download_target", return_value=("https://x/p", "key")
+            ),
+            patch.object(loader, "_fetch_bundle_to_temp", side_effect=refused),
+            patch.object(loader, "_remove_cached_plugin") as remove,
+        ):
+            result = await loader.update_plugins({"plugins": ["health_engine"]})
+
+        assert result == {"health_engine": False}
+        assert installed.read_text() == "installed bundle"
+        remove.assert_not_called()
+
 
 class TestPluginBundleLoaderSavePluginToCache:
     """Tests for _save_plugin_to_cache method."""

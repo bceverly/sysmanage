@@ -571,10 +571,12 @@ class PluginBundleLoader:
             logger.info("All plugin bundles are up to date")
             return {}
 
-        # Remove cached plugins (fast, synchronous)
-        for module_code in updates_needed:
-            self._remove_cached_plugin(module_code)
-
+        # The installed bundle stays until its replacement has downloaded and
+        # verified: _download_plugin_bundle renames the new file over it and
+        # updates its cache row.  Removing it first (as this did until
+        # 2026-12-30) turned a failed download -- a license server restarting
+        # answers 502 -- into an engine with no UI until the next cycle, and
+        # left the downgrade check nothing to compare the new bundle with.
         # Download all plugin bundles in parallel
         async def _download_one(mc: str):
             return mc, await self._download_plugin_bundle(mc)
