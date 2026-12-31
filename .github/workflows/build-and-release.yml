@@ -201,6 +201,12 @@ jobs:
           python3 scripts/update-requirements-prod.py > /dev/null
           python3 scripts/requirements_lock.py check
 
+  # Overlap (ROADMAP 28.39): the build jobs do not wait for the gates
+  # below (i18n-gate, ci, security-gate); they start when the tag is pushed
+  # and run alongside them.  Nothing is published until all three pass:
+  # release, release-late and deploy-launchpad need them, and every other
+  # publishing job needs release.  tests/test_release_gate_calls_ci.py checks
+  # that no publishing job can start without them.
   ci:
     name: CI/CD Pipeline
     uses: ./.github/workflows/ci.yml
@@ -234,7 +240,6 @@ jobs:
     name: Build frontend (once per release)
     runs-on: ubuntu-26.04
     timeout-minutes: 30
-    needs: [i18n-gate, ci, security-gate]
     steps:
       - name: Harden the runner (block outbound calls but the allowlist)
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
@@ -304,7 +309,7 @@ jobs:
     name: Build .deb Package
     runs-on: ubuntu-22.04
     timeout-minutes: 45
-    needs: [i18n-gate, ci, security-gate, build-frontend]
+    needs: [build-frontend]
     env:
       FRONTEND_PREBUILT: "1"
 
@@ -563,7 +568,7 @@ jobs:
     name: Build OpenBSD libs distfile
     runs-on: ubuntu-26.04
     timeout-minutes: 90
-    needs: [i18n-gate, ci, security-gate, build-frontend]
+    needs: [build-frontend]
     steps:
       - name: Harden the runner (audit outbound calls)
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
@@ -688,7 +693,6 @@ jobs:
     # A full shallow ports clone inside a VM plus npm ci for ~900 packages;
     # 60 was tight once the sparse checkout was abandoned.
     timeout-minutes: 90
-    needs: [i18n-gate, ci, security-gate]
     steps:
       - name: Harden the runner (audit outbound calls)
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
@@ -975,7 +979,7 @@ jobs:
     name: Build CentOS/RHEL RPM
     runs-on: ubuntu-26.04
     timeout-minutes: 45
-    needs: [i18n-gate, ci, security-gate, build-frontend]
+    needs: [build-frontend]
     env:
       FRONTEND_PREBUILT: "1"
 
@@ -1119,7 +1123,7 @@ jobs:
     name: Build ${{ matrix.dist }} RPM (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
-    needs: [i18n-gate, ci, security-gate, build-frontend]
+    needs: [build-frontend]
     env:
       FRONTEND_PREBUILT: "1"
     # Both processors, as the agent's el9 RPM and Copr have (ROADMAP 28.25):
@@ -1291,7 +1295,7 @@ jobs:
     name: Build OpenSUSE/SLES RPM
     runs-on: ubuntu-26.04
     timeout-minutes: 45
-    needs: [i18n-gate, ci, security-gate, build-frontend]
+    needs: [build-frontend]
     env:
       FRONTEND_PREBUILT: "1"
 
@@ -1456,7 +1460,6 @@ jobs:
   # which runs on main and never for a call, but GitHub checks a called
   # workflow's permissions against the caller's before it starts.
   bsd-runtime:
-    needs: [i18n-gate, ci, security-gate]
     permissions:
       contents: read
       id-token: write
@@ -1471,7 +1474,6 @@ jobs:
 
   # Optional: its legs are continue-on-error there.
   bsd-runtime-cross:
-    needs: [i18n-gate, ci, security-gate]
     permissions:
       contents: read
       id-token: write
@@ -1491,7 +1493,7 @@ jobs:
     timeout-minutes: 60
     # bsd-runtime only, never bsd-runtime-cross: an optional runtime leg
     # that fails must not skip the amd64 packages.
-    needs: [i18n-gate, ci, security-gate, build-frontend, bsd-runtime]
+    needs: [build-frontend, bsd-runtime]
     env:
       FRONTEND_PREBUILT: "1"
     # One package per FreeBSD release, carrying our Python or depending on
@@ -1658,7 +1660,7 @@ jobs:
     name: Build FreeBSD Package (${{ matrix.name }} ${{ matrix.arch }})
     runs-on: ubuntu-26.04
     timeout-minutes: 60
-    needs: [i18n-gate, ci, security-gate, build-frontend, bsd-runtime-cross]
+    needs: [build-frontend, bsd-runtime-cross]
     # bsd-runtime-cross ends however its legs did: run whenever the
     # frontend (and so CI) is there.
     if: ${{ !cancelled() && needs.build-frontend.result == 'success' }}
@@ -1687,7 +1689,7 @@ jobs:
     runs-on: macos-latest
     # 90: notarization waits on Apple's notary service (usually minutes).
     timeout-minutes: 90
-    needs: [i18n-gate, ci, security-gate, build-frontend]
+    needs: [build-frontend]
     # The Apple signing secrets live in the `release` environment (28.17);
     # every attempt names it, so each one signs the same way.
     environment: release
@@ -2046,7 +2048,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 90
     continue-on-error: true
-    needs: [i18n-gate, ci, security-gate, build-frontend]
+    needs: [build-frontend]
     environment: release
     env:
       FRONTEND_PREBUILT: "1"
@@ -2170,7 +2172,7 @@ jobs:
     timeout-minutes: 60
     # bsd-runtime only, never bsd-runtime-cross: an optional runtime leg
     # that fails must not skip the amd64 packages.
-    needs: [i18n-gate, ci, security-gate, build-frontend, bsd-runtime]
+    needs: [build-frontend, bsd-runtime]
     env:
       FRONTEND_PREBUILT: "1"
     # One package per NetBSD major, each carrying the private Python built
@@ -2341,7 +2343,7 @@ jobs:
     name: Build NetBSD Package (${{ matrix.name }} ${{ matrix.arch }})
     runs-on: ubuntu-26.04
     timeout-minutes: 60
-    needs: [i18n-gate, ci, security-gate, build-frontend, bsd-runtime-cross]
+    needs: [build-frontend, bsd-runtime-cross]
     # bsd-runtime-cross ends however its legs did: run whenever the
     # frontend (and so CI) is there.
     if: ${{ !cancelled() && needs.build-frontend.result == 'success' }}
@@ -2361,7 +2363,7 @@ jobs:
     name: Build Windows MSI (x64)
     runs-on: windows-latest
     timeout-minutes: 90
-    needs: [i18n-gate, ci, security-gate, build-frontend]
+    needs: [build-frontend]
     env:
       FRONTEND_PREBUILT: "1"
 
@@ -2490,7 +2492,7 @@ jobs:
     # agent already uses ubuntu-24.04-arm).
     runs-on: windows-11-arm
     timeout-minutes: 90
-    needs: [i18n-gate, ci, security-gate, build-frontend]
+    needs: [build-frontend]
     env:
       FRONTEND_PREBUILT: "1"
 
@@ -2732,7 +2734,7 @@ jobs:
     name: Build Alpine ${{ matrix.alpine-version }} Package (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
-    needs: [i18n-gate, ci, security-gate, build-frontend]
+    needs: [build-frontend]
     # x86_64 and aarch64 (native runners) only: a REQUIRED job.  The
     # emulated processors are build-alpine-emulated below (the same steps),
     # so one of them failing never changes this job's result.
@@ -2964,7 +2966,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     # They may compile pydantic-core under emulation.
     timeout-minutes: 300
-    needs: [i18n-gate, ci, security-gate, build-frontend]
+    needs: [build-frontend]
     continue-on-error: true
     strategy:
       fail-fast: false
@@ -2992,7 +2994,6 @@ jobs:
     name: sysmanage-nginx (${{ matrix.name }})
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 150
-    needs: [i18n-gate, ci, security-gate]
     strategy:
       fail-fast: false
       matrix:
@@ -3140,7 +3141,6 @@ jobs:
     name: sysmanage-nginx (${{ matrix.name }})
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 150
-    needs: [i18n-gate, ci, security-gate]
     continue-on-error: true
     strategy:
       fail-fast: false
@@ -3194,7 +3194,6 @@ jobs:
     name: sysmanage-nginx (${{ matrix.os }} ${{ matrix.release }})
     runs-on: ubuntu-26.04
     timeout-minutes: 90
-    needs: [i18n-gate, ci, security-gate]
     strategy:
       fail-fast: false
       matrix:
@@ -3301,7 +3300,6 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 90
     continue-on-error: true
-    needs: [i18n-gate, ci, security-gate]
     strategy:
       fail-fast: false
       matrix:
@@ -3423,7 +3421,6 @@ jobs:
     name: sysmanage-nginx (OpenBSD ${{ matrix.openbsd-version }})
     runs-on: ubuntu-26.04
     timeout-minutes: 90
-    needs: [i18n-gate, ci, security-gate]
     strategy:
       fail-fast: false
       matrix:
@@ -3915,7 +3912,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -qq -o Acquire::Retries=3
-          sudo apt-get install -y -qq signify-openbsd python3-cryptography zstd >/dev/null
+          sudo apt-get install -y -qq signify-openbsd faketime python3-cryptography zstd >/dev/null
           scripts/sign-release-packages.sh release-files signed-repo
 
       - name: Publish packages to Cloudflare R2
@@ -5028,7 +5025,10 @@ jobs:
             echo '```'
           } >> release_notes.md
 
+      # First pass only: the release does not exist yet, so nothing is
+      # overwritten.
       - name: Create consolidated GitHub Release
+        if: github.job == 'release'
         uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0 # zizmor: ignore[superfluous-actions] -- kept: its upload/overwrite behavior is what this release relies on
         with:
           files: release-files/*
@@ -5036,6 +5036,17 @@ jobs:
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Late pass: only new or changed files, each proven by its digest.
+      # action-gh-release with overwrite deleted and re-sent every asset, and
+      # one unconfirmed delete failed the job for sysmanage v3.16.1.71 and
+      # the agent v3.16.1.73 (scripts/release-upload-changed.sh, 2026-12-31).
+      - name: Add the new and changed files to the GitHub Release
+        if: github.job == 'release-late'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: bash scripts/release-upload-changed.sh "$TAG" release-files release_notes.md
 
   # The release does not wait for the optional packages (emulated and
   # cross-built processors, up to ~100 minutes for Alpine s390x): it publishes
@@ -5045,7 +5056,8 @@ jobs:
   # regenerated and signed again), the GitHub release, the checksum list, the
   # provenance and the notes ("Not in this release" then names only what
   # failed).  Republishing is safe: the package signatures (abuild and FreeBSD
-  # pkg RSA PKCS#1 v1.5, signify Ed25519) are deterministic, so files already
+  # pkg RSA PKCS#1 v1.5, signify Ed25519 with its clock frozen by
+  # sign-release-packages.sh) are deterministic, so files already
   # published keep their bytes, and action-gh-release updates the release in
   # place.  Runs of this workflow are serialized (concurrency), so no newer
   # release can be overwritten.  ROADMAP 28.39, 2026-12-30.
@@ -5870,9 +5882,10 @@ jobs:
     # behavior-gate: the PPA upload is a publish like any other, so it waits
     # for the behavior diff gate too (28.28; the other publishers wait for it
     # through release).
-    needs: [build-ubuntu, build-riscv64-wheels, pq-native-arch, behavior-gate]
+    # The gates: the builds above no longer wait for them (overlap).
+    needs: [i18n-gate, ci, security-gate, build-ubuntu, build-riscv64-wheels, pq-native-arch, behavior-gate]
     # Runs even when a riscv64 wheel build failed: that only costs riscv64.
-    if: startsWith(github.ref, 'refs/tags/') && !cancelled() && needs.build-ubuntu.result == 'success' && needs.pq-native-arch.result == 'success' && needs.behavior-gate.result == 'success'
+    if: startsWith(github.ref, 'refs/tags/') && !cancelled() && needs.i18n-gate.result == 'success' && needs.ci.result == 'success' && needs.security-gate.result == 'success' && needs.build-ubuntu.result == 'success' && needs.pq-native-arch.result == 'success' && needs.behavior-gate.result == 'success'
     strategy:
       # Don't let one series' upload hiccup (e.g. a transient Launchpad SSH auth
       # timeout, or a not-yet-open series) cancel the others -- each PPA target
