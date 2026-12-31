@@ -6,13 +6,18 @@
 
 Called by ``QueueOperations.enqueue_message`` for every outbound message to a
 host, BEFORE the message is signed (so the signature covers what is added
-here).  It acts only on the two commands that install macOS:
+here).  It acts only on the commands that can install macOS:
 
 * ``apply_updates`` carrying a macOS update (``mac_app_store`` /
   ``macos-upgrade`` packages: the Software Changes page, automatic updates,
   advisories, upgrade profiles -- every path, since they all queue here);
 * ``os_release_upgrade`` with the ``macos-startosinstall`` method (the OS
   Upgrades page);
+* ``update_system`` (the fleet "update the system" action, maintenance
+  windows, federation): it names no packages -- the agent picks them from its
+  own scan, which on a Mac can hold a macOS point release
+  (``mac_app_store``) -- so it carries the password whenever the host has
+  one set, and the agent opens it only if a macOS update is in the batch;
 
 and only for a host that has a credential set.  The password is read from
 OpenBAO and encrypted to the host's own certificate key
@@ -42,6 +47,10 @@ logger = logging.getLogger(__name__)
 PARAMETER = "volume_owner"
 MACOS_MANAGERS = frozenset({"mac_app_store", "macos-upgrade"})
 MACOS_RELEASE_METHOD = "macos-startosinstall"
+# Commands whose package list the agent builds itself (sysmanage-agent
+# src/sysmanage_agent/operations/system_update.py), so whether a macOS update
+# is in it is known only on the host.
+AGENT_CHOSEN_UPDATES = frozenset({"update_system"})
 
 
 def _command(message_data: Any) -> Optional[Dict[str, Any]]:
@@ -52,7 +61,7 @@ def _command(message_data: Any) -> Optional[Dict[str, Any]]:
 
 
 def needs_credential(message_data: Any) -> bool:
-    """The message is a command that installs macOS."""
+    """The message is a command that installs, or may install, macOS."""
     data = _command(message_data)
     if data is None:
         return False
@@ -60,6 +69,8 @@ def needs_credential(message_data: Any) -> bool:
     if not isinstance(parameters, dict):
         return False
     command_type = data.get("command_type")
+    if command_type in AGENT_CHOSEN_UPDATES:
+        return True
     if command_type == "os_release_upgrade":
         return parameters.get("method") == MACOS_RELEASE_METHOD
     if command_type == "apply_updates":

@@ -338,6 +338,45 @@ def test_a_host_without_a_credential_gets_nothing(db, vault):
     audit.assert_not_called()
 
 
+def test_update_system_carries_the_password_encrypted_to_the_host(db, vault):
+    """update_system names no packages (the agent picks them from its own
+    scan, which on a Mac can hold a macOS point release), so a Mac with a
+    password set gets it, encrypted, under the signature."""
+    host = _mac(db)
+    credentials.store(db, host, USER, PASSWORD, "op")
+    db.commit()
+    audit = _enqueue(db, host, create_command_message("update_system"))
+    raw = db.query(models.MessageQueue).one().message_data
+    assert PASSWORD not in raw
+    envelope = json.loads(raw)["data"]["parameters"][dispatch.PARAMETER]
+    assert crypto.decrypt_with_key(HOST_KEY, envelope).endswith(PASSWORD.encode())
+    assert audit.call_args[0][2] == "update_system"
+    assert audit.call_args[0][-1] == "sent"
+
+
+def test_update_system_without_a_host_key_holds_no_password(db, vault):
+    host = _mac(db, cert=False)
+    credentials.store(db, host, USER, PASSWORD, "op")
+    db.commit()
+    _enqueue(db, host, create_command_message("update_system"))
+    raw = db.query(models.MessageQueue).one().message_data
+    assert PASSWORD not in raw
+    assert json.loads(raw)["data"]["parameters"][dispatch.PARAMETER] == {
+        "unavailable": "no_host_certificate"
+    }
+
+
+def test_update_system_to_a_host_without_a_password_is_unchanged(db, vault):
+    host = _mac(db)
+    audit = _enqueue(db, host, create_command_message("update_system"))
+    assert _queued(db)["data"]["parameters"] == {}
+    audit.assert_not_called()
+
+
+def test_update_system_needs_the_credential():
+    assert dispatch.needs_credential(create_command_message("update_system"))
+
+
 def test_each_use_is_audited_without_the_secret(db):
     with patch("backend.services.audit_service.AuditService.log") as log, patch(
         "backend.persistence.db.get_engine", return_value=db.get_bind()

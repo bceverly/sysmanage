@@ -254,7 +254,9 @@ jobs:
           PY=$(docker run --rm -v "$PWD:/w:ro" -w /w "$IMAGE" sh -euc '
             export DEBIAN_FRONTEND=noninteractive
             apt-get -q update >/dev/null
-            apt-get -q -y install --no-install-recommends python3 ca-certificates >/dev/null
+            # curl: where the system Python falls short (jammy, noble) the
+            # installer downloads the pinned one, as on a real server.
+            apt-get -q -y install --no-install-recommends python3 ca-certificates curl >/dev/null
             PY=$(sh installer/python/install-python-linux.sh --prefix /tmp/py)
             case "$PY" in
               /tmp/py/*) echo pinned ;;

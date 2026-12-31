@@ -2629,6 +2629,64 @@ jobs:
             installer/dist/sysmanage-*-windows-x64.msi
             installer/dist/sysmanage-*-windows-x64.msi.sha256
 
+      # The Windows nginx install, run for real (test-nginx-install.ps1):
+      # install-nginx.ps1 downloads nginx.org's zip (version + SHA-256
+      # pinned in the script), registers the service with nssm, then the
+      # test starts it with a throwaway certificate and checks 443 and 80.
+      # It ran only by hand before (Phase 28); the 2026-12-10 quoting bug
+      # and the 2026-12-26 upgrade bug were both found on lab VMs.  After the
+      # upload on purpose: a failure here still fails this job (so the
+      # release waits, as for the canary install test above), but the MSI
+      # artifact is there to look at.
+      #
+      # What the test needs next to it, both from this checkout: nssm.exe
+      # (bundled in installer/windows/nssm, as build-msi.ps1 bundles it; its
+      # SHA-256 is pinned here so a swapped binary fails before it runs as
+      # SYSTEM) and the generated site file sysmanage-nginx.conf (checked
+      # against the template, so the test serves what the MSI ships).
+      - name: Stage nssm.exe and the nginx site file
+        env:
+          # NSSM 2.24, win64 (installer/windows/nssm/README.md).
+          NSSM_SHA256: f689ee9af94b00e9e3f0bb072b34caaf207f32dcb4f5782fc9ca351df9a06c97
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $nssm = "installer\windows\nssm\nssm.exe"
+          $got = (Get-FileHash -Algorithm SHA256 $nssm).Hash.ToLowerInvariant()
+          if ($got -ne $Env:NSSM_SHA256) { throw "nssm.exe SHA-256 is $got, expected $Env:NSSM_SHA256" }
+          python -I scripts/render_nginx_configs.py --check
+          if ($LASTEXITCODE -ne 0) { throw "installer\windows\sysmanage-nginx.conf is not what the template renders" }
+          if (-not (Test-Path installer\windows\sysmanage-nginx.conf)) { throw "sysmanage-nginx.conf missing" }
+          Write-Host "[OK] nssm.exe $got and the site file are staged"
+
+      - name: Acceptance-test the Windows nginx install
+        shell: pwsh
+        run: |
+          # Windows PowerShell 5.1, the shell the MSI's custom action runs
+          # install-nginx.ps1 under (its quoting differs from pwsh's).
+          # The console is kept too: the summary line is read from it, not
+          # from the script's own log, which misses Write-Host output when
+          # PowerShell cannot start a transcript.
+          $console = "$Env:RUNNER_TEMP\sysmanage-nginx-console.txt"
+          powershell -ExecutionPolicy Bypass -File installer\windows\test-nginx-install.ps1 -LogFile "$Env:RUNNER_TEMP\sysmanage-nginx-test.log" | Tee-Object -FilePath $console
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # The script passes with the serving checks skipped when it finds
+          # no openssl; Git for Windows is on every hosted runner, so a skip
+          # here means the serving half was never proven.
+          if (-not (Select-String -Quiet -Path $console -Pattern "ALL CHECKS PASSED")) {
+            throw "the serving checks were skipped (no openssl found)"
+          }
+
+      - name: Upload the nginx install test log
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-nginx-install-test-log
+          path: |
+            ${{ runner.temp }}/sysmanage-nginx-test.log
+            ${{ runner.temp }}/sysmanage-nginx-console.txt
+          if-no-files-found: ignore
+
   build-windows-msi-arm64:
     name: Build Windows MSI (ARM64)
     # NATIVE arm64.  This used to run on windows-latest (x64), which is why the
