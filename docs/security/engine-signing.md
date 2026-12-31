@@ -165,7 +165,11 @@ Do them in this order; each step leaves publishing working.
    `export SYSMANAGE_MODULE_SIGNING_PASSPHRASE_FILE=<that file>`; point
    `SYSMANAGE_MODULE_SIGNING_KEY` / `SYSMANAGE_MODULE_SIGNING_KEY_MLDSA` at the
    files.  Check it: `make verify-signed-modules` (no key needed) then a
-   `make sign-modules` on a tree with one unsigned build.
+   `make sign-modules` on a tree with one unsigned build.  `make sign-modules` now
+   refuses to run on a machine with a GitHub Actions runner installed or inside a CI
+   job (`scripts/check_signing_host.py --role signer`, 2026-12-31), and warns about
+   an unencrypted key; `make check-signing-host SIGNING_ROLE=signer STRICT_SIGNER=1`
+   refuses that too.
 
 4. **Switch the build boxes.**  In each build box's environment (or the beast runner's
    `.env`) set `SIGN_ON_BUILD=0`.  Their loop becomes `make build-modules
@@ -181,7 +185,10 @@ Do them in this order; each step leaves publishing working.
    on beast, macbookair, x13s and any machine that ever ran `make publish-modules`:
    `shred -u ~/.sysmanage/module-signing-key.pem ~/.sysmanage/module-signing-key-mldsa.pem`
    (and the same under the runner user's home on beast).  `ls ~/.sysmanage` should
-   then show no `module-signing-key*`.
+   then show no `module-signing-key*`, and `make check-signing-host
+   SIGNING_ROLE=builder` on each build box prints `[OK] build box` (no production
+   key, `SIGN_ON_BUILD=0`; a warning while the box still has the production
+   `r2proplus` remote).
 
 7. **Tighten the rest of gdr-t14** (from the inventory): `chmod 600
    ~/.config/rclone/rclone.conf`; delete the unused `[r2]` remote and revoke its

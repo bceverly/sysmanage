@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 08:24-0500\n"
+"POT-Creation-Date: 2026-12-31 12:01-0500\n"
 "Language: zh_TW\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -199,7 +199,7 @@ msgid "Host is not in pending status"
 msgstr "主機不處於待定狀態"
 
 #: backend/api/host_bulk_admin.py:156 backend/api/certificates.py:107
-#: backend/api/host_utils.py:48 backend/api/host_data_updates.py:131
+#: backend/api/host_utils.py:49 backend/api/host_data_updates.py:131
 msgid "Host is not approved"
 msgstr "主機尚未被批准"
 
@@ -216,7 +216,7 @@ msgstr "主機尚未被批准"
 #: backend/api/airgap_roles.py:30 backend/api/package_cleanup_policies.py:84
 #: backend/api/time_sync.py:66 backend/api/config_mgmt_jobs.py:175
 #: backend/api/config_mgmt_jobs.py:579 backend/api/first_boot_snippets.py:127
-#: backend/api/malware_policies.py:82 backend/api/posture.py:375
+#: backend/api/malware_policies.py:86 backend/api/posture.py:375
 #: backend/api/package_manager_repair.py:79
 #: backend/api/updates/volume_owner_routes.py:50 backend/api/backups.py:147
 #: backend/api/config_mgmt_profiles.py:143 backend/api/backups_gone.py:289
@@ -377,7 +377,7 @@ msgstr "主機ID格式無效"
 #: backend/api/host_graylog.py:208 backend/api/hardware_health.py:88
 #: backend/api/hardware_health.py:91 backend/api/tag.py:515
 #: backend/api/tag.py:679 backend/api/airgap_repository_buckets.py:65
-#: backend/api/malware_policies.py:249 backend/api/host_data_updates.py:122
+#: backend/api/malware_policies.py:253 backend/api/host_data_updates.py:122
 #: backend/api/updates/os_upgrade_routes.py:58
 #: backend/api/updates/volume_owner_routes.py:60
 #: backend/api/updates/volume_owner_routes.py:62
@@ -1791,7 +1791,7 @@ msgstr "此快照未簽署；請確認以仍然還原它"
 msgid "Failed to process heartbeat"
 msgstr "無法處理心跳"
 
-#: backend/api/sso_session.py:235
+#: backend/api/sso_session.py:237
 msgid "The single sign-on session has expired. Sign in again."
 msgstr "單一登入工作階段已過期。請重新登入。"
 
@@ -1895,34 +1895,34 @@ msgstr "Ubuntu Pro 服務禁用請求"
 msgid "Failed to request Ubuntu Pro service disable"
 msgstr "要求停用 Ubuntu Pro 服務失敗"
 
-#: backend/api/host_utils.py:707
+#: backend/api/host_utils.py:711
 msgid "Host limit reached for this tenant."
 msgstr "已達到此租戶的主機數量上限。"
 
-#: backend/api/processes.py:89 backend/api/processes.py:135
+#: backend/api/processes.py:89 backend/api/processes.py:137
 #: backend/api/host_command_policy.py:38 backend/api/maintenance_windows.py:77
 msgid "Permission denied: View Host Details role required"
 msgstr "權限遭拒：需要「檢視主機詳細資料」角色"
 
-#: backend/api/processes.py:152
+#: backend/api/processes.py:154
 msgid "Process refresh requested. The list will update shortly."
 msgstr "已要求重新整理程序。清單將很快更新。"
 
-#: backend/api/processes.py:171
+#: backend/api/processes.py:173
 msgid "Permission denied: Kill Host Process role required"
 msgstr "權限遭拒：需要「終止主機程序」角色"
 
-#: backend/api/processes.py:180
+#: backend/api/processes.py:182
 msgid ""
 "The process name is required to terminate a process. Refresh the process "
 "list and try again."
 msgstr "需要過程名稱才能終止過程。重新載入過程清單並重試。"
 
-#: backend/api/processes.py:187
+#: backend/api/processes.py:189
 msgid "Agent must be running in privileged mode to terminate processes"
 msgstr "代理程式必須以特權模式執行才能終止程序"
 
-#: backend/api/processes.py:234
+#: backend/api/processes.py:236
 msgid "Process termination requested. The list will update shortly."
 msgstr "已要求終止程序。清單將很快更新。"
 
@@ -2543,7 +2543,7 @@ msgstr "外部身份提供者整合需要 SysManage Professional+ 許可證。�
 msgid "IdP provider not found"
 msgstr "找不到身份提供者"
 
-#: backend/api/external_idp.py:299
+#: backend/api/external_idp.py:319
 msgid ""
 "The OIDC issuer URL must start with https://. SysManage checks the identity "
 "provider's signed tokens against keys it publishes over HTTPS, so a plain "
@@ -2552,89 +2552,89 @@ msgstr ""
 "OIDC 簽發者 URL 必須以 https:// 開頭。SysManage 會使用身分識別提供者透過 HTTPS "
 "發佈的金鑰來驗證其簽署的權杖，因此會拒絕使用一般 http:// 的簽發者。"
 
-#: backend/api/external_idp.py:308
+#: backend/api/external_idp.py:328
 msgid "The OIDC discovery URL must start with https://."
 msgstr "OIDC 探索 URL 必須以 https:// 開頭。"
 
-#: backend/api/external_idp.py:374
+#: backend/api/external_idp.py:394
 msgid "IdP provider deleted"
 msgstr "身份提供者已刪除"
 
-#: backend/api/external_idp.py:427
+#: backend/api/external_idp.py:447
 msgid "A default-for-unmapped mapping already exists for this provider."
 msgstr "此供應商已經存在預設的未映射對應關係。"
 
-#: backend/api/external_idp.py:467
+#: backend/api/external_idp.py:487
 msgid "Role mapping not found"
 msgstr "角色映射未找到"
 
-#: backend/api/external_idp.py:471
+#: backend/api/external_idp.py:491
 msgid "Role mapping deleted"
 msgstr "角色映射已刪除"
 
-#: backend/api/external_idp.py:529
+#: backend/api/external_idp.py:549
 msgid "Provider is not an OIDC provider."
 msgstr "提供者不是OIDC提供者。"
 
-#: backend/api/external_idp.py:532
+#: backend/api/external_idp.py:552
 msgid "OIDC provider is disabled."
 msgstr "OIDC提供商已停用。"
 
-#: backend/api/external_idp.py:560
+#: backend/api/external_idp.py:580
 #, python-format
 msgid "SAML sign-in failed: %s"
 msgstr "SAML 登入失敗：%s"
 
-#: backend/api/external_idp.py:562
+#: backend/api/external_idp.py:582
 #, python-format
 msgid "OIDC sign-in failed: %s"
 msgstr "OIDC登入失敗：%s"
 
-#: backend/api/external_idp.py:616
+#: backend/api/external_idp.py:638
 msgid "Missing code or state in callback."
 msgstr "缺少代碼或狀態在回調中。"
 
-#: backend/api/external_idp.py:620
+#: backend/api/external_idp.py:642
 msgid "Invalid OIDC state."
 msgstr "無效的 OIDC 狀態。"
 
-#: backend/api/external_idp.py:629
+#: backend/api/external_idp.py:651
 msgid "OIDC client secret could not be resolved."
 msgstr "OIDC客戶端密鑰無法解析。"
 
-#: backend/api/external_idp.py:653 backend/api/external_idp.py:913
+#: backend/api/external_idp.py:675 backend/api/external_idp.py:939
 msgid ""
 "No sysmanage account is linked to this IdP identity. Ask an administrator to"
 " provision your account first."
 msgstr "沒有與此身份提供者身份相關聯的SysManage帳戶。請先要求管理員為您建立帳戶。"
 
-#: backend/api/external_idp.py:658 backend/api/external_idp.py:918
+#: backend/api/external_idp.py:680 backend/api/external_idp.py:944
 msgid "Account is inactive."
 msgstr "帳戶處於非活動狀態。"
 
-#: backend/api/external_idp.py:801 backend/api/external_idp.py:823
+#: backend/api/external_idp.py:823 backend/api/external_idp.py:845
 msgid "Provider is not a SAML provider."
 msgstr "提供者不是 SAML 提供者。"
 
-#: backend/api/external_idp.py:807
+#: backend/api/external_idp.py:829
 #, python-format
 msgid "Could not build SP metadata: %s"
 msgstr "無法建立 SP 元數據：%s"
 
-#: backend/api/external_idp.py:826
+#: backend/api/external_idp.py:848
 msgid "SAML provider is disabled."
 msgstr "SAML 提供者已停用。"
 
-#: backend/api/external_idp.py:832
+#: backend/api/external_idp.py:858
 #, python-format
 msgid "Could not start SAML sign-in: %s"
 msgstr "無法啟動 SAML 登入：%s"
 
-#: backend/api/external_idp.py:884
+#: backend/api/external_idp.py:910
 msgid "Missing SAMLResponse or RelayState."
 msgstr "缺少 SAMLResponse 或 RelayState。"
 
-#: backend/api/external_idp.py:889
+#: backend/api/external_idp.py:915
 msgid "Invalid or expired SAML RelayState."
 msgstr "無效或已過期的 SAML RelayState。"
 
@@ -4457,15 +4457,15 @@ msgstr "已刪除清理策略"
 msgid "Permission denied: VIEW_HOST_DETAILS role required"
 msgstr "權限 denied: VIEW_HOST_DETAILS 角色所需"
 
-#: backend/api/host.py:673
+#: backend/api/host.py:676
 msgid "Host already exists"
 msgstr "主機已存在"
 
-#: backend/api/host.py:780
+#: backend/api/host.py:783
 msgid "Registration absorbed: host was recently deleted"
 msgstr "註冊被吸收：主機最近已被刪除"
 
-#: backend/api/host.py:869
+#: backend/api/host.py:872
 #, python-format
 msgid ""
 "Host '%(fqdn)s' enrolled into tenant %(tenant_id)s via enrollment token"
@@ -4609,7 +4609,7 @@ msgstr "已產生首次開機註冊程式碼片段"
 msgid "Copied a first-boot enrollment snippet"
 msgstr "已複製首次開機註冊程式碼片段"
 
-#: backend/api/malware_policies.py:192
+#: backend/api/malware_policies.py:196
 msgid "The policy covers no host that can be scanned now"
 msgstr "策略不涵蓋可被掃描的主機"
 
@@ -7196,19 +7196,23 @@ msgid ""
 "wait for approval, so it was refused"
 msgstr "您逐台向過多主機傳送了命令；此請求無法等待核准，因此已被拒絕"
 
-#: backend/services/malware_default_settings.py:84
+#: backend/services/malware_default_settings.py:92
 msgid "Hours must be whole numbers from 0 to 23"
 msgstr "小時必須是 0 到 23 之間的整數"
 
-#: backend/services/malware_default_settings.py:96
+#: backend/services/malware_default_settings.py:104
 msgid "Scan every 1 to 90 days"
 msgstr "每 1 到 90 天掃描一次"
 
-#: backend/services/malware_default_settings.py:105
+#: backend/services/malware_default_settings.py:113
 msgid "Enabled must be true or false"
 msgstr "啟用必須為真或假"
 
-#: backend/services/malware_default_settings.py:111
+#: backend/services/malware_default_settings.py:120
+msgid "The package cache setting must be on or off"
+msgstr "套件快取設定必須為開啟或關閉"
+
+#: backend/services/malware_default_settings.py:125
 msgid "The night hours must not start and end at the same hour"
 msgstr "夜間時段的開始和結束時間不能相同"
 
@@ -7300,7 +7304,7 @@ msgstr "存放庫仍列出了您的備份金鑰以外的金鑰，因此保留其
 msgid "This backup has no storage host to confirm the move on"
 msgstr "此備份沒有可用於確認移轉的儲存主機"
 
-#: backend/services/backup_tenant_rewrap.py:333
+#: backend/services/backup_tenant_rewrap.py:335
 #, python-format
 msgid ""
 "The storage host's restate-proxy is too old to take a rewrap, so nothing was"
@@ -7310,13 +7314,13 @@ msgstr ""
 "儲存主機上的 restate-proxy 版本太舊，無法接受重新封裝，因此沒有任何變更；請將那裡的 restate 與 restate-proxy "
 "升級到 %(version)s 或更新版本，然後重新開始移轉"
 
-#: backend/services/backup_tenant_rewrap.py:339
+#: backend/services/backup_tenant_rewrap.py:341
 msgid ""
 "Some files are sealed to a key that was not handed over for this move, so "
 "nothing was changed for them"
 msgstr "部分檔案使用未為此次移轉提供的金鑰封存，因此這些檔案沒有任何變更"
 
-#: backend/services/backup_tenant_rewrap.py:344
+#: backend/services/backup_tenant_rewrap.py:346
 msgid ""
 "restate was not given the secret key the files are sealed to now, so nothing"
 " was changed"
@@ -7428,11 +7432,11 @@ msgid ""
 msgstr ""
 "請先儲存緊急託管金鑰：SysManage 伺服器自身的備份使用該金鑰加密，因此還原 OpenBAO 時絕不需要保存在 OpenBAO 中的金鑰"
 
-#: backend/services/cloud_backup_tick.py:381
+#: backend/services/cloud_backup_tick.py:456
 msgid "iCloud sign-in ends soon: sign in again"
 msgstr "iCloud 登入即將到期：請重新登入"
 
-#: backend/services/cloud_backup_tick.py:383
+#: backend/services/cloud_backup_tick.py:458
 #, python-format
 msgid ""
 "The iCloud sign-in for %(account)s ends around %(date)s. After that, SysManage cannot download its photos until someone signs in again.\n"
@@ -7493,7 +7497,7 @@ msgid "Profile '%s' must contain a JSON array of DSC resources"
 msgstr "配置文件 '%s' 必須包含一組 DSC 資源的 JSON 陣列"
 
 #: backend/services/malware_scan_jobs.py:152
-#: backend/services/malware_scans.py:219
+#: backend/services/malware_scans.py:224
 #: backend/services/malware_quarantine.py:148
 msgid "Malware detection is not available"
 msgstr "惡意軟體偵測無法使用"
@@ -7544,11 +7548,11 @@ msgid ""
 "The password cannot be longer than 1024 characters or hold a line break"
 msgstr "密碼不能超過 1024 個字元，也不能包含換行"
 
-#: backend/services/volume_owner_credentials.py:178
+#: backend/services/volume_owner_credentials.py:180
 msgid "OpenBAO could not store the password; check that it is running"
 msgstr "OpenBAO 無法儲存密碼；請檢查它是否正在執行"
 
-#: backend/services/volume_owner_credentials.py:185
+#: backend/services/volume_owner_credentials.py:188
 #: backend/services/cloud_backup_secrets.py:121
 msgid "OpenBAO did not say where it stored the password"
 msgstr "OpenBAO 未說明密碼儲存在何處"
@@ -7744,11 +7748,11 @@ msgstr "如果您收到此郵件，表示您的 SMTP 設定運作正常。"
 msgid "SysManage System"
 msgstr "SysManage 系統"
 
-#: backend/services/malware_scans.py:222
+#: backend/services/malware_scans.py:227
 msgid "Choose at least one host to scan"
 msgstr "請至少選擇一台要掃描的主機"
 
-#: backend/services/malware_scans.py:225
+#: backend/services/malware_scans.py:230
 msgid "At most 500 hosts can be scanned in one request"
 msgstr "一次請求最多可掃描 500 台主機"
 
@@ -8661,14 +8665,14 @@ msgstr "必須提供後端角色"
 msgid "The time to live must be between %(min)d and %(max)d seconds"
 msgstr "存留時間必須介於 %(min)d 到 %(max)d 秒之間"
 
-#: backend/services/volume_owner_dispatch.py:115
+#: backend/services/volume_owner_dispatch.py:125
 #, python-format
 msgid ""
 "Sent the volume owner password of host %(host)s, encrypted to the host, in "
 "%(command)s"
 msgstr "已在 %(command)s 中傳送主機 %(host)s 的卷宗擁有者密碼，並已為該主機加密"
 
-#: backend/services/volume_owner_dispatch.py:119
+#: backend/services/volume_owner_dispatch.py:129
 #, python-format
 msgid ""
 "Did not send the volume owner password of host %(host)s in %(command)s "
@@ -8767,11 +8771,11 @@ msgstr "隔離網路站點沒有異地雲端副本"
 msgid "This target already has an off-site copy"
 msgstr "此目標已有異地副本"
 
-#: backend/services/cloud_backup_kind_tick.py:142
+#: backend/services/cloud_backup_kind_tick.py:158
 msgid "iCloud Drive sign-in ends soon: sign in again"
 msgstr "iCloud Drive 登入即將到期：請重新登入"
 
-#: backend/services/cloud_backup_kind_tick.py:144
+#: backend/services/cloud_backup_kind_tick.py:160
 #, python-format
 msgid ""
 "The iCloud Drive sign-in for %(account)s ends around %(date)s. After that, SysManage cannot download its iCloud Drive until someone signs in again.\n"
@@ -8998,6 +9002,9 @@ msgstr "Arch Linux 弱點群組，含受影響版本與已修正版本"
 #, python-brace-format
 msgid "The response from {host} is larger than {limit} bytes; not read."
 msgstr "來自 {host} 的回應超過 {limit} 位元組，未讀取。"
+
+#~ msgid "Quiet cache heuristics must be true or false"
+#~ msgstr "靜默緩存啟發式必須為真或假"
 
 #~ msgid ""
 #~ "This repository's files are sealed to a post-quantum key already; it moves "

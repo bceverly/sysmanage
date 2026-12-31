@@ -324,7 +324,13 @@ def test_the_answers_file_covers_the_run_tests():
         if line and not line.startswith("#")
     ]
     assert all(len(row) == 3 for row in rows)
-    assert {row[0] for row in rows} <= {"*", "freebsd", "netbsd"}
+    assert {row[0] for row in rows} <= {
+        "*",
+        "freebsd",
+        "netbsd",
+        "linux-gnu",
+        "linux-musl",
+    }
     assert {row[2] for row in rows} <= {"yes", "no", "unused"}
     features = {row[1] for row in rows}
     assert "C compiler" in features and "POSIX semaphores in libpthread" in features

@@ -159,8 +159,23 @@ randomized, so two signings of the same payload differ).
 
 Recommendation: start with linux x86_64 abi3 (most servers): a weekly job on a
 second box rebuilds the last published version from its `commit` in the pinned image
-and compares `binary_sha256` with the published bundle's `BUILDINFO.json`.  Not built
-yet (open).
+and compares `binary_sha256` with the published bundle's `BUILDINFO.json`.
+
+**The comparison is built (2026-12-31):** Pro+ `scripts/compare_build_provenance.py`
+(`make compare-builds PUBLISHED=<bundle or tree> REBUILT=<bundle or tree>`).  It
+pairs bundles by engine, version and target, computes each bundle's real binary
+SHA-256 from the tar (so a box that lies in its own `BUILDINFO.json` is caught:
+CLAIM-MISMATCH), and reports REPRODUCED, DIFFERENT (same source and toolchain,
+other bytes: FAIL), SOURCE-DIFFERS (a version number reused: FAIL), TOOLCHAIN
+(Python, Cython, setuptools, compiler, libc or machine differ: SKIP, with which) or
+NO-PROVENANCE.  Tests: Pro+ `tests/test_compare_build_provenance.py` (10, including
+the real bundles in the checkout: 17 of them carry provenance and each one's binary
+matches its claim).  Still open: the second box and the weekly rebuild job itself
+(needs a machine that is not beast; gdr-t14 with the pinned image would do), and
+`-ffile-prefix-map` / `SOURCE_DATE_EPOCH` in the Linux build so the first real
+comparison can pass.  Note the bundles in a checkout come from different hosts
+and Pythons (the checkout's vuln_engine 2.0.73 linux/x86_64/abi3 was built on gdr-t14 with CPython
+3.14.4), so a rebuild must use the toolchain the bundle names.
 
 ## 6. Bryan's steps from this analysis
 

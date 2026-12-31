@@ -16,7 +16,9 @@
 # pkg.pkg.sig against the base system's trusted keys, and OpenBSD's pkg_add
 # verifies each package's signature against /etc/signify.  NetBSD's binary
 # packages are not signed upstream; the ISO build checked them against the
-# repository's SHA512 list.  Where there is no repository we can use, ORDER
+# repository's SHA512 list; SysManage's own NetBSD packages are signed, and
+# pkg_add requires that signature where the host trusts the certificate
+# (bsd_netbsd_verify_conf).  Where there is no repository we can use, ORDER
 # names the cross-built stand-ins on the media instead (cross/ and
 # sysmanage-nginx/, checked against the release's own .sha256 files).
 #
@@ -53,6 +55,26 @@ _bsd_installed() {  # OS NAME
   esac
 }
 
+# SysManage's NetBSD packages (the agent, the server and the stand-ins
+# sysmanage-nginx, -sudo, -postgresqlNN-server) carry pkg_install's X.509
+# signature.  A host whose owner trusts the certificate (SYSMANAGE_PKG_CERT,
+# see the agent install docs) has pkg_add require it on those packages: this
+# prints a pkg_install.conf for `pkg_add -C`, the host's own settings plus
+# the two that require it.  Nothing for other packages or without the
+# certificate (installed as before); the caller removes the file.
+SYSMANAGE_PKG_CERT="${SYSMANAGE_PKG_CERT:-/etc/sysmanage-pkg.crt}"
+bsd_netbsd_verify_conf() {  # FILE
+  case "$(basename "$1")" in sysmanage-*) ;; *) return 0 ;; esac
+  [ -f "$SYSMANAGE_PKG_CERT" ] || return 0
+  _vconf="$(mktemp "${TMPDIR:-/tmp}/sysmanage-pkg_install.XXXXXX")"
+  if [ -f "${SYSMANAGE_HOST_PKG_CONF:-/etc/pkg_install.conf}" ]; then
+    grep -v -e '^VERIFIED_INSTALLATION=' -e '^CERTIFICATE_ANCHOR_PKGS=' \
+      "${SYSMANAGE_HOST_PKG_CONF:-/etc/pkg_install.conf}" > "$_vconf" || true
+  fi
+  printf 'VERIFIED_INSTALLATION=always\nCERTIFICATE_ANCHOR_PKGS=%s\n' "$SYSMANAGE_PKG_CERT" >> "$_vconf"
+  echo "$_vconf"
+}
+
 _bsd_add() {  # OS DIR FILE auto|manual
   _flag=""
   case "$1" in
@@ -61,7 +83,11 @@ _bsd_add() {  # OS DIR FILE auto|manual
       $SUDO env PATH="$BSD_DEPS_PATH" ASSUME_ALWAYS_YES=yes pkg add $_flag "$2/$3" ;;
     netbsd)
       [ "$4" = auto ] && _flag=-A
-      $SUDO env PATH="$BSD_DEPS_PATH" PKG_PATH="$2" pkg_add $_flag "$2/$3" ;;
+      _conf="$(bsd_netbsd_verify_conf "$3")"
+      _rc=0
+      $SUDO env PATH="$BSD_DEPS_PATH" PKG_PATH="$2" pkg_add ${_conf:+-C "$_conf"} $_flag "$2/$3" || _rc=$?
+      [ -z "$_conf" ] || rm -f "$_conf"
+      return "$_rc" ;;
     openbsd)
       [ "$4" = auto ] && _flag=-a
       $SUDO env PATH="$BSD_DEPS_PATH" PKG_PATH="$2/" pkg_add -I $_flag "$2/$3" ;;

@@ -517,6 +517,85 @@ def test_bsd_install_deps_without_folder_is_a_note(tmp_path):
     assert "no operating-system packages for 11-riscv64" in out.stdout
 
 
+def _netbsd_add(tmp_path, cert: bool, host_conf: str = ""):
+    """bsd-deps.sh's NetBSD install of a sysmanage stand-in and of an OS
+    package, with a stub pkg_add that records its arguments and the -C file."""
+    stubs = tmp_path / "stubs"
+    stubs.mkdir()
+    log = tmp_path / "calls"
+    (stubs / "pkg_add").write_text(
+        "#!/bin/sh\n" f'echo "$*" >> "{log}"\n'
+        # PATH is only the stubs (bsd-deps.sh's env PATH=...): cat by path
+        f'if [ "$1" = -C ]; then {shutil.which("cat")} "$2" >> "{log}"; fi\n'
+        "exit 0\n",
+        encoding="utf-8",
+    )
+    (stubs / "pkg_add").chmod(0o755)
+    (stubs / "pkg_info").write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+    (stubs / "pkg_info").chmod(0o755)
+    key_dir = tmp_path / "media" / "deps" / "11-riscv64"
+    key_dir.mkdir(parents=True)
+    (key_dir / "ORDER").write_text(
+        "libffi libffi-3.4.6.tgz auto\n"
+        "sysmanage-sudo-1.9.17p2 sysmanage-sudo-1.9.17p2-netbsd11-riscv64.tgz manual\n",
+        encoding="utf-8",
+    )
+    crt = tmp_path / "sysmanage-pkg.crt"
+    if cert:
+        crt.write_text("x", encoding="utf-8")
+    host = tmp_path / "pkg_install.conf"
+    host.write_text(host_conf, encoding="utf-8")
+    script = (
+        f'SYSMANAGE_PKG_CERT="{crt}"; SYSMANAGE_HOST_PKG_CONF="{host}"; . "$0"; '
+        f'BSD_DEPS_PATH="{stubs}"; SUDO=; TMPDIR="{tmp_path}"; '
+        "bsd_install_deps netbsd 11-riscv64"
+    )
+    subprocess.run(
+        ["sh", "-c", script, str(BSD_DEPS_SH)],
+        cwd=tmp_path / "media",
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return log.read_text(encoding="utf-8").splitlines(), key_dir, crt
+
+
+@pytest.mark.skipif(shutil.which("sh") is None, reason="needs a POSIX sh")
+def test_netbsd_stand_ins_require_the_signature_where_the_host_trusts_it(tmp_path):
+    calls, key_dir, crt = _netbsd_add(
+        tmp_path, True, "PKG_PATH=/x\nVERIFIED_INSTALLATION=never\n"
+    )
+    assert calls[0] == f"-A {key_dir}/libffi-3.4.6.tgz"
+    assert calls[1].startswith("-C ") and calls[1].endswith(
+        f" {key_dir}/sysmanage-sudo-1.9.17p2-netbsd11-riscv64.tgz"
+    )
+    # the host's own settings kept, the signature ones replaced
+    assert calls[2:] == [
+        "PKG_PATH=/x",
+        "VERIFIED_INSTALLATION=always",
+        f"CERTIFICATE_ANCHOR_PKGS={crt}",
+    ]
+    # the per-command file is removed afterwards
+    assert not list(tmp_path.glob("sysmanage-pkg_install.*"))
+
+
+@pytest.mark.skipif(shutil.which("sh") is None, reason="needs a POSIX sh")
+def test_netbsd_hosts_without_the_certificate_install_as_before(tmp_path):
+    calls, key_dir, _ = _netbsd_add(tmp_path, False)
+    assert calls == [
+        f"-A {key_dir}/libffi-3.4.6.tgz",
+        f"{key_dir}/sysmanage-sudo-1.9.17p2-netbsd11-riscv64.tgz",
+    ]
+
+
+def test_the_netbsd_package_itself_uses_the_same_trust_anchor():
+    text = BUILDER.read_text(encoding="utf-8")
+    installer = text[text.index("_write_bsd_installer() {") :]
+    installer = installer[: installer.index("\nBSDINSTALL\n")]
+    last = installer[installer.rindex("bsd_netbsd_verify_conf") :]
+    assert 'pkg_add -f \\${CONF:+-C "\\$CONF"} "./\\$ARTIFACT"' in last
+
+
 def test_builder_stages_and_installs_the_dependencies():
     text = BUILDER.read_text(encoding="utf-8")
     build_bsd = text[text.index("_build_bsd() {") :]

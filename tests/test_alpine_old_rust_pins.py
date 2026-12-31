@@ -112,7 +112,7 @@ def test_offline_except_where_pydantic_core_is_built(tmp_path):
 def test_the_install_is_hash_pinned_and_verified():
     assert (
         '--require-hashes \\\n\t\t--build-constraint "$_build_lock" $_find_prebuilt'
-        ' -d "$srcdir"/pinned -r "$_lock"' in APKBUILD
+        ' $_pip_target -d "$srcdir"/pinned -r "$_lock"' in APKBUILD
     )
     assert "PIP_CONSTRAINT" not in APKBUILD
     assert (

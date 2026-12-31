@@ -2370,7 +2370,8 @@
       "expired": "La sessione di single sign-on è scaduta. Accedi di nuovo.",
       "failed": "Il single sign-on non è stato completato. Riprova oppure accedi con la tua password.",
       "backToLogin": "Torna all'accesso",
-      "mfaRequired": "Il provider di identità non ha confermato l'accesso multifattore. Accedi di nuovo usando il secondo fattore, oppure chiedi a un amministratore di verificare la policy multifattore del provider di identità."
+      "mfaRequired": "Il provider di identità non ha confermato l'accesso multifattore. Accedi di nuovo usando il secondo fattore, oppure chiedi a un amministratore di verificare la policy multifattore del provider di identità.",
+      "secretStoreUnavailable": "L'accesso Single Sign-On non può essere completato ora perché l'archivio dei segreti del server (OpenBAO) non è disponibile. Riprova più tardi oppure accedi con la tua password. Avvisa un amministratore se il problema si ripete."
     },
     "next": "Avanti",
     "signingInAs": "Accesso come {{email}}",
@@ -5195,7 +5196,8 @@
       "resolved": "Risolto",
       "restored": "Ripristinato",
       "testSignature": "Test dello scanner",
-      "ownFile": "File di SysManage stesso"
+      "ownFile": "File di SysManage stesso",
+      "dependencyCache": "Euristica nella cache dei pacchetti"
     },
     "subtitle": "Scansioni eseguite dal ClamAV di ciascun host, con le firme ClamAV e il feed di regole SysManage.",
     "tabs": {
@@ -5385,7 +5387,8 @@
       "agent": "Dati, log o quarantena dell'agente SysManage, rilevati dal feed di regole di SysManage",
       "server": "Un file di motore del server SysManage, rilevato dal feed di regole di SysManage",
       "source": "Un file sorgente, di test o di log di SysManage, rilevato dal feed di regole di SysManage",
-      "hostRemoved": "L'host è stato eliminato, quindi nessuna scansione può ricontrollare questo rilevamento"
+      "hostRemoved": "L'host è stato eliminato, quindi nessuna scansione può ricontrollare questo rilevamento",
+      "cacheHeuristic": "Un avviso euristico di ClamAV (un'ipotesi basata sulla forma del file, non una corrispondenza di firma) su un file in una cache di pacchetti o moduli"
     },
     "defaultScan": {
       "title": "Scansionato per impostazione predefinita",
@@ -5407,6 +5410,14 @@
       "agent": "I file dell'agente stesso: la sua directory di stato e del database, i suoi log con le relative rotazioni e la sua quarantena.",
       "temp": "I file temporanei degli scanner: i file di estrazione di ClamAV (clamav-<hex>.tmp, <name>-tmp.<hex>) e la directory di lavoro dell'helper di scansione, solo all'interno di una directory temporanea come /tmp. Su Linux e sui BSD un file di ClamAV viene saltato solo se appartiene a root, all'agente o all'utente di ClamAV.",
       "sysmanage": "Un rilevamento del feed di regole di SysManage sui file di SysManage stesso (le directory dell'agente, i motori del server e il codice sorgente, i test e i log del motore antimalware in un albero di sorgenti di SysManage) viene registrato come file di SysManage stesso in Decisi, non come rilevamento aperto. Una firma di ClamAV o una regola importata resta comunque un rilevamento."
+    },
+    "cacheHeuristics": {
+      "switch": "Registra come decisi gli avvisi euristici nelle cache dei pacchetti",
+      "title": "Cache di pacchetti e moduli",
+      "body": "Le cache di pacchetti e moduli (le cache dei moduli e di build di Go, Cargo, npm, Yarn, pnpm, pip, Poetry, uv, Maven, Gradle e NuGet) vengono analizzate come qualsiasi altra cartella, e una corrispondenza di firma al loro interno è un rilevamento. I file di test dei loro pacchetti sono spesso archivi danneggiati o insoliti di proposito, quindi un avviso euristico di ClamAV in queste cache (un nome che inizia con Heuristics.) viene registrato come euristica nella cache dei pacchetti in Decisi anziché come rilevamento aperto.",
+      "off": "Disattivato: gli avvisi euristici nelle cache dei pacchetti sono rilevamenti aperti.",
+      "loadError": "Impossibile caricare l'impostazione della cache dei pacchetti",
+      "saveError": "Impossibile salvare l'impostazione della cache dei pacchetti"
     }
   },
   "assetTags": {
@@ -7346,7 +7357,7 @@
       "reconcile": "Passaggio completo",
       "libraries": "Elenca librerie",
       "remove": "Rimozione",
-      "check": "Controllo",
+      "check": "Controlla",
       "export": "Esportazione"
     },
     "reason": {
@@ -7369,7 +7380,7 @@
       "appleBusy": "Apple ha continuato a rifiutare i download per questo account, quindi SysManage ha smesso di riprovare. Non si perde nulla: premi Esegui ora per continuare.",
       "appleIndexing": "Apple stava ancora preparando questa libreria foto per il download a ogni tentativo, quindi SysManage ha smesso di riprovare. Va tutto bene: premi Esegui ora per riprovare.",
       "appPasswordRejected": "iCloud non ha accettato la password per le app. Creane una nuova su account.apple.com (Accesso e sicurezza, Password per le app) e inseriscila con Modifica.",
-      "fullDiskAccess": "macOS mantiene private le note, quindi l'agente SysManage su quel Mac ha bisogno dell'Accesso completo al disco. Sul Mac apri Impostazioni di Sistema, Privacy e sicurezza, Accesso completo al disco, aggiungi /opt/sysmanage-agent/venv/bin/python3, riavvia l'agente, poi premi Controlla.",
+      "fullDiskAccess": "macOS mantiene private le note, quindi l'agente SysManage su quel Mac ha bisogno dell'accesso completo al disco. Sul Mac apri Impostazioni di Sistema, Privacy e sicurezza, Accesso completo al disco, aggiungi /opt/sysmanage-agent/python/bin/python3.12 (oppure attivalo se è già nell'elenco), riavvia l'agente e poi premi Controlla.",
       "installFailed": "Impossibile installare lo strumento sull'host di archiviazione. I dettagli qui sotto spiegano il motivo; premi Ripara o aggiorna per riprovare.",
       "noNetwork": "L'host di archiviazione non è riuscito a raggiungere iCloud. Controlla la sua connessione a Internet, poi riprova.",
       "noNotesDatabase": "Quel Mac non ha ancora un database di Note per questo utente. Apri Note una volta su quel Mac, poi premi Controlla.",

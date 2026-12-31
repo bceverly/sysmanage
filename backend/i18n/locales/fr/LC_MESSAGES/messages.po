@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 08:24-0500\n"
+"POT-Creation-Date: 2026-12-31 12:01-0500\n"
 "Language: fr\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -223,7 +223,7 @@ msgid "Host is not in pending status"
 msgstr "L'hôte n'est pas en statut en attente"
 
 #: backend/api/host_bulk_admin.py:156 backend/api/certificates.py:107
-#: backend/api/host_utils.py:48 backend/api/host_data_updates.py:131
+#: backend/api/host_utils.py:49 backend/api/host_data_updates.py:131
 msgid "Host is not approved"
 msgstr "L'hôte n'est pas approuvé"
 
@@ -240,7 +240,7 @@ msgstr "L'hôte n'est pas approuvé"
 #: backend/api/airgap_roles.py:30 backend/api/package_cleanup_policies.py:84
 #: backend/api/time_sync.py:66 backend/api/config_mgmt_jobs.py:175
 #: backend/api/config_mgmt_jobs.py:579 backend/api/first_boot_snippets.py:127
-#: backend/api/malware_policies.py:82 backend/api/posture.py:375
+#: backend/api/malware_policies.py:86 backend/api/posture.py:375
 #: backend/api/package_manager_repair.py:79
 #: backend/api/updates/volume_owner_routes.py:50 backend/api/backups.py:147
 #: backend/api/config_mgmt_profiles.py:143 backend/api/backups_gone.py:289
@@ -403,7 +403,7 @@ msgstr "Format d'ID hôte incorrect"
 #: backend/api/host_graylog.py:208 backend/api/hardware_health.py:88
 #: backend/api/hardware_health.py:91 backend/api/tag.py:515
 #: backend/api/tag.py:679 backend/api/airgap_repository_buckets.py:65
-#: backend/api/malware_policies.py:249 backend/api/host_data_updates.py:122
+#: backend/api/malware_policies.py:253 backend/api/host_data_updates.py:122
 #: backend/api/updates/os_upgrade_routes.py:58
 #: backend/api/updates/volume_owner_routes.py:60
 #: backend/api/updates/volume_owner_routes.py:62
@@ -1934,7 +1934,7 @@ msgstr ""
 msgid "Failed to process heartbeat"
 msgstr "Échec du traitement du battement de coeur"
 
-#: backend/api/sso_session.py:235
+#: backend/api/sso_session.py:237
 msgid "The single sign-on session has expired. Sign in again."
 msgstr "La session d'authentification unique a expiré. Reconnectez-vous."
 
@@ -2040,25 +2040,25 @@ msgstr "Ubuntu Pro service disable demandé"
 msgid "Failed to request Ubuntu Pro service disable"
 msgstr "Échec de la demande de désactivation du service Ubuntu Pro"
 
-#: backend/api/host_utils.py:707
+#: backend/api/host_utils.py:711
 msgid "Host limit reached for this tenant."
 msgstr "Limite d'hôtes atteinte pour ce locataire."
 
-#: backend/api/processes.py:89 backend/api/processes.py:135
+#: backend/api/processes.py:89 backend/api/processes.py:137
 #: backend/api/host_command_policy.py:38 backend/api/maintenance_windows.py:77
 msgid "Permission denied: View Host Details role required"
 msgstr "Autorisation refusée : rôle « Afficher les détails de l'hôte » requis"
 
-#: backend/api/processes.py:152
+#: backend/api/processes.py:154
 msgid "Process refresh requested. The list will update shortly."
 msgstr ""
 "Actualisation des processus demandée. La liste sera mise à jour sous peu."
 
-#: backend/api/processes.py:171
+#: backend/api/processes.py:173
 msgid "Permission denied: Kill Host Process role required"
 msgstr "Autorisation refusée : rôle « Arrêter un processus de l'hôte » requis"
 
-#: backend/api/processes.py:180
+#: backend/api/processes.py:182
 msgid ""
 "The process name is required to terminate a process. Refresh the process "
 "list and try again."
@@ -2066,11 +2066,11 @@ msgstr ""
 "Le nom du processus est requis pour terminer un processus. Rafraîchissez la "
 "liste des processus et réessayez."
 
-#: backend/api/processes.py:187
+#: backend/api/processes.py:189
 msgid "Agent must be running in privileged mode to terminate processes"
 msgstr "L'agent doit s'exécuter en mode privilégié pour arrêter des processus"
 
-#: backend/api/processes.py:234
+#: backend/api/processes.py:236
 msgid "Process termination requested. The list will update shortly."
 msgstr "Arrêt du processus demandé. La liste sera mise à jour sous peu."
 
@@ -2758,7 +2758,7 @@ msgstr ""
 msgid "IdP provider not found"
 msgstr "Fournisseur d'identité non trouvé"
 
-#: backend/api/external_idp.py:299
+#: backend/api/external_idp.py:319
 msgid ""
 "The OIDC issuer URL must start with https://. SysManage checks the identity "
 "provider's signed tokens against keys it publishes over HTTPS, so a plain "
@@ -2768,58 +2768,58 @@ msgstr ""
 "jetons signés du fournisseur d'identité à l'aide des clés qu'il publie en "
 "HTTPS : un émetteur en http:// simple est donc refusé."
 
-#: backend/api/external_idp.py:308
+#: backend/api/external_idp.py:328
 msgid "The OIDC discovery URL must start with https://."
 msgstr "L'URL de découverte OIDC doit commencer par https://."
 
-#: backend/api/external_idp.py:374
+#: backend/api/external_idp.py:394
 msgid "IdP provider deleted"
 msgstr "Le fournisseur d'identité a été supprimé"
 
-#: backend/api/external_idp.py:427
+#: backend/api/external_idp.py:447
 msgid "A default-for-unmapped mapping already exists for this provider."
 msgstr ""
 "Un mappage par défaut pour les non-mappés existe déjà pour ce fournisseur."
 
-#: backend/api/external_idp.py:467
+#: backend/api/external_idp.py:487
 msgid "Role mapping not found"
 msgstr "Cartographie de rôle non trouvée"
 
-#: backend/api/external_idp.py:471
+#: backend/api/external_idp.py:491
 msgid "Role mapping deleted"
 msgstr "Cartographie de rôle supprimée"
 
-#: backend/api/external_idp.py:529
+#: backend/api/external_idp.py:549
 msgid "Provider is not an OIDC provider."
 msgstr "Le fournisseur n'est pas un fournisseur OIDC."
 
-#: backend/api/external_idp.py:532
+#: backend/api/external_idp.py:552
 msgid "OIDC provider is disabled."
 msgstr "Le fournisseur OIDC est désactivé."
 
-#: backend/api/external_idp.py:560
+#: backend/api/external_idp.py:580
 #, python-format
 msgid "SAML sign-in failed: %s"
 msgstr "La connexion SAML a échoué : %s"
 
-#: backend/api/external_idp.py:562
+#: backend/api/external_idp.py:582
 #, python-format
 msgid "OIDC sign-in failed: %s"
 msgstr "Échec de l'authentification OIDC : %s"
 
-#: backend/api/external_idp.py:616
+#: backend/api/external_idp.py:638
 msgid "Missing code or state in callback."
 msgstr "Code ou état manquant dans la fonction de rappel."
 
-#: backend/api/external_idp.py:620
+#: backend/api/external_idp.py:642
 msgid "Invalid OIDC state."
 msgstr "Etat OIDC non valide."
 
-#: backend/api/external_idp.py:629
+#: backend/api/external_idp.py:651
 msgid "OIDC client secret could not be resolved."
 msgstr "Le secret du client OIDC ne peut pas être résolu."
 
-#: backend/api/external_idp.py:653 backend/api/external_idp.py:913
+#: backend/api/external_idp.py:675 backend/api/external_idp.py:939
 msgid ""
 "No sysmanage account is linked to this IdP identity. Ask an administrator to"
 " provision your account first."
@@ -2827,33 +2827,33 @@ msgstr ""
 "Aucun compte SysManage n'est lié à cette identité IdP. Demandez à un "
 "administrateur de provisionner votre compte d'abord."
 
-#: backend/api/external_idp.py:658 backend/api/external_idp.py:918
+#: backend/api/external_idp.py:680 backend/api/external_idp.py:944
 msgid "Account is inactive."
 msgstr "Le compte est inactif."
 
-#: backend/api/external_idp.py:801 backend/api/external_idp.py:823
+#: backend/api/external_idp.py:823 backend/api/external_idp.py:845
 msgid "Provider is not a SAML provider."
 msgstr "Le fournisseur n'est pas un fournisseur SAML."
 
-#: backend/api/external_idp.py:807
+#: backend/api/external_idp.py:829
 #, python-format
 msgid "Could not build SP metadata: %s"
 msgstr "Impossible de construire les métadonnées SP : %s"
 
-#: backend/api/external_idp.py:826
+#: backend/api/external_idp.py:848
 msgid "SAML provider is disabled."
 msgstr "Le fournisseur SAML est désactivé."
 
-#: backend/api/external_idp.py:832
+#: backend/api/external_idp.py:858
 #, python-format
 msgid "Could not start SAML sign-in: %s"
 msgstr "Impossible de démarrer la connexion SAML : %s"
 
-#: backend/api/external_idp.py:884
+#: backend/api/external_idp.py:910
 msgid "Missing SAMLResponse or RelayState."
 msgstr "SAMLResponse ou RelayState manquant."
 
-#: backend/api/external_idp.py:889
+#: backend/api/external_idp.py:915
 msgid "Invalid or expired SAML RelayState."
 msgstr "RelayState SAML non valide ou expiré."
 
@@ -4908,15 +4908,15 @@ msgstr "Politique de nettoyage supprimée"
 msgid "Permission denied: VIEW_HOST_DETAILS role required"
 msgstr "Permission denied: role VIEW_HOST_DETAILS requis"
 
-#: backend/api/host.py:673
+#: backend/api/host.py:676
 msgid "Host already exists"
 msgstr "L'hôte existe déjà"
 
-#: backend/api/host.py:780
+#: backend/api/host.py:783
 msgid "Registration absorbed: host was recently deleted"
 msgstr "Inscription absorbée : l'hôte a été supprimé récemment"
 
-#: backend/api/host.py:869
+#: backend/api/host.py:872
 #, python-format
 msgid ""
 "Host '%(fqdn)s' enrolled into tenant %(tenant_id)s via enrollment token"
@@ -5069,7 +5069,7 @@ msgstr "Extraits d'inscription de premier démarrage générés"
 msgid "Copied a first-boot enrollment snippet"
 msgstr "Extrait d'inscription de premier démarrage copié"
 
-#: backend/api/malware_policies.py:192
+#: backend/api/malware_policies.py:196
 msgid "The policy covers no host that can be scanned now"
 msgstr "La politique ne couvre aucun hôte pouvant être analysé actuellement"
 
@@ -7935,19 +7935,23 @@ msgstr ""
 "Vous avez envoyé des commandes à trop d'hôtes un par un ; cette demande ne "
 "peut pas attendre une approbation, elle a donc été refusée"
 
-#: backend/services/malware_default_settings.py:84
+#: backend/services/malware_default_settings.py:92
 msgid "Hours must be whole numbers from 0 to 23"
 msgstr "Les heures doivent être des nombres entiers de 0 à 23"
 
-#: backend/services/malware_default_settings.py:96
+#: backend/services/malware_default_settings.py:104
 msgid "Scan every 1 to 90 days"
 msgstr "Analyser tous les 1 à 90 jours"
 
-#: backend/services/malware_default_settings.py:105
+#: backend/services/malware_default_settings.py:113
 msgid "Enabled must be true or false"
 msgstr "Activé doit valoir vrai ou faux"
 
-#: backend/services/malware_default_settings.py:111
+#: backend/services/malware_default_settings.py:120
+msgid "The package cache setting must be on or off"
+msgstr "Le paramètre du cache de paquets doit être activé ou désactivé"
+
+#: backend/services/malware_default_settings.py:125
 msgid "The night hours must not start and end at the same hour"
 msgstr ""
 "Les heures de nuit ne peuvent pas commencer et se terminer à la même heure"
@@ -8052,7 +8056,7 @@ msgstr ""
 "Cette sauvegarde n'a pas d'hôte de stockage sur lequel confirmer le "
 "déplacement"
 
-#: backend/services/backup_tenant_rewrap.py:333
+#: backend/services/backup_tenant_rewrap.py:335
 #, python-format
 msgid ""
 "The storage host's restate-proxy is too old to take a rewrap, so nothing was"
@@ -8063,7 +8067,7 @@ msgstr ""
 "réencapsulation, rien n'a donc été modifié ; mettez-y restate et restate-"
 "proxy à niveau vers %(version)s ou plus récent, puis relancez le déplacement"
 
-#: backend/services/backup_tenant_rewrap.py:339
+#: backend/services/backup_tenant_rewrap.py:341
 msgid ""
 "Some files are sealed to a key that was not handed over for this move, so "
 "nothing was changed for them"
@@ -8071,7 +8075,7 @@ msgstr ""
 "Certains fichiers sont scellés avec une clé qui n'a pas été fournie pour ce "
 "déplacement, rien n'a donc été modifié pour eux"
 
-#: backend/services/backup_tenant_rewrap.py:344
+#: backend/services/backup_tenant_rewrap.py:346
 msgid ""
 "restate was not given the secret key the files are sealed to now, so nothing"
 " was changed"
@@ -8198,11 +8202,11 @@ msgstr ""
 "serveur SysManage lui-même est chiffrée avec elle, de sorte que restaurer "
 "OpenBAO ne nécessite jamais une clé conservée dans OpenBAO"
 
-#: backend/services/cloud_backup_tick.py:381
+#: backend/services/cloud_backup_tick.py:456
 msgid "iCloud sign-in ends soon: sign in again"
 msgstr "La connexion iCloud expire bientôt : reconnectez-vous"
 
-#: backend/services/cloud_backup_tick.py:383
+#: backend/services/cloud_backup_tick.py:458
 #, python-format
 msgid ""
 "The iCloud sign-in for %(account)s ends around %(date)s. After that, SysManage cannot download its photos until someone signs in again.\n"
@@ -8269,7 +8273,7 @@ msgid "Profile '%s' must contain a JSON array of DSC resources"
 msgstr "Le profil '%s' doit contenir un tableau JSON de ressources DSC"
 
 #: backend/services/malware_scan_jobs.py:152
-#: backend/services/malware_scans.py:219
+#: backend/services/malware_scans.py:224
 #: backend/services/malware_quarantine.py:148
 msgid "Malware detection is not available"
 msgstr "La détection des logiciels malveillants n'est pas disponible"
@@ -8328,13 +8332,13 @@ msgstr ""
 "Le mot de passe ne peut pas dépasser 1024 caractères ni contenir de saut de "
 "ligne"
 
-#: backend/services/volume_owner_credentials.py:178
+#: backend/services/volume_owner_credentials.py:180
 msgid "OpenBAO could not store the password; check that it is running"
 msgstr ""
 "OpenBAO n'a pas pu enregistrer le mot de passe ; vérifiez qu'il est en cours"
 " d'exécution"
 
-#: backend/services/volume_owner_credentials.py:185
+#: backend/services/volume_owner_credentials.py:188
 #: backend/services/cloud_backup_secrets.py:121
 msgid "OpenBAO did not say where it stored the password"
 msgstr "OpenBAO n'a pas indiqué où il a stocké le mot de passe"
@@ -8567,11 +8571,11 @@ msgstr ""
 msgid "SysManage System"
 msgstr "Système SysManage"
 
-#: backend/services/malware_scans.py:222
+#: backend/services/malware_scans.py:227
 msgid "Choose at least one host to scan"
 msgstr "Choisissez au moins un hôte à analyser"
 
-#: backend/services/malware_scans.py:225
+#: backend/services/malware_scans.py:230
 msgid "At most 500 hosts can be scanned in one request"
 msgstr "Au plus 500 hôtes peuvent être analysés en une seule requête"
 
@@ -9628,7 +9632,7 @@ msgstr "Un rôle de backend est requis"
 msgid "The time to live must be between %(min)d and %(max)d seconds"
 msgstr "La durée de vie doit être comprise entre %(min)d et %(max)d secondes"
 
-#: backend/services/volume_owner_dispatch.py:115
+#: backend/services/volume_owner_dispatch.py:125
 #, python-format
 msgid ""
 "Sent the volume owner password of host %(host)s, encrypted to the host, in "
@@ -9637,7 +9641,7 @@ msgstr ""
 "Mot de passe du propriétaire du volume de l'hôte %(host)s envoyé, chiffré "
 "pour l'hôte, dans %(command)s"
 
-#: backend/services/volume_owner_dispatch.py:119
+#: backend/services/volume_owner_dispatch.py:129
 #, python-format
 msgid ""
 "Did not send the volume owner password of host %(host)s in %(command)s "
@@ -9741,11 +9745,11 @@ msgstr "Un site air-gapé n'a pas de copie dans le cloud hors site."
 msgid "This target already has an off-site copy"
 msgstr "Cette cible possède déjà une copie hors site"
 
-#: backend/services/cloud_backup_kind_tick.py:142
+#: backend/services/cloud_backup_kind_tick.py:158
 msgid "iCloud Drive sign-in ends soon: sign in again"
 msgstr "La connexion à iCloud Drive prend bientôt fin : reconnectez-vous"
 
-#: backend/services/cloud_backup_kind_tick.py:144
+#: backend/services/cloud_backup_kind_tick.py:160
 #, python-format
 msgid ""
 "The iCloud Drive sign-in for %(account)s ends around %(date)s. After that, SysManage cannot download its iCloud Drive until someone signs in again.\n"
@@ -10019,6 +10023,9 @@ msgstr ""
 #, python-brace-format
 msgid "The response from {host} is larger than {limit} bytes; not read."
 msgstr "La réponse de {host} dépasse {limit} octets ; elle n'a pas été lue."
+
+#~ msgid "Quiet cache heuristics must be true or false"
+#~ msgstr "Les heuristiques de cache silencieux doivent être vraies ou fausses"
 
 #~ msgid ""
 #~ "This repository's files are sealed to a post-quantum key already; it moves "

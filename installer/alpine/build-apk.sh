@@ -4,16 +4,22 @@
 # See the LICENSE file in the project root for the full terms.
 #
 # Builds the sysmanage .apk inside an Alpine container (run as root there):
-# the release's build-alpine jobs and prebuild.yml's alpine-wheels job run
-# this same file (it was a heredoc in build-and-release.yml until
-# 2026-12-30, ROADMAP 28.39).  The container gets the checkout at
+# the release's build-alpine and build-alpine-cross jobs run this same file
+# (it was a heredoc in build-and-release.yml until 2026-12-30, ROADMAP
+# 28.39).  The container gets the checkout at
 # /workspace, the runner-made signing key at /abuild-key and the source
 # tarball at /distfiles; VERSION in the environment.  Optional:
-#   SYSMANAGE_PREBUILT_WHEELS  wheels made on main to install instead of
+#   SYSMANAGE_PREBUILT_WHEELS  wheels made elsewhere to install instead of
 #                              compiling them (APKBUILD)
 #   SYSMANAGE_SAVE_WHEELS      a folder to copy the wheels compiled here into
-#                              (the producer)
+#   SYSMANAGE_CROSS_ARCH       pack for this processor (riscv64, ppc64le,
+#                              s390x) in a NATIVE container (ROADMAP 28.37):
+#                              abuild packs for it without installing
+#                              anything of it, and the APKBUILD installs the
+#                              wheels SYSMANAGE_PREBUILT_WHEELS holds, which
+#                              installer/cross/linux-wheels.sh cross-built
 set -ex
+CROSS_ARCH=${SYSMANAGE_CROSS_ARCH:-}
 
 # Get Alpine version for repository URLs
 ALPINE_VER=$(cat /etc/alpine-release | cut -d. -f1,2)
@@ -28,13 +34,22 @@ cat /etc/apk/repositories
 apk update
 
 # Install build dependencies
-apk add --no-cache \
-  alpine-sdk \
-  sudo \
-  python3 \
-  py3-pip \
-  nodejs \
-  npm
+if [ -n "$CROSS_ARCH" ]; then
+  # No web UI build (SYSMANAGE_FRONTEND_DIST) and no compiler: llvm for
+  # llvm-strip, which abuild runs as the target's strip.
+  apk add --no-cache alpine-sdk sudo python3 py3-pip llvm
+  HOSTSPEC=$(. /usr/share/abuild/functions.sh && arch_to_hostspec "$CROSS_ARCH")
+  printf '#!/bin/sh\nexec llvm-strip "$@"\n' > "/usr/local/bin/$HOSTSPEC-strip"
+  chmod +x "/usr/local/bin/$HOSTSPEC-strip"
+else
+  apk add --no-cache \
+    alpine-sdk \
+    sudo \
+    python3 \
+    py3-pip \
+    nodejs \
+    npm
+fi
 
 # Set up abuild user (required for building packages)
 adduser -D builder
@@ -77,14 +92,24 @@ sudo -u builder abuild checksum
 
 # Build the package with the web UI the build-frontend job built
 # (APKBUILD: SYSMANAGE_FRONTEND_DIST).
-sudo -u builder env SYSMANAGE_FRONTEND_DIST=/workspace/frontend/dist \
-  SYSMANAGE_PREBUILT_WHEELS="${SYSMANAGE_PREBUILT_WHEELS:-}" \
-  SYSMANAGE_SAVE_WHEELS="${SYSMANAGE_SAVE_WHEELS:-}" abuild -r
+if [ -n "$CROSS_ARCH" ]; then
+  # -d: no build dependencies to install (abuild would look for
+  # build-base-ARCH, which no repository has).
+  sudo -u builder env SYSMANAGE_FRONTEND_DIST=/workspace/frontend/dist \
+    SYSMANAGE_PREBUILT_WHEELS="${SYSMANAGE_PREBUILT_WHEELS:-}" \
+    CARCH="$CROSS_ARCH" CHOST="$CROSS_ARCH" abuild -d
+  find /home/builder/packages -name "*.apk" -type f
+  cp /home/builder/packages/sysutils/"$CROSS_ARCH"/*.apk /workspace/
+else
+  sudo -u builder env SYSMANAGE_FRONTEND_DIST=/workspace/frontend/dist \
+    SYSMANAGE_PREBUILT_WHEELS="${SYSMANAGE_PREBUILT_WHEELS:-}" \
+    SYSMANAGE_SAVE_WHEELS="${SYSMANAGE_SAVE_WHEELS:-}" abuild -r
 
-# Find and copy the built package
-find /home/builder/packages -name "*.apk" -type f
-cp /home/builder/packages/sysutils/"$(uname -m)"/*.apk /workspace/ || \
-  cp /home/builder/packages/*/"$(uname -m)"/*.apk /workspace/ || \
-  find /home/builder/packages -name "*.apk" -exec cp {} /workspace/ \;
+  # Find and copy the built package
+  find /home/builder/packages -name "*.apk" -type f
+  cp /home/builder/packages/sysutils/"$(uname -m)"/*.apk /workspace/ || \
+    cp /home/builder/packages/*/"$(uname -m)"/*.apk /workspace/ || \
+    find /home/builder/packages -name "*.apk" -exec cp {} /workspace/ \;
+fi
 
 echo "Build complete!"

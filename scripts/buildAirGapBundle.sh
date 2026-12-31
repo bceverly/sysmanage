@@ -2464,7 +2464,16 @@ if [ "\$OS" = openbsd ]; then
   rm -rf "\$WORK"
   exit "\$RC"
 fi
-exec \$SUDO env PKG_PATH="\$(pwd)/deps/\$KEY" pkg_add -f "./\$ARTIFACT"
+# NetBSD: where the host trusts SysManage's package certificate,
+# pkg_add requires its signature (bsd-deps.sh, bsd_netbsd_verify_conf).
+CONF=""
+if command -v bsd_netbsd_verify_conf >/dev/null 2>&1; then
+  CONF="\$(bsd_netbsd_verify_conf "\$ARTIFACT")"
+fi
+RC=0
+\$SUDO env PKG_PATH="\$(pwd)/deps/\$KEY" pkg_add -f \${CONF:+-C "\$CONF"} "./\$ARTIFACT" || RC=\$?
+[ -z "\$CONF" ] || rm -f "\$CONF"
+exit "\$RC"
 BSDINSTALL
   chmod +x "$outdir/install.sh"
 }

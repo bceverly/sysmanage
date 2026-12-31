@@ -165,7 +165,7 @@ const kindReasonText = (t: TFunction, reason: string | null, fallback: string | 
                 'No user on that Mac is signed into iCloud with this Apple ID, so its notes are not there. Choose a Mac signed into this Apple ID.');
         case 'full_disk_access':
             return t('cloudBackup.reason.fullDiskAccess',
-                'macOS keeps Notes private, so the SysManage agent on that Mac needs Full Disk Access. On the Mac, open System Settings, Privacy & Security, Full Disk Access, add /opt/sysmanage-agent/venv/bin/python3, restart the agent, then press Check.');
+                'macOS keeps Notes private, so the SysManage agent on that Mac needs Full Disk Access. On the Mac, open System Settings, Privacy & Security, Full Disk Access, add /opt/sysmanage-agent/python/bin/python3.12 (or turn it on if it is listed), restart the agent, then press Check.');
         case 'advanced_data_protection':
             return t('cloudBackup.reason.advancedDataProtection',
                 'This Apple ID has Advanced Data Protection on, so its notes can only be read on a device that approves it. Choose a Mac signed into this Apple ID to export them instead (Edit, From a Mac).');

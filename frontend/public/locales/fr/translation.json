@@ -2370,7 +2370,8 @@
       "expired": "La session d'authentification unique a expiré. Reconnectez-vous.",
       "failed": "L'authentification unique n'a pas abouti. Réessayez ou connectez-vous avec votre mot de passe.",
       "backToLogin": "Retour à la connexion",
-      "mfaRequired": "Votre fournisseur d'identité n'a pas confirmé la connexion multifacteur. Connectez-vous à nouveau avec votre second facteur, ou demandez à un administrateur de vérifier la stratégie multifacteur du fournisseur d'identité."
+      "mfaRequired": "Votre fournisseur d'identité n'a pas confirmé la connexion multifacteur. Connectez-vous à nouveau avec votre second facteur, ou demandez à un administrateur de vérifier la stratégie multifacteur du fournisseur d'identité.",
+      "secretStoreUnavailable": "L'authentification unique ne peut pas aboutir pour le moment, car le coffre de secrets du serveur (OpenBAO) n'est pas disponible. Réessayez plus tard ou connectez-vous avec votre mot de passe. Prévenez un administrateur si cela se reproduit."
     },
     "next": "Suivant",
     "signingInAs": "Connexion en tant que {{email}}",
@@ -5195,7 +5196,8 @@
       "resolved": "Résolu",
       "restored": "Restauré",
       "testSignature": "Test du scanner",
-      "ownFile": "Fichier propre à SysManage"
+      "ownFile": "Fichier propre à SysManage",
+      "dependencyCache": "Heuristique dans un cache de paquets"
     },
     "subtitle": "Analyses exécutées par le ClamAV de chaque hôte, avec les signatures ClamAV et le flux de règles SysManage.",
     "tabs": {
@@ -5385,7 +5387,8 @@
       "agent": "Données, journaux ou quarantaine propres à l'agent SysManage, détectés par le flux de règles SysManage",
       "server": "Un fichier de moteur du serveur SysManage, détecté par le flux de règles SysManage",
       "source": "Un fichier source, de test ou de journal de SysManage, détecté par le flux de règles SysManage",
-      "hostRemoved": "L'hôte a été supprimé, aucune analyse ne peut donc revérifier cette détection"
+      "hostRemoved": "L'hôte a été supprimé, aucune analyse ne peut donc revérifier cette détection",
+      "cacheHeuristic": "Une alerte heuristique de ClamAV (une supposition d'après la forme du fichier, pas une correspondance de signature) sur un fichier d'un cache de paquets ou de modules"
     },
     "defaultScan": {
       "title": "Analysé par défaut",
@@ -5407,6 +5410,14 @@
       "agent": "Les fichiers propres à l'agent : son répertoire d'état et de base de données, ses journaux et leurs rotations, et sa quarantaine.",
       "temp": "Les fichiers temporaires des scanners : les fichiers d'extraction de ClamAV (clamav-<hex>.tmp, <name>-tmp.<hex>) et le répertoire de travail de l'assistant d'analyse, uniquement dans un répertoire temporaire tel que /tmp. Sous Linux et les BSD, un fichier de ClamAV n'est ignoré que s'il appartient à root, à l'agent ou à l'utilisateur de ClamAV.",
       "sysmanage": "Une détection du flux de règles SysManage sur les fichiers propres à SysManage (les répertoires de l'agent, les moteurs du serveur, ainsi que le code source, les tests et les journaux du moteur antimalware dans une arborescence source de SysManage) est enregistrée comme fichier propre à SysManage dans Décidé, et non comme un constat ouvert. Une signature ClamAV ou une règle importée y reste un constat."
+    },
+    "cacheHeuristics": {
+      "switch": "Enregistrer comme décidées les alertes heuristiques dans les caches de paquets",
+      "title": "Caches de paquets et de modules",
+      "body": "Les caches de paquets et de modules (les caches de modules et de compilation de Go, Cargo, npm, Yarn, pnpm, pip, Poetry, uv, Maven, Gradle et NuGet) sont analysés comme tout autre dossier, et une correspondance de signature y est un constat. Les fichiers de test de leurs paquets sont souvent des archives endommagées ou inhabituelles à dessein ; une alerte heuristique de ClamAV dans ces caches (un nom commençant par Heuristics.) est donc enregistrée comme heuristique dans un cache de paquets sous Décidé(e) plutôt que comme constat ouvert.",
+      "off": "Désactivé : les alertes heuristiques dans les caches de paquets sont des constats ouverts.",
+      "loadError": "Impossible de charger le paramètre du cache de paquets",
+      "saveError": "Impossible d'enregistrer le paramètre du cache de paquets"
     }
   },
   "assetTags": {
@@ -7369,7 +7380,7 @@
       "appleBusy": "Apple a refusé à plusieurs reprises les téléchargements pour ce compte, SysManage a donc cessé d'essayer. Rien n'est perdu : cliquez sur Exécuter maintenant pour continuer.",
       "appleIndexing": "Apple préparait encore cette photothèque pour le téléchargement à chaque tentative, donc SysManage a cessé de réessayer. Tout va bien : appuyez sur Exécuter maintenant pour réessayer.",
       "appPasswordRejected": "iCloud n'a pas accepté le mot de passe pour app. Créez-en un nouveau sur account.apple.com (Connexion et sécurité, Mots de passe pour les apps) et saisissez-le avec Modifier.",
-      "fullDiskAccess": "macOS protège les données de Notes, l'agent SysManage de ce Mac a donc besoin de l'Accès complet au disque. Sur le Mac, ouvrez Réglages Système, Confidentialité et sécurité, Accès complet au disque, ajoutez /opt/sysmanage-agent/venv/bin/python3, redémarrez l'agent, puis cliquez sur Vérifier.",
+      "fullDiskAccess": "macOS protège les notes, donc l'agent SysManage sur ce Mac a besoin de l'accès complet au disque. Sur le Mac, ouvrez Réglages Système, Confidentialité et sécurité, Accès complet au disque, ajoutez /opt/sysmanage-agent/python/bin/python3.12 (ou activez-le s'il figure déjà dans la liste), redémarrez l'agent, puis cliquez sur Vérifier.",
       "installFailed": "L'outil n'a pas pu être installé sur l'hôte de stockage. Les détails ci-dessous en donnent la raison ; cliquez sur Réparer ou mettre à niveau pour réessayer.",
       "noNetwork": "L'hôte de stockage n'a pas pu joindre iCloud. Vérifiez sa connexion Internet, puis réessayez.",
       "noNotesDatabase": "Ce Mac n'a pas encore de base de données Notes pour cet utilisateur. Ouvrez Notes une fois sur ce Mac, puis cliquez sur Vérifier.",

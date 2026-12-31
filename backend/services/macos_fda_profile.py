@@ -61,7 +61,11 @@ _NAMESPACE = uuid.UUID("6f1c3b52-9a3e-4c0b-8d1e-3b9f2a7c5d10")
 AGENT_PYTHON_PATH = "/opt/sysmanage-agent/python/bin/python3.12"
 AGENT_PYTHON_ID = "org.sysmanage.agent.python"
 RESTATE_PATH = "/usr/local/sbin/restate"
-RESTATE_ID = "restate"
+# restate's signing identifier, not its file name (codesign -dvvv on
+# macbookair, restate 6.0.0.15: Identifier=com.github.bceverly.restate.restate;
+# a requirement naming "restate" fails codesign -R against it).  Matches
+# sysmanage-agent core/apple_signature.DESIGNATED_REQUIREMENTS.
+RESTATE_ID = "com.github.bceverly.restate.restate"
 
 
 def requirement(identifier: str, team: str = TEAM_ID) -> str:
@@ -144,7 +148,8 @@ def unsigned_profile() -> bytes:
 
 def signed_profile(path: str = SIGNED_PROFILE) -> Optional[bytes]:
     """The release's signed copy when installed (a CMS SignedData blob,
-    DER: it starts with a SEQUENCE byte), else None."""
+    DER: it starts with a SEQUENCE byte) and it holds this release's profile,
+    else None."""
     try:
         if not os.path.isfile(path) or os.path.getsize(path) > MAX_SIGNED_BYTES:
             return None
@@ -153,6 +158,12 @@ def signed_profile(path: str = SIGNED_PROFILE) -> Optional[bytes]:
     except OSError:
         return None
     if not data or data[0] != 0x30 or len(data) > MAX_SIGNED_BYTES:
+        return None
+    # A signed copy from another release (an older profile, e.g. one naming
+    # restate by its file name) is not served: the signature wraps the
+    # profile's bytes verbatim (DER OCTET STRING), so this release's profile
+    # must be inside it.
+    if unsigned_profile() not in data:
         return None
     return data
 

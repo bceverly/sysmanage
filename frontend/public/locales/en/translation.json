@@ -2370,7 +2370,8 @@
       "expired": "The single sign-on session has expired. Sign in again.",
       "failed": "Single sign-on did not complete. Try again, or sign in with your password.",
       "backToLogin": "Back to sign in",
-      "mfaRequired": "Your identity provider did not confirm multi-factor sign-in. Sign in again using your second factor, or ask an administrator to check the identity provider's multi-factor policy."
+      "mfaRequired": "Your identity provider did not confirm multi-factor sign-in. Sign in again using your second factor, or ask an administrator to check the identity provider's multi-factor policy.",
+      "secretStoreUnavailable": "Single sign-on cannot finish now because the server's secret store (OpenBAO) is unavailable. Try again later, or sign in with your password. Tell an administrator if this keeps happening."
     },
     "next": "Next",
     "signingInAs": "Signing in as {{email}}",
@@ -5195,7 +5196,8 @@
       "resolved": "Resolved",
       "restored": "Restored",
       "testSignature": "Scanner test",
-      "ownFile": "SysManage's own file"
+      "ownFile": "SysManage's own file",
+      "dependencyCache": "Package cache heuristic"
     },
     "subtitle": "Scans run by each host's own ClamAV, with ClamAV's signatures and the SysManage rule feed.",
     "tabs": {
@@ -5385,7 +5387,8 @@
       "agent": "The SysManage agent's own data, logs or quarantine, matched by the SysManage rule feed",
       "server": "A SysManage server engine file, matched by the SysManage rule feed",
       "source": "A SysManage source, test or log file, matched by the SysManage rule feed",
-      "hostRemoved": "The host was deleted, so no scan can recheck this finding"
+      "hostRemoved": "The host was deleted, so no scan can recheck this finding",
+      "cacheHeuristic": "A ClamAV heuristic alert (a guess from the file's shape, not a signature match) on a file in a package or module cache"
     },
     "defaultScan": {
       "title": "Scanned by default",
@@ -5407,6 +5410,14 @@
       "agent": "The agent's own files: its state and database directory, its logs and their rotations, and its quarantine.",
       "temp": "The scanners' temporary files: ClamAV's extraction files (clamav-<hex>.tmp, <name>-tmp.<hex>) and the scan helper's work directory, only inside a temporary directory such as /tmp. On Linux and the BSDs a ClamAV file is skipped only when root, the agent or the ClamAV user owns it.",
       "sysmanage": "A SysManage rule feed hit on SysManage's own files (the agent's directories, the server's engines, and the malware engine's source, tests and logs in a SysManage source tree) is recorded as SysManage's own file under Decided, not as an open finding. A ClamAV signature or an imported rule there is still a finding."
+    },
+    "cacheHeuristics": {
+      "switch": "Record heuristic alerts in package caches as decided",
+      "title": "Package and module caches",
+      "body": "Package and module caches (the Go module and build caches, Cargo, npm, Yarn, pnpm, pip, Poetry, uv, Maven, Gradle and NuGet) are scanned like every other folder, and a signature match there is a finding. Their packages' test files are often broken or unusual archives on purpose, so a ClamAV heuristic alert there (a name starting with Heuristics.) is recorded as a package cache heuristic under Decided instead of an open finding.",
+      "off": "Switched off: heuristic alerts in package caches are open findings.",
+      "loadError": "Could not load the package cache setting",
+      "saveError": "Could not save the package cache setting"
     }
   },
   "assetTags": {
@@ -7369,7 +7380,7 @@
       "appleBusy": "Apple kept refusing downloads for this account, so SysManage stopped trying. Nothing is lost: press Run now to carry on.",
       "appleIndexing": "Apple was still preparing this library for download every time SysManage tried, so it stopped trying. Nothing is wrong: press Run now to try again.",
       "appPasswordRejected": "iCloud did not accept the app-specific password. Make a new one at account.apple.com (Sign-In and Security, App-Specific Passwords) and enter it with Edit.",
-      "fullDiskAccess": "macOS keeps Notes private, so the SysManage agent on that Mac needs Full Disk Access. On the Mac, open System Settings, Privacy & Security, Full Disk Access, add /opt/sysmanage-agent/venv/bin/python3, restart the agent, then press Check.",
+      "fullDiskAccess": "macOS keeps Notes private, so the SysManage agent on that Mac needs Full Disk Access. On the Mac, open System Settings, Privacy & Security, Full Disk Access, add /opt/sysmanage-agent/python/bin/python3.12 (or turn it on if it is listed), restart the agent, then press Check.",
       "installFailed": "The tool could not be installed on the storage host. The details below say why; press Repair or upgrade to try again.",
       "noNetwork": "The storage host could not reach iCloud. Check its internet connection, then try again.",
       "noNotesDatabase": "That Mac has no Notes database for this user yet. Open Notes on it once, then press Check.",

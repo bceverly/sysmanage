@@ -2370,7 +2370,8 @@
       "expired": "A sessão de logon único expirou. Entre novamente.",
       "failed": "O logon único não foi concluído. Tente novamente ou entre com sua senha.",
       "backToLogin": "Voltar para a entrada",
-      "mfaRequired": "Seu provedor de identidade não confirmou o login multifator. Entre novamente usando seu segundo fator ou peça a um administrador para verificar a política multifator do provedor de identidade."
+      "mfaRequired": "Seu provedor de identidade não confirmou o login multifator. Entre novamente usando seu segundo fator ou peça a um administrador para verificar a política multifator do provedor de identidade.",
+      "secretStoreUnavailable": "O login único não pode ser concluído agora porque o cofre de segredos do servidor (OpenBAO) está indisponível. Tente novamente mais tarde ou entre com sua senha. Avise um administrador se isso continuar acontecendo."
     },
     "next": "Avançar",
     "signingInAs": "Entrando como {{email}}",
@@ -5195,7 +5196,8 @@
       "resolved": "Resolvida",
       "restored": "Restaurada",
       "testSignature": "Teste do scanner",
-      "ownFile": "Arquivo do próprio SysManage"
+      "ownFile": "Arquivo do próprio SysManage",
+      "dependencyCache": "Heurística em cache de pacotes"
     },
     "subtitle": "Verificações executadas pelo próprio ClamAV de cada host, com as assinaturas do ClamAV e o feed de regras do SysManage.",
     "tabs": {
@@ -5385,7 +5387,8 @@
       "agent": "Dados, logs ou quarentena do próprio agente do SysManage, detectados pelo feed de regras do SysManage",
       "server": "Um arquivo de mecanismo do servidor SysManage, detectado pelo feed de regras do SysManage",
       "source": "Um arquivo de código-fonte, de teste ou de log do SysManage, detectado pelo feed de regras do SysManage",
-      "hostRemoved": "O host foi excluído, portanto nenhuma verificação pode verificar esta detecção novamente"
+      "hostRemoved": "O host foi excluído, portanto nenhuma verificação pode verificar esta detecção novamente",
+      "cacheHeuristic": "Um alerta heurístico do ClamAV (uma suposição pela forma do arquivo, não uma correspondência de assinatura) em um arquivo de um cache de pacotes ou módulos"
     },
     "defaultScan": {
       "title": "Verificado por padrão",
@@ -5407,6 +5410,14 @@
       "agent": "Os arquivos do próprio agente: seu diretório de estado e de banco de dados, seus logs e as respectivas rotações, e sua quarentena.",
       "temp": "Os arquivos temporários dos scanners: os arquivos de extração do ClamAV (clamav-<hex>.tmp, <name>-tmp.<hex>) e o diretório de trabalho do auxiliar de varredura, somente dentro de um diretório temporário como /tmp. No Linux e nos BSDs, um arquivo do ClamAV só é ignorado quando pertence ao root, ao agente ou ao usuário do ClamAV.",
       "sysmanage": "Uma detecção do feed de regras do SysManage em arquivos do próprio SysManage (os diretórios do agente, os mecanismos do servidor e o código-fonte, os testes e os logs do mecanismo antimalware em uma árvore de código do SysManage) é registrada como arquivo do próprio SysManage em Decididos, e não como uma ocorrência aberta. Uma assinatura do ClamAV ou uma regra importada continua sendo uma ocorrência ali."
+    },
+    "cacheHeuristics": {
+      "switch": "Registrar como decididos os alertas heurísticos em caches de pacotes",
+      "title": "Caches de pacotes e módulos",
+      "body": "Os caches de pacotes e módulos (os caches de módulos e de build do Go, Cargo, npm, Yarn, pnpm, pip, Poetry, uv, Maven, Gradle e NuGet) são verificados como qualquer outra pasta, e uma correspondência de assinatura neles é uma constatação. Os arquivos de teste dos pacotes costumam ser arquivos compactados danificados ou incomuns de propósito, então um alerta heurístico do ClamAV neles (um nome que começa com Heuristics.) é registrado como heurística em cache de pacotes em Decididas em vez de uma constatação aberta.",
+      "off": "Desativado: alertas heurísticos em caches de pacotes são constatações abertas.",
+      "loadError": "Não foi possível carregar a configuração do cache de pacotes",
+      "saveError": "Não foi possível salvar a configuração do cache de pacotes"
     }
   },
   "assetTags": {
@@ -7369,7 +7380,7 @@
       "appleBusy": "A Apple continuou recusando os downloads desta conta, então o SysManage parou de tentar. Nada foi perdido: clique em Executar agora para continuar.",
       "appleIndexing": "A Apple ainda estava preparando esta fototeca para download a cada tentativa, então o SysManage parou de tentar. Está tudo certo: pressione Executar agora para tentar novamente.",
       "appPasswordRejected": "O iCloud não aceitou a senha de app. Crie uma nova em account.apple.com (Início de Sessão e Segurança, Senhas de Apps) e digite-a com Editar.",
-      "fullDiskAccess": "O macOS mantém o Notas privado, então o agente do SysManage nesse Mac precisa de Acesso Total ao Disco. No Mac, abra Ajustes do Sistema, Privacidade e Segurança, Acesso Total ao Disco, adicione /opt/sysmanage-agent/venv/bin/python3, reinicie o agente e pressione Verificar.",
+      "fullDiskAccess": "O macOS mantém as notas privadas, então o agente do SysManage nesse Mac precisa de Acesso Total ao Disco. No Mac, abra Ajustes do Sistema, Privacidade e Segurança, Acesso Total ao Disco, adicione /opt/sysmanage-agent/python/bin/python3.12 (ou ative-o se já estiver na lista), reinicie o agente e depois clique em Verificar.",
       "installFailed": "Não foi possível instalar a ferramenta no host de armazenamento. Os detalhes abaixo explicam o motivo; pressione Reparar ou atualizar para tentar novamente.",
       "noNetwork": "O host de armazenamento não conseguiu acessar o iCloud. Verifique a conexão com a internet dele e tente novamente.",
       "noNotesDatabase": "Esse Mac ainda não tem um banco de dados do Notas para este usuário. Abra o Notas nele uma vez e pressione Verificar.",

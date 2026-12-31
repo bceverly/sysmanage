@@ -39,6 +39,12 @@ describe('SsoCallback', () => {
         expect(takeSsoSession).not.toHaveBeenCalled();
     });
 
+    test('a sign-in stopped by an OpenBAO outage says so (28.5)', async () => {
+        at('/login/sso?error=secret_store_unavailable');
+        expect(await screen.findByText(/secret store \(OpenBAO\) is unavailable/)).toBeInTheDocument();
+        expect(takeSsoSession).not.toHaveBeenCalled();
+    });
+
     test('an expired hand-off says so', async () => {
         vi.mocked(takeSsoSession).mockRejectedValue(new Error('401'));
         at('/login/sso');

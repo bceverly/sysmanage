@@ -240,8 +240,10 @@ custom domains at once.
   unsigned ones anyway, and `ACCEPT=` silences the integrity alert meanwhile).  A new
   engine needs a new rule (the checker lists unlocked engines).
 * **Lifecycle** (R2 > bucket > Settings > Object lifecycle rules): add "delete objects
-  after 7 days" on prefix `ci-staging/` and "abort incomplete multipart uploads after
-  1 day" on the whole bucket.  Never a delete or Infrequent Access rule on `modules/`
+  after 7 days" on prefix `ci-staging/`, "delete objects after 30 days" on prefix
+  `ci-unsigned/` (CI's unsigned output waiting for the signing machine once F4 is
+  done; sign within the month or rebuild), and "abort incomplete multipart uploads
+  after 1 day" on the whole bucket.  Never a delete or Infrequent Access rule on `modules/`
   (the checker FAILs it): it would remove engines whatever the keep rule says.
 * **Public access:** r2.dev off, no custom domain, no CORS rules.
 
@@ -250,6 +252,12 @@ custom domains at once.
 ---
 
 ## E. R2 token split and the staging bucket (28.14 inventory, signing key)
+
+**Superseded for CI (2026-12-31): follow `r2-token-split.md`.**  E2 below would
+have given the staging token to engine reuse and the publish step too, which read
+and write the production bucket.  The workflows now take three tokens behind the
+repository variable `R2_TOKENS_SPLIT`.  E1 steps 3 and 4 (the boxes' own rclone
+remotes) still apply.
 
 ### E1. Staging bucket and tokens
 
@@ -284,6 +292,12 @@ Details and why: `engine-signing.md` "Bryan's steps".  Short form:
 
 One box, not a CI runner and ideally not your daily laptop.  Write its name in
 `key-inventory.md`.
+
+**Check (2026-12-31):** on that box, after F2, `make check-signing-host
+SIGNING_ROLE=signer STRICT_SIGNER=1` prints `[OK] signing machine`.  It fails on a
+machine with a GitHub Actions runner installed or inside a CI job, and (strict) on an
+unencrypted key; `make sign-modules` runs the same check (without strict) before it
+signs anything.
 
 ### F2. Move the keys, encrypted
 
@@ -335,7 +349,13 @@ macbookair, x13s and any box that ever ran `make publish-modules`:
 shred -u ~/.sysmanage/module-signing-key.pem ~/.sysmanage/module-signing-key-mldsa.pem
 ```
 **Check:** `ls ~/.sysmanage` shows no `module-signing-key*` (dev keys
-`module-signing-dev-key*` may stay).
+`module-signing-dev-key*` may stay).  On each build box (as the user that runs
+builds, e.g. each beast runner user), `make check-signing-host SIGNING_ROLE=builder`
+prints `[OK] build box`: no production key at the default paths or the
+`SYSMANAGE_MODULE_SIGNING_KEY*` paths, and `SIGN_ON_BUILD=0`.  A `[WARN]` about the
+`r2proplus` remote goes away with E1-E2.  It reads file names, PEM header lines and
+rclone section names only.  Run on gdr-t14 on 2026-12-31 it still reports both
+production keys and `SIGN_ON_BUILD` unset (expected until F2-F5).
 
 ---
 

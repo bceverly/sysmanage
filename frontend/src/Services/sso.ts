@@ -26,7 +26,13 @@ export interface SsoSession {
 }
 
 /** Why the server sent the browser back without a session. */
-export type SsoFailure = "denied" | "unavailable" | "failed" | "expired" | "mfa_required";
+export type SsoFailure =
+    | "denied"
+    | "unavailable"
+    | "failed"
+    | "expired"
+    | "mfa_required"
+    | "secret_store_unavailable";
 
 /** How an email address can sign in: step one of the login page. */
 export interface LoginMethods {

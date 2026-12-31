@@ -31,6 +31,7 @@ from typing import Any, Dict, Optional
 from backend.i18n import _
 from backend.persistence import models
 from backend.security import volume_owner_crypto as crypto
+from backend.services import openbao_health
 from backend.services import volume_owner_credentials as credentials
 from backend.utils.verbosity_logger import sanitize_log
 
@@ -110,6 +111,15 @@ def _audit(
     )
 
     sent = outcome == "sent"
+    details = {
+        "command_type": command_type,
+        "outcome": outcome,
+        "volume_owner_account": account,
+    }
+    if outcome == "vault_unavailable":
+        # Why OpenBAO did not give it back (ROADMAP 28.5): sealed or
+        # unreachable, else "error" (OpenBAO answered but refused).
+        details["secret_store"] = openbao_health.outage(fresh=False) or "error"
     description = (
         _(
             "Sent the volume owner password of host %(host)s, encrypted to the host, in %(command)s"
@@ -130,11 +140,7 @@ def _audit(
                 result=Result.SUCCESS if sent else Result.FAILURE,
                 entity_id=str(host_id),
                 entity_name=fqdn,
-                details={
-                    "command_type": command_type,
-                    "outcome": outcome,
-                    "volume_owner_account": account,
-                },
+                details=details,
             )
     except Exception as error:  # pylint: disable=broad-exception-caught
         # The audit row holds the host, the account name and the outcome,

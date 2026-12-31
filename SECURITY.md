@@ -60,5 +60,11 @@ There is no paid bug bounty program.
 - Security documentation: <https://sysmanage.org/docs/security/>
 - How reports are handled and fixes reach you:
   <https://sysmanage.org/whitepapers/secure-development-lifecycle.html>
-- Scanning that runs in CI: `.github/workflows/security.yml` and
-  `.github/workflows/ci.yml`; run it locally with `make security`.
+- Scanning that runs in CI: `.github/workflows/security.yml`,
+  `.github/workflows/codeql.yml` and `.github/workflows/ci.yml`; run it
+  locally with `make security`.
+- Every fixed security finding keeps a test that fails if it comes back
+  (`tests/security_regression/`, run with `make test-security-regression`).
+- Property-based tests feed malformed input to the WebSocket message path
+  and the parsers of what agents report in every test run (`tests/fuzz/`;
+  `make fuzz` runs many more examples).

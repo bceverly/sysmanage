@@ -3,9 +3,10 @@
 # See the LICENSE file in the project root for the full terms.
 #
 # Answers to nginx configure's run tests for a cross build
-# (installer/nginx-pq/cross_configure.py, build-nginx-cross.sh).  Tab-
-# separated: OS (freebsd, netbsd, or * for both), the test's name exactly as
-# configure prints it, and the answer:
+# (installer/nginx-pq/cross_configure.py, build-nginx-cross.sh,
+# build-nginx-linux-cross.sh).  Tab-separated: OS (freebsd, netbsd,
+# linux-gnu, linux-musl, or * for all), the test's name exactly as configure
+# prints it, and the answer:
 #   yes     the test program exits 0 on the target
 #   no      it does not
 #   unused  a value test whose value nginx does not need (it probes at run
@@ -26,3 +27,16 @@
 *	POSIX semaphores in libpthread	yes
 *	sys_nerr	unused
 *	_sys_nerr	unused
+# Linux (build-nginx-linux-cross.sh, ROADMAP 28.37): linux-gnu is glibc,
+# linux-musl is Alpine.  The same smoke test runs each program under the
+# real C library in an emulated container (installer/cross/smoke-packages.sh).
+linux-gnu	epoll	yes
+linux-gnu	sendfile()	yes
+linux-gnu	sendfile64()	yes
+linux-gnu	prctl(PR_SET_DUMPABLE)	yes
+linux-gnu	prctl(PR_SET_KEEPCAPS)	yes
+linux-musl	epoll	yes
+linux-musl	sendfile()	yes
+linux-musl	sendfile64()	yes
+linux-musl	prctl(PR_SET_DUMPABLE)	yes
+linux-musl	prctl(PR_SET_KEEPCAPS)	yes

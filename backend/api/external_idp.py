@@ -147,6 +147,26 @@ def _resolve_secret(secret_id: Optional[str]) -> Optional[str]:
         return None
 
 
+class _SecretStoreDown(HTTPException):
+    """A provider secret could not be read because OpenBAO is down."""
+
+
+def _resolve_required(secret_id: Optional[str]) -> Optional[str]:
+    """``_resolve_secret``, but a secret that could not be read because
+    OpenBAO is down is a 503 naming the outage (ROADMAP 28.5), not a
+    misleading "invalid token" or "could not be resolved"."""
+    value = _resolve_secret(secret_id)
+    if value or not secret_id or secret_id.startswith(_LITERAL_PREFIX):
+        return value
+    # pylint: disable-next=import-outside-toplevel
+    from backend.services import openbao_health
+
+    detail = openbao_health.outage_detail()
+    if detail:
+        raise _SecretStoreDown(status_code=503, detail=detail)
+    return value
+
+
 # ---------------------------------------------------------------------
 # Request / response shapes
 # ---------------------------------------------------------------------
@@ -599,6 +619,8 @@ def oidc_callback(
 
 
 def _reason(exc: HTTPException):
+    if isinstance(exc, _SecretStoreDown):
+        return sso_session.REASON_SECRET_STORE
     return (
         sso_session.REASON_MFA_REQUIRED if isinstance(exc, _MfaNotConfirmed) else None
     )
@@ -620,7 +642,7 @@ def _oidc_sign_in(provider_id: str, request: Request, db: Session):
         raise HTTPException(status_code=400, detail=_("Invalid OIDC state."))
 
     config = provider.to_dict()
-    config["oidc_client_secret"] = _resolve_secret(
+    config["oidc_client_secret"] = _resolve_required(
         provider.oidc_client_secret_secret_id
     )
     if not config["oidc_client_secret"]:
@@ -784,7 +806,7 @@ def _saml_config(provider) -> dict:
     """Provider dict + the optional SP private key unsealed from Vault."""
     config = provider.to_dict()
     if provider.saml_sp_private_key_secret_id:
-        config["saml_sp_private_key"] = _resolve_secret(
+        config["saml_sp_private_key"] = _resolve_required(
             provider.saml_sp_private_key_secret_id
         )
     return config
@@ -825,7 +847,11 @@ def saml_start(provider_id: str, db: Session = Depends(get_db)):
     if not provider.enabled:
         raise HTTPException(status_code=403, detail=_("SAML provider is disabled."))
     relay_state = _secrets.token_urlsafe(32)
-    result = engine.build_saml_authn_request(_saml_config(provider), relay_state)
+    try:
+        saml_config = _saml_config(provider)
+    except _SecretStoreDown as exc:
+        return sso_session.failure(exc.status_code, _reason(exc))
+    result = engine.build_saml_authn_request(saml_config, relay_state)
     if result.get("error") or not result.get("url"):
         raise HTTPException(
             status_code=500,

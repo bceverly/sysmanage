@@ -4,10 +4,14 @@
 # See the LICENSE file in the project root for the full terms.
 #
 # Package a build-nginx.sh tree (Alpine, musl) as the sysmanage-nginx apk.
-# Runs as root in an Alpine container of the tree's processor (abuild packs
-# for the machine it runs on).
+# Runs as root in an Alpine container: of the tree's processor (abuild packs
+# for the machine it runs on), or a native one given ARCH, the processor of
+# a cross-built tree (build-nginx-linux-cross.sh, ROADMAP 28.37): abuild
+# then packs for ARCH (CARCH / CHOST) without installing anything for it,
+# since the APKBUILD has no build dependencies and runs nothing of the
+# tree's.
 #
-#   package-alpine.sh TREE.tar.gz VERSION OUTDIR
+#   package-alpine.sh TREE.tar.gz VERSION OUTDIR [ARCH]
 #
 # Signed with a key made for this build, as the server's apk is; the
 # release job re-signs both with the project's key (sysmanage-release,
@@ -15,7 +19,8 @@
 
 set -eu
 
-[ $# -eq 3 ] || { echo "usage: $0 TREE.tar.gz VERSION OUTDIR" >&2; exit 2; }
+[ $# -eq 3 ] || [ $# -eq 4 ] || { echo "usage: $0 TREE.tar.gz VERSION OUTDIR [ARCH]" >&2; exit 2; }
+ARCH=${4:-$(apk --print-arch)}
 HERE=$(cd "$(dirname "$0")" && pwd)
 TREE=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 VERSION=$2
@@ -39,12 +44,18 @@ chown -R builder:builder /home/builder
 sh "$HERE/../alpine/abuild-key.sh" install /abuild-key >/dev/null 2>&1
 cd "$B"
 sudo -u builder abuild checksum >/dev/null
-sudo -u builder abuild -r
+if [ "$ARCH" = "$(apk --print-arch)" ]; then
+	sudo -u builder abuild -r
+else
+	# -d: no build dependencies to install (abuild would look for
+	# build-base-ARCH, which no repository has).
+	sudo -u builder env CARCH="$ARCH" CHOST="$ARCH" abuild -d
+fi
 # abuild exits 0 without packing when the APKBUILD's arch= does not name
 # this processor ("Package not available for the target architecture").
 [ -d /home/builder/packages ] || {
-	echo "package-alpine.sh: abuild made no package for $(apk --print-arch); is it in alpine/APKBUILD's arch=?" >&2
+	echo "package-alpine.sh: abuild made no package for $ARCH; is it in alpine/APKBUILD's arch=?" >&2
 	exit 1
 }
-find /home/builder/packages -name "sysmanage-nginx-$VERSION-r0.apk" -exec cp {} "$OUTDIR/" \;
+find "/home/builder/packages/sysutils/$ARCH" -name "sysmanage-nginx-$VERSION-r0.apk" -exec cp {} "$OUTDIR/" \;
 ls "$OUTDIR/sysmanage-nginx-$VERSION-r0.apk"

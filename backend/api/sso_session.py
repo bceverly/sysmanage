@@ -60,6 +60,8 @@ REASON_FAILED = "failed"
 # Phase 22.8: the IdP signed the user in without proof of multi-factor
 # sign-in, and the provider requires it.
 REASON_MFA_REQUIRED = "mfa_required"
+# ROADMAP 28.5: the provider's secret is in OpenBAO, which is down.
+REASON_SECRET_STORE = "secret_store_unavailable"
 _REASONS = {402: "unavailable", 403: "denied"}
 
 

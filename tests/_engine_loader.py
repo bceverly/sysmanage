@@ -52,7 +52,11 @@ _PROD_MODULES = Path("/var/lib/sysmanage/modules")
 # hits a file another worker already holds open/loaded (on Windows the loaded .pyd
 # is a locked DLL -> PermissionError). A per-worker dir gives each its own copy.
 _WORKER = os.environ.get("PYTEST_XDIST_WORKER", "main")
-_EXTRACT_DIR = Path(tempfile.gettempdir()) / "sysmanage-test-engines" / _WORKER
+# Per OS user too: self-hosted runners on one box share /tmp (see Pro+ 2026-12-31).
+_USER = (
+    str(os.getuid()) if hasattr(os, "getuid") else os.environ.get("USERNAME", "user")
+)
+_EXTRACT_DIR = Path(tempfile.gettempdir()) / f"sysmanage-test-engines-{_USER}" / _WORKER
 
 # Engine modules already loaded this session, keyed by name.
 _loaded: dict[str, object] = {}

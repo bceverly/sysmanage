@@ -2370,7 +2370,8 @@
       "expired": "De single sign-on-sessie is verlopen. Meld u opnieuw aan.",
       "failed": "Single sign-on is niet voltooid. Probeer het opnieuw of meld u aan met uw wachtwoord.",
       "backToLogin": "Terug naar aanmelden",
-      "mfaRequired": "Uw identiteitsprovider heeft de multi-factoraanmelding niet bevestigd. Meld u opnieuw aan met uw tweede factor, of vraag een beheerder het multi-factorbeleid van de identiteitsprovider te controleren."
+      "mfaRequired": "Uw identiteitsprovider heeft de multi-factoraanmelding niet bevestigd. Meld u opnieuw aan met uw tweede factor, of vraag een beheerder het multi-factorbeleid van de identiteitsprovider te controleren.",
+      "secretStoreUnavailable": "Eenmalige aanmelding kan nu niet worden voltooid, omdat de geheimenopslag van de server (OpenBAO) niet beschikbaar is. Probeer het later opnieuw of meld u aan met uw wachtwoord. Laat het een beheerder weten als dit blijft gebeuren."
     },
     "next": "Volgende",
     "signingInAs": "Aanmelden als {{email}}",
@@ -5195,7 +5196,8 @@
       "resolved": "Opgelost",
       "restored": "Hersteld",
       "testSignature": "Scannertest",
-      "ownFile": "Eigen bestand van SysManage"
+      "ownFile": "Eigen bestand van SysManage",
+      "dependencyCache": "Heuristiek in pakketcache"
     },
     "subtitle": "Scans uitgevoerd door de eigen ClamAV van elke host, met de signatures van ClamAV en de SysManage-regelfeed.",
     "tabs": {
@@ -5385,7 +5387,8 @@
       "agent": "Eigen gegevens, logboeken of quarantaine van de SysManage-agent, gevonden door de SysManage-regelfeed",
       "server": "Een engine-bestand van de SysManage-server, gevonden door de SysManage-regelfeed",
       "source": "Een bron-, test- of logbestand van SysManage, gevonden door de SysManage-regelfeed",
-      "hostRemoved": "De host is verwijderd, dus geen enkele scan kan deze bevinding opnieuw controleren"
+      "hostRemoved": "De host is verwijderd, dus geen enkele scan kan deze bevinding opnieuw controleren",
+      "cacheHeuristic": "Een heuristische ClamAV-waarschuwing (een gok op basis van de vorm van het bestand, geen overeenkomst met een signatuur) voor een bestand in een pakket- of modulecache"
     },
     "defaultScan": {
       "title": "Standaard gescand",
@@ -5407,6 +5410,14 @@
       "agent": "De eigen bestanden van de agent: zijn status- en databasemap, zijn logboeken met hun rotaties, en zijn quarantaine.",
       "temp": "De tijdelijke bestanden van de scanners: de uitpakbestanden van ClamAV (clamav-<hex>.tmp, <name>-tmp.<hex>) en de werkmap van het scanhulpprogramma, alleen binnen een tijdelijke map zoals /tmp. Op Linux en de BSD's wordt een ClamAV-bestand alleen overgeslagen als root, de agent of de ClamAV-gebruiker de eigenaar is.",
       "sysmanage": "Een treffer van de SysManage-regelfeed op eigen bestanden van SysManage (de mappen van de agent, de engines van de server, en de broncode, tests en logboeken van de malware-engine in een SysManage-bronboom) wordt onder Beslist vastgelegd als eigen bestand van SysManage, niet als open bevinding. Een ClamAV-handtekening of een geïmporteerde regel is daar nog steeds een bevinding."
+    },
+    "cacheHeuristics": {
+      "switch": "Heuristische waarschuwingen in pakketcaches als beslist vastleggen",
+      "title": "Pakket- en modulecaches",
+      "body": "Pakket- en modulecaches (de Go-module- en buildcache, Cargo, npm, Yarn, pnpm, pip, Poetry, uv, Maven, Gradle en NuGet) worden gescand zoals elke andere map, en een signatuurovereenkomst daarin is een bevinding. De testbestanden van hun pakketten zijn vaak opzettelijk beschadigde of ongebruikelijke archieven, dus een heuristische ClamAV-waarschuwing daarin (een naam die begint met Heuristics.) wordt vastgelegd als heuristiek in pakketcache onder Beslist in plaats van als openstaande bevinding.",
+      "off": "Uitgeschakeld: heuristische waarschuwingen in pakketcaches zijn openstaande bevindingen.",
+      "loadError": "De pakketcache-instelling kon niet worden geladen",
+      "saveError": "De pakketcache-instelling kon niet worden opgeslagen"
     }
   },
   "assetTags": {
@@ -7369,7 +7380,7 @@
       "appleBusy": "Apple bleef downloads voor dit account weigeren, dus SysManage is gestopt met proberen. Er gaat niets verloren: klik op Nu uitvoeren om verder te gaan.",
       "appleIndexing": "Apple was bij elke poging nog bezig deze fotobibliotheek voor te bereiden, dus SysManage is gestopt met proberen. Er is niets mis: druk op Nu uitvoeren om het opnieuw te proberen.",
       "appPasswordRejected": "iCloud heeft het app-specifieke wachtwoord niet geaccepteerd. Maak een nieuw wachtwoord aan op account.apple.com (Inloggen en beveiliging, App-specifieke wachtwoorden) en voer het in via Bewerken.",
-      "fullDiskAccess": "macOS houdt Notities privé, dus de SysManage-agent op die Mac heeft Volledige schijftoegang nodig. Open op de Mac Systeeminstellingen, Privacy en beveiliging, Volledige schijftoegang, voeg /opt/sysmanage-agent/venv/bin/python3 toe, start de agent opnieuw en druk dan op Controleren.",
+      "fullDiskAccess": "macOS houdt Notities privé, dus de SysManage-agent op die Mac heeft volledige schijftoegang nodig. Open op de Mac Systeeminstellingen, Privacy en beveiliging, Volledige schijftoegang, voeg /opt/sysmanage-agent/python/bin/python3.12 toe (of zet het aan als het al in de lijst staat), herstart de agent en klik daarna op Controleren.",
       "installFailed": "Het hulpmiddel kon niet op de opslaghost worden geïnstalleerd. De details hieronder geven aan waarom; druk op Herstellen of bijwerken om het opnieuw te proberen.",
       "noNetwork": "De opslaghost kon iCloud niet bereiken. Controleer de internetverbinding ervan en probeer het opnieuw.",
       "noNotesDatabase": "Die Mac heeft nog geen Notities-database voor deze gebruiker. Open Notities daar één keer en druk dan op Controleren.",

@@ -397,6 +397,7 @@ def apply_remedy(
         code = _REMEDY_CONFLICT_CODES.get(reason, "remedy_unavailable")
         raise HTTPException(status_code=409, detail={"code": code}) from None
     db.commit()
+    # codeql[py/stack-trace-exposure] per-host failures carry only _failure_code() codes; exception text is logged, never returned
     return result
 
 

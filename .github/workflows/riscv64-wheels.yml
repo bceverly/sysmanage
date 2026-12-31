@@ -14,8 +14,18 @@
 # from PyPI, so a riscv64 server would have to compile them during apt install
 # -- four of them Rust, with no toolchain.  These wheels ride in the source
 # upload and only the riscv64 .deb ships them (see debian/rules).  Each
-# release's wheels are built in an emulated riscv64 container OF THAT RELEASE,
-# so they match the Python its builder has.
+# release's wheels are built against THAT RELEASE's own packages and for the
+# Python its package runs on, so they match what its builder has.
+#
+# Cross-compiled since 2026-12-31 (ROADMAP 28.37), no longer built in an
+# emulated container (2.5 h per set on noble and resolute, past 3 h on
+# jammy): installer/cross/linux-wheels.sh runs crossenv over the target's
+# Python with clang + lld against a sysroot of the release's own signed
+# packages (installer/cross/linux-sysroot.sh, made in a NATIVE container of
+# the release) and Rust with the target's standard library; a set takes
+# minutes.  QEMU is left only for the smoke test (installer/cross/
+# smoke-wheels.sh), which imports every compiled module on the release and
+# processor it is for.
 #
 # Agent twin: sysmanage-agent/.github/workflows/riscv64-wheels.yml.
 #
@@ -24,8 +34,8 @@
 # debian/rules can derive the lock the package installs them with
 # (requirements_lock.py local-lock), which refuses any other version.
 #
-# That build is slow (Rust under QEMU), so its wheels are cached until the
-# lock changes.  GitHub shares a cache only
+# Each set is cached until the lock or the build recipe changes.  GitHub
+# shares a cache only
 # from the default branch, and the release workflow runs on tags -- so this
 # workflow also runs on main (when dependencies change, and monthly) to keep a
 # cache every release can restore.  A release that finds it costs ~1 minute.
@@ -67,9 +77,13 @@ on:
       - "requirements-lock-build.txt"
       - "scripts/requirements_lock.py"
       - "installer/python/install-python-linux.sh"
+      - "installer/cross/linux-*.sh"
+      - "installer/cross/smoke-wheels.sh"
+      - "installer/cross/pins"
+      - "installer/cross/tools.txt"
       - ".github/workflows/riscv64-wheels.yml"
 
-# Supersede an older branch-push run (9 emulated jobs; ROADMAP 28.31).  Spelled
+# Supersede an older branch-push run (11 jobs; ROADMAP 28.31).  Spelled
 # out rather than ${{ github.workflow }}: under workflow_call that is the
 # CALLER's name.  A release call (a tag ref) or a scheduled run never cancels.
 concurrency:
@@ -79,8 +93,8 @@ concurrency:
 permissions:
   contents: read
 
-# Shared by every job that registers QEMU handlers (run --privileged, so
-# never by a moving tag).  To move: pick a qemu-vX.Y.Z tag at
+# Shared by every job that registers QEMU handlers for its smoke test (run
+# --privileged, so never by a moving tag).  To move: pick a qemu-vX.Y.Z tag at
 # https://hub.docker.com/r/tonistiigi/binfmt/tags and pin the digest of its
 # multi-arch index (docker buildx imagetools inspect <tag>).
 # Not below qemu-v10.2.3: 10.0.4 spins forever on any sudo under s390x
@@ -102,20 +116,22 @@ env:
   PREBUILT_INPUTS: >-
     requirements-lock.txt requirements-lock-pip.txt requirements-lock-build.txt
     scripts/requirements_lock.py installer/python/install-python-linux.sh
+    installer/cross/linux-wheels.sh installer/cross/linux-sysroot.sh
+    installer/cross/linux-toolchain.sh installer/cross/smoke-wheels.sh
+    installer/cross/pins installer/cross/tools.txt
     .github/workflows/riscv64-wheels.yml
 
 jobs:
   wheels:
     name: ${{ matrix.arch }} wheels (${{ matrix.release }})
-    runs-on: ubuntu-24.04
-    # The agent's set takes ~40 min; this one 2.5 h on noble and resolute,
-    # and jammy, past 3 h, hit the old 180-minute limit (v3.16.1.3): PyPI's
-    # riscv64 wheels for lxml, xmlsec and greenlet are manylinux_2_38 /
-    # 2_39, which jammy's glibc 2.35 cannot load, so jammy also compiles
-    # those (lxml's is one huge C file, one core, under QEMU).  The build
-    # step stops at 300 minutes so the wheels it finished are kept for the
-    # next run (see "Keep the finished wheels").
-    timeout-minutes: 330
+    # 26.04: the release whose own Python a set may be for (resolute's
+    # python3.14) runs crossenv here as the build machine's Python.
+    runs-on: ubuntu-26.04
+    # Cross-built: 2-5 minutes a set on an 8-core lab machine (2026-12-31),
+    # where the emulated build took 2.5 h (noble, resolute) and past 3 h
+    # (jammy, which also compiles lxml, xmlsec and greenlet: PyPI's riscv64
+    # wheels of those are manylinux_2_38 / 2_39, past jammy's glibc 2.35).
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -182,7 +198,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ matrix.arch }}-wheels
-          key: ${{ matrix.arch }}-wheels-locked-${{ matrix.release }}-${{ hashFiles('requirements-lock.txt', 'requirements-lock-pip.txt', 'requirements-lock-build.txt', 'scripts/requirements_lock.py', 'installer/python/install-python-linux.sh') }}
+          key: ${{ matrix.arch }}-wheels-locked-${{ matrix.release }}-${{ hashFiles('requirements-lock.txt', 'requirements-lock-pip.txt', 'requirements-lock-build.txt', 'scripts/requirements_lock.py', 'installer/python/install-python-linux.sh', 'installer/cross/linux-*.sh', 'installer/cross/smoke-wheels.sh', 'installer/cross/pins', 'installer/cross/tools.txt') }}
 
       - name: The build image
         id: image
@@ -202,104 +218,116 @@ jobs:
           values: ${{ steps.image.outputs.ref }}
           lock: ${{ env.PREBUILT_LOCK }}
           dest: ${{ matrix.arch }}-wheels
-          fetch: ${{ steps.cache.outputs.cache-hit != 'true' }}
+          cached: ${{ steps.cache.outputs.cache-hit == 'true' }}
           account-id: ${{ secrets.PREBUILT_R2_ACCOUNT_ID }}
           access-key-id: ${{ secrets.PREBUILT_R2_READ_ACCESS_KEY_ID }}
           secret-access-key: ${{ secrets.PREBUILT_R2_READ_SECRET_ACCESS_KEY }}
 
-      # An earlier run with the same key that ran out of time left the
-      # wheels it had finished; pip takes those (--find-links) instead of
-      # compiling them again, so a cold set completes over a run or two.
-      - name: Resume an unfinished build
-        if: steps.cache.outputs.cache-hit != 'true' && steps.prebuilt.outputs.hit != 'true'
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ matrix.arch }}-wheels
-          key: partial-${{ steps.cache.outputs.cache-primary-key }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: partial-${{ steps.cache.outputs.cache-primary-key }}-
-
-      - name: Enable ${{ matrix.arch }} emulation
-        if: steps.cache.outputs.cache-hit != 'true' && steps.prebuilt.outputs.hit != 'true'
+      - name: Install the cross toolchain
+        if: steps.prebuilt.outputs.hit != 'true'
         run: |
-          # Ubuntu 26.04 runners made qemu-user-static a virtual package
-          # ("no installation candidate", v3.16.0.0); register the
-          # emulator from the image Pro+ uses instead of the runner's packages.
-          docker run --rm --privileged "$BINFMT_IMAGE" --install "${{ matrix.arch }}"
-          docker run --rm --platform "linux/${{ matrix.arch }}" "$(sh scripts/pinned_image.sh "ubuntu:${{ matrix.release }}")" uname -m
+          MISSING=""
+          for p in clang lld llvm pkgconf python3-venv; do
+            dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q "ok installed" || MISSING="$MISSING $p"
+          done
+          if [ -n "$MISSING" ]; then
+            sudo apt-get update -q
+            # shellcheck disable=SC2086  # MISSING is a list of package names
+            sudo apt-get install -y -q --no-install-recommends $MISSING
+          fi
+          clang --version | head -1
 
-      - name: Build ${{ matrix.arch }} wheels
-        if: steps.cache.outputs.cache-hit != 'true' && steps.prebuilt.outputs.hit != 'true'
-        timeout-minutes: 300
+      # In NATIVE containers of the release (nothing emulated): first the
+      # Python the package runs there, decided as its postinst decides
+      # (install-python-linux.sh: the release's python3 where it can do
+      # post-quantum key exchange, else the pinned build); then the sysroot
+      # of the release's own headers and libraries the wheels link
+      # (installer/cross/linux-sysroot.sh), with that Python's -dev package
+      # when it is the release's.
+      - name: The release's Python and sysroot
+        id: sysroot
+        if: steps.prebuilt.outputs.hit != 'true'
         env:
-          RELEASE: ${{ matrix.release }}
+          IMAGE: ${{ steps.image.outputs.ref }}
           ARCH: ${{ matrix.arch }}
         run: |
-          mkdir -p "$ARCH-wheels"
-          ls "$ARCH-wheels"
-          # Named, so a timed-out step's container can be stopped.
-          UBUNTU_IMAGE=$(sh scripts/pinned_image.sh "ubuntu:$RELEASE")
-          docker run --rm --name "wheels-$ARCH-$RELEASE" --platform "linux/$ARCH" \
-            -e ARCH -v "$PWD:/w" -w /w "$UBUNTU_IMAGE" bash -euxc '
+          PY=$(docker run --rm -v "$PWD:/w:ro" -w /w "$IMAGE" sh -euc '
             export DEBIAN_FRONTEND=noninteractive
-            apt-get update -q
-            apt-get install -y -q python3-venv python3-dev build-essential \
-              libffi-dev libssl-dev libyaml-dev libpq-dev libjpeg-dev zlib1g-dev \
-              libxml2-dev libxslt1-dev libxmlsec1-dev \
-              libfreetype-dev pkg-config curl ca-certificates
-            # The distro rustc is too old for current cryptography on jammy.
-            # rustup-init at a pinned version, checked against its SHA-256
-            # (from static.rust-lang.org/rustup/archive/<version>/<triple>/
-            # rustup-init.sha256), never a downloaded script piped to sh.
-            RUSTUP_VERSION=1.29.4
-            case "$ARCH" in
-              riscv64) TRIPLE=riscv64gc-unknown-linux-gnu; SUM=a9a62c079b69cfe52bbd7cf24f0632235bdf05ea9137f4e50b475c453be85be2 ;;
-              ppc64le) TRIPLE=powerpc64le-unknown-linux-gnu; SUM=63d4cd9ce9ed3378f2860aa1b2a1a2dad0670af1351666c6b504cd5d60c3bd23 ;;
-              s390x) TRIPLE=s390x-unknown-linux-gnu; SUM=83f31340b5beb1ad56fd256b0137f5342e50ca093fb41f2eddd4c90d46b72f6e ;;
-              *) echo "no pinned rustup-init for $ARCH"; exit 1 ;;
-            esac
-            curl --proto "=https" --tlsv1.2 -fsSL -o /tmp/rustup-init \
-              "https://static.rust-lang.org/rustup/archive/$RUSTUP_VERSION/$TRIPLE/rustup-init"
-            echo "$SUM  /tmp/rustup-init" | sha256sum -c -
-            chmod +x /tmp/rustup-init
-            /tmp/rustup-init -y --profile minimal
-            . "$HOME/.cargo/env"
-            # The Python that the package postinst builds the server from:
-            # the system python3 where it is 3.11+, else the pinned build
-            # SysManage installs (jammy).  Wheels compiled for any other
-            # Python would not load there.
-            PY="$(sh installer/python/install-python-linux.sh --prefix /tmp/py)"
-            # The pinned build records clang as its compiler; this
-            # image has gcc, so source builds must be told to use it (and
-            # its llvm-ar path does not exist here either).
-            export CC=gcc CXX=g++ AR=ar
-            "$PY" -m venv /tmp/v
-            # pip by version and digest (requirements-lock-pip.txt).
-            /tmp/v/bin/pip install -q --require-hashes -r requirements-lock-pip.txt
-            # The wheels an unfinished run already built, added to the lock
-            # in place of the published files of their project (--prefer-local:
-            # pip would rank the published source archive above them and
-            # build it again).  Any wheel not at its locked version stops here.
-            /tmp/v/bin/python -I scripts/requirements_lock.py local-lock --prefer-local \
-              "$ARCH-wheels" /tmp/build-lock.txt requirements-lock.txt
-            # Every requirement at its locked version, transitive ones
-            # included: PyPI wheels for this processor where they exist, built
-            # from the pinned source archive where they do not, every
-            # download held to its pinned digest.  CFLAGS=-g0: the extensions
-            # otherwise inherit "-g -O3" from the interpreter, and debug info
-            # costs compile time under QEMU for nothing the package uses (the
-            # BSD runtime does the same, installer/bsd-python).
-            # Build dependencies too (2026-12-22): pip installs the build
-            # tools of an sdist only at the versions and digests of
-            # requirements-lock-build.txt (--build-constraint, pip 25.3+).
-            CFLAGS=-g0 /tmp/v/bin/pip wheel --prefer-binary --require-hashes \
-              --build-constraint requirements-lock-build.txt \
-              --find-links "$ARCH-wheels" -r /tmp/build-lock.txt -w "$ARCH-wheels"
-            # What debian/rules will check: every wheel at its locked version.
-            /tmp/v/bin/python -I scripts/requirements_lock.py local-lock \
-              "$ARCH-wheels" /tmp/package-lock.txt requirements-lock.txt
-            chown -R "$(stat -c %u:%g /w)" "$ARCH-wheels"
-          '
+            apt-get -q update >/dev/null
+            apt-get -q -y install --no-install-recommends python3 ca-certificates >/dev/null
+            PY=$(sh installer/python/install-python-linux.sh --prefix /tmp/py)
+            case "$PY" in
+              /tmp/py/*) echo pinned ;;
+              *) "$PY" -c "import sys; print(\"%d.%d\" % sys.version_info[:2])" ;;
+            esac')
+          echo "The package's Python on this release: $PY"
+          EXTRA=""
+          [ "$PY" = pinned ] || EXTRA="libpython$PY-dev python$PY-minimal"
+          mkdir -p sysroot
+          # shellcheck disable=SC2046,SC2086  # package-name word lists
+          docker run --rm -v "$PWD:/w" -w /w "$IMAGE" \
+            sh installer/cross/linux-sysroot.sh "$ARCH" /w/sysroot/sysroot.tar.gz \
+            $(sh installer/cross/linux-wheels.sh packages ubuntu) $EXTRA
+          sudo chown -R "$(id -u)" sysroot
+          echo "python=$PY" >> "$GITHUB_OUTPUT"
+
+      # Every requirement at its locked version, transitive ones included:
+      # PyPI wheels for this processor where one fits the release's glibc,
+      # built from the pinned source archive where none does, every download
+      # held to its pinned digest; the build tools at the versions and
+      # digests of requirements-lock-build.txt.
+      - name: Cross-build ${{ matrix.arch }} wheels
+        id: build
+        if: steps.prebuilt.outputs.hit != 'true'
+        timeout-minutes: 60
+        env:
+          ARCH: ${{ matrix.arch }}
+          PY: ${{ steps.sysroot.outputs.python }}
+        run: |
+          if [ "$PY" = pinned ]; then
+            # The pinned Python for ARCH (what the package bundles), and its
+            # x86_64 build to run crossenv; both held to the script's digests.
+            TARGET=$(sh installer/python/install-python-linux.sh --fetch-archive "$RUNNER_TEMP/pbs" --arch "$ARCH")
+            BUILD=$(sh installer/python/install-python-linux.sh --fetch-archive "$RUNNER_TEMP/pbs-build" --arch x86_64)
+            mkdir -p "$RUNNER_TEMP/build-python"
+            tar -xzf "$BUILD" -C "$RUNNER_TEMP/build-python"
+            BUILD_PYTHON=$(find "$RUNNER_TEMP/build-python/python/bin" -name 'python3.[0-9]*' ! -name '*-config' | head -1)
+          else
+            TARGET=sysroot
+            BUILD_PYTHON=python$PY
+          fi
+          mkdir -p "$ARCH-wheels"
+          CROSS_CACHE="$RUNNER_TEMP/cross" BUILD_PYTHON="$BUILD_PYTHON" \
+            sh installer/cross/linux-wheels.sh gnu "$ARCH" sysroot/sysroot.tar.gz "$TARGET" "$ARCH-wheels" \
+            --require-hashes -r requirements-lock.txt
+          # What debian/rules will check: every wheel at its locked version.
+          python3 -I scripts/requirements_lock.py local-lock \
+            "$ARCH-wheels" "$RUNNER_TEMP/package-lock.txt" requirements-lock.txt
           ls -l "$ARCH-wheels"
+          echo "target=$(basename "$TARGET")" >> "$GITHUB_OUTPUT"
+
+      # The one emulated step: every wheel installed on the release and
+      # processor it is for, and every compiled module imported.
+      - name: Smoke test the ${{ matrix.arch }} wheels under emulation
+        if: steps.prebuilt.outputs.hit != 'true'
+        timeout-minutes: 45
+        env:
+          IMAGE: ${{ steps.image.outputs.ref }}
+          ARCH: ${{ matrix.arch }}
+          PY: ${{ steps.sysroot.outputs.python }}
+          TARGET: ${{ steps.build.outputs.target }}
+        run: |
+          docker run --rm --privileged "$BINFMT_IMAGE" --install "$ARCH"
+          PACKAGES=$(sh installer/cross/linux-wheels.sh packages ubuntu)
+          if [ "$PY" = pinned ]; then
+            SMOKE_PY=/pbs/$TARGET
+          else
+            SMOKE_PY=python$PY
+            PACKAGES="$PACKAGES python$PY-venv"
+          fi
+          mkdir -p "$RUNNER_TEMP/pbs"
+          docker run --rm --platform "linux/$ARCH" -v "$PWD:/w:ro" -v "$RUNNER_TEMP/pbs:/pbs:ro" -w /w "$IMAGE" \
+            sh installer/cross/smoke-wheels.sh --packages "$PACKAGES" "$SMOKE_PY" "$ARCH-wheels"
 
       - name: Save ${{ matrix.arch }} wheels
         if: steps.cache.outputs.cache-hit != 'true' && steps.prebuilt.outputs.hit != 'true'
@@ -307,28 +335,6 @@ jobs:
         with:
           path: ${{ matrix.arch }}-wheels
           key: ${{ steps.cache.outputs.cache-primary-key }}
-
-      - name: Keep the finished wheels
-        if: (failure() || cancelled()) && steps.cache.outputs.cache-hit != 'true' && steps.prebuilt.outputs.hit != 'true'
-        env:
-          RELEASE: ${{ matrix.release }}
-          ARCH: ${{ matrix.arch }}
-        run: |
-          docker kill "wheels-$ARCH-$RELEASE" 2>/dev/null || true
-          sudo chown -R "$(id -u)" "$ARCH-wheels" 2>/dev/null || true
-          # A wheel cut off mid-copy is dropped, not kept.
-          for w in "$ARCH-wheels"/*.whl; do
-            [ -e "$w" ] || continue
-            python3 -m zipfile -t "$w" >/dev/null 2>&1 || { echo "dropping $w"; rm -f "$w"; }
-          done
-          ls "$ARCH-wheels"
-
-      - name: Save the finished wheels for the next run
-        if: (failure() || cancelled()) && steps.cache.outputs.cache-hit != 'true' && steps.prebuilt.outputs.hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ matrix.arch }}-wheels
-          key: partial-${{ steps.cache.outputs.cache-primary-key }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Upload ${{ matrix.arch }} wheels
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -357,10 +363,11 @@ jobs:
   # xmlSecOpenSSLTransformRsaMd5GetKlass", s390x lab, 2026-12-28).  SLE 15
   # (libxmlsec1 1.2.37, glibc 2.38) takes the jammy sets above.  Always
   # with the pinned Python, which the spec bundles on these processors.
+  # Cross-built against Leap 16's own packages, as the job above.
   obs-wheels:
     name: ${{ matrix.arch }} wheels (leap16)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 330
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -403,12 +410,14 @@ jobs:
       # Docker Hub through mirror.gcr.io, without the runner's login (2026-12-16).
       - uses: ./.github/actions/harden-docker
 
+      - uses: ./.github/actions/harden-apt
+
       - name: Reuse ${{ matrix.arch }} wheels
         id: cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ matrix.arch }}-wheels
-          key: ${{ matrix.arch }}-wheels-locked-leap16-${{ hashFiles('requirements-lock.txt', 'requirements-lock-pip.txt', 'requirements-lock-build.txt', 'scripts/requirements_lock.py', 'installer/python/install-python-linux.sh') }}
+          key: ${{ matrix.arch }}-wheels-locked-leap16-${{ hashFiles('requirements-lock.txt', 'requirements-lock-pip.txt', 'requirements-lock-build.txt', 'scripts/requirements_lock.py', 'installer/python/install-python-linux.sh', 'installer/cross/linux-*.sh', 'installer/cross/smoke-wheels.sh', 'installer/cross/pins', 'installer/cross/tools.txt') }}
 
       # The prebuilt store before any build: used only when the bytes match
       # $PREBUILT_LOCK in this commit and carry prebuilt-store.yml's
@@ -422,72 +431,73 @@ jobs:
           values: ${{ env.LEAP_IMAGE }}
           lock: ${{ env.PREBUILT_LOCK }}
           dest: ${{ matrix.arch }}-wheels
-          fetch: ${{ steps.cache.outputs.cache-hit != 'true' }}
+          cached: ${{ steps.cache.outputs.cache-hit == 'true' }}
           account-id: ${{ secrets.PREBUILT_R2_ACCOUNT_ID }}
           access-key-id: ${{ secrets.PREBUILT_R2_READ_ACCESS_KEY_ID }}
           secret-access-key: ${{ secrets.PREBUILT_R2_READ_SECRET_ACCESS_KEY }}
 
-      - name: Resume an unfinished build
-        if: steps.cache.outputs.cache-hit != 'true' && steps.prebuilt.outputs.hit != 'true'
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ matrix.arch }}-wheels
-          key: partial-${{ steps.cache.outputs.cache-primary-key }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: partial-${{ steps.cache.outputs.cache-primary-key }}-
-
-      - name: Enable ${{ matrix.arch }} emulation
-        if: steps.cache.outputs.cache-hit != 'true' && steps.prebuilt.outputs.hit != 'true'
+      - name: Install the cross toolchain
+        if: steps.prebuilt.outputs.hit != 'true'
         run: |
-          docker run --rm --privileged "$BINFMT_IMAGE" --install "${{ matrix.arch }}"
-          docker run --rm --platform "linux/${{ matrix.arch }}" "$LEAP_IMAGE" uname -m
+          MISSING=""
+          for p in clang lld llvm pkgconf; do
+            dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q "ok installed" || MISSING="$MISSING $p"
+          done
+          if [ -n "$MISSING" ]; then
+            sudo apt-get update -q
+            # shellcheck disable=SC2086  # MISSING is a list of package names
+            sudo apt-get install -y -q --no-install-recommends $MISSING
+          fi
+          clang --version | head -1
 
-      - name: Build ${{ matrix.arch }} wheels
-        if: steps.cache.outputs.cache-hit != 'true' && steps.prebuilt.outputs.hit != 'true'
-        timeout-minutes: 300
+      # Leap 16's own headers and libraries, from a NATIVE Leap container
+      # (installer/cross/linux-sysroot.sh: zypper for ARCH, rpm -K).
+      - name: Leap 16's sysroot
+        if: steps.prebuilt.outputs.hit != 'true'
         env:
           ARCH: ${{ matrix.arch }}
         run: |
+          mkdir -p sysroot
+          # shellcheck disable=SC2046  # a package-name word list
+          docker run --rm -v "$PWD:/w" -w /w "$LEAP_IMAGE" \
+            sh installer/cross/linux-sysroot.sh "$ARCH" /w/sysroot/sysroot.tar.gz \
+            $(sh installer/cross/linux-wheels.sh packages leap)
+          sudo chown -R "$(id -u)" sysroot
+
+      - name: Cross-build ${{ matrix.arch }} wheels
+        id: build
+        if: steps.prebuilt.outputs.hit != 'true'
+        timeout-minutes: 60
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          # Always the pinned Python (Leap 16 has a capable python3.13 of
+          # its own, which the spec does not use here), and its x86_64 build.
+          TARGET=$(sh installer/python/install-python-linux.sh --fetch-archive "$RUNNER_TEMP/pbs" --arch "$ARCH")
+          BUILD=$(sh installer/python/install-python-linux.sh --fetch-archive "$RUNNER_TEMP/pbs-build" --arch x86_64)
+          mkdir -p "$RUNNER_TEMP/build-python"
+          tar -xzf "$BUILD" -C "$RUNNER_TEMP/build-python"
+          BUILD_PYTHON=$(find "$RUNNER_TEMP/build-python/python/bin" -name 'python3.[0-9]*' ! -name '*-config' | head -1)
           mkdir -p "$ARCH-wheels"
-          ls "$ARCH-wheels"
-          docker run --rm --name "wheels-$ARCH-leap16" --platform "linux/$ARCH" \
-            -e ARCH -v "$PWD:/w" -w /w "$LEAP_IMAGE" bash -euxc '
-            # libtool: libltdl, which xmlsec links on Leap (its xmlsec1 loads
-            # the crypto engine at run time; "cannot find -lltdl" without it).
-            # libjpeg8-devel by name: for pkgconfig(libjpeg) zypper took
-            # libjpeg62-devel, and Pillow then linked libjpeg.so.62 (2026-12-28).
-            zypper -n --gpg-auto-import-keys in -y gcc gcc-c++ make pkg-config curl tar gzip libtool \
-              "pkgconfig(libffi)" "pkgconfig(openssl)" "pkgconfig(yaml-0.1)" "pkgconfig(libpq)" \
-              libjpeg8-devel "pkgconfig(zlib)" "pkgconfig(libxml-2.0)" "pkgconfig(libxslt)" \
-              "pkgconfig(xmlsec1)" "pkgconfig(xmlsec1-openssl)" "pkgconfig(freetype2)"
-            # rustup-init at a pinned version and SHA-256, as the job above.
-            RUSTUP_VERSION=1.29.4
-            case "$ARCH" in
-              ppc64le) TRIPLE=powerpc64le-unknown-linux-gnu; SUM=63d4cd9ce9ed3378f2860aa1b2a1a2dad0670af1351666c6b504cd5d60c3bd23 ;;
-              s390x) TRIPLE=s390x-unknown-linux-gnu; SUM=83f31340b5beb1ad56fd256b0137f5342e50ca093fb41f2eddd4c90d46b72f6e ;;
-              *) echo "no pinned rustup-init for $ARCH"; exit 1 ;;
-            esac
-            curl --proto "=https" --tlsv1.2 -fsSL -o /tmp/rustup-init \
-              "https://static.rust-lang.org/rustup/archive/$RUSTUP_VERSION/$TRIPLE/rustup-init"
-            echo "$SUM  /tmp/rustup-init" | sha256sum -c -
-            chmod +x /tmp/rustup-init
-            /tmp/rustup-init -y --profile minimal
-            . "$HOME/.cargo/env"
-            # Always the pinned Python (Leap 16 has a capable python3.13 of
-            # its own, which the helper would otherwise pick).
-            PY="$(sh installer/python/install-python-linux.sh --prefix /tmp/py --python /nonexistent/always-the-pinned-python)"
-            export CC=gcc CXX=g++ AR=ar
-            "$PY" -m venv /tmp/v
-            /tmp/v/bin/pip install -q --require-hashes -r requirements-lock-pip.txt
-            /tmp/v/bin/python -I scripts/requirements_lock.py local-lock --prefer-local \
-              "$ARCH-wheels" /tmp/build-lock.txt requirements-lock.txt
-            CFLAGS=-g0 /tmp/v/bin/pip wheel --prefer-binary --require-hashes \
-              --build-constraint requirements-lock-build.txt \
-              --find-links "$ARCH-wheels" -r /tmp/build-lock.txt -w "$ARCH-wheels"
-            /tmp/v/bin/python -I scripts/requirements_lock.py local-lock \
-              "$ARCH-wheels" /tmp/package-lock.txt requirements-lock.txt
-            chown -R "$(stat -c %u:%g /w)" "$ARCH-wheels"
-          '
+          CROSS_CACHE="$RUNNER_TEMP/cross" BUILD_PYTHON="$BUILD_PYTHON" \
+            sh installer/cross/linux-wheels.sh gnu "$ARCH" sysroot/sysroot.tar.gz "$TARGET" "$ARCH-wheels" \
+            --require-hashes -r requirements-lock.txt
+          python3 -I scripts/requirements_lock.py local-lock \
+            "$ARCH-wheels" "$RUNNER_TEMP/package-lock.txt" requirements-lock.txt
           ls -l "$ARCH-wheels"
+          echo "target=$(basename "$TARGET")" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke test the ${{ matrix.arch }} wheels under emulation
+        if: steps.prebuilt.outputs.hit != 'true'
+        timeout-minutes: 45
+        env:
+          ARCH: ${{ matrix.arch }}
+          TARGET: ${{ steps.build.outputs.target }}
+        run: |
+          docker run --rm --privileged "$BINFMT_IMAGE" --install "$ARCH"
+          docker run --rm --platform "linux/$ARCH" -v "$PWD:/w:ro" -v "$RUNNER_TEMP/pbs:/pbs:ro" -w /w "$LEAP_IMAGE" \
+            sh installer/cross/smoke-wheels.sh --packages "$(sh installer/cross/linux-wheels.sh packages leap)" \
+            "/pbs/$TARGET" "$ARCH-wheels"
 
       - name: Save ${{ matrix.arch }} wheels
         if: steps.cache.outputs.cache-hit != 'true' && steps.prebuilt.outputs.hit != 'true'
@@ -495,26 +505,6 @@ jobs:
         with:
           path: ${{ matrix.arch }}-wheels
           key: ${{ steps.cache.outputs.cache-primary-key }}
-
-      - name: Keep the finished wheels
-        if: (failure() || cancelled()) && steps.cache.outputs.cache-hit != 'true' && steps.prebuilt.outputs.hit != 'true'
-        env:
-          ARCH: ${{ matrix.arch }}
-        run: |
-          docker kill "wheels-$ARCH-leap16" 2>/dev/null || true
-          sudo chown -R "$(id -u)" "$ARCH-wheels" 2>/dev/null || true
-          for w in "$ARCH-wheels"/*.whl; do
-            [ -e "$w" ] || continue
-            python3 -m zipfile -t "$w" >/dev/null 2>&1 || { echo "dropping $w"; rm -f "$w"; }
-          done
-          ls "$ARCH-wheels"
-
-      - name: Save the finished wheels for the next run
-        if: (failure() || cancelled()) && steps.cache.outputs.cache-hit != 'true' && steps.prebuilt.outputs.hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ matrix.arch }}-wheels
-          key: partial-${{ steps.cache.outputs.cache-primary-key }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Upload ${{ matrix.arch }} wheels
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -555,4 +545,4 @@ jobs:
     # secrets (prebuild's write key) only when the caller inherits; with an
     # explicit list they are empty (2026-12-30, github/docs#44458,
     # actions/runner#1490).  Runs on main only, our own workflow.
-    secrets: inherit
+    secrets: inherit  # nosemgrep: yaml.github-actions.security.secrets-inherit.secrets-inherit -- needed so the called store job gets the prebuild environment key (see comment above); our own workflow, main only

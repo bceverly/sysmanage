@@ -2370,7 +2370,8 @@
       "expired": "Die Single-Sign-On-Sitzung ist abgelaufen. Melden Sie sich erneut an.",
       "failed": "Single Sign-On wurde nicht abgeschlossen. Versuchen Sie es erneut oder melden Sie sich mit Ihrem Passwort an.",
       "backToLogin": "Zurück zur Anmeldung",
-      "mfaRequired": "Ihr Identitätsanbieter hat die Multi-Faktor-Anmeldung nicht bestätigt. Melden Sie sich erneut mit Ihrem zweiten Faktor an, oder bitten Sie einen Administrator, die Multi-Faktor-Richtlinie des Identitätsanbieters zu prüfen."
+      "mfaRequired": "Ihr Identitätsanbieter hat die Multi-Faktor-Anmeldung nicht bestätigt. Melden Sie sich erneut mit Ihrem zweiten Faktor an, oder bitten Sie einen Administrator, die Multi-Faktor-Richtlinie des Identitätsanbieters zu prüfen.",
+      "secretStoreUnavailable": "Die Einmalanmeldung kann gerade nicht abgeschlossen werden, weil der Geheimnisspeicher des Servers (OpenBAO) nicht verfügbar ist. Versuchen Sie es später erneut oder melden Sie sich mit Ihrem Passwort an. Informieren Sie einen Administrator, wenn das weiterhin passiert."
     },
     "next": "Weiter",
     "signingInAs": "Anmeldung als {{email}}",
@@ -5195,7 +5196,8 @@
       "resolved": "Behoben",
       "restored": "Wiederhergestellt",
       "testSignature": "Scannertest",
-      "ownFile": "Eigene Datei von SysManage"
+      "ownFile": "Eigene Datei von SysManage",
+      "dependencyCache": "Heuristik im Paket-Cache"
     },
     "subtitle": "Scans durch das eigene ClamAV jedes Hosts, mit den Signaturen von ClamAV und dem SysManage-Regel-Feed.",
     "tabs": {
@@ -5385,7 +5387,8 @@
       "agent": "Eigene Daten, Protokolle oder Quarantäne des SysManage-Agenten, erkannt vom SysManage-Regelfeed",
       "server": "Eine Engine-Datei des SysManage-Servers, erkannt vom SysManage-Regelfeed",
       "source": "Eine Quell-, Test- oder Protokolldatei von SysManage, erkannt vom SysManage-Regelfeed",
-      "hostRemoved": "Der Host wurde gelöscht, daher kann kein Scan diesen Befund erneut prüfen"
+      "hostRemoved": "Der Host wurde gelöscht, daher kann kein Scan diesen Befund erneut prüfen",
+      "cacheHeuristic": "Eine heuristische ClamAV-Warnung (eine Vermutung anhand der Form der Datei, kein Signaturtreffer) zu einer Datei in einem Paket- oder Modul-Cache"
     },
     "defaultScan": {
       "title": "Standardmäßig gescannt",
@@ -5407,6 +5410,14 @@
       "agent": "Die eigenen Dateien des Agenten: sein Zustands- und Datenbankverzeichnis, seine Protokolle samt Rotationen und seine Quarantäne.",
       "temp": "Die temporären Dateien der Scanner: die Entpackdateien von ClamAV (clamav-<hex>.tmp, <name>-tmp.<hex>) und das Arbeitsverzeichnis des Scan-Hilfsprogramms, nur innerhalb eines temporären Verzeichnisses wie /tmp. Unter Linux und den BSDs wird eine ClamAV-Datei nur übersprungen, wenn sie root, dem Agenten oder dem ClamAV-Benutzer gehört.",
       "sysmanage": "Ein Treffer des SysManage-Regelfeeds auf eigene Dateien von SysManage (die Verzeichnisse des Agenten, die Engines des Servers sowie Quellcode, Tests und Protokolle der Malware-Engine in einem SysManage-Quellbaum) wird unter „Entschieden“ als eigene Datei von SysManage erfasst, nicht als offener Befund. Eine ClamAV-Signatur oder eine importierte Regel ist dort weiterhin ein Befund."
+    },
+    "cacheHeuristics": {
+      "switch": "Heuristische Warnungen in Paket-Caches als entschieden erfassen",
+      "title": "Paket- und Modul-Caches",
+      "body": "Paket- und Modul-Caches (der Go-Modul- und Build-Cache, Cargo, npm, Yarn, pnpm, pip, Poetry, uv, Maven, Gradle und NuGet) werden wie jeder andere Ordner gescannt, und ein Signaturtreffer dort ist ein Befund. Die Testdateien ihrer Pakete sind oft absichtlich defekte oder ungewöhnliche Archive. Deshalb wird eine heuristische ClamAV-Warnung dort (ein Name, der mit Heuristics. beginnt) als Heuristik im Paket-Cache unter „Entschieden“ erfasst statt als offener Befund.",
+      "off": "Ausgeschaltet: Heuristische Warnungen in Paket-Caches sind offene Befunde.",
+      "loadError": "Die Paket-Cache-Einstellung konnte nicht geladen werden",
+      "saveError": "Die Paket-Cache-Einstellung konnte nicht gespeichert werden"
     }
   },
   "assetTags": {
@@ -7369,7 +7380,7 @@
       "appleBusy": "Apple hat Downloads für dieses Konto wiederholt abgelehnt, daher hat SysManage die Versuche eingestellt. Nichts geht verloren: Klicken Sie auf Jetzt ausführen, um fortzufahren.",
       "appleIndexing": "Apple hat diese Mediathek bei jedem Versuch noch für den Download vorbereitet, daher hat SysManage aufgehört, es zu versuchen. Es ist alles in Ordnung: Drücken Sie Jetzt ausführen, um es erneut zu versuchen.",
       "appPasswordRejected": "iCloud hat das App-spezifische Passwort nicht akzeptiert. Erstellen Sie unter account.apple.com ein neues (Anmeldung und Sicherheit, App-spezifische Passwörter) und geben Sie es mit Bearbeiten ein.",
-      "fullDiskAccess": "macOS hält Notizen privat, daher benötigt der SysManage-Agent auf diesem Mac Festplattenvollzugriff. Öffnen Sie auf dem Mac Systemeinstellungen, Datenschutz & Sicherheit, Festplattenvollzugriff, fügen Sie /opt/sysmanage-agent/venv/bin/python3 hinzu, starten Sie den Agenten neu und klicken Sie dann auf Überprüfen.",
+      "fullDiskAccess": "macOS hält Notizen privat, deshalb braucht der SysManage-Agent auf diesem Mac Festplattenvollzugriff. Öffnen Sie auf dem Mac Systemeinstellungen, Datenschutz & Sicherheit, Festplattenvollzugriff, fügen Sie /opt/sysmanage-agent/python/bin/python3.12 hinzu (oder schalten Sie es ein, falls es aufgeführt ist), starten Sie den Agenten neu und klicken Sie dann auf Überprüfen.",
       "installFailed": "Das Tool konnte nicht auf dem Speicher-Host installiert werden. Die Details unten nennen den Grund; klicken Sie auf Reparieren oder aktualisieren, um es erneut zu versuchen.",
       "noNetwork": "Der Speicher-Host konnte iCloud nicht erreichen. Prüfen Sie seine Internetverbindung und versuchen Sie es dann erneut.",
       "noNotesDatabase": "Dieser Mac hat für diesen Benutzer noch keine Notizen-Datenbank. Öffnen Sie Notizen darauf einmal und klicken Sie dann auf Überprüfen.",

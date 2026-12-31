@@ -21,13 +21,14 @@ server's install at `/opt/sysmanage-professional-plus` and the Pro+ checkout at
 1. **Freeze the evidence before rotating anything.**  Rotation and rebuilds destroy
    it.  On the license server:
    ```
+   mkdir -m 700 -p ~/incident-$(date +%F)
    sudo systemctl stop sysmanage-pro-module-prune.timer sysmanage-pro-module-sync.timer
    sudo crontab -l > ~/incident-$(date +%F)/root-crontab.txt   # note the pull-register line
    sudo crontab -e                                               # comment out pull-register.sh
    sudo -u postgres pg_dump -Fc sysmanage_pro > ~/incident-$(date +%F)/sysmanage_pro.dump
-   sudo tar -C / -czf ~/incident-$(date +%F)/evidence.tgz \
-       var/lib/sysmanage-pro/integrity var/log/nginx /opt/sysmanage-professional-plus/storage/modules/.refused.json \
-       var/log/sysmanage-pro* 2>/dev/null
+   sudo tar -C / -czf ~/incident-$(date +%F)/evidence.tgz --ignore-failed-read \
+       var/lib/sysmanage-pro/integrity var/log/nginx var/log/sysmanage-pro \
+       opt/sysmanage-professional-plus/storage/modules/.refused.json
    sudo journalctl -u 'sysmanage-pro*' -u sysmanage-professional-plus --since -30d > ~/incident-$(date +%F)/journal.txt
    sudo journalctl -t sysmanage-pro-deploy --since -30d > ~/incident-$(date +%F)/deploy-refusals.txt
    sudo cp /var/log/sysmanage-proplus-pull-register.log* /var/lib/sysmanage-pro/pull-register.* ~/incident-$(date +%F)/ 2>/dev/null
@@ -507,8 +508,9 @@ integrity check's `ledger.json` (every R2 object's MD5 and when it was first see
 * `SELECT module_code, version, platform, architecture, python_version, file_hash,
   downloaded_at FROM proplus_module_cache;` in the SysManage database: what it
   downloaded, with the SHA-512.
-* The server log: `Module loaded: <engine> from <path>` lines, and refusals
-  (signature, hash, identity, downgrade) as errors.
+* The server log: `Module loaded: <engine> from <path>` lines (INFO: absent when
+  sysmanage.yaml sets `logging.level` to errors only, as the vendor's own production
+  server does), and refusals (signature, hash, identity, downgrade) as errors.
 * `/var/lib/sysmanage/modules/.engine-floor.json`: the highest version of each engine
   and plugin the server has run.
 * The audit log: `pro_engine_downgrade_refused` rows.
@@ -578,4 +580,41 @@ once a new backup exists, and run `make backup-restore-test` on the new one.
 **The backup private key was lost**: old archives cannot be read.  Make a new key
 pair and install its public half today; run the restore test on the next
 archive.  Until a new archive exists there is no usable backup.
+
+## 11. Desk drill, 2026-12-31 (what was checked, and what is left)
+
+A desk check of this runbook against the code, not yet a tabletop exercise with
+people.  Done by reading each section's commands against the repositories and
+running what can run without production access:
+
+* **Every `make` target and script the runbook names exists** (Pro+ Makefile:
+  admin-allowlist, backup-restore-test, backup-status, build-modules,
+  check-module-integrity, check-r2-bucket, enroll-commit-signer, harden-host,
+  publish-modules, pull-modules, pull-staged-modules, sign-modules, update,
+  `release-<engine>`; scripts fix_r2_redirect.py, generate_keypair.py,
+  gen_module_signing_key.py, pull-register.sh, setup-production.sh,
+  verify_signed_artifacts.py, ci-runners/runner-job-cleanup.sh; all four systemd
+  timers).
+* **Every SQL query in section 7 runs** against the license server schema at
+  alembic head (005), built from the Pro+ migrations on a scratch SQLite database
+  (5 of 5 statements).  `customer.contact_email` (section 8) exists.  The
+  customer-side columns (`proplus_module_cache`), the audit event
+  `pro_engine_downgrade_refused` and the `Module loaded:` log line match the
+  server code.
+* **Fixed by the drill:** section 0 wrote into `~/incident-<date>/` without making
+  it (the first redirect failed); its `tar` named `var/log/sysmanage-pro*`, a glob
+  the admin's shell expands in the home directory (so the license server's log
+  directory was never captured) and hid the error with `2>/dev/null`; section 7
+  now says the `Module loaded:` line is INFO and may be absent.
+* **Production state seen read-only (2026-12-31):** the four timers are installed
+  and enabled on license.sysmanage.org (sync every 10 minutes, integrity hourly and
+  green at 12:01, backup nightly and green at 03:37, prune weekly: last triggered
+  2026-12-28 15:21 UTC, before a reboot, so its result needs `sudo journalctl`; next
+  2027-01-03); rpcbind inactive; listeners are only ssh, http/https, and local
+  PostgreSQL, DNS stub and the app; the deployed code and units match the
+  repository byte for byte (except a comment in the service unit).
+
+Still open: a tabletop with Bryan of at least one case (suggested: section 1, a
+leaked Pro+ CI R2 key, because its rotation touches GitHub, three boxes and the
+license server's redirect key in one sitting), timed, with the gaps written here.
 

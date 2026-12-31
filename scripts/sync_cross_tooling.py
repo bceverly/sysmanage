@@ -60,6 +60,12 @@ SHARED = [
     "tests/test_cross_runtime.py",
     "tests/test_cross_plt_weak.py",
     "tests/test_cross_pkg_tool.py",
+    # The OpenBSD cross builds (ROADMAP 28.37): one test for both products.
+    "tests/test_openbsd_cross.py",
+    # OpenBSD's own clang and lld for Linux, made and stored by one
+    # workflow in each repository (its lock, prebuilt/openbsd-llvm.lock,
+    # differs once main has stored a toolchain).
+    ".github/workflows/openbsd-llvm.yml",
     "tests/test_pinned_cross_refresh.py",
     "tests/test_pinned_python_refresh.py",
     "tests/test_pinned_source_refresh.py",

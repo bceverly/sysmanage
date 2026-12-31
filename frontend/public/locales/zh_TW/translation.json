@@ -2370,7 +2370,8 @@
       "expired": "單一登入工作階段已過期。請重新登入。",
       "failed": "單一登入未完成。請重試，或使用密碼登入。",
       "backToLogin": "返回登入",
-      "mfaRequired": "您的身分識別提供者未確認多重要素登入。請使用第二個驗證要素重新登入，或請管理員檢查身分識別提供者的多重要素原則。"
+      "mfaRequired": "您的身分識別提供者未確認多重要素登入。請使用第二個驗證要素重新登入，或請管理員檢查身分識別提供者的多重要素原則。",
+      "secretStoreUnavailable": "伺服器的機密儲存區（OpenBAO）無法使用，因此單一登入目前無法完成。請稍後再試，或使用密碼登入。如果持續發生，請通知管理員。"
     },
     "next": "下一步",
     "signingInAs": "以 {{email}} 登入",
@@ -5195,7 +5196,8 @@
       "resolved": "已解決",
       "restored": "已還原",
       "testSignature": "掃描器測試",
-      "ownFile": "SysManage 自身的檔案"
+      "ownFile": "SysManage 自身的檔案",
+      "dependencyCache": "套件快取啟發式"
     },
     "subtitle": "由各主機本身的 ClamAV 執行掃描，使用 ClamAV 病毒碼與 SysManage 規則來源。",
     "tabs": {
@@ -5385,7 +5387,8 @@
       "agent": "SysManage 代理程式自身的資料、日誌或隔離區，由 SysManage 規則來源偵測到",
       "server": "SysManage 伺服器的引擎檔案，由 SysManage 規則來源偵測到",
       "source": "SysManage 的原始碼、測試或日誌檔案，由 SysManage 規則來源偵測到",
-      "hostRemoved": "此主機已被刪除，因此任何掃描都無法重新檢查此發現"
+      "hostRemoved": "此主機已被刪除，因此任何掃描都無法重新檢查此發現",
+      "cacheHeuristic": "ClamAV 對套件或模組快取中某個檔案發出的啟發式警示（根據檔案形態推測，而非簽章比對）"
     },
     "defaultScan": {
       "title": "預設掃描",
@@ -5407,6 +5410,14 @@
       "agent": "代理程式自身的檔案：其狀態與資料庫目錄、日誌及其輪替檔案，以及其隔離區。",
       "temp": "掃描器的暫存檔案：ClamAV 的解壓縮檔案（clamav-<hex>.tmp、<name>-tmp.<hex>）以及掃描輔助程式的工作目錄，僅限位於 /tmp 等暫存目錄中的檔案。在 Linux 與 BSD 上，只有當 ClamAV 檔案的擁有者是 root、代理程式或 ClamAV 使用者時才會略過。",
       "sysmanage": "SysManage 規則來源在 SysManage 自身檔案（代理程式的目錄、伺服器的引擎，以及 SysManage 原始碼樹中惡意軟體引擎的原始碼、測試與日誌）上的命中，會在「已決定」下記錄為 SysManage 自身的檔案，而非未處理的發現。在這些位置由 ClamAV 簽章或匯入的規則產生的命中仍然是發現。"
+    },
+    "cacheHeuristics": {
+      "switch": "將套件快取中的啟發式警示記錄為已處置",
+      "title": "套件與模組快取",
+      "body": "套件與模組快取（Go 模組快取與建置快取、Cargo、npm、Yarn、pnpm、pip、Poetry、uv、Maven、Gradle 和 NuGet）與其他資料夾一樣會被掃描，其中的簽章比對結果就是一項偵測結果。這些套件的測試檔案常是刻意損壞或不尋常的封存檔，因此其中的 ClamAV 啟發式警示（名稱以 Heuristics. 開頭）會以套件快取啟發式警示記錄在「已處置」下，而不是未處理的偵測結果。",
+      "off": "已關閉：套件快取中的啟發式警示屬於未處理的偵測結果。",
+      "loadError": "無法載入套件快取設定",
+      "saveError": "無法儲存套件快取設定"
     }
   },
   "assetTags": {
@@ -7369,7 +7380,7 @@
       "appleBusy": "Apple 一直拒絕此帳號的下載，因此 SysManage 已停止重試。沒有任何內容遺失：請按「立即執行」繼續。",
       "appleIndexing": "每次嘗試時 Apple 仍在準備此照片圖庫，因此 SysManage 已停止嘗試。一切正常：按「立即執行」再試一次。",
       "appPasswordRejected": "iCloud 不接受 App 專用密碼。請在 account.apple.com（登入與安全性，App 專用密碼）建立新密碼，然後透過「編輯」輸入。",
-      "fullDiskAccess": "macOS 會保護「備忘錄」的隱私，因此該 Mac 上的 SysManage 代理程式需要「完整磁碟取用權限」。請在 Mac 上開啟「系統設定」、「隱私權與安全性」、「完整磁碟取用權限」，加入 /opt/sysmanage-agent/venv/bin/python3，重新啟動代理程式，然後按下「檢查」。",
+      "fullDiskAccess": "macOS 會保護備忘錄的隱私，因此該 Mac 上的 SysManage 代理程式需要完整磁碟取用權限。在 Mac 上依序打開系統設定、隱私權與安全性、完整磁碟取用權限，加入 /opt/sysmanage-agent/python/bin/python3.12（如果已在清單中，則將其開啟），重新啟動代理程式，然後按「檢查」。",
       "installFailed": "無法在儲存主機上安裝此工具。下方的詳細資訊說明了原因；請按下「修復或升級」再試一次。",
       "noNetwork": "儲存主機無法連線至 iCloud。請檢查其網際網路連線，然後再試一次。",
       "noNotesDatabase": "該 Mac 上尚無此使用者的「備忘錄」資料庫。請在該 Mac 上開啟「備忘錄」一次，然後按下「檢查」。",

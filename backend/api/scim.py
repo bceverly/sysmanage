@@ -28,7 +28,7 @@ from fastapi import APIRouter, Body, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 from sqlalchemy.orm import Session
 
-from backend.api.external_idp import _resolve_secret
+from backend.api.external_idp import _resolve_required
 from backend.auth import session_state
 from backend.i18n import _
 from backend.licensing.module_loader import module_loader
@@ -86,7 +86,7 @@ def _authenticate(provider, request: Request) -> None:
     """Constant-time bearer-token check against the provider's SCIM token."""
     header = request.headers.get("authorization", "")
     presented = header[7:] if header.lower().startswith("bearer ") else ""
-    expected = _resolve_secret(provider.scim_bearer_token_secret_id) or ""
+    expected = _resolve_required(provider.scim_bearer_token_secret_id) or ""
     if not expected or not _secrets.compare_digest(presented, expected):
         raise HTTPException(
             status_code=401,

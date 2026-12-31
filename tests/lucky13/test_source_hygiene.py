@@ -20,6 +20,10 @@ from tests.lucky13.conftest import REPO
 
 # (check, repo-relative path) -> why this occurrence is safe.
 ALLOWED = {
+    ("6", "installer/cross/openbsd_package.py"): (
+        "reads a staged file's permission bits (st_mode & 0o7777) to copy them "
+        "unchanged into the OpenBSD package; it sets no mode itself"
+    ),
     ("6", "installer/cross/package_cross.py"): (
         "reads a staged file's permission bits (st_mode & 0o7777) to copy them "
         "unchanged into the package tarball; it sets no mode itself"
@@ -40,7 +44,8 @@ ALLOWED = {
     ),
     ("4", "scripts/pqnative_arch_check.py"): (
         "CI only (pq-native-arch.yml): loads the post-quantum C module it has just "
-        "compiled into its own temporary directory, to check its known answers"
+        "compiled into its own temporary directory, or (--prove) the one the same "
+        "CI job cross-compiled, to check its known answers"
     ),
     ("4", "backend/security/pqnative/build.py"): (
         "a build-time tool: loads the module it has just compiled, at a fixed "

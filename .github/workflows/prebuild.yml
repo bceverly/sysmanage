@@ -5,7 +5,8 @@
 # Third-party builds made on main and kept in the prebuilt store
 # (scripts/prebuilt.py, ROADMAP 28.39), so a release takes them instead of
 # rebuilding them: every release cache lookup missed on 2026-12-30, and the
-# emulated sysmanage-nginx legs alone took 32-41 minutes each.
+# emulated sysmanage-nginx legs alone took 32-41 minutes each (cross-built
+# since ROADMAP 28.37).
 #
 # Each job builds only what prebuilt/prebuild.lock lacks, with the SAME
 # command and inputs as the release job that uses it (the key covers the
@@ -25,10 +26,6 @@ on:
     paths:
       - "installer/nginx-pq/**"
       - "installer/bsd-python/pins"
-      - "installer/alpine/**"
-      - "requirements-lock-build.txt"
-      - "requirements-lock-pip.txt"
-      - "scripts/requirements_lock.py"
       - ".github/workflows/prebuild.yml"
       - "scripts/prebuilt.py"
 
@@ -42,22 +39,17 @@ permissions:
   contents: read
 
 env:
-  # As build-and-release.yml (the digest pins the same image whichever
-  # registry serves it).
-  BINFMT_IMAGE: mirror.gcr.io/tonistiigi/binfmt:qemu-v10.2.3@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0
   PREBUILT_LOCK: prebuilt/prebuild.lock
   # Same value in build-and-release.yml (tests/test_prebuilt_workflows.py).
   PREBUILT_NGINX_INPUTS: >-
     installer/nginx-pq/build-nginx.sh installer/nginx-pq/configure-args.sh
     installer/nginx-pq/pins installer/bsd-python/pins
-  PREBUILT_ALPINE_INPUTS: >-
-    installer/alpine/APKBUILD!^pkgver= installer/alpine/build-apk.sh
-    installer/alpine/requirements-lock-alpine*.txt requirements-lock-build.txt
-    requirements-lock-pip.txt scripts/requirements_lock.py
 
 jobs:
-  # sysmanage-nginx's tree for every Linux and Alpine leg of the release's
-  # build-sysmanage-nginx and build-sysmanage-nginx-emulated jobs.
+  # sysmanage-nginx's tree for every leg of the release's
+  # build-sysmanage-nginx job (x86_64 and aarch64, glibc and musl).  The
+  # riscv64, ppc64le and s390x legs are cross-built in minutes
+  # (build-sysmanage-nginx-cross, ROADMAP 28.37) and need no prebuilt tree.
   sysmanage-nginx:
     name: sysmanage-nginx (${{ matrix.name }})
     if: github.ref == 'refs/heads/main'
@@ -71,12 +63,6 @@ jobs:
           - {name: linux-aarch64, runner: ubuntu-24.04-arm, platform: linux/arm64, image: "almalinux:8@sha256:768bedc30fe0a536adb0a65d2eddb7caad364e514fbddd0ae9e026975f590342"}
           - {name: alpine-x86_64, runner: ubuntu-26.04, platform: linux/amd64, image: "alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f"}
           - {name: alpine-aarch64, runner: ubuntu-24.04-arm, platform: linux/arm64, image: "alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f"}
-          - {name: linux-riscv64, runner: ubuntu-26.04, platform: linux/riscv64, image: "ubuntu:22.04@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f"}
-          - {name: linux-ppc64le, runner: ubuntu-26.04, platform: linux/ppc64le, image: "almalinux:8@sha256:768bedc30fe0a536adb0a65d2eddb7caad364e514fbddd0ae9e026975f590342"}
-          - {name: linux-s390x, runner: ubuntu-26.04, platform: linux/s390x, image: "almalinux:8@sha256:768bedc30fe0a536adb0a65d2eddb7caad364e514fbddd0ae9e026975f590342"}
-          - {name: alpine-ppc64le, runner: ubuntu-26.04, platform: linux/ppc64le, image: "alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f"}
-          - {name: alpine-s390x, runner: ubuntu-26.04, platform: linux/s390x, image: "alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f"}
-          - {name: alpine-riscv64, runner: ubuntu-26.04, platform: linux/riscv64, image: "alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f"}
     steps:
       - name: Harden the runner (audit outbound calls)
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
@@ -104,15 +90,6 @@ jobs:
           dest: nginx-tree
           fetch: "false"
 
-      - name: Enable emulation
-        if: steps.prebuilt.outputs.locked != 'true' && contains(fromJSON('["linux/riscv64", "linux/ppc64le", "linux/s390x"]'), matrix.platform)
-        env:
-          IMAGE: ${{ matrix.image }}
-          PLATFORM: ${{ matrix.platform }}
-        run: |
-          docker run --rm --privileged "$BINFMT_IMAGE" --install "${PLATFORM#linux/}"
-          docker run --rm --platform "$PLATFORM" "$IMAGE" uname -m
-
       # The release's "Build nginx" step, word for word.
       - name: Build nginx
         if: steps.prebuilt.outputs.locked != 'true'
@@ -134,101 +111,9 @@ jobs:
           key: ${{ steps.prebuilt.outputs.key }}
           src: nginx-tree
 
-  # The compiled wheels of the release's emulated Alpine legs
-  # (build-alpine-emulated: pydantic-core where PyPI has no musllinux wheel).
-  # The release's own build -- installer/alpine/build-apk.sh and the APKBUILD
-  # -- under QEMU, keeping the wheels it compiled (SYSMANAGE_SAVE_WHEELS); its
-  # package is thrown away.
-  alpine-wheels:
-    name: Alpine ${{ matrix.alpine-version }} wheels (${{ matrix.arch }})
-    if: github.ref == 'refs/heads/main'
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 300
-    strategy:
-      fail-fast: false
-      matrix:
-        alpine-version: ['3.22', '3.23', '3.24', '3.25']
-        arch: [ppc64le, s390x, riscv64]
-        include:
-          - {arch: ppc64le, runner: ubuntu-26.04, platform: linux/ppc64le}
-          - {arch: s390x, runner: ubuntu-26.04, platform: linux/s390x}
-          - {arch: riscv64, runner: ubuntu-26.04, platform: linux/riscv64}
-    steps:
-      - name: Harden the runner (audit outbound calls)
-        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
-        with:
-          egress-policy: audit
-          # Audit only: as the release's Alpine jobs, whose list was written
-          # from the steps and blocked names nobody foresaw (2026-12-28);
-          # the emulated container reaches the Alpine CDN, PyPI and crates.io.
-
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      # Docker Hub through mirror.gcr.io, without the runner's login (2026-12-16).
-      - uses: ./.github/actions/harden-docker
-
-      - name: The Alpine image
-        id: alpine-image
-        env:
-          ALPINE_VERSION: ${{ matrix.alpine-version }}
-        run: echo "ref=$(sh scripts/pinned_image.sh "alpine:$ALPINE_VERSION")" >> "$GITHUB_OUTPUT"
-
-      - name: Already in the store?
-        id: prebuilt
-        uses: ./.github/actions/prebuilt-fetch
-        with:
-          item: alpine-wheels-${{ matrix.alpine-version }}-${{ matrix.arch }}
-          inputs: ${{ env.PREBUILT_ALPINE_INPUTS }}
-          values: ${{ steps.alpine-image.outputs.ref }}
-          lock: ${{ env.PREBUILT_LOCK }}
-          dest: alpine-prebuilt-wheels
-          fetch: "false"
-
-      - name: Build the package under emulation, keeping its compiled wheels
-        id: build
-        if: steps.prebuilt.outputs.locked != 'true'
-        env:
-          ALPINE_IMAGE: ${{ steps.alpine-image.outputs.ref }}
-          PLATFORM: ${{ matrix.platform }}
-        run: |
-          set -euo pipefail
-          docker run --rm --privileged "$BINFMT_IMAGE" --install "${PLATFORM#linux/}"
-          # The release passes the build-frontend job's web UI; this package
-          # is thrown away, so a placeholder page does.
-          mkdir -p frontend/dist
-          echo '<!doctype html><title>placeholder</title>' > frontend/dist/index.html
-          VERSION=0.0.0.0
-          sh installer/alpine/abuild-key.sh make "$RUNNER_TEMP/abuild-key"
-          mkdir -p "$RUNNER_TEMP/distfiles"
-          git archive --format=tar.gz --prefix="sysmanage-$VERSION/" \
-            -o "$RUNNER_TEMP/distfiles/sysmanage-$VERSION.tar.gz" HEAD
-          mkdir -p alpine-wheels-out
-          chmod 777 alpine-wheels-out
-          docker run --rm --platform "$PLATFORM" \
-            -v "$GITHUB_WORKSPACE:/workspace" \
-            -v "$RUNNER_TEMP/abuild-key:/abuild-key:ro" \
-            -v "$RUNNER_TEMP/distfiles:/distfiles:ro" \
-            -e VERSION="$VERSION" -e PLATFORM="$PLATFORM" \
-            -e SYSMANAGE_SAVE_WHEELS=/workspace/alpine-wheels-out \
-            "$ALPINE_IMAGE" sh /workspace/installer/alpine/build-apk.sh
-          ls -l alpine-wheels-out
-          count=$(find alpine-wheels-out -name '*.whl' | wc -l)
-          echo "count=$count" >> "$GITHUB_OUTPUT"
-          [ "$count" -gt 0 ] || echo "Nothing was compiled (PyPI has every wheel for this processor): nothing to store."
-
-      - name: Hand them to the prebuilt store
-        if: steps.prebuilt.outputs.locked != 'true' && steps.build.outputs.count != '0'
-        uses: ./.github/actions/prebuilt-pack
-        with:
-          item: alpine-wheels-${{ matrix.alpine-version }}-${{ matrix.arch }}
-          key: ${{ steps.prebuilt.outputs.key }}
-          src: alpine-wheels-out
-
   # Signs, stores and records what the jobs above packed.
   store:
-    needs: [sysmanage-nginx, alpine-wheels]
+    needs: [sysmanage-nginx]
     if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
     permissions:
       contents: read
@@ -242,4 +127,4 @@ jobs:
     # secrets (prebuild's write key) only when the caller inherits; with an
     # explicit list they are empty (2026-12-30, github/docs#44458,
     # actions/runner#1490).  Runs on main only, our own workflow.
-    secrets: inherit
+    secrets: inherit  # nosemgrep: yaml.github-actions.security.secrets-inherit.secrets-inherit -- needed so the called store job gets the prebuild environment key (see comment above); our own workflow, main only

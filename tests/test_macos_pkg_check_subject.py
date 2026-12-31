@@ -85,6 +85,8 @@ def test_the_server_pkg_payload_carries_the_web_ui():
     # 3.16.1.64's Linux build: rsync could not make frontend/dist (no
     # frontend/ parent), said so, and the recipe went on to an empty web UI.
     recipe = (REPO / "Makefile").read_text(encoding="utf-8")
+    if "frontend/dist/" not in recipe:
+        pytest.skip("this package has no web UI (the agent's shared copy)")
     recipe = recipe.split("\ninstaller-macos:", 1)[1].split("\n\n", 1)[0]
     made = recipe.index('mkdir -p "$$PAYLOAD_DIR/usr/local/lib/sysmanage/frontend"')
     copied = recipe.index('frontend/dist/ "$$PAYLOAD_DIR')

@@ -5,7 +5,8 @@
 /**
  * Passkeys end to end, with Chromium's virtual authenticator (CDP
  * ``WebAuthn.addVirtualAuthenticator``) standing in for a platform
- * authenticator: register, the passkey as the second factor, passwordless
+ * authenticator (and a USB security key without discoverable credentials):
+ * register, the passkey as the second factor, passwordless
  * sign-in, removal, the phishing-resistant policy, a cloned key (signature
  * counter gone backwards) and a wrong origin.
  *
@@ -82,7 +83,13 @@ const setPolicy = async (request: APIRequestContext, patch: Record<string, unkno
   expect(response.ok()).toBeTruthy();
 };
 
-const virtualAuthenticator = async (page: Page): Promise<{ cdp: CDPSession; id: string }> => {
+/** A platform authenticator by default (Windows Hello, Touch ID); pass
+ *  ``{ transport: 'usb', hasResidentKey: false }`` for a roaming security key
+ *  that keeps no discoverable credentials. */
+const virtualAuthenticator = async (
+  page: Page,
+  overrides: { transport?: 'internal' | 'usb' | 'nfc' | 'ble'; hasResidentKey?: boolean } = {},
+): Promise<{ cdp: CDPSession; id: string }> => {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('WebAuthn.enable');
   const { authenticatorId } = await cdp.send('WebAuthn.addVirtualAuthenticator', {
@@ -93,6 +100,7 @@ const virtualAuthenticator = async (page: Page): Promise<{ cdp: CDPSession; id: 
       hasUserVerification: true,
       isUserVerified: true,
       automaticPresenceSimulation: true,
+      ...overrides,
     },
   });
   return { cdp, id: authenticatorId };
@@ -107,8 +115,19 @@ const passwordStep = async (page: Page, email: string) => {
   await page.click('button[type="submit"]');
 };
 
+// The URL of each page's latest full load.  A finished sign-in moves the
+// console to / and then reloads it (Login.tsx finishLogin): the URL leaves
+// /login before that reload, so a navigation started in between is cut off
+// by it (flakes seen 2026-12-31).  Signed in = the reload has landed.
+const lastLoad = new WeakMap<Page, string>();
+test.beforeEach(({ page }) => {
+  page.on('load', () => lastLoad.set(page, page.url()));
+});
+
 const signedIn = async (page: Page) => {
   await expect(page).not.toHaveURL(/\/login/, { timeout: 20000 });
+  await expect.poll(() => lastLoad.get(page) ?? '/login', { timeout: 20000 }).not.toMatch(/\/login/);
+  await page.waitForLoadState('domcontentloaded');
 };
 
 const signOut = async (page: Page) => {
@@ -131,9 +150,18 @@ const signOut = async (page: Page) => {
 };
 
 const openSecurityTab = async (page: Page) => {
-  await page.goto('/profile');
-  await page.getByRole('tab', { name: 'Security Information' }).click();
-  await expect(page.getByTestId('passkeys-card')).toBeVisible();
+  // Right after a sign-in the console may still be redirecting to its home
+  // page, which interrupts this navigation; and on a cold first load the
+  // Profile page can render its tabs before it has finished loading, so an
+  // early click is lost (the Account tab stays selected).  Both seen
+  // 2026-12-31: navigate and click again until the Security tab is on.
+  const tab = page.getByRole('tab', { name: 'Security Information' });
+  await expect(async () => {
+    if (!new URL(page.url()).pathname.startsWith('/profile')) await page.goto('/profile');
+    await tab.click({ timeout: 5000 });
+    await expect(tab).toHaveAttribute('aria-selected', 'true', { timeout: 2000 });
+    await expect(page.getByTestId('passkeys-card')).toBeVisible({ timeout: 5000 });
+  }).toPass({ timeout: 30000 });
 };
 
 /** Adds a passkey; the account's first one comes with backup codes, shown
@@ -201,6 +229,32 @@ test('the passkey is offered first as the second factor', async ({ page, request
   await expect(page.getByTestId('mfa-use-passkey')).toBeVisible();
   await page.getByTestId('mfa-use-passkey').click();
   await signedIn(page);
+});
+
+test('a roaming security key without discoverable credentials works as the second factor', async ({
+  page,
+  request,
+}) => {
+  // A USB key that stores no resident credential: the server names it in
+  // allowCredentials, so it signs in after the password, but it cannot
+  // answer a passwordless request (nothing on the key to discover).
+  const email = await newUser(request);
+  const { cdp, id } = await virtualAuthenticator(page, { transport: 'usb', hasResidentKey: false });
+  await passwordStep(page, email);
+  await signedIn(page);
+  await addPasskey(page, 'USB key');
+  const { credentials } = await cdp.send('WebAuthn.getCredentials', { authenticatorId: id });
+  expect(credentials).toHaveLength(1);
+  expect(credentials[0].isResidentCredential).toBe(false);
+  await signOut(page);
+  await passwordStep(page, email);
+  await page.getByTestId('mfa-use-passkey').click();
+  await signedIn(page);
+  // The use moved the key's signature counter and its "Last used" date.
+  const after = await cdp.send('WebAuthn.getCredentials', { authenticatorId: id });
+  expect(after.credentials[0].signCount).toBeGreaterThan(credentials[0].signCount);
+  await openSecurityTab(page);
+  await expect(page.getByTestId('passkey-row').filter({ hasText: 'USB key' })).not.toContainText('Not used yet');
 });
 
 test('passwordless sign-in after opting in', async ({ page, request }) => {

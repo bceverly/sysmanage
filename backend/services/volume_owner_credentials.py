@@ -32,7 +32,7 @@ from sqlalchemy.orm import Session
 
 from backend.i18n import _
 from backend.persistence import models
-from backend.services import tenant_secret_scope
+from backend.services import openbao_health, tenant_secret_scope
 
 logger = logging.getLogger(__name__)
 
@@ -175,7 +175,10 @@ def store(  # pylint: disable=too-many-arguments,too-many-positional-arguments
             type(error).__name__,
         )
         raise CredentialRefused(
-            503, _("OpenBAO could not store the password; check that it is running")
+            503,
+            openbao_health.explain(
+                _("OpenBAO could not store the password; check that it is running")
+            ),
         ) from error
     finally:
         del secret

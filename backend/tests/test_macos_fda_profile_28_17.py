@@ -41,7 +41,7 @@ def test_the_profile_grants_both_programs_by_requirement():
             'anchor apple generic and certificate leaf[subject.OU] = "M2M9W5M6KG"'
         )
     assert by_path["/usr/local/sbin/restate"]["CodeRequirement"].startswith(
-        'identifier "restate" '
+        'identifier "com.github.bceverly.restate.restate" '
     )
     assert by_path["/opt/sysmanage-agent/python/bin/python3.12"][
         "CodeRequirement"
@@ -60,9 +60,10 @@ def test_the_signed_copy_is_served_when_installed(tmp_path):
         "content": fda.unsigned_profile(),
         "signed": False,
     }
-    signed.write_bytes(b"\x30\x82\x01\x00cms")
+    blob = b"\x30\x82\x01\x00cms" + fda.unsigned_profile() + b"sig"
+    signed.write_bytes(blob)
     assert fda.profile(str(signed)) == {
-        "content": b"\x30\x82\x01\x00cms",
+        "content": blob,
         "signed": True,
     }
 
@@ -124,7 +125,7 @@ def test_info_lists_the_programs_without_prose(monkeypatch):
     info = api.profile_info(None)
     assert info["signed"] is True and info["team_id"] == "M2M9W5M6KG"
     assert [p["identifier"] for p in info["programs"]] == [
-        "restate",
+        "com.github.bceverly.restate.restate",
         "org.sysmanage.agent.python",
     ]
     assert all("why" not in p for p in info["programs"])
@@ -136,3 +137,26 @@ def test_the_routes_are_mounted_under_the_backups_router():
     paths = {getattr(r, "path", "") for r in backups_equip.router.routes}
     assert "/macos/full-disk-access-profile" in paths
     assert "/macos/full-disk-access-profile/info" in paths
+
+
+def test_a_signed_copy_of_another_releases_profile_is_not_served(tmp_path):
+    """A stale signed copy (an older profile naming restate by its file
+    name, which restate's real signature fails) falls back to this one."""
+    stale = fda.unsigned_profile().replace(
+        b"com.github.bceverly.restate.restate", b"restate"
+    )
+    signed = tmp_path / "p.mobileconfig"
+    signed.write_bytes(b"\x30\x82\x01\x00cms" + stale + b"sig")
+    assert fda.signed_profile(str(signed)) is None
+    assert fda.profile(str(signed))["signed"] is False
+
+
+def test_restates_requirement_names_its_signing_identifier():
+    """macbookair, restate 6.0.0.15: codesign -R with identifier "restate"
+    fails (exit 3); with com.github.bceverly.restate.restate it passes."""
+    restate = fda.programs()[0]
+    assert restate["path"] == "/usr/local/sbin/restate"
+    assert restate["requirement"] == (
+        'identifier "com.github.bceverly.restate.restate" and anchor apple '
+        'generic and certificate leaf[subject.OU] = "M2M9W5M6KG"'
+    )

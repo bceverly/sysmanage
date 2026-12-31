@@ -283,6 +283,7 @@ def set_tenant_setting(tenant_id: str, key: str, value: Any) -> bool:
     except Exception as exc:  # noqa: BLE001
         logger.debug(
             "could not persist tenant setting %r for %s: %s",
+            # codeql[py/clear-text-logging-sensitive-data] the setting's name (scrubbed), never its value
             scrub(key),
             scrub(tenant_id),
             exc,

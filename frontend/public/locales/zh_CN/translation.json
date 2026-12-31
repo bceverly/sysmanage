@@ -2370,7 +2370,8 @@
       "expired": "单点登录会话已过期。请重新登录。",
       "failed": "单点登录未完成。请重试，或使用密码登录。",
       "backToLogin": "返回登录",
-      "mfaRequired": "您的身份提供程序未确认多因素身份验证登录。请使用第二重验证因素重新登录，或请管理员检查身份提供程序的多因素身份验证策略。"
+      "mfaRequired": "您的身份提供程序未确认多因素身份验证登录。请使用第二重验证因素重新登录，或请管理员检查身份提供程序的多因素身份验证策略。",
+      "secretStoreUnavailable": "服务器的密钥存储（OpenBAO）不可用，因此单点登录暂时无法完成。请稍后重试，或使用密码登录。如果反复出现，请告知管理员。"
     },
     "next": "下一步",
     "signingInAs": "以 {{email}} 登录",
@@ -5195,7 +5196,8 @@
       "resolved": "已解决",
       "restored": "已恢复",
       "testSignature": "扫描器测试",
-      "ownFile": "SysManage 自身的文件"
+      "ownFile": "SysManage 自身的文件",
+      "dependencyCache": "软件包缓存启发式"
     },
     "subtitle": "由各主机自身的 ClamAV 运行扫描，使用 ClamAV 特征码和 SysManage 规则源。",
     "tabs": {
@@ -5385,7 +5387,8 @@
       "agent": "SysManage 代理自身的数据、日志或隔离区，由 SysManage 规则源检出",
       "server": "SysManage 服务器的引擎文件，由 SysManage 规则源检出",
       "source": "SysManage 的源代码、测试或日志文件，由 SysManage 规则源检出",
-      "hostRemoved": "该主机已被删除，因此任何扫描都无法重新检查此发现"
+      "hostRemoved": "该主机已被删除，因此任何扫描都无法重新检查此发现",
+      "cacheHeuristic": "ClamAV 对软件包或模块缓存中某个文件发出的启发式警报（根据文件形态推测，而非签名匹配）"
     },
     "defaultScan": {
       "title": "默认扫描",
@@ -5407,6 +5410,14 @@
       "agent": "代理自身的文件：其状态和数据库目录、日志及其轮转文件，以及其隔离区。",
       "temp": "扫描器的临时文件：ClamAV 的解压文件（clamav-<hex>.tmp、<name>-tmp.<hex>）和扫描辅助程序的工作目录，仅限位于 /tmp 等临时目录中的文件。在 Linux 和 BSD 上，只有当 ClamAV 文件的所有者是 root、代理或 ClamAV 用户时才会跳过。",
       "sysmanage": "SysManage 规则源在 SysManage 自身文件（代理的目录、服务器的引擎，以及 SysManage 源代码树中恶意软件引擎的源代码、测试和日志）上的命中，会在“已决定”下记录为 SysManage 自身的文件，而不是未处理的发现。在这些位置由 ClamAV 签名或导入的规则产生的命中仍然是发现。"
+    },
+    "cacheHeuristics": {
+      "switch": "将软件包缓存中的启发式警报记录为已处置",
+      "title": "软件包和模块缓存",
+      "body": "软件包和模块缓存（Go 模块缓存和构建缓存、Cargo、npm、Yarn、pnpm、pip、Poetry、uv、Maven、Gradle 和 NuGet）与其他文件夹一样会被扫描，其中的签名匹配就是一条检测结果。这些软件包的测试文件经常是故意损坏或不寻常的归档文件，因此其中的 ClamAV 启发式警报（名称以 Heuristics. 开头）会作为软件包缓存启发式警报记录在“已处置”下，而不是作为未处理的检测结果。",
+      "off": "已关闭：软件包缓存中的启发式警报属于未处理的检测结果。",
+      "loadError": "无法加载软件包缓存设置",
+      "saveError": "无法保存软件包缓存设置"
     }
   },
   "assetTags": {
@@ -7369,7 +7380,7 @@
       "appleBusy": "Apple 一直拒绝此账户的下载，因此 SysManage 已停止重试。没有任何内容丢失：请点击“立即运行”继续。",
       "appleIndexing": "每次尝试时 Apple 仍在准备此照片图库，因此 SysManage 已停止尝试。一切正常：按“立即运行”再试一次。",
       "appPasswordRejected": "iCloud 未接受 App 专用密码。请在 account.apple.com（登录与安全性，App 专用密码）创建一个新密码，然后通过“编辑”输入。",
-      "fullDiskAccess": "macOS 会保护“备忘录”的隐私，因此该 Mac 上的 SysManage 代理需要“完全磁盘访问权限”。请在 Mac 上打开“系统设置”，“隐私与安全性”，“完全磁盘访问权限”，添加 /opt/sysmanage-agent/venv/bin/python3，重启代理，然后点击“检查”。",
+      "fullDiskAccess": "macOS 会保护备忘录的隐私，因此该 Mac 上的 SysManage 代理需要完全磁盘访问权限。在 Mac 上依次打开系统设置、隐私与安全性、完全磁盘访问权限，添加 /opt/sysmanage-agent/python/bin/python3.12（如果已在列表中，则将其打开），重启代理，然后点击“检查”。",
       "installFailed": "无法在存储主机上安装该工具。下方的详细信息说明了原因；请点击“修复或升级”重试。",
       "noNetwork": "存储主机无法连接到 iCloud。请检查其互联网连接，然后重试。",
       "noNotesDatabase": "该 Mac 上还没有此用户的“备忘录”数据库。请在该 Mac 上打开一次“备忘录”，然后点击“检查”。",

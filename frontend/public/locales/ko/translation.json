@@ -2370,7 +2370,8 @@
       "expired": "Single Sign-On 세션이 만료되었습니다. 다시 로그인하세요.",
       "failed": "Single Sign-On이 완료되지 않았습니다. 다시 시도하거나 암호로 로그인하세요.",
       "backToLogin": "로그인으로 돌아가기",
-      "mfaRequired": "ID 공급자가 다단계 로그인을 확인하지 않았습니다. 두 번째 인증 요소를 사용하여 다시 로그인하거나, 관리자에게 ID 공급자의 다단계 정책을 확인하도록 요청하세요."
+      "mfaRequired": "ID 공급자가 다단계 로그인을 확인하지 않았습니다. 두 번째 인증 요소를 사용하여 다시 로그인하거나, 관리자에게 ID 공급자의 다단계 정책을 확인하도록 요청하세요.",
+      "secretStoreUnavailable": "서버의 비밀 저장소(OpenBAO)를 사용할 수 없어 지금은 통합 로그인을 완료할 수 없습니다. 나중에 다시 시도하거나 비밀번호로 로그인하세요. 이 문제가 계속되면 관리자에게 알리세요."
     },
     "next": "다음",
     "signingInAs": "{{email}}(으)로 로그인",
@@ -5195,7 +5196,8 @@
       "resolved": "해결됨",
       "restored": "복원됨",
       "testSignature": "스캐너 테스트",
-      "ownFile": "SysManage 자체 파일"
+      "ownFile": "SysManage 자체 파일",
+      "dependencyCache": "패키지 캐시 휴리스틱"
     },
     "subtitle": "각 호스트의 자체 ClamAV가 ClamAV 시그니처와 SysManage 규칙 피드로 실행한 스캔입니다.",
     "tabs": {
@@ -5385,7 +5387,8 @@
       "agent": "SysManage 에이전트 자체의 데이터, 로그 또는 격리 영역(SysManage 규칙 피드가 탐지)",
       "server": "SysManage 서버 엔진 파일(SysManage 규칙 피드가 탐지)",
       "source": "SysManage 소스, 테스트 또는 로그 파일(SysManage 규칙 피드가 탐지)",
-      "hostRemoved": "호스트가 삭제되어 어떤 검사로도 이 탐지 결과를 다시 확인할 수 없습니다"
+      "hostRemoved": "호스트가 삭제되어 어떤 검사로도 이 탐지 결과를 다시 확인할 수 없습니다",
+      "cacheHeuristic": "패키지 또는 모듈 캐시에 있는 파일에 대한 ClamAV 휴리스틱 경고(시그니처 일치가 아니라 파일 형태에서 추측한 것)"
     },
     "defaultScan": {
       "title": "기본으로 스캔됨",
@@ -5407,6 +5410,14 @@
       "agent": "에이전트 자체 파일: 상태 및 데이터베이스 디렉터리, 로그와 그 순환 파일, 격리 영역.",
       "temp": "스캐너의 임시 파일: ClamAV의 압축 해제 파일(clamav-<hex>.tmp, <name>-tmp.<hex>)과 스캔 도우미의 작업 디렉터리로, /tmp 같은 임시 디렉터리 안에 있을 때만 해당합니다. Linux와 BSD에서는 소유자가 root, 에이전트 또는 ClamAV 사용자인 경우에만 ClamAV 파일을 건너뜁니다.",
       "sysmanage": "SysManage 자체 파일(에이전트 디렉터리, 서버 엔진, SysManage 소스 트리에 있는 맬웨어 엔진의 소스, 테스트, 로그)에서 SysManage 규칙 피드가 탐지한 항목은 미해결 탐지 결과가 아니라 '결정됨' 아래에 SysManage 자체 파일로 기록됩니다. 그곳에서 ClamAV 시그니처나 가져온 규칙이 탐지한 항목은 여전히 탐지 결과입니다."
+    },
+    "cacheHeuristics": {
+      "switch": "패키지 캐시의 휴리스틱 경고를 결정됨으로 기록",
+      "title": "패키지 및 모듈 캐시",
+      "body": "패키지 및 모듈 캐시(Go 모듈 및 빌드 캐시, Cargo, npm, Yarn, pnpm, pip, Poetry, uv, Maven, Gradle, NuGet)는 다른 모든 폴더처럼 검사되며, 그곳에서 시그니처가 일치하면 발견 사항입니다. 이 패키지들의 테스트 파일은 일부러 손상되었거나 특이한 아카이브인 경우가 많으므로, 그곳의 ClamAV 휴리스틱 경고(Heuristics.로 시작하는 이름)는 열린 발견 사항이 아니라 결정됨 아래에 패키지 캐시 휴리스틱으로 기록됩니다.",
+      "off": "꺼짐: 패키지 캐시의 휴리스틱 경고는 열린 발견 사항입니다.",
+      "loadError": "패키지 캐시 설정을 불러오지 못했습니다",
+      "saveError": "패키지 캐시 설정을 저장하지 못했습니다"
     }
   },
   "assetTags": {
@@ -7369,7 +7380,7 @@
       "appleBusy": "Apple이 이 계정의 다운로드를 계속 거부하여 SysManage가 재시도를 중단했습니다. 잃어버린 것은 없습니다. 계속하려면 지금 실행을 누르세요.",
       "appleIndexing": "시도할 때마다 Apple이 이 사진 보관함을 아직 준비하고 있어 SysManage가 시도를 멈췄습니다. 문제는 없습니다. 다시 시도하려면 지금 실행을 누르세요.",
       "appPasswordRejected": "iCloud가 앱 암호를 받아들이지 않았습니다. account.apple.com(로그인 및 보안, 앱 암호)에서 새 암호를 만들어 '편집'으로 입력하세요.",
-      "fullDiskAccess": "macOS는 메모를 비공개로 보호하므로 그 Mac의 SysManage 에이전트에 전체 디스크 접근 권한이 필요합니다. Mac에서 시스템 설정, 개인정보 보호 및 보안, 전체 디스크 접근 권한을 열고 /opt/sysmanage-agent/venv/bin/python3를 추가한 다음 에이전트를 다시 시작하고 '확인'을 누르세요.",
+      "fullDiskAccess": "macOS는 메모를 비공개로 보호하므로 해당 Mac의 SysManage 에이전트에는 전체 디스크 접근 권한이 필요합니다. Mac에서 시스템 설정, 개인정보 보호 및 보안, 전체 디스크 접근 권한을 열고 /opt/sysmanage-agent/python/bin/python3.12를 추가한 다음(목록에 있으면 켜고) 에이전트를 다시 시작한 후 확인을 누르세요.",
       "installFailed": "스토리지 호스트에 도구를 설치하지 못했습니다. 아래 세부 정보에 이유가 나와 있습니다. 다시 시도하려면 '복구 또는 업그레이드'를 누르세요.",
       "noNetwork": "스토리지 호스트가 iCloud에 연결할 수 없었습니다. 인터넷 연결을 확인한 다음 다시 시도하세요.",
       "noNotesDatabase": "그 Mac에는 아직 이 사용자의 메모 데이터베이스가 없습니다. 그 Mac에서 메모를 한 번 연 다음 '확인'을 누르세요.",

@@ -23,6 +23,17 @@
 # packages.  The web console is built once, on the build machine's own
 # platform, because its output is the same everywhere.
 #
+# The release reuses what it already built (ROADMAP 28.38): with
+#   --build-arg NGINX_TREE=nginx-release --build-context nginx-trees=DIR
+# the nginx image takes sysmanage-nginx from DIR/<amd64|arm64>/usr/lib/
+# sysmanage-nginx (the trees inside the release's own sysmanage-nginx .debs,
+# already built and checked by build-nginx.sh) instead of compiling it again,
+# and with
+#   --build-arg FRONTEND=frontend-release --build-context frontend-dist=DIR
+# it takes the web console from DIR (the release's build-frontend output)
+# instead of running npm again.  Without them, as here by default, both are
+# built from source, so a local build needs nothing but the repository.
+#
 # Moving a base: pull the new tag, read its index digest with
 #   docker buildx imagetools inspect <image:tag> --format '{{json .Manifest.Digest}}'
 # and change the matching ARG below.  The OS-freshness audit names the
@@ -31,6 +42,10 @@
 ARG PYTHON_IMAGE=python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
 ARG NODE_IMAGE=node:22-trixie-slim@sha256:8aab0e10f343ab58893adc2250a47ec2bd1d3bf0d255e2d971a3045abbaea4e1
 ARG DEBIAN_IMAGE=debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+# Where nginx and the web console come from: the stages below that build
+# them (default), or nginx-release / frontend-release (the release's own).
+ARG NGINX_TREE=nginx-build
+ARG FRONTEND=frontend
 
 # --------------------------------------------------------------- web console
 FROM --platform=$BUILDPLATFORM ${NODE_IMAGE} AS frontend
@@ -39,6 +54,12 @@ COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund --loglevel=error
 COPY frontend/ ./
 RUN npm run build
+
+# The release's build-frontend output (--build-context frontend-dist=DIR).
+FROM scratch AS frontend-release
+COPY --from=frontend-dist / /src/frontend/dist/
+
+FROM ${FRONTEND} AS frontend-out
 
 # ------------------------------------------------------ Python environment
 FROM ${PYTHON_IMAGE} AS python-build
@@ -132,6 +153,14 @@ COPY installer/bsd-python/pins /build/installer/bsd-python/pins
 # that it negotiates X25519MLKEM768 before anything is kept.
 RUN sh /build/installer/nginx-pq/build-nginx.sh /build/sysmanage-nginx.tar.gz
 
+# The release's sysmanage-nginx tree for this platform (--build-context
+# nginx-trees=DIR, one DIR/<arch> per platform), as its .deb installs it.
+FROM scratch AS nginx-release
+ARG TARGETARCH
+COPY --from=nginx-trees /${TARGETARCH}/usr/lib/sysmanage-nginx /usr/lib/sysmanage-nginx
+
+FROM ${NGINX_TREE} AS nginx-tree
+
 FROM ${DEBIAN_IMAGE} AS nginx
 LABEL org.opencontainers.image.title="SysManage nginx" \
       org.opencontainers.image.description="nginx with OpenSSL 3.5 (post-quantum key exchange) serving the SysManage console and API" \
@@ -153,7 +182,7 @@ RUN apt-get update \
     && install -d -o sysmanage-nginx -g sysmanage-nginx -m 0700 /etc/sysmanage/tls \
     && install -d -m 0755 /etc/sysmanage-nginx/sites \
     && install -d -o 10001 -g 10001 -m 0755 /var/lib/sysmanage /etc/sysmanage/certs
-COPY --from=nginx-build /usr/lib/sysmanage-nginx /usr/lib/sysmanage-nginx
+COPY --from=nginx-tree /usr/lib/sysmanage-nginx /usr/lib/sysmanage-nginx
 COPY container/nginx/nginx.conf /etc/sysmanage-nginx/nginx.conf
 # The Debian/Ubuntu package's site, byte for byte: the same paths exist here.
 COPY installer/ubuntu/sysmanage-nginx.conf /etc/sysmanage-nginx/sites/sysmanage.conf
@@ -161,7 +190,7 @@ COPY --chown=sysmanage-nginx:sysmanage-nginx container/nginx/tls-listen.conf \
      container/nginx/tls-certificate.conf /etc/sysmanage/nginx/
 COPY --from=pq-snippet --chown=sysmanage-nginx:sysmanage-nginx \
      /out/agent-mtls-tls-group.conf /etc/sysmanage/nginx/
-COPY --from=frontend /src/frontend/dist /opt/sysmanage/frontend/dist
+COPY --from=frontend-out /src/frontend/dist /opt/sysmanage/frontend/dist
 COPY --chmod=0755 container/nginx/entrypoint.sh /usr/local/bin/sysmanage-nginx-entrypoint
 USER 10101:10101
 EXPOSE 80 443

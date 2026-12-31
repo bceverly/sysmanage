@@ -129,10 +129,12 @@ def test_the_pinned_pip_lock_ships_where_it_is_used():
 
 
 def test_the_wheel_build_works_from_the_lock():
+    """The foreign-processor wheels are cross-built (ROADMAP 28.37) from the
+    lock, every file held to its digest, and checked against it."""
     workflow = _read(".github/workflows/riscv64-wheels.yml")
-    assert "local-lock --prefer-local" in workflow
-    assert "--require-hashes" in workflow
-    assert "-r /tmp/build-lock.txt" in workflow
+    assert workflow.count("--require-hashes -r requirements-lock.txt") == 2
+    assert workflow.count("sh installer/cross/linux-wheels.sh gnu") == 2
+    assert "scripts/requirements_lock.py local-lock" in workflow
     assert "hashFiles('requirements-lock.txt'" in workflow
 
 
@@ -365,8 +367,11 @@ def test_the_build_tools_lock_is_derived_and_shared():
     agent = ROOT.parent / "sysmanage-agent" / "requirements-lock-build.txt"
     if agent.exists():
         assert agent.read_text(encoding="utf-8") == text
-    workflow = _read(".github/workflows/riscv64-wheels.yml")
-    assert "--build-constraint requirements-lock-build.txt" in workflow
+    # The cross build installs exactly those build tools (no build
+    # isolation, which would fetch them for the target processor).
+    cross = _read("installer/cross/linux-wheels.sh")
+    assert '--require-hashes -r "$REPO/requirements-lock-build.txt"' in cross
+    assert "--no-build-isolation" in cross
 
 
 def test_psycopg_c_comes_from_its_pin_with_pinned_build_tools():
