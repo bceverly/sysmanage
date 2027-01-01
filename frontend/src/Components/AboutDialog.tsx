@@ -1,4 +1,4 @@
-// Copyright (c) 2024-2026 Bryan Everly
+// Copyright (c) 2024-2027 Bryan Everly
 // Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
 // See the LICENSE file in the project root for the full terms.
 
@@ -34,7 +34,7 @@ interface AboutDialogProps {
 
 // Not translated: the product name, the copyright line and the docs URL.
 const PRODUCT = 'SysManage';
-const COPYRIGHT = 'Copyright (c) 2024-2026 Bryan Everly';
+const COPYRIGHT = `Copyright (c) 2024-${new Date().getFullYear()} Bryan Everly`;
 const DOCS_URL = 'https://sysmanage.org';
 
 // Edition names are product names: shown as-is in every language.
