@@ -81,3 +81,9 @@ sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/scripts/stop-openbao.sh evasion/fil
 sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/scripts/supply_chain_tools.py c2/tool_transfer/python EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
 sysmanage-VERSION-1.el9.*.rpm*/opt/sysmanage/scripts/unfixed_alert_proof.py net/ip/host_port EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
 sysmanage-VERSION-1.el9.*.rpm*/usr/sbin/sysmanage-restart-helper persist/cron/etc_d EL9 rpm now carries the .deb's server tree; unchanged in the .deb since v3.16.1.22
+*installer/cross/openbsd_targets.py anti-static/xor/terms malcontent's xor_terms matches "nbsd{" inside the f-string openbsd{nodot} (OpenBSD cross targets, 2026-12-31); no XOR anywhere
+*tests/test_openbsd_cross.py anti-static/xor/terms malcontent's xor_terms matches "nbsd{" inside the f-string openbsd{r}; cross-target test, no XOR anywhere
+*scripts/sign-release-packages.sh anti-static/xor/terms malcontent's xor_terms matches "NBSD[" in the bash array "${NBSD[@]}" (NetBSD package signing, 2026-12-31); no XOR anywhere
+*tests/services/test_malware_cache_heuristics.py evasion/rootkit/refs malware cache test data: a ClamAV "rootkit" category and heuristic rule names, nothing that acts
+*tests/services/test_malware_cache_heuristics.py impact/remote_access/reverse_shell malware cache test data: the rule name SysManage_PHP_Webshell_Eval, nothing that acts
+*tests/test_windows_nginx_ci.py evasion/bypass_security/executionpolicy_bypass test asserts the Windows MSI job runs test-nginx-install.ps1 with -ExecutionPolicy Bypass (CI runner, unsigned repo script)

@@ -159,7 +159,9 @@ jobs:
     timeout-minutes: 150
     permissions:
       contents: read
-      actions: read
+      # write: a cancelled scan run is started again on the tag
+      # (scripts/await_security_scans.sh, DISPATCH_REF).
+      actions: write
     steps:
       - name: Harden the runner (block outbound calls but the allowlist)
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
@@ -186,6 +188,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           SHA: ${{ github.sha }}
+          DISPATCH_REF: ${{ github.ref_name }}
           REQUIRED_JOBS: "Dependency Vulnerability Check|Frontend dependencies and security lint"
         run: scripts/await_security_scans.sh
       # The hash-pinned lock is current for the source list (ROADMAP 28.28).
@@ -2664,11 +2667,14 @@ jobs:
         run: |
           # Windows PowerShell 5.1, the shell the MSI's custom action runs
           # install-nginx.ps1 under (its quoting differs from pwsh's).
+          # Ports 18080/18443: GitHub's Windows runners already hold port 80
+          # (nginx bind() failed 10013, 2027-01-01); the shipped config's 80/443
+          # are moved in the test's own copy only.
           # The console is kept too: the summary line is read from it, not
           # from the script's own log, which misses Write-Host output when
           # PowerShell cannot start a transcript.
           $console = "$Env:RUNNER_TEMP\sysmanage-nginx-console.txt"
-          powershell -ExecutionPolicy Bypass -File installer\windows\test-nginx-install.ps1 -LogFile "$Env:RUNNER_TEMP\sysmanage-nginx-test.log" | Tee-Object -FilePath $console
+          powershell -ExecutionPolicy Bypass -File installer\windows\test-nginx-install.ps1 -LogFile "$Env:RUNNER_TEMP\sysmanage-nginx-test.log" -HttpPort 18080 -HttpsPort 18443 | Tee-Object -FilePath $console
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           # The script passes with the serving checks skipped when it finds
           # no openssl; Git for Windows is on every hosted runner, so a skip

@@ -43,7 +43,13 @@ param(
     # Deliberately C:\ and not %TEMP%: this file exists to be scp'd off the
     # box, and a path under C:\Users\<name>\AppData\Local\Temp is a nuisance
     # to type from a remote shell.
-    [string]$LogFile = "C:\sysmanage-nginx-test.log"
+    [string]$LogFile = "C:\sysmanage-nginx-test.log",
+    # Ports the TEST copy of the server block listens on (the production
+    # config and service are never touched).  80/443 as shipped by default;
+    # CI passes others because GitHub's Windows runners already hold port 80
+    # (bind() 10013, 2027-01-01).
+    [int]$HttpPort = 80,
+    [int]$HttpsPort = 443
 )
 
 # Transcript rather than redirection: Write-Host goes to the information stream
@@ -230,6 +236,18 @@ Step "SysManage server block installed" {
     $p
 } | Out-Null
 
+if ($HttpPort -ne 80 -or $HttpsPort -ne 443) {
+Step "Test copy listens on $HttpPort / $HttpsPort" {
+    $p = Join-Path $NginxDir "conf\sysmanage-nginx.conf"
+    $text = Get-Content -Raw -Path $p
+    $new = $text -replace '(?m)^(\s*listen\s+(\[::\]:)?)80;', "`${1}$HttpPort;" `
+                 -replace '(?m)^(\s*listen\s+(\[::\]:)?)443 ', "`${1}$HttpsPort "
+    if ($new -eq $text) { throw "no listen 80/443 lines found in $p" }
+    Set-Content -Path $p -Value $new -NoNewline -Encoding ascii
+    "listen lines moved in the test copy only"
+} | Out-Null
+}
+
 Step "nginx.conf includes it (exactly once)" {
     $p = Join-Path $NginxDir "conf\nginx.conf"
     $hits = @(Select-String -Path $p -Pattern "include\s+sysmanage-nginx\.conf;" -AllMatches)
@@ -294,9 +312,9 @@ if (-not $script:OpenSsl) {
     $CanServe = $false
     foreach ($n in @("Self-signed certificate for the serving test",
                      "Config test PASSES with a certificate",
-                     "Service starts and listens on 443",
+                     "Service starts and listens on $HttpsPort",
                      "HTTPS responds over TLS",
-                     "HTTP 80 redirects to HTTPS")) {
+                     "HTTP $HttpPort redirects to HTTPS")) {
         Skip $n "openssl not found (PATH, or Git for Windows usr\bin) - cannot build a PEM keypair"
     }
     Write-Host ""
@@ -336,7 +354,13 @@ Step "Self-signed certificate for the serving test" {
 } | Out-Null
 
 Step "Config test PASSES with a certificate" {
-    $out = & $NginxExe -p "$NginxDir" -t 2>&1 | Out-String
+    # EAP relaxed: nginx writes even a passing test (and its deprecation
+    # warnings) to stderr, which "Stop" turns into a terminating error in
+    # Windows PowerShell 5.1 -- that, not the config, failed this step.
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try { $out = & $NginxExe -p "$NginxDir" -t 2>&1 | Out-String }
+    finally { $ErrorActionPreference = $prevEap }
     if ($out -notmatch "test is successful") {
         throw ("nginx -t still failing:`n" +
                (($out.Trim() -split "`n" | Select-Object -First 8 | ForEach-Object { "        $_" }) -join "`n"))
@@ -345,20 +369,20 @@ Step "Config test PASSES with a certificate" {
 } | Out-Null
 
 # 9 -----------------------------------------------------------------------
-Step "Service starts and listens on 443" {
+Step "Service starts and listens on $HttpsPort" {
     Start-Service -Name $ServiceName -ErrorAction Stop
     Start-Sleep -Seconds 3
     $svc = Get-Service -Name $ServiceName
     if ($svc.Status -ne "Running") { throw "service status is $($svc.Status), expected Running" }
-    $listening = Get-NetTCPConnection -LocalPort 443 -State Listen -ErrorAction SilentlyContinue
-    if (-not $listening) { throw "service Running but nothing is listening on 443" }
-    "Running, listening on 443"
+    $listening = Get-NetTCPConnection -LocalPort $HttpsPort -State Listen -ErrorAction SilentlyContinue
+    if (-not $listening) { throw "service Running but nothing is listening on $HttpsPort" }
+    "Running, listening on $HttpsPort"
 } | Out-Null
 
 Step "HTTPS responds over TLS" {
     # -k on purpose: a fresh install serves its own self-signed certificate on
     # this machine's loopback, and the test only reads the status code (28.4).
-    $code = (& curl.exe -k -s -o NUL -w "%{http_code}" https://localhost/ 2>&1)
+    $code = (& curl.exe -k -s -o NUL -w "%{http_code}" "https://localhost:$HttpsPort/" 2>&1)
     if (-not $code) { throw "no HTTP response at all - TLS handshake or listener problem" }
     if ($code -eq "000") { throw "curl could not connect (code 000) - check the nginx error log below" }
 
@@ -381,10 +405,11 @@ Step "HTTPS responds over TLS" {
     }
 } | Out-Null
 
-Step "HTTP 80 redirects to HTTPS" {
-    $code = (& curl.exe -s -o NUL -w "%{http_code}" http://localhost/ 2>&1)
+Step "HTTP $HttpPort redirects to HTTPS" {
+    $code = (& curl.exe -s -o NUL -w "%{http_code}" "http://localhost:$HttpPort/" 2>&1)
     if ($code -match "30[12]") { return "HTTP $code redirect" }
-    "HTTP $code (expected 301)"
+    # A 200 here is someone else's listener (GitHub's runners answer on 80).
+    throw "HTTP $code (expected a 301 redirect to HTTPS)"
 } | Out-Null
 }  # end if ($CanServe)
 
@@ -434,14 +459,19 @@ if ($script:Failed -gt 0) {
         & "$ScriptDir\nssm\nssm.exe" get $ServiceName AppParameters 2>&1 | ForEach-Object { Write-Host "    AppParameters: $_" }
     } else { Write-Host "    service not registered" }
 
-    Write-Host "--- port 443 owner" -ForegroundColor Yellow
-    $c = Get-NetTCPConnection -LocalPort 443 -State Listen -ErrorAction SilentlyContinue
+    Write-Host "--- port $HttpsPort owner" -ForegroundColor Yellow
+    $c = Get-NetTCPConnection -LocalPort $HttpsPort -State Listen -ErrorAction SilentlyContinue
     if ($c) {
         foreach ($x in $c) {
             $pname = (Get-Process -Id $x.OwningProcess -ErrorAction SilentlyContinue).ProcessName
             Write-Host "    PID $($x.OwningProcess) ($pname)"
         }
-    } else { Write-Host "    nothing listening on 443" }
+    } else { Write-Host "    nothing listening on $HttpsPort" }
+    Write-Host "--- port $HttpPort owner" -ForegroundColor Yellow
+    foreach ($x in @(Get-NetTCPConnection -LocalPort $HttpPort -State Listen -ErrorAction SilentlyContinue)) {
+        $pname = (Get-Process -Id $x.OwningProcess -ErrorAction SilentlyContinue).ProcessName
+        Write-Host "    PID $($x.OwningProcess) ($pname)"
+    }
 
     Write-Host "--- tree" -ForegroundColor Yellow
     if ($NginxDir -and (Test-Path $NginxDir)) {
