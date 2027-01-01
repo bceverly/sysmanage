@@ -255,6 +255,37 @@ function Install-NginxFiles {
     Write-Log "nginx $NginxVersion installed to $NginxDir"
 }
 
+function Disable-StockExampleServer {
+    <#
+        nginx's stock nginx.conf ships an example server (listen 80,
+        server_name localhost) BEFORE the include added below, so it is port
+        80's default server: http://<this server>/ got nginx's welcome page
+        instead of SysManage's redirect to HTTPS, and /airgap-repo/ was
+        unreachable on 80 (found 2027-01-01).  Comments that block out, and
+        only while it still starts exactly as nginx ships it: an operator's
+        own server block is never touched.  Returns the (possibly) new text.
+    #>
+    param([string]$Text)
+    $m = [regex]::Match($Text, '(?m)^[ \t]*server[ \t]*\{[ \t]*\r?\n[ \t]*listen[ \t]+80;[ \t]*\r?\n[ \t]*server_name[ \t]+localhost;')
+    if (-not $m.Success) { return $Text }
+    $depth = 0
+    $end = -1
+    for ($i = $m.Index; $i -lt $Text.Length; $i++) {
+        if ($Text[$i] -eq '{') { $depth++ }
+        elseif ($Text[$i] -eq '}') {
+            $depth--
+            if ($depth -eq 0) { $end = $i; break }
+        }
+    }
+    if ($end -lt 0) { return $Text }
+    $lineEnd = $Text.IndexOf("`n", $end)
+    if ($lineEnd -lt 0) { $lineEnd = $Text.Length } else { $lineEnd++ }
+    $block = $Text.Substring($m.Index, $lineEnd - $m.Index)
+    $commented = [regex]::Replace($block, '(?m)^(?=.)', '#')
+    Write-Log "Commented out nginx's stock example server (port 80's default; SysManage's server answers 80)"
+    return $Text.Substring(0, $m.Index) + $commented + $Text.Substring($lineEnd)
+}
+
 function Set-SysManageConfig {
     <#
         Drop in the generated SysManage server block and make nginx.conf
@@ -286,8 +317,11 @@ function Set-SysManageConfig {
         throw "$mainConf missing - nginx archive layout not as expected"
     }
     $text = Get-Content -Path $mainConf -Raw
+    $text = Disable-StockExampleServer -Text $text
     if ($text -match [regex]::Escape("include sysmanage-nginx.conf;")) {
         Write-Log "nginx.conf already includes sysmanage-nginx.conf"
+        [System.IO.File]::WriteAllText(
+            $mainConf, $text, (New-Object System.Text.UTF8Encoding($false)))
         return
     }
     # Insert before the LAST closing brace of http {}.  Matching the final "}"

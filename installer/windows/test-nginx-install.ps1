@@ -238,15 +238,30 @@ Step "SysManage server block installed" {
 
 if ($HttpPort -ne 80 -or $HttpsPort -ne 443) {
 Step "Test copy listens on $HttpPort / $HttpsPort" {
-    $p = Join-Path $NginxDir "conf\sysmanage-nginx.conf"
-    $text = Get-Content -Raw -Path $p
-    $new = $text -replace '(?m)^(\s*listen\s+(\[::\]:)?)80;', "`${1}$HttpPort;" `
-                 -replace '(?m)^(\s*listen\s+(\[::\]:)?)443 ', "`${1}$HttpsPort "
-    if ($new -eq $text) { throw "no listen 80/443 lines found in $p" }
-    Set-Content -Path $p -Value $new -NoNewline -Encoding ascii
+    # Both files: nginx's stock nginx.conf keeps its own example server on
+    # port 80, which bound 80 after sysmanage-nginx.conf had moved (2027-01-01).
+    foreach ($f in @("sysmanage-nginx.conf", "nginx.conf")) {
+        $p = Join-Path $NginxDir "conf\$f"
+        $text = Get-Content -Raw -Path $p
+        $new = $text -replace '(?m)^(\s*listen\s+(\[::\]:)?)80;', "`${1}$HttpPort;" `
+                     -replace '(?m)^(\s*listen\s+(\[::\]:)?)443 ', "`${1}$HttpsPort "
+        # nginx.conf's example server is commented out by install-nginx.ps1,
+        # so only sysmanage-nginx.conf must have had lines to move.
+        if ($new -eq $text -and $f -eq "sysmanage-nginx.conf") { throw "no listen 80/443 lines found in $p" }
+        Set-Content -Path $p -Value $new -NoNewline -Encoding ascii
+    }
+    $left = @(Select-String -Path (Join-Path $NginxDir "conf\*.conf") -Pattern '^\s*listen\s+(\[::\]:)?(80|443)\b')
+    if ($left.Count -gt 0) { throw "still on 80/443: $($left[0].Filename):$($left[0].LineNumber)" }
     "listen lines moved in the test copy only"
 } | Out-Null
 }
+
+Step "nginx's example server is off (SysManage answers port 80)" {
+    $p = Join-Path $NginxDir "conf\nginx.conf"
+    $live = @(Select-String -Path $p -Pattern '^\s*server_name\s+localhost;')
+    if ($live.Count -gt 0) { throw "nginx.conf still serves its example server (line $($live[0].LineNumber))" }
+    "commented out"
+} | Out-Null
 
 Step "nginx.conf includes it (exactly once)" {
     $p = Join-Path $NginxDir "conf\nginx.conf"
@@ -354,13 +369,10 @@ Step "Self-signed certificate for the serving test" {
 } | Out-Null
 
 Step "Config test PASSES with a certificate" {
-    # EAP relaxed: nginx writes even a passing test (and its deprecation
-    # warnings) to stderr, which "Stop" turns into a terminating error in
-    # Windows PowerShell 5.1 -- that, not the config, failed this step.
-    $prevEap = $ErrorActionPreference
-    $ErrorActionPreference = "Continue"
-    try { $out = & $NginxExe -p "$NginxDir" -t 2>&1 | Out-String }
-    finally { $ErrorActionPreference = $prevEap }
+    # Through cmd, which merges stderr into stdout itself: nginx writes even a
+    # passing test to stderr, and Windows PowerShell 5.1 turns each stderr
+    # line into an error record whose decoration hid the verdict (2027-01-01).
+    $out = cmd /c "`"$NginxExe`" -p `"$NginxDir`" -t 2>&1" | Out-String
     if ($out -notmatch "test is successful") {
         throw ("nginx -t still failing:`n" +
                (($out.Trim() -split "`n" | Select-Object -First 8 | ForEach-Object { "        $_" }) -join "`n"))
