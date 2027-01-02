@@ -8065,6 +8065,15 @@ jobs:
           WORK=$(mktemp -d)
           git clone git@github.com:bceverly/homebrew-tap.git "$WORK/tap"
           mkdir -p "$WORK/tap/Casks"
+          # Never go backwards: a rerun of an older release (3.16.1.76's
+          # macOS job, rerun after 3.16.1.77 shipped, 2027-01-02) must not
+          # replace a newer cask.
+          CURRENT=$(sed -n 's/^ *version "\([^"]*\)".*/\1/p' "$WORK/tap/Casks/sysmanage.rb" 2>/dev/null | head -1)
+          if [ -n "$CURRENT" ] && [ "$CURRENT" != "$VERSION" ] \
+              && [ "$(printf '%s\n%s\n' "$CURRENT" "$VERSION" | sort -V | tail -1)" = "$CURRENT" ]; then
+            echo "The tap already has sysmanage $CURRENT, newer than $VERSION; not replacing it."
+            exit 0
+          fi
           cp /tmp/homebrew-out/sysmanage.rb "$WORK/tap/Casks/sysmanage.rb"
 
           cd "$WORK/tap"
