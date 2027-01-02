@@ -1,12 +1,11 @@
-# Copyright (c) 2024-2026 Bryan Everly
+# Copyright (c) 2024-2027 Bryan Everly
 # Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
 # See the LICENSE file in the project root for the full terms.
 
 # riscv64, ppc64le and s390x wheels for the Launchpad source upload (and, in
-# obs-wheels, the ppc64le and s390x wheels of the OBS RPM).  The PPA
-# stopped building riscv64 on 2026-12-23 (Launchpad's riscv64 queue outlasted
-# the time between releases), so the riscv64 sets have no consumer until the
-# repository serves a riscv64 server .deb of its own.
+# obs-wheels, the ppc64le and s390x wheels of the OBS RPM).  riscv64 was off
+# the PPA from 2026-12-23 to 2027-01-02 (Launchpad's riscv64 queue outlasted
+# the time between releases); its sets ride in the upload again.
 #
 # Launchpad builders have no network, and PyPI has no riscv64 wheels for
 # eleven server dependencies (cryptography, watchfiles, bcrypt, gevent,

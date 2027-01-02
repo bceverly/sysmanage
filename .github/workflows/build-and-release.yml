@@ -6119,10 +6119,11 @@ jobs:
           retention-days: 90
 
   # Deploy to Launchpad PPA - Matrix strategy for parallel uploads
-  # ppc64le and s390x wheels for the Launchpad upload (riscv64-wheels.yml,
-  # which also builds riscv64's: the PPA stopped building riscv64 on
-  # 2026-12-23, so those are not uploaded).  A failure there costs only that
-  # processor's build, never the amd64/arm64 upload.
+  # riscv64, ppc64le and s390x wheels for the Launchpad upload
+  # (riscv64-wheels.yml).  riscv64 was off the PPA from 2026-12-23 (its queue
+  # outlasted the time between releases) and is back since 2027-01-02, when
+  # Launchpad's riscv64 builds started within the hour again.  A failure there
+  # costs only that processor's build, never the amd64/arm64 upload.
   #
   # Both this and deploy-launchpad wait for build-ubuntu (the .deb that
   # proves the source package builds), not for `release`: release waits for
@@ -6561,13 +6562,12 @@ jobs:
           echo "Generating SBOM files..."
           make sbom
 
-      # Only the ppc64el and s390x builds put these in their .deb
+      # Only the riscv64, ppc64el and s390x builds put these in their .deb
       # (debian/rules), each from its own <arch>-wheels/; a processor whose
-      # wheel build failed fails only its own Launchpad build.  No riscv64:
-      # the PPA stopped building it on 2026-12-23 (Launchpad's riscv64 queue
-      # outlasted the time between releases, so every riscv64 build was
-      # skipped as superseded), so its wheels stay out of the upload.
-      - name: Add ppc64le and s390x wheels
+      # wheel build failed fails only its own Launchpad build.  riscv64 is
+      # back on the PPA since 2027-01-02 (off from 2026-12-23, when its queue
+      # outlasted the time between releases).
+      - name: Add the riscv64, ppc64le and s390x wheels
         id: foreign
         continue-on-error: true
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -6575,11 +6575,11 @@ jobs:
           pattern: "*-wheels-${{ matrix.release }}"
           path: foreign-wheels
 
-      - name: Report ppc64le and s390x wheels
+      - name: Report the riscv64, ppc64le and s390x wheels
         env:
           RELEASE: ${{ matrix.release }}
         run: |
-          for arch in ppc64le s390x; do
+          for arch in riscv64 ppc64le s390x; do
             mkdir -p "$arch-wheels"
             if [ -d "foreign-wheels/$arch-wheels-$RELEASE" ]; then
               mv "foreign-wheels/$arch-wheels-$RELEASE"/*.whl "$arch-wheels/" 2>/dev/null || true
@@ -6630,7 +6630,7 @@ jobs:
 
           # Launchpad builds sysmanage per architecture (debian/control keeps
           # "all" for the GitHub/R2 builds, whose filenames depend on it): the
-          # ppc64el and s390x builds ship the wheels PyPI lacks
+          # riscv64, ppc64el and s390x builds ship the wheels PyPI lacks
           # (debian/rules).
           sed -i '/^Package: sysmanage$/,/^Architecture:/ s/^Architecture: all$/Architecture: any/' debian/control
           grep -A1 '^Package: sysmanage$' debian/control | grep -q 'Architecture: any' \
